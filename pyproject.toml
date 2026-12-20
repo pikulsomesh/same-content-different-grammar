@@ -14,6 +14,7 @@ dependencies = ["numpy>=1.26", "tokenizers>=0.20,<1.0", "pyyaml>=6"]
 mlx = ["mlx>=0.29"]
 mlx-cpu = ["mlx[cpu]>=0.29"]
 torch = ["torch>=2.3"]
+naturalness = ["transformers>=4.44", "huggingface_hub>=0.24", "datasets>=2.20", "scikit-learn>=1.4", "scipy>=1.11"]
 dev = ["pytest>=8"]
 
 [tool.setuptools.packages.find]
