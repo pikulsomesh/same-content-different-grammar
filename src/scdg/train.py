@@ -17,6 +17,7 @@ import argparse
 import json
 import math
 import platform
+import shutil
 import subprocess
 import time
 from pathlib import Path
@@ -120,6 +121,17 @@ def run(args) -> dict:
     curve_path = out / "curve.jsonl"
     start_step, elapsed_before = 0, 0.0
     ckpt = workdir / "checkpoint"
+
+    def save_ckpt(step):
+        # atomic: write a sibling directory, then swap it in, so a crash never leaves a half checkpoint
+        tmp, old = workdir / "checkpoint.tmp", workdir / "checkpoint.old"
+        shutil.rmtree(tmp, ignore_errors=True)
+        trainer.save(tmp, {"step": step, "elapsed": elapsed_before + time.time() - t0})
+        if ckpt.exists():
+            ckpt.rename(old)
+        tmp.rename(ckpt)
+        shutil.rmtree(old, ignore_errors=True)
+
     if (ckpt / "meta.json").exists():
         state = trainer.load(ckpt)
         start_step, elapsed_before = state["step"], state["elapsed"]
@@ -168,10 +180,10 @@ def run(args) -> dict:
         if done in eval_steps:
             rec = log_eval(done, final=done == total_steps)
         if time.time() - last_ckpt > cfg.train.checkpoint_minutes * 60 and done < total_steps:
-            trainer.save(ckpt, {"step": done, "elapsed": elapsed_before + time.time() - t0})
+            save_ckpt(done)
             last_ckpt = time.time()
     if args.keep_checkpoint:
-        trainer.save(ckpt, {"step": total_steps, "elapsed": elapsed_before + time.time() - t0})
+        save_ckpt(total_steps)
     return rec or {}
 
 
@@ -189,6 +201,11 @@ def main(argv=None):
     p.add_argument("--limit-train", type=int, default=None, help="use the first N training verses")
     p.add_argument("--override", default=None, help='JSON config overrides, e.g. {"train": {"lr": 3e-4}}')
     p.add_argument("--keep-checkpoint", action="store_true")
+    p.add_argument(
+        "--resume",
+        action="store_true",
+        help="accepted for queue runners; a run always resumes from <workdir>/checkpoint if one exists",
+    )
     run(p.parse_args(argv))
 
 
