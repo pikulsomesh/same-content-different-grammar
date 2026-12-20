@@ -1,0 +1,14 @@
+# Identity strings for the anonymous review mirror: one "pattern => replacement" per line, applied in
+# order, case-insensitive. After replacing, scripts/release/anonymize.py fails if any pattern is still
+# present anywhere in the mirror. This file itself is never copied into the mirror.
+https://github.com/pikulsomesh/same-content-different-grammar => https://anonymous.4open.science/r/scdg
+github.com/pikulsomesh/same-content-different-grammar => anonymous.4open.science/r/scdg
+pikulsomesh@gmail.com => anonymous@example.org
+pikulsomesh => anonymous
+Somesh Mohapatra => Anonymous Author
+Mohapatra, Somesh => Author, Anonymous
+Mohapatra => Anonymous
+Somesh => Anonymous
+claude.ai/code/session_[A-Za-z0-9]+ => [redacted]
+claude.ai/code/project/[A-Za-z0-9_?=&]+ => [redacted]
+same-content-different-grammar => scdg

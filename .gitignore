@@ -13,3 +13,6 @@ checkpoints/
 *.pt
 *.npz
 !tests/fixtures/**
+
+# release staging and anonymous mirror builds
+release/_staging/

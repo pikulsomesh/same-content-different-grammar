@@ -31,6 +31,29 @@ pytest -q
 python scripts/smoke.py          # tiny end-to-end run on a toy corpus
 ```
 
+## Reproduce
+
+One command per arm, from a fresh clone. Each stage skips work that is already done, so it can be re-run
+after an interruption, and `--print` shows the commands without running them.
+
+```bash
+pip install -e ".[dev,torch]"
+python scripts/reproduce.py --smoke               # ~1 minute: toy corpus -> train -> release staging -> anonymous mirror
+python scripts/reproduce.py --arm bible           # Bible arm: data -> 50 languages x 2 tokenizers x 3 seeds -> figures -> release dry run
+python scripts/reproduce.py --from-results DIR    # rebuild the figures from the released results dataset
+```
+
+The full Bible arm is about 300 CPU-hours run one after another; `.github/workflows/train-matrix.yml` runs the
+same commands in parallel on GitHub runners.
+
+## Release
+
+Models and metrics go to Hugging Face, the code stays here, and training text is never redistributed (scripts
+rebuild it). Model weights are published only where the training text's license allows it: 36 of the 50 Bible
+languages today; the other 14 get metrics only. See [`release/`](release/README.md) for the license notes per
+source, the licensing checklist, the upload script (dry run by default) and the anonymous-mirror plan for
+double-blind review.
+
 ## Terms used
 
 - **BPE (byte-pair encoding):** a subword tokenizer that merges frequent symbol pairs; here trained per language with a 4,096-token vocabulary for the Bible arm.
@@ -40,4 +63,4 @@ python scripts/smoke.py          # tiny end-to-end run on a toy corpus
 
 ## License
 
-Code: MIT. Data licenses follow each source (see `data/README.md`).
+Code: MIT. Data licenses follow each source (see [`release/LICENSES.md`](release/LICENSES.md)).

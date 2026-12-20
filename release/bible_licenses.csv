@@ -1,0 +1,51 @@
+lang,source,translation_id,title,year,license_text,license_class,copyright_holder,ebible_check,release
+eng,ebible,engfbv,Free Bible Version,2018,CC BY-SA 4.0,cc-by-sa,,agrees,weights+metrics
+deu,ebible,deu1951,Schlachter-Bibel 1951,1951,CC BY 4.0,cc-by,Genfer Bibelgeschellschaft (Geneva Bible Society),agrees,weights+metrics
+spa,ebible,spapddpt,Palabra de Dios para ti,2020,CC BY 4.0,cc-by,Asociacion Biblica Latinoamericana,agrees,weights+metrics
+por,ebible,porbr2018,Bíblia Livre,2018,CC BY 3.0 BR,cc-by,"Diego Santos, Mario Sérgio, e Marco Teles",agrees,weights+metrics
+fra,ebible,fraLSG,Louis Segond 1910,1910,Public domain,public-domain,Public Domain,agrees,weights+metrics
+rus,ebible,russyn,Synodal translation,1876,Public domain,public-domain,Public Domain,agrees,weights+metrics
+pol,ebible,polsz,Biblica Słowo Życia,2016,CC BY-SA 4.0,cc-by-sa,"Biblica, Inc.",agrees,weights+metrics
+ell,bible-corpus,Greek,Vamvas Bible,1850,Public domain,public-domain,,n/a,weights+metrics
+hin,ebible,hincv,Biblica Hindi Contemporary Version,2019,CC BY-SA 4.0,cc-by-sa,"Biblica, Inc.",agrees,weights+metrics
+urd,ebible,urdgvu,Urdu Geo Version (Perso-Arabic),2019,CC BY-NC-ND 4.0,cc-by-nc-nd,,agrees,metrics-only
+ben,ebible,benobcv,Biblica Bengali Contemporary Version,2022,CC BY-SA 4.0,cc-by-sa,"Biblica, Inc.",agrees,weights+metrics
+ory,ebible,ory,Indian Revised Version Odia,2021,CC BY-SA 4.0,cc-by-sa,Bridge Connectivity Solutions,agrees,weights+metrics
+pes,ebible,pesopcb,Biblica Open Persian Contemporary Bible,2022,CC BY-SA 4.0,cc-by-sa,"Biblica, Inc.",agrees,weights+metrics
+tam,ebible,tamtcv,Biblica Tamil Contemporary Version,2022,CC BY-SA 4.0,cc-by-sa,"Biblica, Inc.",agrees,weights+metrics
+tel,ebible,tel2017,Indian Revised Version Telugu,2019,CC BY-SA 4.0,cc-by-sa,Bridge Connectivity Solutions,agrees,weights+metrics
+mal,ebible,malc,Biblica Malayalam Contemporary Version,2021,CC BY-SA 4.0,cc-by-sa,"Biblica, Inc.",agrees,weights+metrics
+tur,ebible,turytc,Yorumsuz Türkçe Çeviri,2024,CC BY-ND 4.0,cc-by-nd,İsmail Serinken and eBible.org,agrees,metrics-only
+azj,ebible,azb,Azərbaycan dilində Müqəddəs Kitab,2008,CC BY-NC-ND 4.0,cc-by-nc-nd,,agrees,metrics-only
+uig,ebible,uigara,Mukeddes Kalam (Arabic script),2010,CC BY-SA 4.0,cc-by-sa,,agrees,weights+metrics
+fin,bible-corpus,Finnish,Finnish Church Bible 1933/38,1938,Public domain,public-domain,,override: release/license_overrides.csv,weights+metrics
+hun,ebible,hun,Biblica Nyitott Újszövetség,2021,CC BY-SA 4.0,cc-by-sa,"Biblica, Inc.",agrees,weights+metrics
+jpn,ebible,jpn1965,Shinkaiyaku NT (1965),1965,Public domain,public-domain,Public Domain,agrees,weights+metrics
+kor,bible-corpus,Korean,Korean Revised Version (개역한글),1961,Attribution required (copyright expired),attribution-terms,대한성서공회 (Korean Bible Society),override: release/license_overrides.csv,weights+metrics
+cmn,ebible,cmn-cu89s,Chinese Union Version (simplified; new punctuation),1919,Public domain,public-domain,,not-in-licences.tsv,weights+metrics
+mya,ebible,mya,Burmese Common Language Bible,,Public domain,public-domain,Public Domain,agrees,weights+metrics
+tha,ebible,thaKJV,Thai KJV,2003,CC BY-NC-ND 4.0,cc-by-nc-nd,Philip Pope,agrees,metrics-only
+vie,ebible,vieovcb,Biblica Vietnamese Contemporary Bible,2015,CC BY-SA 4.0,cc-by-sa,"Biblica, Inc.",agrees,weights+metrics
+ind,ebible,ind,Terjemahan Sederhana Indonesia,2021,CC BY-SA 4.0,cc-by-sa,oleh Yayasan Alkitab BahasaKita (Albata),agrees,weights+metrics
+jav,ebible,jvnNT,Caribbean Javanese NT,2009,CC BY-NC-ND 4.0,cc-by-nc-nd,"Wycliffe Bible Translators, Inc.",agrees,metrics-only
+tgl,ebible,tglulb,Unlocked Literal Bible Tagalog,2018,CC BY-SA 4.0,cc-by-sa,Door43 World Missions Community,agrees,weights+metrics
+plt,bible-corpus,Malagasy,Malagasy Protestant Bible,1865,Public domain,public-domain,,n/a,weights+metrics
+mri,bible-corpus,Maori,Paipera Tapu,1868,Public domain,public-domain,,n/a,weights+metrics
+arb,ebible,arbnav,Biblica Arabic Contemporary (Ketab El Hayat),2012,CC BY-SA 4.0,cc-by-sa,"Biblica, Inc.® ح‫قوق الطبع",agrees,weights+metrics
+heb,ebible,heblb,Biblica HaDerekh NT,2009,CC BY-SA 4.0,cc-by-sa,"Biblica, Inc.",agrees,weights+metrics
+amh,bible-corpus,Amharic,Amharic Bible 1962,1962,CC BY-NC-ND (UBS terms: non-commercial with notice),cc-by-nc-nd,"United Bible Societies, 1962, 2003",override: release/license_overrides.csv,metrics-only
+aii,ebible,aii,New Testament in Assyrian,2014,CC BY-NC-ND 4.0,cc-by-nc-nd,"Aramaic Bible Translation, Inc.",agrees,metrics-only
+som,ebible,som,Kitaabka Quduuska Ah,2008,CC BY-NC-ND 4.0,cc-by-nc-nd,Society for International Ministries -- Kenya,agrees,metrics-only
+hau,ebible,hausa,Biblica Open Hausa Contemporary,2020,CC BY-SA 4.0,cc-by-sa,"Biblica, Inc.",agrees,weights+metrics
+swh,ebible,swhonen,Biblica Toleo Wazi Neno,2018,CC BY-SA 4.0,cc-by-sa,"Biblica, Inc.",agrees,weights+metrics
+zul,bible-corpus,Zulu-NT,Zulu NT,,Unknown (verify),unknown,,n/a,weights-pending
+yor,ebible,yor,Biblica Yoruba Contemporary,2017,CC BY-SA 4.0,cc-by-sa,"Biblica, Inc.",agrees,weights+metrics
+ibo,ebible,ibo,Biblica Igbo Contemporary,2020,CC BY-SA 4.0,cc-by-sa,"Biblica, Inc.",agrees,weights+metrics
+quy,ebible,quhNT,Dios Parlapawanchej,2011,CC BY-NC-ND 4.0,cc-by-nc-nd,"Wycliffe Bible Translators, Inc.",agrees,metrics-only
+gug,ebible,guiNT,Nuevo Testamento Guaraní Pe,2012,CC BY-NC-ND 4.0,cc-by-nc-nd,"Wycliffe Bible Translators, Inc.",agrees,metrics-only
+hat,ebible,hatbsa,Bib Sen An,2023,CC BY-SA 4.0,cc-by-sa,Ron Smith,agrees,weights+metrics
+tpi,ebible,tpi,Buk Baibel long Tok Pisin,2008,CC BY-NC-ND 4.0,cc-by-nc-nd,,agrees,metrics-only
+quc,ebible,qucNNT,Ru Loqꞌ Pixabꞌ Ri Dios (new spelling),2011,CC BY-NC-ND 4.0,cc-by-nc-nd,"Wycliffe Bible Translators, Inc.",agrees,metrics-only
+luo,ebible,luo,Biblica Dholuo Contemporary,2020,CC BY-SA 4.0,cc-by-sa,"Biblica, Inc.",agrees,weights+metrics
+ipk,ebible,eskNT,Agaayyutim Uqałhi Iñupiatun,2010,CC BY-NC-ND 4.0,cc-by-nc-nd,"Wycliffe Bible Translators, Inc.",agrees,metrics-only
+epo,ebible,epo,Londona Biblio,1910,Public domain,public-domain,Public Domain,agrees,weights+metrics
