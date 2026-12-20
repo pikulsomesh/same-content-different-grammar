@@ -16,8 +16,9 @@ import numpy as np
 
 
 def read_lines(path: str | Path) -> list[str]:
-    with open(path, encoding="utf-8") as f:
-        return [line.rstrip("\n") for line in f]
+    # newline="\n": only \n ends a line, so a stray \r or U+2028 cannot shift the verse alignment
+    with open(path, encoding="utf-8", newline="\n") as f:
+        return [line.rstrip("\n").rstrip("\r") for line in f]
 
 
 @dataclass
@@ -95,6 +96,57 @@ class EpochBatcher:
 
     def get(self, step: int) -> list[np.ndarray]:
         return [self.docs[i] for i in self.indices(step)]
+
+
+@dataclass
+class EvalRow:
+    """One scoring window of a held-out document: positions ``score_from:`` of ``targets`` are scored."""
+
+    doc: int
+    start: int  # position of inputs[0] in the document
+    inputs: np.ndarray
+    targets: np.ndarray
+    score_from: int
+
+
+def eval_rows(docs: list[np.ndarray], block_size: int, stride: int | None = None) -> list[EvalRow]:
+    """Cut documents into windows so that every target token is scored exactly once.
+
+    A document that fits the context is one window. A longer one is scored with a sliding window
+    (stride ``block_size // 2`` by default): each later window re-reads earlier tokens as context and
+    scores only the tokens no earlier window scored. Without this, tokens past ``block_size`` would
+    contribute zero bits, and languages or tokenizers with long sequences would look easier.
+    """
+    stride = stride or max(1, block_size // 2)
+    rows = []
+    for i, d in enumerate(docs):
+        n = len(d) - 1  # number of targets
+        if n <= block_size:
+            rows.append(EvalRow(i, 0, d[:-1], d[1:], 0))
+            continue
+        start, scored = 0, 0
+        while True:
+            end = min(start + block_size, n)
+            rows.append(EvalRow(i, start, d[start:end], d[start + 1 : end + 1], scored - start))
+            scored = end
+            if end == n:
+                break
+            start = min(start + stride, n - block_size)
+    return rows
+
+
+def make_eval_batch(rows: list[EvalRow], block_size: int, bucket: int, pad_id: int) -> Batch:
+    T = min(block_size, max(bucket, int(math.ceil(max(len(r.inputs) for r in rows) / bucket) * bucket)))
+    B = len(rows)
+    inputs = np.full((B, T), pad_id, dtype=np.int32)
+    targets = np.full((B, T), pad_id, dtype=np.int32)
+    mask = np.zeros((B, T), dtype=np.float32)
+    for i, r in enumerate(rows):
+        n = len(r.inputs)
+        inputs[i, :n] = r.inputs
+        targets[i, :n] = r.targets
+        mask[i, r.score_from : n] = 1.0
+    return Batch(inputs, targets, mask, 0)
 
 
 def eval_batches(docs: list[np.ndarray], batch_size: int):

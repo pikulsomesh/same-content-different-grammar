@@ -133,3 +133,49 @@ def test_parse_size():
     assert pus.parse_size("5MB") == 5_000_000
     assert pus.parse_size("500kb") == 500_000
     assert pus.size_label(50_000_000) == "50MB"
+
+
+def _splits(out, lang):
+    names = ["test", "valid", "train_100KB"]
+    return {s: (out / lang / f"{s}.txt").read_text(encoding="utf-8").splitlines() for s in names}
+
+
+def test_non_consecutive_document_stays_whole(tmp_path):
+    src = make_corpus(tmp_path)
+    ids = (src / "UNv1.0.6way.ids").read_text(encoding="utf-8").splitlines()
+    # interleave documents 0 and 1 line by line (A B A B ...)
+    a, b = ids[:20], ids[20:40]
+    ids[:40] = [x for pair in zip(a, b) for x in pair]
+    (src / "UNv1.0.6way.ids").write_text("\n".join(ids) + "\n", encoding="utf-8")
+    out = tmp_path / "out"
+    pus.main(["--src", str(src), "--out", str(out), "--sizes", "20KB", "50KB", "100KB",
+              "--test-size", "5KB", "--valid-size", "3KB"])
+    docs = {}
+    for s in ("test", "valid", "train_100KB"):
+        for line in (out / "ids" / f"{s}.tsv").read_text(encoding="utf-8").splitlines()[1:]:
+            docs.setdefault(line.split("\t")[1], set()).add("train" if s.startswith("train") else s)
+    assert all(len(v) == 1 for v in docs.values())
+    man = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    assert man["documents"] == 200
+
+
+def test_shared_translation_cannot_leak_from_test_into_train(tmp_path):
+    src = make_corpus(tmp_path)
+    rows = {lang: (src / f"UNv1.0.6way.{lang}").read_text(encoding="utf-8").splitlines() for lang in LANGS}
+    # every document's line 3 has a distinct English side but the same French side
+    for d in range(200):
+        rows["fr"][d * 20 + 3] = "Oui !"
+        rows["fr"][d * 20 + 4] = "oui."  # same once case and punctuation are ignored
+    for lang in LANGS:
+        (src / f"UNv1.0.6way.{lang}").write_text("\n".join(rows[lang]) + "\n", encoding="utf-8")
+    out = tmp_path / "out"
+    pus.main(["--src", str(src), "--out", str(out), "--sizes", "20KB", "50KB", "100KB",
+              "--test-size", "5KB", "--valid-size", "3KB"])
+    for li, lang in enumerate(LANGS):
+        sp = _splits(out, lang)
+        held = {pus.overlap_key(li, t) for t in sp["test"] + sp["valid"]}
+        assert not held & {pus.overlap_key(li, t) for t in sp["train_100KB"]}, lang
+    man = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    assert man["filter_counts"]["heldout_overlap"] > 0
+    n = {lang: len(_splits(out, lang)["train_100KB"]) for lang in LANGS}
+    assert len(set(n.values())) == 1  # rows dropped whole, still aligned
