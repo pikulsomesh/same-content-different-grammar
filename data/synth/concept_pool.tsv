@@ -1,0 +1,1026 @@
+# Concepticon v3.5.0: WOLD list Haspelmath-2009-1460 joined with concepticon.tsv. CC BY 4.0.
+concepticon_id	gloss	kind	pos	semantic_field	ontological_category	representation	borrowing_score	definition
+2	DUST	thing	Noun	physical world	Person/Thing	55	0.2338	Any kind of solid material divided in particles of very small size.
+3	BRAVE	property	Adjective	emotions and values	Property	58	0.2846	Having or characterized by courage.
+6	EARTHQUAKE	thing	Noun	physical world	Person/Thing	40	0.25	The violent shaking of the ground produced by deep seismic waves, originating from the epicentre.
+7	GATHER	action	Verb	spatial relations	Action/Process	57	0.1448	To collect or gather (e.g. work, magazines, etc.).
+8	CURSE	action	Verb	religion and belief	Action/Process	44	0.1686	To imprecate evil or misfortune upon someone or something, usually by means of a prayer or implication.
+9	ANNOUNCE	action	Verb	speech and language	Action/Process	45	0.2352	To make known by stating or announcing.
+10	FIREWOOD	thing	Noun	physical world	Person/Thing	42	0.0491	Wood intended to be burned.
+11	DARKNESS	thing	Noun	physical world	Person/Thing	49	0.1473	Absence of light.
+12	MIDDAY	thing	Noun	time	Person/Thing	47	0.1033	Time of day when the sun is at its zenith.
+13	DECEIT	thing	Noun	emotions and values	Person/Thing	44	0.1667	The act or practice of deceiving.
+17	EYELID	thing	Noun	body	Person/Thing	43	0.0436	A skin flap that can be closed over an eye.
+19	FISHING LINE	thing	Noun	warfare and hunting	Person/Thing	41	0.2522	A line intended to fasten hooks in when fishing.
+21	TASTE (SOMETHING)	action	Verb	sense perception	Action/Process	43	0.2388	To try the flavor of something.
+24	PRAY	action	Verb	religion and belief	Action/Process	49	0.3793	To address God or a higher being with praise, thanksgiving, confession or supplication.
+27	AIR	thing	Noun	physical world	Person/Thing	42	0.4757	A predominantly mechanical mixture of a variety of individual gases forming the earth's enveloping atmosphere.
+31	PAN	thing	Noun	food and drink	Person/Thing	48	0.5489	Cooking utensil relatively flat, having a handle, used to cook food such as meat, vegetables or eggs, usually in oil or butter.
+36	PUBIC HAIR	thing	Noun	body	Person/Thing	43	0.1736	Dense, coarse hair that grows on the male and female genital area beginning in puberty.
+37	LIBERATE	action	Verb	social and political relations	Action/Process	40	0.2003	To set free from the power of another.
+38	SPREAD OUT	action	Verb	basic actions and technology	Action/Process	54	0.1045	To spread out or open from a closed or folded state.
+40	ENVY	thing	Noun	emotions and values	Person/Thing	59	0.287	A feeling of discontent or covetousness with regard to another's advantages, success, possessions, etc.
+42	STINKING	property	Adjective	sense perception	Property	44	0.0179	Having a bad smell.
+43	LEAD (GUIDE)	action	Verb	motion	Action/Process	45	0.1571	To guide by moving in front.
+44	INJURE	action	Verb	possession	Action/Process	55	0.1868	To cause physical harm to a living creature.
+46	HOLLOW OUT	action	Verb	basic actions and technology	Action/Process	47	0.0427	To make a hole in something.
+48	BE SILENT	action	Verb	speech and language	Action/Process	40	0.0737	To stop speaking or making noise.
+52	SHIVER	action	Verb	body	Action/Process	53	0.0728	To shake nervously, as if from fear.
+55	WHISPER	action	Verb	speech and language	Action/Process	41	0.1579	To speak in a quiet voice, without vibration of the vocal cords.
+56	BAD LUCK	thing	Noun	emotions and values	Person/Thing	42	0.2256	An undesirable event such as an accident.
+59	ELECTRICITY	thing	Noun	modern world	Person/Thing	47	0.6633	A general term used for all phenomena caused by electric charge whether static or in motion.
+64	PIN	thing	Noun	clothing and grooming	Person/Thing	41	0.5798	A small device, made (usually) of drawn-out steel wire with one end sharpened and the other flattened or rounded into a head, used for fastening.
+66	KNEEL	action	Verb	motion	Action/Process	41	0.0671	To go down on one or both knees.
+67	EMBERS	thing	Noun	physical world	Person/Thing	44	0.2479	A small, glowing piece of coal or wood, as in a dying fire.
+72	CLAW	thing	Noun	body	Person/Thing	46	0.1165	The hard, keratin part growing at the feet of animals.
+73	BEAK	thing	Noun	body	Person/Thing	45	0.2602	External anatomical structure of birds which is used for taking food and for eating.
+76	YOUNG MAN	thing	Noun	kinship	Person/Thing	51	0.2432	A male juvenile between the onset of puberty and maturity; in the state of development between puberty and maturity.
+77	YOUNG WOMAN	thing	Noun	kinship	Person/Thing	49	0.1709	A female juvenile between the onset of puberty and maturity; in the state of development between puberty and maturity.
+80	DOORPOST	thing	Noun	house	Person/Thing	40	0.2297	The frame that supports a door.
+82	ANGER	thing	Noun	emotions and values	Person/Thing	55	0.2162	Belligerence aroused by a real or supposed wrong (personified as one of the deadly sins).
+83	FORBID	action	Verb	speech and language	Action/Process	42	0.3222	To tell not to do something.
+85	GIVE BACK	action	Verb	possession	Action/Process	46	0.0882	To transfer a good to the person or people it came from, or to their legal successors.
+88	BEEHIVE	thing	Noun	animals	Person/Thing	42	0.1338	A structure that provides a natural habitation for bees; as in a hollow tree.
+95	SANDFLY	thing	Noun	animals	Person/Thing	40	0.0833	A tiny flying insect from one of several species in the Nematocera suborder, including the families Mycetophilidae, Anisopodidae and Sciaridae.
+101	BOAST	action	Verb	speech and language	Action/Process	55	0.0769	To show off.
+102	COMMON COLD (DISEASE)	thing	Noun	body	Person/Thing	46	0.1946	A contagious, viral infectious disease of the upper respiratory system; common symptoms include cough, sore throat, runny nose, nasal congestion and sneezing.
+112	TURTLE	thing	Noun	animals	Person/Thing	48	0.2448	A reptile of the order Testudines (the crown group of the superorder Chelonia), characterised by a special bony or cartilaginous shell developed from their ribs that acts as a shield.
+113	SHORE	thing	Noun	physical world	Person/Thing	59	0.1533	The margin or shore of a river, lake, or ocean.
+117	IMITATE	action	Verb	cognition	Action/Process	43	0.2267	To follow as a model or a pattern.
+119	DIVE	action	Verb	motion	Action/Process	43	0.1569	To swim under water.
+121	SPIN	action	Verb	clothing and grooming	Action/Process	43	0.0133	To make (yarn) by drawing out, twisting, and winding fibers.
+122	CART	thing	Noun	motion	Person/Thing	42	0.6679	A two-wheeled vehicle, commonly without springs, drawn by mules, oxen, or the like, used for the conveyance of heavy goods.
+123	FOREHEAD	thing	Noun	body	Person/Thing	44	0.0657	The part of the face between the hairline and the eyebrows.
+126	SWEAT (PERSPIRE)	action	Verb	body	Action/Process	50	0.148	To secrete sweat.
+127	EXTINGUISH	action	Verb	physical world	Action/Process	45	0.1476	To make something stop burning.
+128	MUMBLE	action	Verb	speech and language	Action/Process	40	0.0946	To speak unintelligibly and without articulating.
+129	CHOKE	action	Verb	food and drink	Action/Process	51	0.1733	To squeeze the neck in order to compress the carotide and/or trachea, possibly leading to unconsciousness or death.
+134	FAULT	thing	Noun	emotions and values	Person/Thing	45	0.4234	Responsibility for a wrong act done deliberately or a good act omitted deliberately.
+138	BATHE	action	Verb	body	Action/Process	49	0.1154	To clean oneself by immersion in water.
+139	GUMS	thing	Noun	body	Person/Thing	43	0.1363	The mucosal tissue that partly lies over the teeth in the mouth.
+141	BURN (SOMETHING)	action	Verb	physical world	Action/Process	47	0.0998	To cause to undergo fire combustion.
+142	RETURN HOME	action	Verb	motion	Action/Process	41	0.0288	To go to one's home after having left it, such as after a working day or holidays.
+148	ITCH	thing	Noun	body	Person/Thing	44	0.0284	An unpleasant sensation on the skin that provokes the desire to scratch.
+151	RAZOR	thing	Noun	clothing and grooming	Person/Thing	44	0.343	A bladed tool used for the removal of body hair through the act of shaving.
+154	UDDER	thing	Noun	body	Person/Thing	40	0.0456	An organ in female quadruped mammals which consists of mammary glands and has several teats.
+155	CHOP	action	Verb	basic actions and technology	Action/Process	53	0.0501	To chop wood, or to chop meat, vegetables etc. into small pieces.
+156	RED	property	Adjective	sense perception	Property	43	0.0735	Having red as its colour.
+158	PUT ON	action	Verb	clothing and grooming	Action/Process	50	0.0708	To put clothes onto ones body to wear them.
+161	MISS (A TARGET)	action	Verb	warfare and hunting	Action/Process	44	0.1584	To fail to hit (a target, a bell, etc.).
+162	HICCOUGH	action	Verb	body	Action/Process	42	0.1265	To have spasms of the diaphragm.
+163	BLACK	property	Adjective	sense perception	Property	43	0.0488	Dark and colourless; not reflecting visible light.
+168	REST	action	Verb	body	Action/Process	47	0.2119	To cease working, moving or thinking for some time in order to relieve fatigue.
+172	SHOULDERBLADE	thing	Noun	body	Person/Thing	43	0.2339	A large flat bone located at the back of each shoulder.
+174	PROUD	property	Adjective	emotions and values	Property	44	0.3253	Feeling greatly pleased, or satisfied by something or someone that is highly honorable or creditable to oneself.
+175	BLOW (OF WIND)	action	Verb	motion	Action/Process	46	0.0378	(Of the wind or a current of air) To move.
+178	RIPE	property	Adjective	food and drink	Property	49	0.0945	(Of fruits, seeds, etc.) Having reached the stage of development suitable for harvesting and eating.
+180	CALL BY NAME	action	Verb	speech and language	Action/Process	50	0.0802	To give a name or designation of a common noun that, e.g., reflects a quality.
+185	FIREPLACE	thing	Noun	house	Person/Thing	45	0.2329	An open recess in a wall at the base of a chimney where a fire may be built, or a hearth.
+189	HAIR (BODY)	thing	Noun	body	Person/Thing	40	0.1238	The terminal hair that develops on the human body during and after puberty.
+191	NUT	thing	Noun	food and drink	Person/Thing	46	0.2733	A hard-shelled seed.
+192	CORNER	thing	Noun	spatial relations	Person/Thing	52	0.1968	The area around the point where two converging walls meet.
+193	SHALLOW	property	Adjective	spatial relations	Property	40	0.0968	Having little depth.
+194	FAMILY	thing	Noun	kinship	Person/Thing	48	0.4197	A group comprising parents, offsprings and others closely related or associated with them.
+203	MARRY	action	Verb	kinship	Action/Process	68	0.1396	To enter marriage; to take a husband or a wife.
+205	TROUGH	thing	Noun	house	Person/Thing	43	0.3095	A long, narrow container, open on top, for feeding or watering animals.
+208	NASAL MUCUS (SNOT)	thing	Noun	body	Person/Thing	46	0.069	Mucus from the nose.
+210	LIFE	thing	Noun	body	Person/Thing	48	0.283	The time between birth or conception and death.
+212	FIELD	thing	Noun	agriculture and vegetation	Person/Thing	53	0.1906	A limited area of land with grass or crops growing on it, which is usually surrounded by fences or closely planted bushes when it is part of a farm.
+214	STRETCH	action	Verb	basic actions and technology	Action/Process	48	0.0852	To lengthen by pulling.
+215	LIE DOWN	action	Verb	spatial relations	Action/Process	51	0.0187	(For a human or animal) to assume a horizontally extended position on a surface.
+219	TOILET	thing	Noun	modern world	Person/Thing	61	0.5331	A room equipped with a toilet for urinating and defecating.
+221	FIRE	thing	Noun	physical world	Person/Thing	42	0.0355	The state of combustion in which inflammable material burns, producing heat, flames and often smoke.
+224	MORTAR	thing	Noun	food and drink	Person/Thing	43	0.1821	A bowl used to crush and grind ingredients with a pestle.
+225	PESTLE	thing	Noun	food and drink	Person/Thing	40	0.1538	A heavy cylindrical object with a rounded end used for crushing and grinding.
+227	FISH	thing	Noun	animals	Person/Thing	48	0.1452	A cold-blooded vertebrate animal that lives in water that moves with the help of fins and breathes using gills (Pisces).
+228	CARVE	action	Verb	basic actions and technology	Action/Process	48	0.2656	To cut or to chip in order to form something.
+230	SWEEP	action	Verb	basic actions and technology	Action/Process	44	0.1325	To clean a surface with a broom.
+232	FLEA	thing	Noun	animals	Person/Thing	43	0.0706	Any of the wingless insects composing the order Siphonaptera; most are ectoparasites of mammals and birds. (Source: MGH)
+236	STEPMOTHER	thing	Noun	kinship	Person/Thing	45	0.1401	The wife of one's biological father, other than one's biological mother.
+237	STEPFATHER	thing	Noun	kinship	Person/Thing	46	0.1184	The husband of one's biological mother, other than one's biological father.
+239	FLOWER	thing	Noun	agriculture and vegetation	Person/Thing	51	0.2513	The reproductive structure of angiosperm plants, consisting of stamens and carpels surrounded by petals and sepals all borne on the receptacle.
+241	TREE STUMP	thing	Noun	agriculture and vegetation	Person/Thing	41	0.1186	A small remaining portion of the trunk of a tree with the roots still in the ground.
+244	LEFT	property	Adjective	spatial relations	Property	46	0.15	Something that is on the left side relative to another object.
+245	BROOM	thing	Noun	basic actions and technology	Person/Thing	41	0.1772	A tool used to sweep and clean the floor, made of a bundle of straws or twigs attached to a long handle.
+249	FOG	thing	Noun	physical world	Person/Thing	48	0.1406	Water droplets or, rarely, ice crystals suspended in the air in sufficient concentration to reduce visibility appreciably.
+255	SERVANT	thing	Noun	social and political relations	Person/Thing	54	0.3558	A person performing duties for others. For example a person employed in a household which cares about the domestic duties.
+256	FOOD	thing	Noun	food and drink	Person/Thing	54	0.1746	A substance that can be ingested and utilized by the organism as a source of nutrition and energy.
+257	WORSHIP	action	Verb	religion and belief	Action/Process	48	0.2528	To show devotion and obeisance to.
+268	DRIBBLE	action	Verb	body	Action/Process	42	0.0962	To let saliva flow out of one’s mouth onto one’s chin.
+269	COOKED	property	Adjective	food and drink	Property	46	0.0637	Contrasting with 'raw'.
+270	JUG	thing	Noun	food and drink	Person/Thing	50	0.4028	A container for holding and pouring liquids with a handle and a spout.
+272	TONGS	thing	Noun	food and drink	Person/Thing	42	0.4031	A tool that consists of two movable bars joined at one end, used to pick up an object.
+273	DOUGH	thing	Noun	food and drink	Person/Thing	41	0.3086	A mixture of flour and water ready to be baked into bread, pastry etc.
+274	KNEAD	action	Verb	food and drink	Action/Process	48	0.1516	To press a dough many times with one's hands.
+275	PEEL	action	Verb	food and drink	Action/Process	49	0.1461	To remove the skin from food or vegetables.
+281	POST	thing	Noun	house	Person/Thing	51	0.3891	A strong upright piece of wood, metal etc. that is fixed into the ground, especially to support something.
+284	HOE	thing	Noun	agriculture and vegetation	Person/Thing	44	0.2917	A tool with handle and blade with two or more prongs used for weeding, raking, etc.
+285	THRESH	action	Verb	agriculture and vegetation	Action/Process	40	0.1736	Separating the grain from the straw or husks by beating.
+291	PULL OFF (SKIN)	action	Verb	basic actions and technology	Action/Process	49	0.1115	To strip or pull off the skin or hide of.
+292	RUG	thing	Noun	basic actions and technology	Person/Thing	40	0.6712	A piece of thick cloth or wool that is smaller than a carpet and is put on the floor as decoration.
+296	CROUCH	action	Verb	motion	Action/Process	45	0.2159	To lower one's body close to the ground by bending one's knees completely.
+297	CROOKED	property	Adjective	spatial relations	Property	65	0.1007	Opposite of straight.
+298	SHRIEK	action	Verb	speech and language	Action/Process	43	0.1844	To make a short, loud and high-pitched sound in reaction to something.
+299	SCOLD	action	Verb	speech and language	Action/Process	56	0.1667	To rebuke.
+301	CHIEFTAIN	thing	Noun	social and political relations	Person/Thing	57	0.3445	The leader/ruler of a tribe/clan.
+302	CLAN	thing	Noun	social and political relations	Person/Thing	41	0.4489	Extended family.
+303	ABSTAIN FROM FOOD	action	Verb	religion and belief	Action/Process	43	0.2953	To refrain from eating.
+307	HAWK	thing	Noun	animals	Person/Thing	50	0.1598	A predatory bird of the family Accipitridae.
+310	HEAD LOUSE	thing	Noun	animals	Person/Thing	47	0.0502	A parasitic insect which lives among the hairs on the head of a human and feeds on blood.
+318	FOOTPRINT	thing	Noun	body	Person/Thing	46	0.127	The impression of the foot in a soft substance such as sand or snow.
+319	LICK	action	Verb	body	Action/Process	42	0.1627	To stroke with the tongue.
+320	LAME	property	Adjective	body	Property	43	0.1786	Moving with pain or difficulty on account of injury, defect or temporary obstruction of a function.
+321	CHEW	action	Verb	food and drink	Action/Process	47	0.0739	To crush with the teeth by repeated closing and opening of the jaws; done to food to soften it and break it down by the action of saliva before it is swallowed.
+323	FAT (ORGANIC SUBSTANCE)	thing	Noun	food and drink	Person/Thing	46	0.1804	Esters of three fatty acid chains and the alcohol glycerol which form a semi-solid substance in room temperature and occur in animals and plants.
+329	STOCKING	thing	Noun	clothing and grooming	Person/Thing	61	0.6844	A soft garment worn on the foot and lower leg, usually knit or woven, worn under shoes or other footwear.
+332	RAG	thing	Noun	clothing and grooming	Person/Thing	58	0.4802	A piece of old cloth; a tattered piece of cloth; a shred, a tatter.
+338	RAKE	thing	Noun	agriculture and vegetation	Person/Thing	40	0.3487	A garden tool with a row of pointed teeth fixed to a long handle, used for collecting grass or debris, or for loosening soil.
+344	TREE TRUNK	thing	Noun	agriculture and vegetation	Person/Thing	43	0.0977	The main structural member of a tree.
+345	SAP	thing	Noun	agriculture and vegetation	Person/Thing	46	0.1984	The juice of plants of any kind, especially the ascending and descending juices or circulating fluid essential to nutrition.
+352	UNTIE	action	Verb	basic actions and technology	Action/Process	44	0.0825	To loosen, as something interlaced or knotted; to disengage the parts of. To unbind, to free from restraint.
+354	POUND	action	Verb	basic actions and technology	Action/Process	47	0.2186	To strike hard, usually repeatedly.
+355	CUT DOWN	action	Verb	basic actions and technology	Action/Process	40	0.0668	To bring down by cutting.
+356	SHEARS	thing	Noun	basic actions and technology	Person/Thing	45	0.4783	A tool consisting of two blades with bevel edges, connected by a pivot, used for cutting cloth, or for removing the fleece from sheep etc.
+357	HANG UP	action	Verb	basic actions and technology	Action/Process	51	0.1079	To put up to hang.
+363	DWELL (LIVE, RESIDE)	action	Verb	house	Action/Process	47	0.147	To live; to reside; to remain or continue.
+365	SPLASH	action	Verb	motion	Action/Process	50	0.1211	To cause a liquid to spatter about. [WN:365]
+366	LIMP	action	Verb	motion	Action/Process	49	0.1703	To walk lamely, as if favouring one leg.
+367	RIDE	action	Verb	motion	Action/Process	40	0.1971	To transport oneself by sitting on and directing an animal.
+371	PICK UP	action	Verb	spatial relations	Action/Process	48	0.0996	To lift; to grasp and raise; to collect.
+372	POINTED	property	Adjective	spatial relations	Property	45	0.1469	Ending in an acute point.
+375	SNIFF	action	Verb	sense perception	Action/Process	45	0.1146	To make a short, audible inhalation, through the nose, as if to smell something.
+376	FRAGRANT	property	Adjective	sense perception	Property	48	0.1044	Sweet-smelling; having a pleasant (usually strong) scent or fragrance.
+377	LOUD	property	Adjective	sense perception	Property	46	0.0474	(Of a sound) to have a high volume.
+378	PINCH	action	Verb	sense perception	Action/Process	48	0.1307	To squeeze a small amount of a person's skin and flesh, making it hurt.
+379	BLUNT	property	Adjective	sense perception	Property	40	0.1203	Having a thick edge or point, as an instrument; not sharp.
+380	WRINKLED	property	Adjective	sense perception	Property	47	0.0753	Uneven, with many furrows and prominent points, often in reference to the skin or hide of animals.
+381	BLAME	thing	Noun	emotions and values	Person/Thing	40	0.3244	Accusation for something negative or undesirable.
+383	MASTER	thing	Noun	social and political relations	Person/Thing	40	0.3834	Someone who has control over something or someone; the owner of an animal or slave or someone who employs others.
+388	FISHNET	thing	Noun	warfare and hunting	Person/Thing	49	0.2632	A net used to catch fish.
+390	PUNISHMENT	thing	Noun	law	Person/Thing	47	0.6134	The act or process of punishing, imposing and/or applying a sanction; a penalty to punish wrongdoing, especially for crime.
+392	MAGIC	thing	Noun	religion and belief	Person/Thing	47	0.336	The use of rituals or actions, especially based on supernatural or occult knowledge, to manipulate or obtain information about the natural world, especially when seen as falling outside the realm of religion.
+406	OLD MAN	thing	Noun	kinship	Person/Thing	45	0.2295	A male person who is old of age.
+420	FOREST	thing	Noun	physical world	Person/Thing	59	0.1647	A vegetation community dominated by trees and other woody shrubs, growing close enough together that the tree tops touch or overlap, creating various degrees of shade on the forest floor.
+421	RETREAT	action	Verb	warfare and hunting	Action/Process	41	0.1268	To retreat unwillingly and/or suddenly, often caused by sudden pain, shock, scare, fright, surprise, or similar.
+425	BE LATE	action	Verb	time	Property	45	0.1663	To be later than the expected time.
+471	UPPER LEG (THIGH)	thing	Noun	body	Person/Thing	42	0.0938	The part of the leg between the pelvis and the knee.
+474	DRESS	thing	Noun	clothing and grooming	Person/Thing	50	0.4677	A one-piece garment for a woman that has a skirt and a body section.
+476	CUP	thing	Noun	food and drink	Person/Thing	52	0.6154	A concave vessel for holding liquid, generally adorned with either a handle or a stem.
+478	LIP	thing	Noun	body	Person/Thing	43	0.0821	Either of the two fleshy protrusions around the opening of the mouth.
+479	GROW	action	Verb	spatial relations	Action/Process	51	0.039	(For a living being) To become bigger.
+480	PLATE	thing	Noun	food and drink	Person/Thing	46	0.5386	A flat dish on which food is served or from which food is eaten.
+481	DISH	thing	Noun	food and drink	Person/Thing	46	0.5497	Any kind of vessel for holding or serving meals.
+485	DISAPPEAR	action	Verb	motion	Action/Process	48	0.1333	To cease to appear, to not be visible anymore.
+488	MANNER	thing	Noun	cognition	Person/Thing	48	0.3457	Way of performing or effecting anything.
+489	KIDNEY	thing	Noun	body	Person/Thing	45	0.1676	An organ in the body that produces urine.
+490	DESCENDANTS	thing	Noun	kinship	Person/Thing	45	0.3455	One who is the progeny of someone at any distance of time.
+497	SCAR	thing	Noun	body	Person/Thing	49	0.2447	A permanent mark on the skin resulting from a wound.
+499	CURE	action	Verb	body	Action/Process	50	0.1869	To remedy an illness using medical or medicamentous treatment; to provide a cure for.
+501	LIFT	action	Verb	motion	Action/Process	60	0.0868	To cause an object to have a higher location than previously.
+502	NAIL (TOOL)	thing	Noun	basic actions and technology	Person/Thing	44	0.4088	A spike-shaped metal fastener used for joining wood or similar materials.
+503	FROG	thing	Noun	animals	Person/Thing	48	0.2246	Any insectivorous anuran amphibian of the family Ranidae, such as Rana temporaria of Europe, having a short squat tailless body with a moist smooth skin and very long hind legs specialized for hopping.
+504	LEARN	action	Verb	cognition	Action/Process	50	0.2596	To acquire, or attempt to acquire knowledge or an ability to do something.
+505	PARENTS	thing	Noun	kinship	Person/Thing	42	0.1173	Father and mother of a child.
+506	MAIZE	thing	Noun	agriculture and vegetation	Person/Thing	42	0.3916	A type of grain of the species Zea mays.
+509	CERTAIN	property	Adjective	cognition	Property	43	0.3254	Without any doubt or possibility of deviation.
+525	BLOOD VESSEL	thing	Noun	body	Person/Thing	54	0.2627	The blood vessels are the part of the circulatory system that transports blood throughout the human body or an animal body.
+526	HOWL	action	Verb	speech and language	Action/Process	40	0.038	To cry like a wolf, dog, or other canids.
+539	NEST	thing	Noun	animals	Person/Thing	43	0.125	A nest is a structure built by vertebrates to hold its eggs, its offspring, or occasionally the animal itself and may be composed of organic material such as twigs, grass, and leaves, or may be a simple depression in the ground, or a hole in a rock, tree, or building.
+549	COPULATE	action	Verb	body	Action/Process	64	0.1236	To engage in sexual intercourse.
+568	RISE (MOVE UPWARDS)	action	Verb	motion	Action/Process	62	0.0111	(Of a heavenly body) To appear to move upwards from behind the horizon of a planet as a result of the planet's rotation.
+576	DANDRUFF	thing	Noun	body	Person/Thing	40	0.2625	Small portion of dead skin cells shedding from the scalp.
+578	KISS	action	Verb	emotions and values	Action/Process	49	0.1961	To touch with the lips to express love or affection.
+579	BATTLE	thing	Noun	warfare and hunting	Person/Thing	60	0.3412	An instance of combat in warfare between two or more parties wherein each group will seek to defeat the others.
+580	FUR	thing	Noun	clothing and grooming	Person/Thing	40	0.2932	The body-hair of an animal (excluding humans) or a piece of clothing made thereof.
+581	COME BACK	action	Verb	motion	Action/Process	51	0.1775	To go there where one was before.
+582	LEND	action	Verb	possession	Action/Process	46	0.0753	To put an item or resource at the disposal of another, with the requirement to have the same or its equivalent returned eventually.
+584	DIFFICULT	property	Adjective	cognition	Property	48	0.25	Not easy, which needs hard work, patience and effort of either the physical or mental kind.
+585	BOOT	thing	Noun	clothing and grooming	Person/Thing	46	0.6745	A shoe that covers part of the leg.
+586	GARDEN	thing	Noun	agriculture and vegetation	Person/Thing	43	0.4618	A piece of land next to a house where flowers and other plants are grown and which often has an area of grass.
+587	ANT	thing	Noun	animals	Person/Thing	51	0.12	Any of the black, red, brown, or yellow insects of the family Formicidae characterized by a large head and by living in organized colonies.
+590	NAKED	property	Adjective	body	Property	52	0.0784	Without clothing.
+592	PISS	action	Verb	body	Action/Process	49	0.1888	To allow urine to flow from the bladder out of the body.
+593	POTATO	thing	Noun	food and drink	Person/Thing	50	0.4216	A tuberous plant, Solanum tuberosum, often eaten as a starchy vegetable, particularly in the Americas and Europe.
+594	PIECE	thing	Noun	quantity	Person/Thing	50	0.1629	One object of a set, undivided part of something broken.
+597	PHYSICIAN	thing	Noun	body	Person/Thing	59	0.5913	A person who has completed a study of medicine, and as such tries to diagnose and cure diseases in patients.
+598	SHELL	thing	Noun	animals	Person/Thing	44	0.2094	A hard outer covering of an animal, as the hard case of a mollusk.
+601	LIE (MISLEAD)	action	Verb	emotions and values	Action/Process	55	0.0943	To knowingly say something that is untrue.
+602	HIDE (CONCEAL)	action	Verb	spatial relations	Action/Process	45	0.0717	To put something in a place where it will be harder to discover or out of sight.
+603	COAT	thing	Noun	clothing and grooming	Person/Thing	49	0.6075	An outer garment covering the upper torso and arms.
+604	GLASS	thing	Noun	basic actions and technology	Person/Thing	45	0.6178	A hard, amorphous, inorganic, usually transparent, brittle substance made by fusing silicates, sometimes borates and phosphates, with certain basic oxides and then rapidly cooling to prevent crystallization.
+605	GRAIN	thing	Noun	agriculture and vegetation	Person/Thing	41	0.391	Edible, starchy seeds of the grass family (Graminae) usable as food by man and his livestock.
+606	GRASS	thing	Noun	agriculture and vegetation	Person/Thing	45	0.1737	A very large and widespread family of Monocotyledoneae, with more than 10.000 species, most of which are herbaceous, but a few are woody. The stems are jointed, the long, narrow leaves originating at the nodes. The flowers are inconspicuous, with a much reduced perianth, and are wind-pollinated or cleistogamous.
+607	GRASSHOPPER	thing	Noun	animals	Person/Thing	46	0.1056	A plant-eating insect with long back legs that can jump very high and makes a sharp high noise using its back legs or wings.
+615	HORSE	thing	Noun	animals	Person/Thing	47	0.5737	A large animal with four legs of the Equus caballus species which people ride on or use for carrying things or pulling vehicles.
+616	HOSPITAL	thing	Noun	modern world	Person/Thing	43	0.564	A place where people who are ill or injured are treated and taken care of by doctors and nurses.
+617	ICE	thing	Noun	physical world	Person/Thing	45	0.2308	The dense substance formed by the freezing of water to the solid state; it commonly occurs in the form of hexagonal crystals.
+618	PRECIPICE	thing	Noun	physical world	Person/Thing	50	0.1658	A very steep decline, typically found in the mountains or on shores.
+619	ANIMAL	thing	Noun	animals	Person/Thing	50	0.4561	Any living organism characterized by voluntary movement, the possession of cells with noncellulose cell walls and specialized sense organs enabling rapid response to stimuli, and the ingestion of complex organic substances such as plants and other animals.
+620	INSECT	thing	Noun	animals	Person/Thing	41	0.4439	A class of the Arthropoda typically having a segmented body with an external chitinous covering, a pair of compound eyes, a pair of antennae, three pairs of mouthparts, and two pairs of wings.
+621	IRON	thing	Noun	basic actions and technology	Person/Thing	40	0.2727	A malleable ductile silvery-white ferromagnetic metallic element with symbol Fe and atomic number 26, occurring principally in haematite and magnetite. It is widely used for structural and engineering purposes.
+622	ISLAND	thing	Noun	physical world	Person/Thing	47	0.388	A land mass, especially one smaller than a continent, entirely surrounded by water.
+624	LAKE	thing	Noun	physical world	Person/Thing	47	0.2147	An enclosed body of water, usually but not necessarily fresh water, from which the sea is excluded.
+626	LAND	thing	Noun	physical world	Person/Thing	50	0.2683	A specified geographical tract of the Earth's surface including all its attributes, comprising its geology, superficial deposits, topography, hydrology, soils, flora and fauna, together with the results of past and present human activity, to the extent that these attributes exert a significant influence on the present and future land utilization. (Source: WHIT)
+628	LEAF	thing	Noun	agriculture and vegetation	Person/Thing	47	0.1033	The main organ of photosynthesis and transpiration in higher plants, usually consisting of a flat green blade attached to the stem directly or by a stalk.
+629	LEATHER	thing	Noun	clothing and grooming	Person/Thing	44	0.1353	The dressed or tanned hide of an animal, usually with the hair removed.
+630	LIGHT (RADIATION)	thing	Noun	physical world	Person/Thing	49	0.2086	Electromagnetic radiation that is capable of causing a visual sensation. (Source: CED)
+631	LIVESTOCK	thing	Noun	animals	Person/Thing	45	0.2765	Cattle, horses, and similar animals kept for domestic use especially on a farm.
+632	LIZARD	thing	Noun	animals	Person/Thing	51	0.2327	Any reptile of the suborder Lacertilia, especially those of the family Lacertidae, typically having an elongated body, four limbs, and a small tail: includes the gechos, iguanas, chameleons, monitors, and slow worms.
+633	MARKET	thing	Noun	possession	Person/Thing	44	0.6747	Place of commercial activity in which articles are bought and sold.
+634	MEAT	thing	Noun	food and drink	Person/Thing	43	0.1269	The edible flesh of animals, especially that of mammals.
+635	MILK	thing	Noun	food and drink	Person/Thing	48	0.3118	The whitish fluid secreted by the mammary gland for the nourishment of the young; composed of carbohydrates, proteins, fats, mineral salts, vitamins, and antibodies.
+640	MUD	thing	Noun	physical world	Person/Thing	53	0.154	A mixture of clay and/or silt with water to form a plastic mass with a particle size preponderantly below 0.06 mm diameter. It is deposited in low-energy environments in lakes, estuaries and lagoons. It may also be deposited in deep-sea environments. (Source: WHIT)
+641	MUSHROOM	thing	Noun	agriculture and vegetation	Person/Thing	46	0.2667	An organism belonging to a family of Basidiomycetes that are characterized by the production of spores on gills.
+642	MUSIC	thing	Noun	modern world	Person/Thing	41	0.5804	The artistic organisation of sounds or tones that expresses ideas and emotions through the elements of rhythm, melody, harmony and tonal colour.
+646	ASH	thing	Noun	physical world	Person/Thing	43	0.1471	The incombustible matter remaining after a substance has been incinerated.
+647	PAINT (PIGMENTS)	thing	Noun	basic actions and technology	Person/Thing	50	0.5184	A mixture of pigment and a vehicle, such as oil or water, that together form a liquid or paste that can be applied to a surface to provide an adherent coating that imparts colour, protects the surface and/or gives the surface different features.
+648	PAPER	thing	Noun	speech and language	Person/Thing	43	0.7195	Felted or matted sheets of cellulose fibers, formed on a fine-wire screen from a dilute water suspension, and bonded together as the water is removed and the sheet is dried.
+649	PASTURE	thing	Noun	animals	Person/Thing	43	0.3583	Land covered with grass or herbage and grazed by or suitable for grazing by livestock.
+650	PETROLEUM	thing	Noun	modern world	Person/Thing	42	0.6546	A comparatively volatile liquid bitumen composed principally of hydrocarbon, with traces of sulphur, nitrogen or oxygen compounds; can be removed from the earth in a liquid state.
+652	PLAIN	thing	Noun	physical world	Person/Thing	52	0.2601	Level or rolling open land, usually at a low elevation.
+655	POISON	thing	Noun	body	Person/Thing	49	0.4431	A substance which, when ingested, inhaled, or absorbed, or when applied to, injected into, or developed within the body, in relatively small amounts, may cause injury, harm, or destruction to organs, tissue, or life.
+656	POLICE	thing	Noun	modern world	Person/Thing	42	0.798	Branch of the government which is charged with the preservation of public order, the promotion of public health and safety, and the prevention, detection, and punishment of crimes.
+657	PRICE	thing	Noun	possession	Person/Thing	42	0.4313	The amount of money paid per unit for a good or service.
+658	RAIN (PRECIPITATION)	thing	Noun	physical world	Person/Thing	43	0.0837	Precipitation in the form of liquid water drops with diameters greater than 0.5 millimeters.
+665	BEE	thing	Noun	animals	Person/Thing	63	0.1398	Any of the membranous-winged insects which compose the superfamily Apoidea in the order Hymenoptera characterized by a hairy body and by sucking and chewing mouthparts.
+667	ROAD	thing	Noun	motion	Person/Thing	50	0.3117	A long piece of hard ground that people can drive along from one place to another.
+670	ROOT	thing	Noun	agriculture and vegetation	Person/Thing	48	0.0559	The absorbing and anchoring organ of a vascular plant; it bears neither leaves nor flowers and is usually subterranean.
+671	SAND	thing	Noun	physical world	Person/Thing	46	0.0994	A loose material consisting of small mineral particles, or rock and mineral particles, distinguishable by the naked eye; grains vary from almost spherical to angular, with a diameter range from 1/16 to 2 millimeters.
+673	SCHOOL	thing	Noun	cognition	Person/Thing	50	0.6903	An institution or building at which children and young people receive education.
+674	MOUTH	thing	Noun	body	Person/Thing	45	0.0796	Opening in the lower half of a human face which is used for food ingestion and articulation.
+676	SHIT (DEFECATE)	action	Verb	body	Action/Process	54	0.1495	To excrete faeces from one's body through the anus.
+677	AXE	thing	Noun	basic actions and technology	Person/Thing	45	0.3494	A tool for felling trees or chopping wood consisting of a heavy metallic or stone head flattened to a blade on one side, and which is attached to a usually wooden handle.
+678	BEARD	thing	Noun	body	Person/Thing	45	0.1685	Facial hair of humans on the chin, cheeks and jaw.
+679	BRIGHT	property	Adjective	sense perception	Property	43	0.0474	Emitting or reflecting light readily or in large amounts. [WN:679]
+680	BREAK (DESTROY OR GET DESTROYED)	action	Verb	basic actions and technology	Action/Process	52	0.0657	To divide or be divided into pieces and thereby damaged.
+681	DESTROY	action	Verb	possession	Action/Process	50	0.1788	To damage beyond use or repair.
+682	SIDE	thing	Noun	spatial relations	Person/Thing	53	0.1396	The side of an object or person.
+683	PERSON	thing	Noun	kinship	Person/Thing	51	0.323	A human being.
+686	EASY	property	Adjective	cognition	Property	46	0.3672	Requiring little skill or effort; posing no difficulty.
+688	LUNG	thing	Noun	body	Person/Thing	42	0.2619	A biological organ that extracts oxygen from the air.
+690	BOTTOM	thing	Noun	spatial relations	Person/Thing	47	0.0923	The part furthest in the direction toward which an unsupported object would fall.
+691	SEASON	thing	Noun	time	Person/Thing	43	0.3804	One of the four equal periods into which the year is divided by the equinoxes and solstices, resulting from the apparent movement of the sun north and south of the equator during the course of the earth's orbit around it. These periods (spring, summer, autumn and winter) have their characteristic weather conditions in different regions, and occur at opposite times of the year in the N and S hemispheres.
+692	BRING	action	Verb	motion	Action/Process	47	0.018	To transport toward somewhere; to take something or somebody with oneself somewhere.
+694	GET	action	Verb	possession	Action/Process	48	0.1593	To get or obtain an item; to come into the possession of something.
+695	GO	action	Verb	motion	Action/Process	48	0.0371	To get from one place to another by any means.
+698	WISE	property	Adjective	cognition	Property	49	0.2206	Showing good judgement or the benefit of experience.
+700	CARRY	action	Verb	motion	Action/Process	53	0.0809	To lift and bring to somewhere else; to transport by lifting.
+701	SLOW	property	Adverb	time	Property	49	0.0804	With low speed.
+702	CATCH	action	Verb	motion	Action/Process	48	0.1581	To take hold of, especially in the hands, so as to seize or restrain or stop the motion of.
+704	CLEAN	property	Adjective	sense perception	Property	42	0.1388	Not dirty.
+705	GO UP (ASCEND)	action	Verb	motion	Action/Process	45	0.1138	To move from a lower to a higher position by walking or climbing.
+706	DARK	property	Adjective	sense perception	Property	43	0.1018	Having an absolute or (more often) relative lack of light.
+707	REMEMBER	action	Verb	cognition	Action/Process	50	0.1377	To recall from memory.
+708	SHINE	action	Verb	sense perception	Action/Process	55	0.1018	To emit light.
+709	TEACH	action	Verb	cognition	Action/Process	51	0.1025	To pass on knowledge and skills.
+710	WHEEL	thing	Noun	motion	Person/Thing	45	0.4608	A circular object that spins around a central axe thereby allowing relatively low-friction movement.
+711	TALL	property	Adjective	spatial relations	Property	55	0.0756	Having a vertical extent greater than the average.
+712	RICH	property	Adjective	possession	Property	43	0.2847	Possessing in abundance a particular trait.
+713	STEAL	action	Verb	law	Action/Process	56	0.1306	To take possession of property belonging to another without the consent of this owner; most typically when not observed, rather than by force.
+714	SEED	thing	Noun	agriculture and vegetation	Person/Thing	49	0.1988	A mature fertilized plant ovule, consisting of an embryo and its food store surrounded by a protective seed coat (testa).
+715	SHOUT	action	Verb	speech and language	Action/Process	52	0.1047	To say something in a loud voice.
+716	GROAN	action	Verb	emotions and values	Action/Process	45	0.1407	To utter a low, guttural sound of frustration.
+717	SWEET	property	Adjective	sense perception	Property	46	0.0863	Having the taste characteristic of sugar or honey.
+718	PAY	action	Verb	possession	Action/Process	44	0.3038	To give money in exchange for goods or services.
+719	FIND	action	Verb	possession	Action/Process	48	0.0859	To encounter something by accident or after searching for it.
+720	GOOD LUCK	thing	Noun	emotions and values	Person/Thing	50	0.4404	Something positive that happens to someone by chance.
+721	LOW	property	Adjective	spatial relations	Property	44	0.1049	Being in a position comparatively close to the ground.
+723	PLACE (POSITION)	thing	Noun	spatial relations	Person/Thing	50	0.2548	A position or area in a space.
+724	READ	action	Verb	speech and language	Action/Process	47	0.4335	To look at and interpret letters or other information that is written.
+729	DAWN	thing	Noun	time	Person/Thing	56	0.3273	A period of time at the beginning of the day shortly before sunrise during which the light gradually becomes stronger.
+730	SNAKE	thing	Noun	animals	Person/Thing	51	0.1542	Any reptile of the suborder Serpentes, typically having a scaly cylindrical limbless body, fused eyelids, and a jaw modified for swallowing large prey.
+731	BEVERAGE	thing	Noun	food and drink	Person/Thing	43	0.0791	Any one of various liquids for drinking.
+733	EARN	action	Verb	possession	Action/Process	44	0.189	To gain (success, payment) through applied effort or work.
+734	MAKE	action	Verb	basic actions and technology	Action/Process	47	0.08	To create something by combining or assembling materials or parts or by changing it.
+735	OWL	thing	Noun	animals	Person/Thing	57	0.1535	A solitary, mainly nocturnal bird of prey, belonging to the order Strigiformes; it has large forward-facing eyes and ears and a hawk-like beak, and it can turn its head 180 degrees around.
+736	YARD	thing	Noun	house	Person/Thing	42	0.2347	A small, usually uncultivated area adjoining or within the precincts of a house or other building.
+737	LIGHT (IGNITE)	action	Verb	physical world	Action/Process	53	0.0622	To start a fire or light a flame.
+738	THING	thing	Noun	possession	Person/Thing	45	0.2277	That which is considered to exist as a separate entity, quality or concept.
+740	SHIP	thing	Noun	motion	Person/Thing	47	0.6087	A vessel propelled by engines or sails for navigating on the water, especially a large vessel that can not be carried aboard another, as distinguished from a boat.
+741	DRIVE	action	Verb	motion	Action/Process	44	0.3318	To operate a vehicle.
+742	END (OF SPACE)	thing	Noun	spatial relations	Person/Thing	42	0.097	Extreme part.
+743	END (OF TIME)	thing	Noun	time	Person/Thing	47	0.1319	The last or final part.
+744	EGG	thing	Noun	food and drink	Person/Thing	44	0.0901	Egg (either fertilized or not) from domesticated birds, most commonly hens, seen as food.
+745	SHELF	thing	Noun	house	Person/Thing	41	0.4442	A flat, rigid, rectangular structure, fixed at right angles to a wall, and used to support, store or display objects.
+747	BICYCLE	thing	Noun	modern world	Person/Thing	47	0.625	A vehicle with two wheels in tandem, pedals connected to the rear wheel by a chain, handlebars for steering, and a saddlelike seat.
+748	SOW SEEDS	action	Verb	agriculture and vegetation	Action/Process	47	0.0679	To scatter or disperse seeds on a field.
+749	ENTER	action	Verb	motion	Action/Process	45	0.75	To go into.
+752	STORE	thing	Noun	possession	Person/Thing	50	0.7021	An establishment, either physical or virtual, that sells goods or services to the public.
+753	PUPIL (STUDENT)	thing	Noun	cognition	Person/Thing	46	0.3389	A student under the supervision of a teacher or professor.
+754	HURRY	action	Verb	time	Action/Process	55	0.1896	To move or do something at a fast pace.
+755	DENY	action	Verb	speech and language	Action/Process	40	0.3655	To refuse strongly and solemnly to own or acknowledge.
+757	BUTTON	thing	Noun	clothing and grooming	Person/Thing	45	0.5852	A fastener consisting of a knob or disc that is passed through a slit in the adjacent material.
+759	SILVER	thing	Noun	basic actions and technology	Person/Thing	41	0.5087	A very ductile malleable brilliant greyish-white element with symbol Ar and atomic number 47 having the highest electrical and thermal conductivity of any metal.
+760	KNOT	thing	Noun	basic actions and technology	Person/Thing	47	0.1056	A loop of string or any other long flexible material which cannot be untied without pulling part of the string through the loops.
+761	COVER	action	Verb	spatial relations	Action/Process	44	0.0913	To place something over or upon to conceal or protect.
+763	SKIN	thing	Noun	body	Person/Thing	49	0.111	The tissue forming the outer covering of the vertebrate body: it consists of two layers, the outermost of which may be covered with hair, scales, feathers, etc. It is mainly protective and sensory in function.
+765	MOVE	action	Verb	motion	Action/Process	48	0.2819	To change the location of an object.
+767	CORPSE	thing	Noun	body	Person/Thing	45	0.3671	A dead body.
+769	ROOF	thing	Noun	house	Person/Thing	46	0.1426	The structure covering a building.
+770	EARRING	thing	Noun	clothing and grooming	Person/Thing	47	0.2097	A piece of jewelry worn on the ear.
+772	BELT	thing	Noun	clothing and grooming	Person/Thing	52	0.298	A clothing accessory, usually made of leather or heavy cloth, worn around the waist and used to support trousers or other articles of clothing.
+777	FLUTE	thing	Noun	speech and language	Person/Thing	40	0.3326	A musical instrument of the woodwind family.
+778	SMOKE (EXHAUST)	thing	Noun	physical world	Person/Thing	44	0.0841	An aerosol, consisting of visible particles and gases, produced by the incomplete burning of carbon-based materials, such as wood and fossil fuels.
+779	PART	thing	Noun	quantity	Person/Thing	52	0.2436	A seperate unit of a larger whole.
+781	FEAR (FRIGHT)	thing	Noun	emotions and values	Person/Thing	49	0.1209	An emotion experienced in anticipation of some specific pain or danger.
+783	VICTORY	thing	Noun	warfare and hunting	Person/Thing	41	0.3269	An end to a struggle or contest that did end in success.
+785	STRONG	property	Adjective	body	Property	52	0.2752	Capable of producing great physical force.
+788	SOAP	thing	Noun	clothing and grooming	Person/Thing	44	0.7784	A cleansing agent, manufactured in bars, granules, flakes, or liquid form, made from a mixture of the sodium salts of various fatty acids of natural oils and fats.
+789	PEOPLE	thing	Noun	social and political relations	Person/Thing	46	0.3785	A group of persons forming or belonging to a particular nation, class, ethnic group, country, family, etc.
+790	READY	property	Adjective	time	Property	52	0.3177	Prepared for immediate action or use.
+791	STRANGER	thing	Noun	social and political relations	Person/Thing	46	0.222	Someone who is not known.
+792	BOIL (OF LIQUID)	action	Verb	food and drink	Action/Process	53	0.1756	To be at a temperature (as a liquid) where it moves into the gaseous phase.
+793	BOIL (OF SKIN)	thing	Noun	body	Person/Thing	46	0.1306	A painful, local inflammation of the skin, caused by infection of a hair follicle. Usually, a hard core and pus are present.
+794	PEN	thing	Noun	speech and language	Person/Thing	50	0.7268	A utensil, usually tubular in form, containing ink used to write or make marks.
+796	NIPPLE	thing	Noun	body	Person/Thing	47	0.0623	The projection of a mammary gland from which, on female mammals, milk can be secreted.
+797	TESTICLES	thing	Noun	body	Person/Thing	67	0.2129	The male sex gland that produces sperm and male hormones, found in some types of animals and humans.
+798	JAW	thing	Noun	body	Person/Thing	45	0.1313	Either of the two opposable structures forming, or near the entrance to, the mouth.
+799	WRIST	thing	Noun	body	Person/Thing	42	0.1327	The flexible and narrower connection between the forearm and the hand.
+801	RIB	thing	Noun	body	Person/Thing	45	0.1124	One of the long curved bones which form the rib cage.
+803	ANKLE	thing	Noun	body	Person/Thing	46	0.1124	A joint formed where the foot and the leg meet.
+804	WOMB	thing	Noun	body	Person/Thing	54	0.2894	The major female reproductive organ of most mammals, including humans. It is a large muscle enveloping the phoetus during pregnancy.
+805	SPINE	thing	Noun	body	Person/Thing	46	0.1351	The body part that consists of a row of vertebrae, that support the head and torso and that forms a canal for nerves.
+806	BLANKET	thing	Noun	house	Person/Thing	54	0.4783	A large cloth used for warmth and for sleeping.
+809	TROUSERS	thing	Noun	clothing and grooming	Person/Thing	47	0.5645	An item of clothing worn on the lower part of the body and covering both legs separately.
+811	SOUL	thing	Noun	emotions and values	Person/Thing	57	0.3997	In philosophical or religious belief the immaterial part of a human being.
+813	DO	action	Verb	basic actions and technology	Action/Process	42	0.0278	To perform an action.
+816	HALF	thing	Noun	quantity	Person/Thing	47	0.158	One of the two equal parts of a whole.
+819	STOMACH	thing	Noun	body	Person/Thing	48	0.3177	An organ in the body, involved in digestion of food.
+820	LAMB	thing	Noun	animals	Person/Thing	43	0.2045	Young sheep.
+827	ROLL	action	Verb	motion	Action/Process	49	0.1871	To tip laterally.
+829	RAFTER	thing	Noun	house	Person/Thing	41	0.1652	One of several parallel sloping beams that extend from the ridge to the wall-plate, to support the roof and its associated loads; the sloping top member of a roof truss, which carries the purlins.
+832	BEAN	thing	Noun	food and drink	Person/Thing	44	0.4059	Any of various leguminous plants grown for their edible seeds and pods.
+834	BUTTOCKS	thing	Noun	body	Person/Thing	58	0.0997	The fleshy part of the human body that one sits on.
+837	BLUE	property	Adjective	sense perception	Property	50	0.2399	Having the pure color of a clear sky; the primary color between green and violet in the visible spectrum, an effect of light with a wavelength between 450 and 500 nm.
+838	REMAINS	thing	Noun	spatial relations	Person/Thing	49	0.2293	What remains after other things have been taken away (e.g. eaten or destroyed).
+843	SPIDER	thing	Noun	animals	Person/Thing	46	0.2527	Any predatory silk-producing arachnid of the order Araneae, having four pairs of legs and a rounded unsegmented body consisting of abdomen and cephalothorax.
+845	MURDER	thing	Noun	law	Person/Thing	44	0.1404	The intentional or premeditated killing of another person.
+851	STABLE	thing	Noun	animals	Person/Thing	47	0.2527	A building or structure usually with stalls that is used to house and feed horses, cattle or other animals.
+852	PRIEST	thing	Noun	religion and belief	Person/Thing	54	0.6215	A minister of the Catholic church empowered to administer the sacraments, most particularly that of the Eucharist or Holy Communion, as well as those of confession and extreme unction.
+854	KETTLE	thing	Noun	food and drink	Person/Thing	43	0.678	A metal container used to boil any kind of liquid.
+855	SEIZE	action	Verb	possession	Action/Process	50	0.0295	To grasp and hold firmly.
+858	STORM	thing	Noun	physical world	Person/Thing	48	0.2354	An atmospheric disturbance involving perturbations of the prevailing pressure and wind fields on scales ranging from tornadoes to extratropical cyclones; also the associated weather and the like. (Source: MGH)
+860	CAUSE	thing	Noun	cognition	Person/Thing	43	0.4912	That which brings about any condition or produces any effect.
+862	SUGAR	thing	Noun	food and drink	Person/Thing	41	0.7937	A sweet crystalline or powdered substance, white when pure, consisting of sucrose obtained mainly from sugar cane and sugar beets and used in many foods, drinks, and medicines to improve their taste.
+863	EDGE	thing	Noun	spatial relations	Person/Thing	53	0.1285	The boundary of a surface.
+864	PUMPKIN	thing	Noun	agriculture and vegetation	Person/Thing	45	0.4019	A squash fruit of the Cucurbita genus, most commonly orange in colour when ripe and traditionally used during Halloween.
+873	TAX	thing	Noun	possession	Person/Thing	42	0.5904	An amount of money demanded by a government for its support or for specific facilities or services, most frequently levied upon income, property or sales.
+874	CANDY	thing	Noun	modern world	Person/Thing	54	0.5607	Food item that is rich in sugar.
+878	HELL	thing	Noun	religion and belief	Person/Thing	44	0.4928	In various religions, the place where sinners are said to go after death.
+879	COUGH	action	Verb	body	Action/Process	41	0.0556	To force air from the lungs out the mouth, sometimes involuntarily, accompanied by a rough sound.
+882	PARROT	thing	Noun	animals	Person/Thing	44	0.5	Any bird of the order Psittaciformes, many species of which are colourful and able to mimic human speech.
+884	SHARE	action	Verb	possession	Action/Process	43	0.1285	To give part of what one has to somebody else to use or consume.
+887	BITTER	property	Adjective	sense perception	Property	42	0.0253	Having an acrid taste.
+889	FLAME	thing	Noun	physical world	Person/Thing	45	0.18	A bright yellow, red or bluish light which emerges during combustion processes.
+892	TIME	thing	Noun	time	Person/Thing	62	0.5395	The dimension of the physical universe which, at a given place, orders the sequence of events.
+897	SWALLOW	action	Verb	food and drink	Action/Process	43	0.0774	The reflex in the human body that makes something pass from the mouth to the pharynx and into the esophagus, with the shutting of the epiglottis.
+906	TREE	thing	Noun	agriculture and vegetation	Person/Thing	59	0.2521	Any large woody perennial plant with a distinct trunk giving rise to branches or leaves at some distance from the ground.
+907	OLD WOMAN	thing	Noun	kinship	Person/Thing	45	0.1316	An old woman.
+908	DRUM	thing	Noun	speech and language	Person/Thing	45	0.3944	A percussion instrument consisting of at least one membrane that is stretched over a shell and struck directly with the player's hands or with a drumstick.
+911	TEMPLE	thing	Noun	religion and belief	Person/Thing	41	0.6164	A house of worship and spiritual activities.
+915	SINK (BASIN)	thing	Noun	modern world	Person/Thing	40	0.4167	A bowl for washing hands, dishwashing or other purposes, often affixed to a wall.
+917	ORNAMENT	thing	Noun	clothing and grooming	Person/Thing	50	0.3123	An element of decoration.
+921	VALLEY	thing	Noun	physical world	Person/Thing	46	0.1839	Any low-lying land bordered by higher ground; especially an elongate, relatively large, gently sloping depression of the Earth's surface, commonly situated between two mountains or between ranges of hills or mountains, and often containing a stream with an outlet.
+923	LOVE	action	Verb	emotions and values	Action/Process	49	0.1532	To have an intense feeling of affection and care towards another person.
+926	RICE	thing	Noun	agriculture and vegetation	Person/Thing	46	0.6167	Seeds of the rice plant (Oryza sativa) used as food.
+928	EMBRACE	action	Verb	emotions and values	Action/Process	48	0.1805	To squeeze someone in one's arms.
+930	VILLAGE	thing	Noun	social and political relations	Person/Thing	51	0.2887	A group of houses and other buildings, such as a church, a school and some shops, which is smaller than a town, usually in the countryside.
+931	MILLET	thing	Noun	agriculture and vegetation	Person/Thing	42	0.2943	A group of small-seeded species of cereal crops, widely grown around the world for food and fodder.
+933	WALL (OF HOUSE)	thing	Noun	house	Person/Thing	46	0.3397	The outer structure which encloses a building.
+936	STALLION	thing	Noun	animals	Person/Thing	40	0.3131	An uncastrated male horse.
+937	BIRD	thing	Noun	animals	Person/Thing	48	0.1582	Any of the bipedal, warm-blooded vertebrates that lay eggs having wings which, for most species, enables them to fly.
+942	HONEY	thing	Noun	food and drink	Person/Thing	45	0.3079	A viscous, sweet substance produced from nectar or honeydew by bees.
+943	WATERFALL	thing	Noun	physical world	Person/Thing	45	0.2247	A perpendicular or steep descent of the water of a stream.
+945	SPEAR	thing	Noun	warfare and hunting	Person/Thing	43	0.253	a long, stabbing weapon for thrusting or throwing, consisting of a wooden shaft to which a sharp-pointed head, as of iron or steel, is attached.
+946	BLOOD	thing	Noun	body	Person/Thing	47	0.0957	A fluid connective tissue consisting of the plasma and cells that circulate in the blood vessels.
+948	WATER	thing	Noun	physical world	Person/Thing	45	0.0911	Common liquid (H₂O) which forms rain, rivers, the sea, etc., and which makes up a large part of the bodies of organisms.
+951	WEAPONS	thing	Noun	warfare and hunting	Person/Thing	41	0.3395	An instrument of attack or defense in combat, as a gun, missile, or sword.
+956	FLEE	action	Verb	motion	Action/Process	48	0.125	Leaving a dangerous or unpleasant situation.
+960	WIND	thing	Noun	physical world	Person/Thing	45	0.1717	The motion of air relative to the earth's surface; usually means horizontal air motion, as distinguished from vertical motion.
+962	WOMAN	thing	Noun	kinship	Person/Thing	53	0.1575	An adult human member of the sex that produces ova and bears young.
+963	BOOK	thing	Noun	speech and language	Person/Thing	44	0.6218	A collection of leaves of paper, parchment or other material, usually bound or fastened together within covers, containing writing of any type or blank pages for future inscription.
+965	WORLD	thing	Noun	physical world	Person/Thing	48	0.4019	The Earth with all its inhabitants and all things upon it.
+969	CIGARETTE	thing	Noun	modern world	Person/Thing	47	0.6322	A product manufactured out of cured and finely cut leaves, which are rolled or stuffed into a paper-wrapped cylinder for smoking.
+974	TOBACCO	thing	Noun	agriculture and vegetation	Person/Thing	44	0.6641	Leaves of certain varieties of the tobacco plant, cultivated and harvested to make cigarettes, cigars, snuff, for smoking in pipes or for chewing.
+977	ARROW	thing	Noun	warfare and hunting	Person/Thing	42	0.1914	Pointed projectile that is shot with a bow.
+978	WAVE	thing	Noun	physical world	Person/Thing	46	0.1335	A disturbance in an fluid medium.
+980	HEEL	thing	Noun	body	Person/Thing	44	0.0569	The part of the human foot on the backside where it becomes the leg.
+981	ELBOW	thing	Noun	body	Person/Thing	44	0.0852	The joint between arm and forearm.
+984	WORK (LABOUR)	thing	Noun	basic actions and technology	Person/Thing	48	0.362	Productive activity, service, trade, or craft for which one is regularly paid.
+987	REMAIN	action	Verb	spatial relations	Action/Process	51	0.1356	To continue to be in the same place or state.
+989	CLEAR	property	Adjective	cognition	Property	46	0.3021	Free of ambiguity or doubt.
+994	BOW	thing	Noun	warfare and hunting	Person/Thing	41	0.1575	A weapon made of a curved piece of wood or other flexible material whose ends are connected by a string, used for shooting arrows.
+996	DEAF	property	Adjective	body	Property	47	0.1576	Not having the faculty of hearing, or only having a restricted capability to hear.
+998	PUT	action	Verb	spatial relations	Action/Process	58	0.0633	To set or place an object somewhere.
+1000	ANXIETY	thing	Noun	emotions and values	Person/Thing	52	0.1453	An unpleasant complex combination of emotions that includes fear, apprehension and worry, and is often accompanied by physical sensations such as palpitations, nausea, chest pain and/or shortness of breath.
+1001	BLACKSMITH	thing	Noun	basic actions and technology	Person/Thing	41	0.2901	A craftsman expert in iron and other metals work.
+1003	PERMIT	action	Verb	social and political relations	Action/Process	49	0.2589	To give permission to an action.
+1005	TWINS	thing	Noun	kinship	Person/Thing	43	0.2301	A case of multiple birth in which the mother gives birth to two offspring from the same pregnancy.
+1007	COW	thing	Noun	animals	Person/Thing	41	0.3002	Female bovine animal (Bos taurus) of the subfamily Bovinae of the family Bovidae.
+1008	BULL	thing	Noun	animals	Person/Thing	44	0.3089	Male bovine animal.
+1010	BOUNDARY	thing	Noun	social and political relations	Person/Thing	48	0.433	The dividing line or location between two areas.
+1011	BRIDGE	thing	Noun	motion	Person/Thing	44	0.4172	A structure that spans and provides a passage over a road, railway, river, or some other obstacle.
+1019	RIGHT	property	Adjective	spatial relations	Property	43	0.0363	Something that is on the right side relative to another object.
+1021	TOWEL	thing	Noun	clothing and grooming	Person/Thing	45	0.6614	Piece of absorbent fabric or paper used for drying or wiping.
+1025	WHISTLE	action	Verb	speech and language	Action/Process	48	0.1421	To make a sound or a melody by forcing the breath out between closed lips.
+1028	YAWN	action	Verb	body	Action/Process	42	0.119	To open the mouth widely and take a long, deep breath because of tiredness or boredom.
+1033	GRIND	action	Verb	food and drink	Action/Process	61	0.0813	To break something into small pieces by pressing it flat, or grinding it to powder.
+1035	GOOD	property	Adjective	emotions and values	Property	52	0.1072	Having desired or positive qualities.
+1038	TEACHER	thing	Noun	cognition	Person/Thing	60	0.5129	A person who passes on knowledge, especially one employed in a school.
+1039	SHOW	action	Verb	sense perception	Action/Process	49	0.0612	To have somebody see something.
+1043	BRAID	thing	Noun	clothing and grooming	Person/Thing	45	0.2173	A hair style formed by interweaving three or more strands of hair.
+1044	PILLOW	thing	Noun	house	Person/Thing	42	0.256	Cushion placed under the head for sleeping.
+1046	SHUT	action	Verb	spatial relations	Action/Process	48	0.1781	To move (a door, a window, etc.) so that it closes its opening.
+1047	PURSUE	action	Verb	motion	Action/Process	48	0.1605	Trying to achieve, to catch, or to reach something or someone.
+1048	LINE	thing	Noun	spatial relations	Person/Thing	48	0.4713	An infinitely long, infinitely thin, not bent line in geometry.
+1049	MOLAR TOOTH	thing	Noun	body	Person/Thing	42	0.0949	A tooth located in the back of the mouth used for crushing and grinding food.
+1051	CAN	thing	Noun	modern world	Person/Thing	43	0.695	A small, round-shaped metal container, used for different purposes like storing food or liquids, or collecting money.
+1052	LIGHT (WEIGHT)	property	Adjective	sense perception	Property	44	0.0776	With a small mass, little weight or density; the opposite of heavy.
+1063	NEPHEW	thing	Noun	kinship	Person/Thing	47	0.1891	A son of someone's brother or sister.
+1066	CRIME	thing	Noun	modern world	Person/Thing	41	0.4848	Any act done in violation of those duties which an individual owes to the community, and for the breach of which the law has provided that the offender shall make satisfaction to the public. (Source: BLACK)
+1068	COURT	thing	Noun	law	Person/Thing	41	0.5472	An organ of the government, belonging to the judicial department, whose function is the application of the laws to controversies brought before it and the public administration of justice.
+1069	GLUE	thing	Noun	basic actions and technology	Person/Thing	55	0.4174	Substance used for sticking objects together.
+1070	BUS	thing	Noun	modern world	Person/Thing	48	0.7298	A large, long-bodied motor vehicle equipped with seating for passengers, usually operating as part of a scheduled service.
+1071	HOOK	thing	Noun	spatial relations	Person/Thing	46	0.2198	A rod bent into a curved shape, for catching, holding, or sustaining anything.
+1072	PRISONER	thing	Noun	warfare and hunting	Person/Thing	54	0.3929	A person confined in a prison, while on trial or serving a sentence.
+1074	FISHHOOK	thing	Noun	warfare and hunting	Person/Thing	42	0.1849	A metal hook for catching fish.
+1075	TRAP (PITFALL)	thing	Noun	warfare and hunting	Person/Thing	52	0.2355	A device for catching and holding animals.
+1079	FEEL	action	Verb	sense perception	Action/Process	44	0.1211	To be in some emotional state.
+1082	MERCHANT	thing	Noun	possession	Person/Thing	49	0.3265	A businessperson engaged in trade.
+1084	CALL	action	Verb	speech and language	Action/Process	46	0.1097	To address or summon someone.
+1085	FOLLOW	action	Verb	motion	Action/Process	48	0.0716	To go or come after (in physical space) someone or something.
+1088	SINK (DESCEND)	action	Verb	motion	Action/Process	53	0.1004	To go down in water, mud, quicksand etc. or to cause something to go down in it.
+1090	BE BORN	action	Verb	body	Action/Process	44	0.1747	To start living.
+1091	SALTY	property	Adjective	sense perception	Property	40	0.059	Containing salt.
+1093	MIDDLE	thing	Noun	spatial relations	Person/Thing	49	0.1544	What is equally far away from two ends or being in that position.
+1095	LET GO OR SET FREE	action	Verb	possession	Action/Process	49	0.1193	To give freedom; to stop holding; to release from confinement or restraint.
+1096	SONG	thing	Noun	modern world	Person/Thing	48	0.2237	A musical piece with lyrics (or words to sing); prose that one can sing.
+1100	COOK (SOMETHING)	action	Verb	food and drink	Action/Process	53	0.1829	To prepare a meal or a single dish.
+1102	CLIMB	action	Verb	motion	Action/Process	44	0.0463	To mount to a high or little accessible place using feet and hands, e.g. a tree, a mountain or a ladder.
+1103	SACRIFICE	thing	Noun	religion and belief	Person/Thing	42	0.3631	Something surrendered or lost in order to gain an objective.
+1104	NURSE	thing	Noun	modern world	Person/Thing	40	0.4493	A person trained to provide care for the sick.
+1107	GO OUT	action	Verb	motion	Action/Process	41	0.0277	To move out of or depart from.
+1109	WOUND	thing	Noun	body	Person/Thing	52	0.1522	A type of injury in which in skin or tisue is torn, cut, punctured or otherwise hurt.
+1111	CAR	thing	Noun	modern world	Person/Thing	52	0.7893	A four-wheeled motor vehicle used for land transport, usually propelled by a gasoline or diesel internal combustion engine.
+1113	WRAP	action	Verb	motion	Action/Process	50	0.1146	To surround on all sides.
+1115	SPEECH	thing	Noun	speech and language	Person/Thing	40	0.3358	An address or form of oral communication in which a speaker makes his thoughts and emotions known before an audience, often for a given purpose. (Source: RHW)
+1116	DAMAGE	action	Verb	possession	Action/Process	46	0.2531	To put a thing in bad condition by causing damage to it.
+1119	DIVIDE	action	Verb	spatial relations	Action/Process	43	0.1859	To split or separate something into two or more parts.
+1121	SECRET	property	Adjective	cognition	Property	41	0.3656	Being or kept hidden from public perception.
+1122	WAGES	thing	Noun	possession	Person/Thing	50	0.5319	A fixed amount of money paid to a worker, usually measured on a monthly or annual basis.
+1123	PREGNANT	property	Adjective	body	Property	55	0.07	Carrying developing offspring within the body.
+1124	PIPE	thing	Noun	agriculture and vegetation	Person/Thing	41	0.6019	A device consisting of a mouthpiece, a long pipe stem and a pipe bowl, that is used to smoke tobacco.
+1125	BALD	property	Adjective	body	Property	51	0.1937	Without hair on the head.
+1126	CITRUS FRUIT	thing	Noun	agriculture and vegetation	Person/Thing	44	0.6023	The fruits of a plant in the citrus genus. They have a leathery rind surrounding segments filled with pulp vesicles.
+1127	SEND	action	Verb	motion	Action/Process	41	0.1332	To make something (an object, a message) go from one place to another.
+1132	BEAM	thing	Noun	house	Person/Thing	47	0.3023	A structural member loaded on its narrow face, and typically used in a horizontal or sloping position to span between bearing points.
+1133	MATCH	thing	Noun	physical world	Person/Thing	52	0.6689	A stick with inflammable substance on one end that can be set on fire by friction.
+1134	DIVORCE	thing	Noun	kinship	Person/Thing	40	0.2487	Legal dissolution of a marriage.
+1135	KICK	action	Verb	motion	Action/Process	46	0.1398	To strike somebody or something with the foot.
+1136	RABBIT	thing	Noun	animals	Person/Thing	40	0.4426	One of several small mammals of the family Leporidae, with long ears, long hind legs and a short, fluffy tail.
+1137	TENDON	thing	Noun	body	Person/Thing	41	0.1746	Tissue that connects muscle to bone.
+1141	PITY	thing	Noun	emotions and values	Person/Thing	47	0.3047	Deep awareness of the suffering of another, coupled with the wish to relieve it.
+1143	OVEN	thing	Noun	food and drink	Person/Thing	46	0.5139	An enclosed heated compartment usually lined with a refractory material used for baking or drying substances, firing ceramics, heat-treating, etc.
+1145	SWAMP	thing	Noun	physical world	Person/Thing	54	0.2087	A permanently waterlogged area in which there is often associated tree growth, e.g. mangroves in hot climates.
+1148	BRUISE	thing	Noun	body	Person/Thing	44	0.07	A collection of blood in the body tissue outside the blood vessels
+1149	ORPHAN	thing	Noun	kinship	Person/Thing	43	0.2259	A person one or both of whose parents have died, especially a minor.
+1150	THUNDER	thing	Noun	physical world	Person/Thing	47	0.1042	Sound produced by fast air expansion induced by a lightning.
+1155	CAVE	thing	Noun	physical world	Person/Thing	49	0.1951	1) An underground hollow with access from the ground surface or from the sea, often found in limestone areas and on rocky coastlines.2) A natural cavity, chamber or recess which leads beneath the surface of the earth, generally in a horizontal or obliquely inclined direction. It may be in the form of a passage or a gallery, its shape depending in part on the joint pattern or structure of the rock and partly on the type of process involved in its excavation. Thus, caves worn by subterranean rivers may be different in character from, and of considerably greater extent than, a sea-cave eroded by marine waves.3) A natural underground open space, generally with a connection to the surface and large enough for a person to enter. The most common type of cave is formed in a limestone by dissolution. (Source: CED / WHIT / BJGEO)
+1156	OPEN	action	Verb	spatial relations	Action/Process	51	0.1049	To make the inside something accessible by moving an obstacle aside (e.g. a door or covering), or to move said obstacle.
+1159	FART	action	Verb	body	Action/Process	50	0.35	To emit digestive gases through the anus.
+1160	THIEF	thing	Noun	law	Person/Thing	51	0.1733	Someone who takes property belonging to someone else with the intention of keeping it or selling it.
+1161	THREAD	thing	Noun	clothing and grooming	Person/Thing	48	0.2826	A long, thin and flexible form of material, generally with a round cross-section, used in sewing, weaving or in the construction of string.
+1162	INTENTION	thing	Noun	cognition	Person/Thing	49	0.4453	An anticipated outcome that is intended to obtain or that guides your planned actions.
+1170	TRAP (CATCH)	action	Verb	warfare and hunting	Action/Process	46	0.0575	To catch in a trap, to immobilize.
+1171	MIRROR	thing	Noun	clothing and grooming	Person/Thing	45	0.3972	A smooth surface, usually made of glass with reflective material painted on the underside, that reflects light so as to give an image of what is in front of it.
+1172	SHOOT	action	Verb	warfare and hunting	Action/Process	58	0.0928	To fire a shot from a firearm, bow or other weapon.
+1173	EYEBROW	thing	Noun	body	Person/Thing	46	0.1465	The hair that grows over the bone ridge above the eye socket.
+1175	GHOST	thing	Noun	religion and belief	Person/Thing	57	0.302	The visible disembodied soul of a dead person.
+1178	NOSTRIL	thing	Noun	body	Person/Thing	43	0.0714	Either of the two orifices located on the nose (or on the beak of a bird); used as a passage for air and other gases to travel the nasal passages.
+1181	PALM TREE	thing	Noun	agriculture and vegetation	Person/Thing	50	0.3	Any of various evergreen trees from the family Palmae or Arecaceae, which are mainly found in the tropics.
+1183	PALM OF HAND	thing	Noun	body	Person/Thing	46	0.1099	The inner and somewhat concave part of the human hand that extends from the wrist to the bases of the fingers.
+1188	CHARCOAL	thing	Noun	physical world	Person/Thing	46	0.2588	A porous solid product containing 85-98% carbon and produced by heating carbonaceous materials such as cellulose, wood or peat at 500-600 C° in the absence of air. (Source: MGH)
+1192	THREATEN	action	Verb	speech and language	Action/Process	42	0.1224	To make a threat of injury or punishment against someone.
+1193	STEAM	thing	Noun	physical world	Person/Thing	45	0.2252	The gas phase of water.
+1199	WIFE	thing	Noun	kinship	Person/Thing	59	0.1834	The female partner in a marriage.
+1200	HUSBAND	thing	Noun	kinship	Person/Thing	57	0.1998	The male partner in a marriage.
+1201	FEATHER	thing	Noun	body	Person/Thing	45	0.1097	A branching, hair-like structure that grows on the skin of birds and protects them against coldness and water and allows their wings to create lift.
+1202	BIG	property	Adjective	spatial relations	Property	45	0.1109	Of a great size.
+1203	LONG	property	Adjective	spatial relations	Property	49	0.044	Having much distance from one terminating point on an object or an area to another terminating point.
+1204	BARK	thing	Noun	agriculture and vegetation	Person/Thing	49	0.161	The exterior covering of the trunk and branches of a tree.
+1205	TONGUE	thing	Noun	body	Person/Thing	42	0.0664	The flexible muscular organ in the mouth that is used to move food around, for tasting and that is moved into various positions to modify the flow of air from the lungs in order to produce different sounds.
+1207	YOUNG	property	Adjective	time	Property	51	0.1628	In the early part of growth or life.
+1208	CAT	thing	Noun	animals	Person/Thing	55	0.3442	A common four-legged animal (Felis silvestris) that is often kept as a household pet.
+1210	HEAVY	property	Adjective	sense perception	Property	43	0.0894	Of a physical object, having great weight.
+1216	MOTHER	thing	Noun	kinship	Person/Thing	57	0.1947	A woman who has at least one child.
+1217	FATHER	thing	Noun	kinship	Person/Thing	53	0.2516	A male parent.
+1218	ROPE	thing	Noun	basic actions and technology	Person/Thing	52	0.1519	Thick, strong string made of several strands that have been twisted together.
+1219	WORM	thing	Noun	animals	Person/Thing	62	0.1243	A generally tubular invertebrate of the annelid phylum.
+1220	TAIL	thing	Noun	body	Person/Thing	48	0.117	The appendage of an animal that is attached to its posterior and near the anus.
+1221	NOSE	thing	Noun	body	Person/Thing	42	0.0268	The organ of the face used to breath and smell.
+1222	PENIS	thing	Noun	body	Person/Thing	75	0.291	The male sexual organ for copulation and urination; the tubular portion of the male genitalia (excluding the scrotum).
+1223	HEART	thing	Noun	body	Person/Thing	55	0.2233	A muscular organ that pumps blood through the body.
+1224	LIVER	thing	Noun	body	Person/Thing	46	0.1306	A large organ in the body that stores and metabolizes nutrients, destroys toxins and produces bile. Responsible for thousands of biochemical reactions.
+1225	DAY (NOT NIGHT)	thing	Noun	time	Person/Thing	42	0.1903	The period between sunrise and sunset where one enjoys daylight.
+1226	YEAR	thing	Noun	time	Person/Thing	46	0.1862	The time it takes the Earth to complete one revolution of the Sun (between 365.24 and 365.26 days depending on the point of reference).
+1228	EARTH (SOIL)	thing	Noun	physical world	Person/Thing	44	0.0999	The soft and loose material forming a great part of the Earth surface.
+1229	OLD	property	Adjective	time	Property	64	0.1039	Having lived or existed for a relatively long period of time.
+1230	DIRTY	property	Adjective	sense perception	Property	55	0.1338	Covered with or containing unpleasant substances such as dirt or grime.
+1231	NEW	property	Adjective	time	Property	44	0.0805	Recently made, created or begun.
+1232	WARM	property	Adjective	sense perception	Property	43	0.0901	Having a temperature slightly higher than usual, still pleasant.
+1233	NIGHT	thing	Noun	time	Person/Thing	46	0.069	The period between sunset and sunrise, when a location faces far away from the sun, thus when the sky is dark.
+1234	SMOOTH	property	Adjective	sense perception	Property	52	0.1743	Not rough; having a surface texture that lacks friction.
+1243	WIDE	property	Adjective	spatial relations	Property	52	0.45	Having a long distance or area between two points, especially horizontally.
+1244	THICK	property	Adjective	spatial relations	Property	52	0.0495	Relatively large distance from one surface to the opposite in its smallest solid dimension.
+1245	BUTTER	thing	Noun	food and drink	Person/Thing	40	0.4866	A soft, fatty foodstuff that is made by churning the cream of milk (most often cows milk).
+1246	SMALL	property	Adjective	spatial relations	Property	60	0.091	Not large or big; small in size.
+1247	EAR	thing	Noun	body	Person/Thing	47	0.1039	The organ of hearing, consisting of the pinna, auditory canal, eardrum, malleus, incus, stapes and cochlea.
+1248	EYE	thing	Noun	body	Person/Thing	44	0.096	The organ that is sensitive to light, which it converts to electrical signals passed to the brain, by which means animals and humans see.
+1251	BELLY	thing	Noun	body	Person/Thing	46	0.1566	The lower part of the front of the torso (or a comparable part of an animal), confined by the upper side by the midriff and the lowerside by the pelvis. Contains the intestines.
+1252	HOUSE	thing	Noun	house	Person/Thing	46	0.1067	The abode of a human being, their place of residence.
+1256	HEAD	thing	Noun	body	Person/Thing	50	0.2035	The part of the body of an animal or human which contains the brain, mouth and main sense organs.
+1257	WING	thing	Noun	body	Person/Thing	43	0.1164	The appendage of an animal's (bird, bat, insect) body that enables it to fly in the air.
+1258	FINGERNAIL	thing	Noun	body	Person/Thing	42	0.76	The hard, flat, translucent covering near the tip of a human finger, useful for scratching and fine manipulation.
+1259	WEDDING	thing	Noun	kinship	Person/Thing	46	0.2528	A ceremony celebrating the beginning of a marriage, during which the marrying parties exchanges vows.
+1260	DAY (24 HOURS)	thing	Noun	time	Person/Thing	44	0.1393	A period of time lasting 24 hours.
+1261	SING	action	Verb	speech and language	Action/Process	45	0.0564	To produce harmonious sounds with one's voice.
+1262	BROTHER	thing	Noun	kinship	Person/Thing	48	0.0633	A male person who has the same parents as another person.
+1263	SISTER	thing	Noun	kinship	Person/Thing	48	0.1175	A female person who has the same parents as another person.
+1264	CHANGE	action	Verb	spatial relations	Action/Process	49	0.2665	To make different or to become different.
+1265	HIGH	property	Adjective	spatial relations	Property	43	0.1245	Being in a position comparatively far above to the ground.
+1267	NARROW	property	Adjective	spatial relations	Property	51	0.0938	(Of a path, cave etc.) having a small width.
+1272	AUNT	thing	Noun	kinship	Person/Thing	45	0.2375	A woman with one or more siblings who have one or more children; a sister of someone's father or mother.
+1273	CANDLE	thing	Noun	house	Person/Thing	42	0.6265	A light source consisting of a wick embedded in a solid, flammable substance such as wax, tallow, or paraffin.
+1274	SALT	thing	Noun	food and drink	Person/Thing	44	0.1518	A condiment (NaCl - Sodium Chloride) used to add to or enhance the flavour of food (commonly with pepper).
+1275	ANSWER	action	Verb	speech and language	Action/Process	56	0.2163	To communicate a message of any form in reaction to something that has been asked or expressed, to the being who expressed it; to react verbally.
+1277	HAND	thing	Noun	body	Person/Thing	45	0.1507	That part of the fore limb below the forearm or wrist in primates (including humans).
+1278	VOMIT	action	Verb	body	Action/Process	57	0.221	To regurgitate the contents of the stomach.
+1280	FALL	action	Verb	motion	Action/Process	50	0.0542	To descend in free fall due to the effect of gravity.
+1281	PRISON	thing	Noun	law	Person/Thing	50	0.5102	A place in which individual persons have restricted personal freedom.
+1286	HOT	property	Adjective	sense perception	Property	47	0.0859	Having a very high temperature.
+1287	COLD	property	Adjective	sense perception	Property	51	0.0995	Having a low temperature.
+1289	BABY	thing	Noun	kinship	Person/Thing	50	0.2218	A very young human being, from birth to a year old.
+1290	ELEPHANT	thing	Noun	animals	Person/Thing	43	0.6412	A mammal of the order Proboscidea, having a trunk, and two large ivory tusks jutting from the upper jaw. Elephants are the largest land animals now existing.
+1291	BACK	thing	Noun	body	Person/Thing	48	0.0819	The rear of body, especially the part between the neck and the end of the spine and opposite the chest and belly.
+1292	BAD	property	Adjective	emotions and values	Property	55	0.0875	Not good; unfavorable; negative.
+1293	MISTAKE	thing	Noun	emotions and values	Person/Thing	44	0.1911	A mistake, an oversight, a slight; usually apologetic, referring to one's own failures.
+1296	WALKING STICK	thing	Noun	social and political relations	Person/Thing	48	0.2446	An object, specifically for providing support when walking.
+1297	LEG	thing	Noun	body	Person/Thing	41	0.1462	The limb of an animal (including humans) that extends from the groin to the ankle.
+1299	COFFEE	thing	Noun	modern world	Person/Thing	43	0.8631	A beverage made by infusing the beans of the coffee plant in hot water.
+1300	COUNTRY	thing	Noun	social and political relations	Person/Thing	41	0.4801	A political entity asserting authority over a geographical area, or the area itself. Can be same as or part of a state.
+1301	FOOT	thing	Noun	body	Person/Thing	48	0.1414	The part of a human’s body below the ankle that is used in order to stand and walk.
+1302	FORK	thing	Noun	food and drink	Person/Thing	42	0.5439	A utensil with spikes used to put solid food into the mouth.
+1303	FINGER	thing	Noun	body	Person/Thing	43	0.0507	One of the long extremities of the hand that is used for gripping objects.
+1304	CHILD (YOUNG HUMAN)	thing	Noun	kinship	Person/Thing	51	0.1547	A person below the age of puberty.
+1307	LANGUAGE	thing	Noun	speech and language	Person/Thing	45	0.3068	A system of communication using the spoken or signed word or using symbols that represent words, signs or sounds.
+1309	ASK (INQUIRE)	action	Verb	speech and language	Action/Process	45	0.1316	To ask (a question) to somebody; to seek an answer to.
+1310	CLEVER	property	Adjective	emotions and values	Property	59	0.2294	Mentally agile.
+1313	MOON	thing	Noun	physical world	Person/Thing	49	0.2842	A natural satellite of a planet.
+1314	QUIET	property	Adjective	sense perception	Property	52	0.1632	With little or no sound; denoting absence of disturbing noise.
+1315	RADIO	thing	Noun	modern world	Person/Thing	42	0.7619	A device that can capture the signal sent over radio waves and render the modulated signal as sound.
+1316	TENT	thing	Noun	house	Person/Thing	40	0.6358	A portable lodging (usually made from waterproof plastic, animal hide or canvas streched by poles) that is used for sheltering people and objects from the weather when camping or at festivals.
+1321	BOTTLE	thing	Noun	modern world	Person/Thing	47	0.6023	A container, typically made of glass and having a tapered neck, used for holding liquids.
+1322	BREAKFAST	thing	Noun	food and drink	Person/Thing	42	0.258	The first meal of the day, usually eaten in the morning.
+1323	CLOCK	thing	Noun	time	Person/Thing	42	0.7431	An instrument used to measure or keep track of time.
+1324	SLIP	action	Verb	motion	Action/Process	54	0.1121	To fall over (usually unexpectedly) onto the ground or floor, due to the floor being slippery, smooth or slimy.
+1325	FRIEND	thing	Noun	social and political relations	Person/Thing	64	0.4134	A person other than a family member, spouse or lover whose company one enjoys and towards whom one feels affection.
+1327	UNCLE	thing	Noun	kinship	Person/Thing	41	0.3039	The brother of someone’s father or mother.
+1330	DEFEND	action	Verb	warfare and hunting	Action/Process	42	0.191	To keep something or someone safe or prevent harm coming to someone or something.
+1331	SHEEP	thing	Noun	animals	Person/Thing	42	0.4259	A common, four-legged animal (Ovis) that is commonly kept by humans for its wool.
+1332	NEIGHBOUR	thing	Noun	social and political relations	Person/Thing	40	0.2051	A person living in a house that is adjacent or nearby another person's house.
+1333	NECK	thing	Noun	body	Person/Thing	47	0.105	The part of the body (found in some animals, including humans) that connects the head and the trunk.
+1335	WHITE	property	Adjective	sense perception	Property	46	0.1587	Bright and colourless; reflecting equal quantities of all frequencies of visible light.
+1336	EAT	action	Verb	food and drink	Action/Process	58	0.0802	To consume something solid or semi-solid (usually food) by putting it into the mouth and eventually swallowing it.
+1337	PIG	thing	Noun	animals	Person/Thing	51	0.3031	A common, four-legged animal (Sus scrofa) that has cloven hooves, bristles and a nose adapted for digging and is farmed by humans for its meat.
+1339	MORNING	thing	Noun	time	Person/Thing	41	0.1447	The period of time from the start of the day (midnight) until midday (12:00).
+1343	SUN	thing	Noun	physical world	Person/Thing	48	0.139	The particular star at the centre of our solar system, from which the Earth gets light and heat.
+1346	THROAT	thing	Noun	body	Person/Thing	50	0.1297	The front part of the neck.
+1347	NAPE (OF NECK)	thing	Noun	body	Person/Thing	45	0.1667	The back part of the neck.
+1349	CHURCH	thing	Noun	religion and belief	Person/Thing	43	0.6585	A building where Christian religious activities take place.
+1350	MONKEY	thing	Noun	animals	Person/Thing	54	0.3333	A primate from the group *New World monkeys* or *Old World monkeys* (Simiiformes, excluding the superfamily Hominoidea or apes) that lives mainly in rainforests and is distinguished from an Ape by its smaller size and its tail.
+1352	KNIFE	thing	Noun	basic actions and technology	Person/Thing	43	0.3838	A utensil consisting of a sharpened piece of hard material such as steel or other metal, ceramic, glass or stone, usually attached to a handle, that is formed in a manner that allows for cutting softer materials, especially meat or other food.
+1353	HOUR	thing	Noun	time	Person/Thing	46	0.7575	A time period of sixty minutes; one twenty-fourth of a day.
+1355	LAUGH	action	Verb	emotions and values	Action/Process	46	0.0581	To express pleasure, mirth or derision by peculiar movement of the muscles of the face, particularly of the mouth, causing a lighting up of the face and eyes, and usually accompanied by the emission of explosive or chuckling sounds from the chest and throat.
+1356	NUMBER	thing	Noun	modern world	Person/Thing	43	0.6566	An abstract entity used to describe quantity.
+1357	DAUGHTER	thing	Noun	kinship	Person/Thing	48	0.1174	An animal's female offspring (including that of a human).
+1358	ENEMY	thing	Noun	social and political relations	Person/Thing	47	0.4457	Someone who is hostile to, feels hatred towards, opposes the interests of, or intends injury to someone else.
+1359	SEPARATE	action	Verb	spatial relations	Action/Process	56	0.1798	To cause something or someone to move away from something or someone else.
+1360	DUCK	thing	Noun	animals	Person/Thing	46	0.4615	An aquatic bird of the family Anatidae, having a flat bill and webbed feet.
+1361	TOOL	thing	Noun	basic actions and technology	Person/Thing	46	0.3516	A mechanical device intended to make a task easier.
+1362	STREET	thing	Noun	modern world	Person/Thing	46	0.4929	A paved part of road, usually in a village or a town.
+1363	VOICE	thing	Noun	speech and language	Person/Thing	44	0.2652	The sound and tones human beings are able to produce with the vocal cords.
+1364	HEALTHY	property	Adjective	body	Property	46	0.3545	In good physical and mental condition; free from disease.
+1366	BOY	thing	Noun	kinship	Person/Thing	49	0.1696	A young male person, usually a child or teenager.
+1367	CROSS	thing	Noun	spatial relations	Person/Thing	40	0.5	A geometrical figure consisting of two straight lines or bars bisecting each other, or any figure or object of similar shape.
+1368	BREAD	thing	Noun	food and drink	Person/Thing	46	0.4787	A common food made mainly from flour, water and yeast and produced by kneading and baking a dough.
+1369	GOLD	thing	Noun	basic actions and technology	Person/Thing	50	0.5747	A heavy yellow elemental metal of great value, with atomic number 79 and symbol Au.
+1370	MONTH	thing	Noun	time	Person/Thing	42	0.1922	A period into which a year is divided, historically based on the phases of the moon. In the Gregorian calendar there are twelve months.
+1371	KNEE	thing	Noun	body	Person/Thing	45	0.0889	In man, the joint in the middle part of the leg.
+1372	MEDICINE	thing	Noun	body	Person/Thing	54	0.4216	A substance which specifically promotes healing.
+1373	TEA	thing	Noun	modern world	Person/Thing	42	0.8253	The drink made by infusing dried leaves or buds in hot water.
+1374	RING	thing	Noun	clothing and grooming	Person/Thing	44	0.2241	A round piece of (precious) metal worn around the finger.
+1375	WINDOW	thing	Noun	house	Person/Thing	47	0.568	An opening, usually covered by one or more panes of clear glass, to allow light from outside to enter a building or vehicle.
+1378	SPOON	thing	Noun	food and drink	Person/Thing	52	0.401	An implement for eating or serving, a small bowl with a long straight handle.
+1379	TELEPHONE	thing	Noun	modern world	Person/Thing	41	0.7314	An electronic device used for calling people.
+1380	TOOTH	thing	Noun	body	Person/Thing	49	0.1175	A hard, calcareous structure present in the mouth of many vertebrate animals (including humans), generally used for eating.
+1381	SHOE	thing	Noun	clothing and grooming	Person/Thing	52	0.4517	A protective covering for the foot, with a bottom part composed of thick leather or plastic sole and often a thicker heel, and a softer upper part made of leather or synthetic material. Shoes generally do not extend above the ankle, as opposed to boots, which do.
+1382	NEEDLE (FOR SEWING)	thing	Noun	clothing and grooming	Person/Thing	44	0.3741	A thin, sharp implement used in sewing, knitting and acupuncture.
+1383	GRANDFATHER	thing	Noun	kinship	Person/Thing	58	0.2668	The father of one of someone's parents.
+1386	LION	thing	Noun	animals	Person/Thing	42	0.6566	A large cat (Panthera leo) that is native to Africa, Asia and formerly much of Europe.
+1387	ARRIVE	action	Verb	motion	Action/Process	61	0.1685	To come to a destination.
+1388	SHADE	thing	Noun	physical world	Person/Thing	52	0.1127	Darkness, where light (particularly sunlight) is blocked.
+1389	TOE	thing	Noun	body	Person/Thing	46	0.0851	One of the extremities of the foot.
+1390	WRONG	property	Adjective	emotions and values	Property	47	0.1606	Not correct.
+1391	TOWN	thing	Noun	social and political relations	Person/Thing	51	0.4676	An area with residential districts, shops and amenities, and its own local government.
+1393	HORN (ANATOMY)	thing	Noun	body	Person/Thing	42	0.1598	A hard growth of keratin that protrudes from the top of the head of certain animals.
+1394	BONE	thing	Noun	body	Person/Thing	44	0.0824	Any of the components of an endoskeleton, consisting mainly of calcium phosphate, collagen and cells.
+1395	ROUND	property	Adjective	spatial relations	Property	49	0.182	Circular or having a circular cross-section in at least one direction.
+1396	SHARP	property	Adjective	sense perception	Property	48	0.0996	Having the ability to cut easily.
+1398	DRY	property	Adjective	sense perception	Property	46	0.0843	(Almost) free from liquid or moisture.
+1399	CLAY	thing	Noun	basic actions and technology	Person/Thing	42	0.0991	A loose, earthy, extremely fine-grained, natural sediment or soft rock composed primarily of clay-size or colloidal particles and characterized by high plasticity and by a considerable content of clay mineral and subordinate amounts of finely divided quartz, decomposed feldspar, carbonates, ferruginous matter, and other impurities; it forms a plastic, moldable mass when finely ground and mixed with water, retains its shape on drying, and becomes firm, rocklike and permanently hard on heating or firing.
+1401	DRINK	action	Verb	food and drink	Action/Process	47	0.0956	To consume a liquid through the mouth.
+1402	BREAST	thing	Noun	body	Person/Thing	47	0.0533	The fleshy organ on the chest of a sexually mature human female containing mammary glands.
+1403	BITE	action	Verb	body	Action/Process	54	0.0358	Clamping the teeth hard on something.
+1404	STRAIGHT	property	Adjective	spatial relations	Property	45	0.1316	Not crooked or bent; having a constant direction throughout its length.
+1405	NAME	thing	Noun	speech and language	Person/Thing	44	0.0852	Any word or phrase which designates a particular person, place, class or thing.
+1406	FAR	property	Adverb	spatial relations	Property	41	0.056	Having a large intervening distance with regard to something.
+1407	BREATHE	action	Verb	body	Action/Process	45	0.125	To repeatedly draw air into, and expel it from, the lungs, in order to extract oxygen from it and excrete waste products.
+1408	HEAR	action	Verb	sense perception	Action/Process	46	0.047	To perceive sound with the ear, without necessarily paying attention to it.
+1409	SEE	action	Verb	sense perception	Action/Process	49	0.0823	To perceive [images] with the eye, without necessarily paying attention to them.
+1410	KNOW (SOMETHING)	action	Verb	cognition	Action/Process	49	0.0667	To be sure about something or be acquainted with something.
+1413	PLAY	action	Verb	emotions and values	Action/Process	42	0.0427	To act in a manner such that one has fun; to engage in playful activities expressly for the purpose of recreation.
+1414	SQUEEZE	action	Verb	basic actions and technology	Action/Process	57	0.1817	To apply pressure to something from two or more sides at once.
+1415	THINK (REFLECT)	action	Verb	cognition	Action/Process	54	0.2251	To actively and consciously use one's mental powers, usually to form ideas.
+1416	SIT	action	Verb	spatial relations	Action/Process	44	0.0886	To be in a position with the upper body upright and the legs resting.
+1417	KILL	action	Verb	body	Action/Process	48	0.0778	To put to death; to end a life.
+1418	DIG	action	Verb	agriculture and vegetation	Action/Process	50	0.1083	To move earth, rocks, etc. out of the way, usually to create a hole.
+1420	COUNT	action	Verb	quantity	Action/Process	41	0.2297	To determine the amount of something or to enumerate the digits of one's numeral system.
+1421	SUCK	action	Verb	food and drink	Action/Process	53	0.0596	To draw in a substance by creating a practical vacuum in the mouth, and as a result a difference in pressure.
+1422	BE ALIVE	action	Verb	body	Action/Process	48	0.1314	To be alive; to have a life.
+1423	FIGHT	action	Verb	warfare and hunting	Action/Process	60	0.1324	To be involved in a physical confrontation.
+1424	YELLOW	property	Adjective	sense perception	Property	45	0.1541	Having the colour of a yolk, a lemon or gold.
+1425	GREEN	property	Adjective	sense perception	Property	48	0.1677	Having green as its colour; having the hue of that portion of the visible spectrum lying between yellow and blue, evoked in the human observer by radiant energy with wavelengths of approximately 490 to 570 nanometers.
+1426	EXPENSIVE	property	Adjective	possession	Property	42	0.2973	Having a high price, cost.
+1427	BEAUTIFUL	property	Adjective	emotions and values	Property	55	0.217	Having nice or positive properties (specifically with regard to the senses, and most commonly, that of sight).
+1428	BURNING	action	Verb	physical world	Action/Process	44	0.0494	To be consumed by fire.
+1429	FULL	property	Adjective	quantity	Property	49	0.1064	Containing the most or maximum amount possible in the given available space.
+1430	STAR	thing	Noun	physical world	Person/Thing	43	0.1703	A luminous celestial body that is made from gases (particularly hydrogen and helium) and forms the shape of a sphere.
+1432	CUT	action	Verb	basic actions and technology	Action/Process	64	0.0812	To perform an incision (for example, with a knife).
+1435	HUNT	action	Verb	warfare and hunting	Action/Process	46	0.0952	To chase down prey and (usually) kill it.
+1436	SCRATCH	action	Verb	body	Action/Process	47	0.0925	To rub or scrape (a part of the body) with a sharp object (e.g. to relieve an itching).
+1437	SPLIT	action	Verb	basic actions and technology	Action/Process	53	0.1381	To divide fully or partly along a more or less straight line.
+1439	SWIM	action	Verb	motion	Action/Process	46	0.1033	To move through the water, without touching the bottom.
+1440	SPIT	action	Verb	body	Action/Process	46	0.0556	To forcefully evacuate saliva from the mouth.
+1441	FLY (MOVE THROUGH AIR)	action	Verb	motion	Action/Process	44	0.1311	To move autonomously through the air, without any part of the object or object's enclosure touching anything attached to the ground.
+1442	STAND	action	Verb	spatial relations	Action/Process	44	0.0191	To be upright in an erect position, supported by the feet.
+1443	WALK	action	Verb	motion	Action/Process	50	0.0882	To move from one place to another by moving legs alternately, so that at least one foot is in contact with the floor or surface at any one time.
+1444	TURN AROUND	action	Verb	motion	Action/Process	54	0.0963	Change the direction in which one is moving or facing.
+1446	COME	action	Verb	motion	Action/Process	45	0.0323	To move toward or to reach either the speaker, the person spoken to, or the subject of the speaker's narrative.
+1447	GIVE	action	Verb	possession	Action/Process	46	0.0868	To transfer the possession or holding (of an object) to another person.
+1448	HOLD	action	Verb	possession	Action/Process	47	0.1002	To grasp or grip (particularly with the hand) so that the object does not end up at the surface below.
+1449	RUB	action	Verb	basic actions and technology	Action/Process	54	0.1675	To move one's hand or an object over a surface or other object (maintaining constant contact and applying moderate pressure).
+1450	ROOM	thing	Noun	house	Person/Thing	52	0.5148	A separate part of a building, enclosed by walls, a floor and a ceiling.
+1451	SMILE	action	Verb	emotions and values	Action/Process	43	0.1375	To make an upwards movement of the sides of the mouth, that indicates happiness or satisfaction.
+1452	PUSH	action	Verb	motion	Action/Process	49	0.1726	To apply a force to (an object), in order that it moves away from the origin of the force that was applied.
+1453	WASH	action	Verb	basic actions and technology	Action/Process	60	0.0982	To remove dirt and grime from an object, using water (usually with soap).
+1454	WIPE	action	Verb	basic actions and technology	Action/Process	43	0.1396	To move an object or utensil over a surface or other object while maintaining contact, in order that a substance be removed from its surface.
+1455	PULL	action	Verb	basic actions and technology	Action/Process	51	0.1359	To apply a force to (an object), in order that it moves towards the origin of the force that was applied.
+1456	THROW	action	Verb	motion	Action/Process	59	0.0403	To cause (an object) to move rapidly through the air, with the force of the hand or arm.
+1457	SEW	action	Verb	clothing and grooming	Action/Process	44	0.1053	To pass thread repeatedly through fabric or a material, using a needle, in order to join two or more parts or to make a pattern or motif.
+1458	SAY	action	Verb	speech and language	Action/Process	54	0.0277	To utter specific words or notions.
+1462	POT	thing	Noun	food and drink	Person/Thing	55	0.3276	A vessel used for cooking or storing food or liquids.
+1463	DRUNK	property	Adjective	body	Property	52	0.068	Being in a temporary state in which one's physical and mental faculties are impaired due to excessive consumption of alcohol.
+1464	LADDER	thing	Noun	house	Person/Thing	51	0.2289	A frame usually portable, of wood, metal, or rope, for ascent and descent, consisting of two vertical side pieces to which are horizontally fastened cross strips or rounds forming steps.
+1467	CIRCLE	thing	Noun	spatial relations	Person/Thing	47	0.2527	A two-dimensional, geometric shape that is made up of every point on a plane which is equidistant from the centre. May be drawn with a pair of compasses.
+1468	LOOK FOR	action	Verb	possession	Action/Process	46	0.0837	To try to find something.
+1469	WEEK	thing	Noun	time	Person/Thing	48	0.6306	A period of seven days.
+1470	FOLD	action	Verb	basic actions and technology	Action/Process	51	0.0962	To bend a thin material (such as paper) over so that it comes in contact with itself.
+1471	WINTER	thing	Noun	time	Person/Thing	40	0.0897	Traditionally, the fourth of the seasons, marked by the applicable hemisphere of the planet being at its minimum angle of exposure to the Sun, resulting in short days, long nights and typically in low temperatures.
+1472	KEY	thing	Noun	house	Person/Thing	43	0.4735	An object designed to be able to open (and usually close) a lock.
+1474	SEA	thing	Noun	physical world	Person/Thing	43	0.4618	A body of salt water that is smaller than an ocean and generally in proximity to a continent.
+1475	COMB	thing	Noun	clothing and grooming	Person/Thing	50	0.1667	A toothed implement for grooming the hair.
+1476	CHAIR	thing	Noun	house	Person/Thing	50	0.4697	An item of furniture comprising a seat, legs, back, and sometimes arm rests, on which or in which one people can sit.
+1477	KEEP	action	Verb	possession	Action/Process	49	0.149	To retain possession of something.
+1480	BODY	thing	Noun	body	Person/Thing	51	0.1878	The physical structure of a human or animal.
+1481	HAMMER	thing	Noun	basic actions and technology	Person/Thing	52	0.4515	A tool with a heavy head and a handle used for pounding.
+1482	SHOULDER	thing	Noun	body	Person/Thing	43	0.1339	One side of the top of the torso, where an arm attaches or joins.
+1484	OIL (ORGANIC SUBSTANCE)	thing	Noun	food and drink	Person/Thing	43	0.5998	Fat from animals or plants in a liquid form.
+1486	PLANT (SOMETHING)	action	Verb	agriculture and vegetation	Action/Process	43	0.2302	To put a plant in the ground so that it strikes root and grows.
+1487	POUR	action	Verb	basic actions and technology	Action/Process	57	0.1306	To cause a liquid to flow into a container.
+1489	CLOUD	thing	Noun	physical world	Person/Thing	45	0.1647	Suspensions of minute water droplets or ice crystals produced by the condensation of water vapour.
+1494	DIE	action	Verb	body	Action/Process	61	0.2045	To cease to live.
+1495	HAPPY	property	Adjective	emotions and values	Property	57	0.1814	Having a feeling of satisfaction, enjoyment or well-being, often arising from a positive situation or set of circumstances.
+1496	GRANDMOTHER	thing	Noun	kinship	Person/Thing	59	0.2715	The mother of one of someone's parents.
+1501	BORE	action	Verb	basic actions and technology	Action/Process	45	0.1463	To create a hole by removing material with a drill.
+1502	GOAT	thing	Noun	animals	Person/Thing	43	0.3674	A common four-legged animal (Capra) that is related to sheep and bred by humans for its coat and milk.
+1504	FLY (INSECT)	thing	Noun	animals	Person/Thing	44	0.0519	A common insect; any species of insect of the order Diptera.
+1506	MEASURE	action	Verb	spatial relations	Action/Process	43	0.1962	To ascertain the quantity of a unit of material via calculated comparison with respect to a standard.
+1507	FRUIT	thing	Noun	food and drink	Person/Thing	46	0.2546	A botanical fruit that can be eaten raw used as food.
+1508	KING	thing	Noun	social and political relations	Person/Thing	47	0.5291	A male member of a Royal Family and supreme ruler of his nation.
+1509	MOSQUITO	thing	Noun	animals	Person/Thing	45	0.2159	A small flying insect (of the family Culicidae) known for biting and sucking blood.
+1510	CHIN	thing	Noun	body	Person/Thing	45	0.0602	The bottom of the face, below the mouth.
+1511	ROOSTER	thing	Noun	animals	Person/Thing	41	0.2989	A male chicken (Gallus gallus domesticus), a domestic bird.
+1513	THINK (BELIEVE)	action	Verb	cognition	Action/Process	44	0.2061	To have as opinion, belief, or idea.
+1514	HEN	thing	Noun	animals	Person/Thing	41	0.1284	A female chicken.
+1517	WASP	thing	Noun	animals	Person/Thing	47	0.1597	A flying stinging insect related to the bee, which is usually coloured yellow and black.
+1518	STUPID	property	Adjective	cognition	Property	62	0.3606	Lacking in intelligence.
+1519	RUN	action	Verb	motion	Action/Process	47	0.0242	To move quickly by alternately making a short jump off of either foot.
+1521	SEEM	action	Verb	cognition	Action/Process	45	0.1033	To have a given outward appearance.
+1523	FORGET	action	Verb	cognition	Action/Process	44	0.0709	To lose memory of something.
+1524	WINE	thing	Noun	food and drink	Person/Thing	43	0.7394	An alcoholic beverage made by fermenting juice of grapes.
+1526	MEAL	thing	Noun	food and drink	Person/Thing	50	0.1383	The act of eating food, usually at a specific time.
+1528	FORGIVE	action	Verb	emotions and values	Action/Process	44	0.3426	To stop blaming someone for an offense.
+1530	BOWL	thing	Noun	food and drink	Person/Thing	55	0.5589	A roughly hemispherical container used to hold, mix or present food, such as salad, fruit or soup, or other items.
+1533	BE HUNGRY	action	Verb	food and drink	Action/Process	47	0.0302	To be in need of food.
+1534	FEVER	thing	Noun	body	Person/Thing	48	0.3068	A higher than normal temperature of a person (or generally a mammal).
+1536	UNDERSTAND	action	Verb	cognition	Action/Process	50	0.2883	To be aware of the meaning of.
+1539	BASKET	thing	Noun	basic actions and technology	Person/Thing	59	0.4159	A lightweight container, generally round, open at the top, and tapering toward the bottom.
+1540	EYELASH	thing	Noun	body	Person/Thing	41	0.074	One of the hairs that grows on the eyelid, around the eyes.
+1543	SNAIL	thing	Noun	animals	Person/Thing	52	0.209	(Gastropoda) Ventral footed mollusk, including land snails, terrestrial pulmonate gastropod mollusks.
+1547	SOUP	thing	Noun	food and drink	Person/Thing	49	0.5308	A cooked, liquid dish (made from meat or vegetables that are mixed with broth in a pot) that is often sold in tins.
+1548	UGLY	property	Adjective	emotions and values	Property	51	0.2491	Not good looking.
+1550	PREVENT	action	Verb	social and political relations	Action/Process	51	0.2379	To inhibit the occurrence of an event; to stop from doing something or being in a certain state.
+1554	MAN	thing	Noun	kinship	Person/Thing	52	0.0963	An adult human member of the sex that begets young by fertilizing ova.
+1556	YOLK	thing	Noun	food and drink	Person/Thing	41	0.0309	The yellow, spherical part of an egg that is surrounded by the white albumen, and serves as nutriment for the growing young.
+1557	BEGINNING	thing	Noun	time	Person/Thing	49	0.2206	The beginning of an activity or event.
+1558	SIMILAR	property	Adjective	spatial relations	Property	57	0.1744	Having some particular qualities or characteristics in common, but not all of them.
+1559	MONEY	thing	Noun	possession	Person/Thing	53	0.5375	An unspecified amount in a currency.
+1560	FACE	thing	Noun	body	Person/Thing	52	0.2688	The front part of the head, featuring the eyes, nose, and mouth and the surrounding area.
+1561	ARMY	thing	Noun	warfare and hunting	Person/Thing	44	0.5628	A large, military force concerned mainly with ground operations.
+1562	MIND	thing	Noun	cognition	Person/Thing	43	0.2751	The ability for rational thought.
+1564	LAZY	property	Adjective	body	Property	59	0.2352	Unwilling to do work or make an effort.
+1565	HEAVEN	thing	Noun	religion and belief	Person/Thing	47	0.3831	Outer space visible from the Earth's surface, infinitely extending above us and limited by the horizon.
+1566	GUN	thing	Noun	warfare and hunting	Person/Thing	51	0.5909	A bullet firing weapon to be held in the hands or arms.
+1567	DOOR	thing	Noun	house	Person/Thing	59	0.2267	An opening, or passage in a fence or wall; the entrance through which you enter or leave a room or building.
+1571	SELL	action	Verb	possession	Action/Process	43	0.1726	To provide goods or services in exchange for money.
+1572	SURPRISED	property	Adjective	emotions and values	Property	52	0.2304	Feeling that something unexpected has happened.
+1574	FLOAT	action	Verb	motion	Action/Process	43	0.0504	Of an object or substance, to be supported by a liquid of greater density than the object so as that part of the object or substance remains above the surface. [WK:float]
+1575	COCKROACH	thing	Noun	animals	Person/Thing	42	0.3631	The most primitive of the living winged insects.
+1576	PILE UP	action	Verb	spatial relations	Action/Process	44	0.1673	To gather together in a heap or unsorted stack.
+1579	BE	action	Verb	miscellaneous function words	Action/Process	43	0.0675	To have existence.
+1583	BRAIN	thing	Noun	body	Person/Thing	49	0.1324	The organ of the central nervous system of an animal or human located in the skull that controls the actions and thoughts of the animal or human.
+1584	BLISTER	thing	Noun	body	Person/Thing	42	0.0964	A small bubble on the skin, that contains watery fluid and is caused by heat, pressure or infection.
+1585	SLEEP	action	Verb	body	Action/Process	49	0.1002	To rest in a state of decreased consciousness and reduced metabolism.
+1586	SMELL (PERCEIVE)	action	Verb	sense perception	Action/Process	44	0.1004	To perceive the presence of molecules in the air by inhaling them through the nose.
+1587	SMELL (STINK)	action	Verb	sense perception	Action/Process	40	0.1141	To give off a smell that can be perceived by the nose.
+1592	CHEST	thing	Noun	body	Person/Thing	49	0.172	The portion of the body from the base of the neck to the top of the abdomen; the thorax.
+1593	DEEP	property	Adjective	spatial relations	Property	46	0.1483	Having a bottom or base that is far away from the top.
+1594	FLOUR	thing	Noun	food and drink	Person/Thing	45	0.3495	Ground or milled grain or cereal.
+1595	SOUTH	thing	Noun	spatial relations	Person/Thing	43	0.256	One of the four major compass points, specifically 180°, directed toward the South Pole, and conventionally downwards on a map.
+1596	LOCK	thing	Noun	house	Person/Thing	43	0.5065	Something used for fastening, which can only be opened with a key or combination.
+1597	AIRPLANE	thing	Noun	modern world	Person/Thing	53	0.5857	A powered heavier-than-air aircraft with fixed wings that obtains lift by the Bernoulli effect and is used for transportation.
+1598	NORTH	thing	Noun	spatial relations	Person/Thing	42	0.2048	One of the four major compass points, specifically 0°, directed toward the North Pole, and conventionally upwards on a map.
+1599	WORD	thing	Noun	speech and language	Person/Thing	44	0.2543	A distinct unit of language (sounds in speech or written letters) with a particular meaning, composed of one or more morphemes, and also of one or more phonemes that determine its sound pattern.
+1600	SKIRT	thing	Noun	clothing and grooming	Person/Thing	51	0.6098	An article of clothing, usually worn by women and girls, that hangs from the waist and covers the lower part of the body.
+1601	WEAK	property	Adjective	body	Property	52	0.1715	Lacking in force or ability.
+1602	WAKE UP	action	Verb	body	Action/Process	47	0.1065	To stop sleeping.
+1605	SKULL	thing	Noun	body	Person/Thing	47	0.1793	The main bone of the head; the cranium.
+1607	HATE	action	Verb	emotions and values	Action/Process	44	0.1098	To dislike intensely; to feel strong hostility towards.
+1608	LISTEN	action	Verb	sense perception	Action/Process	42	0.0334	To perceive with the ear (paying attention to what is heard).
+1609	IDEA	thing	Noun	cognition	Person/Thing	49	0.4933	A plan or notion that is formed and exists in the mind as a result of mental activity.
+1610	PROSTITUTE	thing	Noun	social and political relations	Person/Thing	61	0.3484	A woman who sells sexual services for money.
+1611	INVITE	action	Verb	social and political relations	Action/Process	46	0.1974	To request or ask for the presence or participation of someone.
+1612	LETTER	thing	Noun	modern world	Person/Thing	45	0.5806	A text that is written to and for a specific person or set of people (and is most commonly sent to them by post).
+1613	COLOR	thing	Noun	sense perception	Person/Thing	45	0.5955	An attribute of things that results from the light they reflect, transmit, or emit in so far as this light causes a visual sensation that depends on its wavelengths.
+1616	CLOTH	thing	Noun	clothing and grooming	Person/Thing	47	0.3557	A woven fabric such as used in dressing, decorating, cleaning or other practical use.
+1618	GRANDSON	thing	Noun	kinship	Person/Thing	45	0.0951	A son of someone's child.
+1619	GRANDDAUGHTER	thing	Noun	kinship	Person/Thing	46	0.1046	A daughter of someone's child.
+1620	SON	thing	Noun	kinship	Person/Thing	48	0.1119	One's male child.
+1621	SNEEZE	action	Verb	body	Action/Process	42	0.1153	To expel air rapidly as a reflex, usually induced by an irritation in the nose.
+1622	SHIRT	thing	Noun	clothing and grooming	Person/Thing	52	0.506	An article of clothing that is worn on the upper part of the body, and often has sleeves, either long or short, that cover the arms.
+1623	SPEAK	action	Verb	speech and language	Action/Process	62	0.0925	To communicate by the use of words.
+1624	EMPTY	property	Adjective	quantity	Property	48	0.1359	Without content.
+1625	DEAD	property	Adjective	body	Property	47	0.1041	Not alive; lacking life.
+1626	EXPLAIN	action	Verb	cognition	Action/Process	41	0.2838	To inform about the reason for something, how something works, or how to do something.
+1627	CHAIN	thing	Noun	basic actions and technology	Person/Thing	46	0.5618	A series of interlocked rings or links forming a flexible length.
+1629	EVENING	thing	Noun	time	Person/Thing	45	0.128	That part of the day in which daylight decreases and the night falls.
+1631	FAST	property	Adverb	time	Property	59	0.1074	Occurring or happening within a short time.
+1632	FLOOR	thing	Noun	house	Person/Thing	47	0.3463	The bottom or lower part of any room; the supporting surface of a room.
+1633	FLAT	property	Adjective	spatial relations	Property	51	0.2903	Having no variations in altitude.
+1635	OBEY	action	Verb	social and political relations	Action/Process	43	0.1131	To do as you are told.
+1639	BEER	thing	Noun	food and drink	Person/Thing	45	0.6775	An alcoholic beverage commonly fermented from barley malt, with hops or some other substance to impart a bitter flavor.
+1642	NIECE	thing	Noun	kinship	Person/Thing	48	0.1456	A daughter of someone’s brother or sister.
+1643	COUSIN	thing	Noun	kinship	Person/Thing	76	0.1242	The child of the sibling of a parent of a person.
+1644	RELATIVES	thing	Noun	kinship	Person/Thing	51	0.3986	A person that is considered to be of the same family due to shared ancestors, marriage or adoption.
+1645	SHORT	property	Adjective	spatial relations	Property	52	0.099	Small in length by comparison.
+1646	GIRL	thing	Noun	kinship	Person/Thing	48	0.1424	A young female person, usually a child or teenager.
+1647	FOAL	thing	Noun	animals	Person/Thing	40	0.2105	A juvenile horse, especially one which is not yet weaned.
+1651	TEAR (OF EYE)	thing	Noun	emotions and values	Person/Thing	40	0.0625	A drop of liquid produced from the eyes by crying or irritation.
+1653	BLIND	property	Adjective	body	Property	46	0.1099	Unable to see.
+1654	LIGHTNING	thing	Noun	physical world	Person/Thing	49	0.16	The flash of light caused by the discharge of atmospheric electrical charge.
+1655	BLINK	action	Verb	body	Action/Process	47	0.1383	To make a quick wink of one or both eyelids, often repeatedly.
+1657	TRUE	property	Adjective	emotions and values	Property	51	0.2286	Concurring with a given set of facts.
+1663	BED	thing	Noun	house	Person/Thing	52	0.3861	A piece of furniture, made for a person to sleep on.
+1666	MUTE	property	Adjective	body	Property	42	0.1187	Not making a sound.
+1667	HOLE	thing	Noun	spatial relations	Person/Thing	58	0.1025	A, often round, piece of nothingness in some solid.
+1668	GRIEF	thing	Noun	emotions and values	Person/Thing	53	0.3374	Mental suffering or pain caused by injury, loss, or despair.
+1669	ANCESTORS	thing	Noun	kinship	Person/Thing	43	0.2785	Person from whom a person is descended, whether on the father's or mother's side, at any number of generations.
+1672	WRITE	action	Verb	speech and language	Action/Process	43	0.2887	To form (letters, words or symbols) on a surface in order to communicate.
+1673	ARM	thing	Noun	body	Person/Thing	45	0.0933	The upper limb, extending from the shoulder to the wrist and sometimes including the hand.
+1674	POOR	property	Adjective	possession	Property	55	0.4461	With little or no possessions or money.
+1675	PROMISE	action	Verb	speech and language	Action/Process	41	0.3214	To commit to doing something or assure that something will happen.
+1678	HUT	thing	Noun	house	Person/Thing	45	0.3939	A simple roofed shelter, often with one open side.
+1681	WAIST	thing	Noun	body	Person/Thing	45	0.1596	In human beings, the part between the thorax and hips.
+1687	PRAISE	thing	Noun	emotions and values	Person/Thing	43	0.1964	The act of expressing approval or admiration; commendation; laudation.
+1689	SMOKE (INHALE)	action	Verb	agriculture and vegetation	Action/Process	47	0.1992	To inhale smoke from for example a cigarette or a cigar.
+1690	FENCE	thing	Noun	agriculture and vegetation	Person/Thing	49	0.2683	Delimitation for an area.
+1692	FRIDAY	thing	Noun	time	Person/Thing	41	0.5732	The fifth day of the week in Europe and in systems using the ISO 8601 norm; the sixth day of the week in the United States of America.
+1693	THURSDAY	thing	Noun	time	Person/Thing	40	0.6062	The fourth day of the week in Europe and in systems using the ISO 8601 norm; the fifth day of the week in the United States of America.
+1694	WEDNESDAY	thing	Noun	time	Person/Thing	41	0.5427	The third day of the week in Europe and in systems using the ISO 8601 norm; the fourth day of the week in the United States of America.
+1695	TUESDAY	thing	Noun	time	Person/Thing	40	0.525	The second day of the week in Europe and in systems using the ISO 8601 norm; the third day of the week in the United States of America.
+1697	MONDAY	thing	Noun	time	Person/Thing	41	0.5366	The first day of the week in Europe and in systems using the ISO 8601 norm; the second day of the week in the United States of America.
+1699	SUNDAY	thing	Noun	time	Person/Thing	42	0.4906	The seventh day of the week in Europe and in systems using the ISO 8601 standard, or the first day of the week in the United States of America, the Sabbath for most Christians.
+1700	SATURDAY	thing	Noun	time	Person/Thing	42	0.6607	The sixth day of the week in Europe and in systems using the ISO 8601 norm; the seventh day of the week in the United States of America.
+1702	HOLY	property	Adjective	religion and belief	Property	40	0.2865	Specially recognized as or declared sacred by religious use or authority.
+1711	TELL	action	Verb	speech and language	Action/Process	46	0.1379	To talk about a story giving its details; to give a detailed account of.
+1719	BURY	action	Verb	body	Action/Process	47	0.118	To put in the ground and cover with earth.
+1725	CORRECT (RIGHT)	property	Adjective	emotions and values	Property	50	0.2657	To be in accordance with expectations.
+1726	WET	property	Adjective	sense perception	Property	52	0.0975	Covered with or impregnated with liquid.
+1728	ROTTEN	property	Adjective	food and drink	Property	47	0.1574	Having changed its colour, smell or composition (partially or completely), due to being attacked and decomposed by microorganisms (relating to organic matter).
+1730	CHEEK	thing	Noun	body	Person/Thing	45	0.0714	The soft skin on each side of the face, between the eyes and the chin; the outer surface of the sides of the oral cavity.
+1732	SKY	thing	Noun	physical world	Person/Thing	46	0.2735	The part of the earth's atmosphere and space outside it that is visible from earth's surface. During the day it is perceived as blue, and at night as black.
+1733	RAINBOW	thing	Noun	physical world	Person/Thing	44	0.1364	A multicoloured arc in the sky caused by the refraction of light within droplets of rain in the air.
+1735	TEAR (SHRED)	action	Verb	basic actions and technology	Action/Process	57	0.0646	To pull at something in such a way that it ends up divided.
+1743	JOIN	action	Verb	spatial relations	Action/Process	46	0.1733	To join or unite, as one thing to another, or as several particulars, so as to increase the number, augment the quantity, enlarge the magnitude, or so as to form into one aggregate; to sum up; to put together mentally, as, to add numbers; to add up a column.
+1745	HIP	thing	Noun	body	Person/Thing	52	0.125	The outward-projecting parts of the pelvis and top of the femur and the overlying tissue.
+1747	CUSTOM	thing	Noun	social and political relations	Person/Thing	46	0.4663	A pattern of behavior inherited or acquired through frequent repetition.
+1749	TAKE	action	Verb	possession	Action/Process	50	0.1004	To grasp with the hands.
+1750	CHOOSE	action	Verb	emotions and values	Action/Process	44	0.1434	To make a choice from a number of alternatives.
+1752	LEAVE	action	Verb	motion	Action/Process	54	0.1359	To move away from a place, a situation or a talk.
+1753	TOP	thing	Noun	spatial relations	Person/Thing	54	0.2555	Highest and most elevated point.
+1754	BRACELET	thing	Noun	clothing and grooming	Person/Thing	43	0.1986	Piece of jewellery worn around the wrist.
+1756	WIDOW	thing	Noun	kinship	Person/Thing	44	0.2687	A woman whose spouse has died.
+1757	TIRED	property	Adjective	body	Property	48	0.1969	In need of some rest or sleep, due to lack of sleep or as a result of hard work or physical activity.
+1758	OLDER SISTER	thing	Noun	kinship	Person/Thing	43	0.055	A female with more years of age than one or more of her siblings.
+1759	OLDER BROTHER	thing	Noun	kinship	Person/Thing	44	0.0628	A male with more years of age than one or more of his siblings.
+1760	YOUNGER BROTHER	thing	Noun	kinship	Person/Thing	40	0.0308	A male with fewer years of age than one or more of his siblings.
+1763	CLUB	thing	Noun	warfare and hunting	Person/Thing	40	0.369	A short heavy club with a rounded head used as a weapon.
+1766	FINISH	action	Verb	time	Action/Process	59	0.2152	To end something, to bring something to a conclusion.
+1767	SCRAPE	action	Verb	food and drink	Action/Process	53	0.0927	To move an object against another object such that abrasion or minor cutting occurs.
+1768	FOAM	thing	Noun	physical world	Person/Thing	47	0.1489	A mass of adjacent small pockets of air or bubbles with solid or liquid boundaries.
+1773	GRAVE	thing	Noun	body	Person/Thing	49	0.301	A place (commonly marked with a headstone) where one or more people are buried (usually in a coffin underneath the ground).
+1774	STINGY	property	Adjective	possession	Property	55	0.2174	Excessively unwilling to spend.
+1775	TABLE	thing	Noun	house	Person/Thing	44	0.7354	A piece of furniture that generally consists of a hard, flat, horizontal surface, which is elevated and stabilised by 3 or more legs (usually 4).
+1776	SHAME	thing	Noun	emotions and values	Person/Thing	45	0.1167	The consciousness or awareness of dishonor, disgrace, or condemnation.
+1778	APPROACH	action	Verb	motion	Action/Process	50	0.0729	To come near to; to move towards.
+1781	THUMB	thing	Noun	body	Person/Thing	44	0.0795	The shortest and thickest of the fingers that can be placed against the others in order to create a firm grip.
+1782	GUEST	thing	Noun	social and political relations	Person/Thing	40	0.2627	A person that visits and stays at a house, usually for one or more nights.
+1783	PAIN	thing	Noun	emotions and values	Person/Thing	59	0.1238	An unpleasant, usually localised physical sensation that is often the result of an injury, disease or other ailment.
+1784	WANT	action	Verb	emotions and values	Action/Process	62	0.1238	To want to do something or to wish for something to happen.
+1789	AGE	thing	Noun	time	Person/Thing	41	0.4521	The amount of time that a person, animal or plant has lived or that an object has existed.
+1791	BUTTERFLY	thing	Noun	animals	Person/Thing	45	0.1404	A lepidopteran that is active at day.
+1793	BAT	thing	Noun	animals	Person/Thing	46	0.2228	A small, nocturnal, flying mammal of the order Chiroptera, which navigates by means of echolocation. It looks like a mouse with membranous wings extending from the forelimbs to the hind limbs or tail.
+1801	CHILD (DESCENDANT)	thing	Noun	kinship	Person/Thing	49	0.0709	Biological offspring.
+1803	WOOD	thing	Noun	physical world	Person/Thing	43	0.1401	The substance making up the central part of the trunk and branches of a tree. Used as a material for construction, to manufacture various items, etc. or as fuel.
+1805	INJECTION	thing	Noun	modern world	Person/Thing	44	0.6308	A method of putting liquid into the body with a hollow needle and a syringe which is pierced through the skin long enough for the material to be forced into the body.
+1806	BEGIN	action	Verb	time	Action/Process	50	0.1342	To begin an activity.
+1807	AFTERNOON	thing	Noun	time	Person/Thing	40	0.1592	The part of the day which follows noon, between noon and evening.
+1808	PUS	thing	Noun	body	Person/Thing	47	0.1198	A whitish-yellow or yellow substance produced during inflammatory responses of the body that can be found in regions of pyogenic bacterial infections.
+1810	DANGER	thing	Noun	emotions and values	Person/Thing	40	0.3589	A situation that constitutes an immediate risk for injury on a person or property.
+1811	SOUND OR NOISE	thing	Noun	sense perception	Person/Thing	61	0.1851	Any audible noise which is not necessarily unwanted or unpleasant to the hearer and of short or long duration.
+1812	TRY	action	Verb	cognition	Action/Process	51	0.3535	To attempt to do something.
+1814	ACCUSE	action	Verb	law	Action/Process	47	0.3596	To lay a charge against; bring an accusation against.
+1817	WEST	thing	Noun	spatial relations	Person/Thing	45	0.2444	One of the four principal compass points, specifically 270°, conventionally directed to the left on maps. The direction of the setting sun.
+1819	LOOK	action	Verb	sense perception	Action/Process	55	0.0949	To actively use one's eyes.
+1821	BRUSH	thing	Noun	clothing and grooming	Person/Thing	42	0.4842	An implement with a handle, and a head with multiple more or less flexible bristles, used for arranging hair.
+1823	BORROW	action	Verb	possession	Action/Process	48	0.1096	To receive (something) from somebody temporarily, expecting to return it.
+1825	COPPER	thing	Noun	basic actions and technology	Person/Thing	41	0.5864	Chemical element with symbol Cu and atomic number 29; one of the most important nonferrous metals; a ductile and malleable metal found in various ores and used in industry, engineering, and the arts in both pure and alloyed form.
+1828	ASK (REQUEST)	action	Verb	speech and language	Action/Process	46	0.0913	To ask for a service or physical goods, often without returning the favor in kind.
+1829	JUMP	action	Verb	motion	Action/Process	56	0.0639	To propel oneself rapidly upward such that momentum causes the body to become airborne.
+1831	MEET	action	Verb	social and political relations	Action/Process	59	0.0755	To encounter a person, either intentionally or by chance.
+1832	SIBLING-IN-LAW	thing	Noun	kinship	Person/Thing	45	0.1168	The husband of one's sister.
+1836	VAGINA	thing	Noun	body	Person/Thing	57	0.3362	The lower part of the female reproductive tract; a moist canal in female mammals (including humans) extending from the labia minora to the uterus.
+1837	VULVA	thing	Noun	body	Person/Thing	41	0.315	The external parts of the female genitalia, in human beings this consists of the labia, clitoris, opening of the urethra (meatus), and the opening of the vagina.
+1838	NAVEL	thing	Noun	body	Person/Thing	42	0.1224	A scar where the umbilical cord was attached.
+1839	CRY	action	Verb	emotions and values	Action/Process	48	0.1292	To shed tears due to the impact of an emotion.
+1840	BUILD	action	Verb	basic actions and technology	Action/Process	59	0.1989	To form by combining materials or parts.
+1841	SUSPECT	action	Verb	cognition	Action/Process	40	0.3882	To assume something to be true without direct evidence.
+1844	BOAT	thing	Noun	motion	Person/Thing	50	0.5353	A craft used for transportation of goods, fishing, racing, recreational cruising, or military use on or in the water, propelled by oars or outboard motor or inboard motor or by wind.
+1845	BALL	thing	Noun	spatial relations	Person/Thing	55	0.5702	Any spherical object.
+1846	RULE	action	Verb	social and political relations	Action/Process	42	0.3756	To exercise power or authority over a person, a group of persons, animals, territories or an organization.
+1847	SICK	property	Adjective	body	Property	51	0.1779	Whose health is altered.
+1848	QUARREL	thing	Noun	social and political relations	Person/Thing	64	0.1843	A loud or noisy verbal confrontation between two or more people.
+1851	POCKET	thing	Noun	clothing and grooming	Person/Thing	42	0.5994	A kind of pouch, which is accessible by an opening in an article of clothing and serves for storage; usually large enough in order to accommodate at least one hand.
+1856	SOFT	property	Adjective	sense perception	Property	54	0.0849	A state of consistency allowing alterations of form with ease, no big force required, to bring things into something of this state (such as e.g. soaked loam or clay soil).
+1857	CROCODILE	thing	Noun	animals	Person/Thing	46	0.5333	Any large tropical reptile of the family Crocodylidae: order Crocodylia. They have a broad head, tapering snout, massive jaws, and a thick outer covering of bony plates. (Source: CED)
+1858	FISHERMAN	thing	Noun	warfare and hunting	Person/Thing	42	0.1786	A person whose profession is catching fish.
+1860	BEAD	thing	Noun	clothing and grooming	Person/Thing	41	0.2491	A hard, rounded object produced within the soft tissue (specifically the mantle) of a living shelled mollusk.
+1862	DONKEY	thing	Noun	animals	Person/Thing	41	0.6266	A domesticated animal, Equus asinus.
+1866	STUTTER	action	Verb	speech and language	Action/Process	46	0.1264	To have problems articulating the words, repeting sometimes some syllables.
+1867	COIN	thing	Noun	possession	Person/Thing	48	0.5335	A piece of currency, usually metallic and in the shape of a disc, but sometimes polygonal, or with a hole in the middle.
+1869	BUY	action	Verb	possession	Action/Process	46	0.1522	To obtain in exchange for money or goods.
+1875	REGRET	action	Verb	emotions and values	Action/Process	49	0.269	To wish that a past event had not happened.
+1877	EAST	thing	Noun	spatial relations	Person/Thing	46	0.2337	One of the four principal compass points, specifically 90°, conventionally directed to the right on maps. The direction of the rising sun.
+1879	DANCE	action	Verb	motion	Action/Process	52	0.2857	To move with rhythmic steps or movements, especially in time to music.
+1884	HARD	property	Adjective	sense perception	Property	43	0.0823	Resistant to pressure.
+1886	ARMPIT	thing	Noun	body	Person/Thing	46	0.1467	The hollow under the upper part of the arm at the shoulder.
+1887	CHEAP	property	Adjective	possession	Property	44	0.4269	Low in price.
+1888	PAIR	thing	Noun	quantity	Person/Thing	46	0.3557	Two similar or identical things taken together.
+1890	BELIEVE	action	Verb	cognition	Action/Process	43	0.3699	To be confident about something.
+1892	TOUCH	action	Verb	sense perception	Action/Process	49	0.1034	To be in physical contact with.
+1895	CLOTHES	thing	Noun	clothing and grooming	Person/Thing	50	0.1972	All coverings designed to be worn on a person's body.
+1897	HELP	action	Verb	social and political relations	Action/Process	47	0.2186	To give assistance or aid to.
+1898	SPECTACLES	thing	Noun	modern world	Person/Thing	40	0.5217	A pair of lenses in a frame that are worn in front of the eyes and are used to correct faulty vision or protect the eyes.
+1899	MAD	property	Adjective	cognition	Property	61	0.1601	Mentally ill.
+1901	SHOVEL	thing	Noun	agriculture and vegetation	Person/Thing	45	0.6108	A tool consisting of a stick (usually out of wood) and a bigger, slightly humped surface (usually out of metal), which is used to move material such as earth, snow, grain, etc. from one place to another.
+1902	BETRAY	action	Verb	cognition	Action/Process	42	0.3621	To harm someone or hurt their feelings by violating their trust or being disloyal to them.
+1903	SWELLING	thing	Noun	body	Person/Thing	50	0.1173	Abnormal protuberance or localized enlargement.
+1904	DROWN	action	Verb	body	Action/Process	43	0.1623	To be suffocated in water or other fluid; to perish by suffocation in water.
+1905	EAGLE	thing	Noun	animals	Person/Thing	45	0.2471	Any of several large carnivorous birds in the family Accipitridae, having a powerful hooked bill and keen vision.
+1906	SOUR	property	Adjective	sense perception	Property	49	0.0632	Having an acid, sharp or tangy taste.
+1909	SHAKE	action	Verb	motion	Action/Process	59	0.1724	To cause (something) to move rapidly from side to side.
+1913	PRESS	action	Verb	basic actions and technology	Action/Process	47	0.2002	To apply pressure to an item.
+1914	DEBT	thing	Noun	possession	Person/Thing	42	0.3075	Something owed to someone else.
+1917	TIE	action	Verb	basic actions and technology	Action/Process	61	0.121	To establish connection between two or more things.
+1920	DREAM (SOMETHING)	action	Verb	body	Action/Process	44	0.0862	To experience while sleeping.
+1923	ROUGH	property	Adjective	sense perception	Property	50	0.1495	Having a texture that has much friction. Not smooth.
+1926	OINTMENT	thing	Noun	clothing and grooming	Person/Thing	44	0.4307	A semisolid preparation intended for external application to the skin or mucous membranes. (source: UMLS)
+1928	CEASE	action	Verb	time	Action/Process	53	0.1419	To have an end, in a temporal, spatial, or quantitative sense; either spatial or metaphorical.
+1929	STUDY	action	Verb	cognition	Action/Process	43	0.4221	To follow a course of study; to be enrolled at an institute of learning.
+1932	GUESS	action	Verb	cognition	Action/Process	45	0.2247	To suppose, to estimate or to make a surmise.
+1934	BEGGAR	thing	Noun	possession	Person/Thing	44	0.2072	A person who begs.
+1936	DEER	thing	Noun	animals	Person/Thing	44	0.1467	The common name for 41 species of even-toed ungulates that compose the family Cervidae in the order Artiodactyla; males have antlers.
+1940	GUARD	thing	Noun	warfare and hunting	Person/Thing	48	0.4323	A person who protects or watches over something.
+1941	SOLDIER	thing	Noun	warfare and hunting	Person/Thing	54	0.5772	A person who is actively engaged in battle, conflict or warfare.
+1942	NEAR	property	Adverb	spatial relations	Property	44	0.1173	Not far distant in time or space or degree or circumstances.
+1948	SAW	thing	Noun	basic actions and technology	Person/Thing	42	0.4226	A tool with a toothed blade used for cutting hard substances, in particular wood or metal.
+1958	UNRIPE	property	Adjective	food and drink	Property	50	0.1	That is not yet ripe (edible fruit), usually hard and sour.
+1959	RAW	property	Adjective	food and drink	Property	43	0.0548	That has not been cooked (food).
+1961	NECKLACE	thing	Noun	clothing and grooming	Person/Thing	48	0.239	An article of jewelry that is worn around the neck.
+1964	ALONE	property	Adjective	quantity	Property	46	0.1024	Without any others being included or involved.
+1966	BUNCH	thing	Noun	food and drink	Person/Thing	42	0.1402	A group of things fastened or growing together.
+1971	FAN (OBJECT)	thing	Noun	basic actions and technology	Person/Thing	40	0.2597	A device for creating a current of air by movement of a surface or surfaces. (WN:360)
+1973	DEMON	thing	Noun	religion and belief	Person/Thing	51	0.4437	Evil spirit or person that is wicked or cruel in their actions.
+1977	DEW	thing	Noun	physical world	Person/Thing	50	0.1638	Atmospheric moisture that condenses after a warm day and appears during the night on cool surfaces as small drops.
+1982	WHIRLPOOL	thing	Noun	physical world	Person/Thing	41	0.0976	A rapidly rotating body of water.
+1983	SNORE	action	Verb	body	Action/Process	50	0.115	To make a noise during sleep by vibration of soft respiratory tissues (soft palate, base of the tongue and pharyngeal walls), particularly during inhalation.
+1985	PATERNAL UNCLE (FATHER'S BROTHER)	thing	Noun	kinship	Person/Thing	43	0.2154	The brother of one’s father.
+1986	DISEASE	thing	Noun	body	Person/Thing	48	0.3382	A definite pathological process having a characteristic set of signs and symptoms which are detrimental to the well-being of the individual.
+1989	CALF	thing	Noun	animals	Person/Thing	45	0.2097	Young cattle.
+1990	BECOME	action	Verb	miscellaneous function words	Action/Process	43	0.1711	To begin to be; to come to be; to turn into.
+1991	INTESTINES	thing	Noun	body	Person/Thing	53	0.165	The alimentary canal of an animal or human through which food passes after having passed all stomachs.
+1997	PRESERVE	action	Verb	possession	Action/Process	46	0.2415	To protect; to keep; to maintain the condition of.
+1998	COMMAND	action	Verb	social and political relations	Action/Process	49	0.4215	To order someone or several persons by a superior authority to do something.
+2001	PAINTING	action	Verb	basic actions and technology	Action/Process	53	0.3346	To make a painting or drawing.
+2002	DITCH	thing	Noun	agriculture and vegetation	Person/Thing	54	0.4831	A long, narrow excavation artificially dug in the ground; especially an open and usually unpaved waterway, channel, or trench for conveying water for drainage or irrigation, and usually smaller than a canal. Some ditches may be natural watercourses.
+2003	FLOW	action	Verb	motion	Action/Process	44	0.042	To move as a fluid from one position to another (e.g. of water or of people).
+2004	BEND	action	Verb	basic actions and technology	Action/Process	60	0.125	Movement that causes the formation of a curve.
+2007	BOLT (OF LIGHTNING)	thing	Noun	physical world	Person/Thing	42	0.2557	A sudden, short, temporary burst of light.
+2008	RESCUE	action	Verb	possession	Action/Process	45	0.3682	To free from harm or evil.
+2009	DOG	thing	Noun	animals	Person/Thing	50	0.1616	A common four-legged animal, especially kept by people as a pet or to hunt or guard things.
+2012	COLLAR	thing	Noun	clothing and grooming	Person/Thing	44	0.3704	The part of a garment that encircles the neck.
+2014	GO DOWN (DESCEND)	action	Verb	motion	Action/Process	48	0.1216	To go from a higher to a lower place.
+2017	MIX	action	Verb	food and drink	Action/Process	61	0.1264	To mix together different elements.
+2018	GREEDY	property	Adjective	emotions and values	Property	46	0.289	Excessively desirous of money, wealth or possessions.
+2022	ADMIT	action	Verb	speech and language	Action/Process	43	0.364	To admit to be true.
+2023	CROWD	thing	Noun	quantity	Person/Thing	52	0.2894	A large group of people.
+2118	MOUNTAIN OR HILL	thing	Noun	physical world	Person/Thing	73	0.1739	A small or big rise in the surface of the earth.
+2125	STONE OR ROCK	thing	Noun	physical world	Person/Thing	54	0.105	A naturally occurring solid aggregate of one or more minerals or mineraloids.
+2130	HEADGEAR	thing	Noun	clothing and grooming	Person/Thing	65	0.4923	Any element of clothing which is worn on one's head.
+2131	TORCH OR LAMP	thing	Noun	house	Person/Thing	73	0.6489	Any portable device that produces light.
+2132	SICKLE OR SCYTHE	thing	Noun	agriculture and vegetation	Person/Thing	45	0.5222	Any portable tool that is used to cut grass or cereal crops in agriculture.
+2133	STRIKE OR BEAT	action	Verb	basic actions and technology	Action/Process	72	0.0449	To hit or strike, either repeatedly or a single time.
+2135	TRADE OR BARTER	action	Verb	possession	Action/Process	55	0.2619	To exchange goods with or without exchanging money.
+2136	BRASS INSTRUMENT (HORN OR TRUMPET)	thing	Noun	speech and language	Person/Thing	45	0.4684	Any musical instrument that is a member of the brass family of musical instruments, usually a horn or a trumpet.
+2137	MAGICIAN	thing	Noun	religion and belief	Person/Thing	57	0.2302	A person who practices magic.
+2139	MUROID (MOUSE OR RAT)	thing	Noun	animals	Person/Thing	64	0.1772	A large superfamily of rodents, including hamsters, gerbils, true mice and rats, and many other relatives.
+2144	SPRING OR WELL	thing	Noun	physical world	Person/Thing	66	0.2054	A natural or human-made source of fresh water.
+2146	ROAST OR FRY	action	Verb	food and drink	Action/Process	77	0.2792	Preparing food by exposing it to open fire or to hot fat.
+2249	THIN (OF SHAPE OF OBJECT)	property	Adjective	spatial relations	Property	53	0.1263	Being narrow (of flat or long objects).
+2252	PATH	thing	Noun	motion	Person/Thing	50	0.2075	A narrow piece of ground that people can walk along.
+2253	DRIP (EMIT LIQUID)	action	Verb	motion	Action/Process	46	0.0581	To emit drops of liquid.
+2254	FATHER-IN-LAW (OF WOMAN)	thing	Noun	kinship	Person/Thing	42	0.1698	The father-in-law of a woman.
+2255	FATHER-IN-LAW (OF MAN)	thing	Noun	kinship	Person/Thing	43	0.1255	The father-in-law of a man.
+2256	MOTHER-IN-LAW (OF WOMAN)	thing	Noun	kinship	Person/Thing	43	0.189	The mother-in-law of a woman.
+2257	MOTHER-IN-LAW (OF MAN)	thing	Noun	kinship	Person/Thing	44	0.1217	The mother-in-law of a man.
+2259	FLESH	thing	Noun	body	Person/Thing	44	0.1455	The soft substance in the body of living things.
+2260	FEMALE (OF PERSON)	property	Adjective	kinship	Property	44	0.1576	Relating to the female sex of humans.
+2261	MALE (OF PERSON)	property	Adjective	kinship	Property	44	0.1895	Relating to the male sex of humans.
+2262	FEMALE (OF ANIMAL)	property	Adjective	animals	Property	44	0.1174	Relating to the female sex of animals (adjective).
+2263	MALE (OF ANIMAL)	property	Adjective	animals	Property	48	0.1689	Relating to the male sex of animals.
+2264	DAUGHTER-IN-LAW (OF WOMAN)	thing	Noun	kinship	Person/Thing	41	0.1082	The daughter-in-law of a woman.
+2265	DAUGHTER-IN-LAW (OF MAN)	thing	Noun	kinship	Person/Thing	42	0.094	The daughter-in-law of a man.
+2266	SON-IN-LAW (OF WOMAN)	thing	Noun	kinship	Person/Thing	41	0.2181	The son-in-law of a woman.
+2267	SON-IN-LAW (OF MAN)	thing	Noun	kinship	Person/Thing	43	0.2041	The son-in-law of a man.
+2648	HAIR (HEAD)	thing	Noun	body	Person/Thing	48	0.0564	The hair on the head of humans (rather than the hair in general or the hair on the body).
+2691	PATERNAL AUNT (FATHER'S SISTER)	thing	Noun	kinship	Person/Thing	42	0.277	The sister of one's father.
+2692	MATERNAL UNCLE (MOTHER'S BROTHER)	thing	Noun	kinship	Person/Thing	40	0.2112	The brother of one's mother.
+2693	MATERNAL AUNT (MOTHER'S SISTER)	thing	Noun	kinship	Person/Thing	42	0.2168	The sister of one's mother.
+2866	DROP (SOMETHING)	action	Verb	motion	Action/Process	44	0.0404	To let something fall down.
+3072	MISPLACE	action	Verb	possession	Action/Process	44	0.0372	To place something in a place where one cannot find it again or in a wrong place; to lose something.
+3189	STAB TO DEATH	action	Verb	basic actions and technology	Action/Process	58	0.0971	To kill by stabbing with a knife.
+3190	BROKEN (NOT WORKING)	property	Adjective	basic actions and technology	Property	51	0.0912	Not capable of working.
+3199	TWIST (AROUND)	action	Verb	motion	Action/Process	48	0.1579	To wind something around something else.
+3206	ELF OR FAIRY	thing	Noun	religion and belief	Person/Thing	40	0.4875	A mythical being similar to but distinct from human, related to nature, and usually with supernatural or magic powers.
+3210	KNIFE (FOR EATING)	thing	Noun	food and drink	Person/Thing	40	0.2567	A knife used while eating food.
+3212	HOPE (SOMETHING)	action	Verb	emotions and values	Action/Process	40	0.2445	To want something to happen.
+3223	BRANCH OR TWIG	thing	Noun	agriculture and vegetation	Person/Thing	50	0.1715	A woody part of a tree arising from the trunk or from another branch.
+3231	DEITY	thing	Noun	religion and belief	Person/Thing	50	0.3659	A supernatural, typically immortal being with superior powers.
+3294	BRAID (VERB) OR WEAVE (BASKET)	action	Verb	basic actions and technology	Action/Process	50	0.0826	To braid together hair, threads, strings, twigs etc. in order to create a larger string-like object or to weave a basket or use similar techniques for creating other objects.
+3311	FLOWING BODY OF WATER	thing	Noun	physical world	Person/Thing	63	0.2238	A generic way to refer to a flowing body of water, for example used to refer to rivers, brooks, streams, creeks etc.
+3448	SIEVE OR STRAIN	action	Verb	food and drink	Action/Process	55	0.1693	To separate solids from each other by passing through a sieve or other straining device or to separate or isolate components from a liquid with the help of a filter.
+3456	CRAWL OR CREEP	action	Verb	motion	Action/Process	43	0.1125	To move using ones hands and knees or with one's belly touching the ground.
+3457	HEADBAND OR HEADDRESS	thing	Noun	clothing and grooming	Person/Thing	46	0.3681	An cloth or strip of cloth worn on or around the head.
+3474	BE THIRSTY	action	Verb	food and drink	Action/Process	43	0.0698	To suffer from thirst; to have a craving to drink, which is often accompanied by the feeling of dryness in the mouth and throat.
+3541	HARVEST OR HARVEST SEASON	thing	Noun	agriculture and vegetation	Person/Thing	41	0.2725	The crop gathered in a season and the time during which crops are typically harvested.
+4181	NEED OR NECESSITY	thing	Noun	cognition	Person/Thing	48	0.2891	A condition or state in which something is required or essential for a person or system to function, survive, or achieve a goal.

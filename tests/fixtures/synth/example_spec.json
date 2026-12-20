@@ -1,0 +1,24 @@
+{
+  "id": "doc_004217",
+  "spec_version": 1,
+  "seed_id": "seed_004217",
+  "topic": "market_trade",
+  "genre": "narrative",
+  "register": "neutral",
+  "length": {"sentences": 8},
+  "setting": {"place": 633, "time": "morning"},
+  "entities": [
+    {"id": "E1", "type": "person", "role": 1082, "sex": "female", "name": "NAME_1"},
+    {"id": "E2", "type": "person", "role": 1304, "sex": "male", "name": "NAME_2"},
+    {"id": "E3", "type": "object", "concept": 1507, "count": 3},
+    {"id": "E4", "type": "place", "concept": 633}
+  ],
+  "events": [
+    {"id": "V1", "predicate": 1571, "agent": "E1", "theme": "E3", "recipient": "E2", "location": "E4", "time": "past"},
+    {"id": "V2", "predicate": 2866, "agent": "E2", "theme": "E3", "time": "past"},
+    {"id": "V3", "predicate": 1447, "agent": "E1", "theme": "E3", "recipient": "E2", "time": "past", "manner": 1035}
+  ],
+  "relations": [{"type": "cause", "from": "V2", "to": "V3"}],
+  "discourse": {"event_order": ["V1", "V2", "V3"], "perspective": "third_person", "point": [1035]},
+  "tasks": {"summary_sentences": 2, "questions": [{"type": "why", "target": "V3"}, {"type": "what", "target": "E3"}]}
+}
