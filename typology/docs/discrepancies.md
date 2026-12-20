@@ -10,6 +10,9 @@ The sample is the revised 50 (Welsh, Kazakh, Mongolian, Georgian, Khmer, Maltese
 K'iche', Esperanto, Tok Pisin, Dholuo, Iñupiaq, Igbo, Central Kurdish and Azerbaijani). The eight new languages have no
 provisional values in the brief, so they appear only under coverage gaps and design issues.
 
+**Status (Dec 20, 2026):** the suggested values and the B-level decisions below are now applied as defaults in
+[`../data/features_coded.csv`](../data/features_coded.csv); see [`coding_rules.md`](coding_rules.md).
+
 Severity: **A** = changes a value we would put in the regression, **B** = definitional choice we must make once and
 apply to all 50, **C** = wording or refinement only.
 
