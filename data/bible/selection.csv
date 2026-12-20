@@ -1,0 +1,51 @@
+lang,text_iso639_3,language,family,source,translation_id,file,title,year,license,style,style_confidence,status,notes
+eng,eng,English,Indo-European,ebible,engfbv,eng-engfbv.txt,Free Bible Version,2018,CC BY-SA 4.0,meaning-based,medium,primary,
+deu,deu,German,Indo-European,ebible,deu1951,deu-deu1951.txt,Schlachter-Bibel 1951,1951,CC BY 4.0,formal,high,primary,No modern meaning-based German in eBible
+spa,spa,Spanish,Indo-European,ebible,spapddpt,spa-spapddpt.txt,Palabra de Dios para ti,2020,CC BY 4.0,meaning-based,high,primary,
+por,por,Portuguese,Indo-European,ebible,porbr2018,por-porbr2018.txt,Bíblia Livre,2018,CC BY 3.0 BR,formal,medium,primary,porblt is meaning-based but is translated from the English FBV; avoided to keep translations independent
+fra,fra,French,Indo-European,ebible,fraLSG,fra-fraLSG.txt,Louis Segond 1910,1910,Public domain,formal,high,primary,frasbl is derived from the English WEB; avoided
+rus,rus,Russian,Indo-European,ebible,russyn,rus-russyn.txt,Synodal translation,1876,Public domain,formal,high,primary,Only Russian text in eBible; 19th-century register
+pol,pol,Polish,Indo-European,ebible,polsz,pol-polsz.txt,Biblica Słowo Życia,2016,CC BY-SA 4.0,meaning-based,high,primary,
+ell,ell,Greek (Modern),Indo-European,bible-corpus,Greek,Greek.xml,Vamvas Bible,1850,Public domain,formal,high,high-risk,Katharevousa-leaning 19th-century register without accents; no modern Greek in eBible. Ancient Greek texts in eBible are source texts and not used
+hin,hin,Hindi,Indo-European,ebible,hincv,hin-hincv.txt,Biblica Hindi Contemporary Version,2019,CC BY-SA 4.0,meaning-based,high,primary,
+urd,urd,Urdu,Indo-European,ebible,urdgvu,urd-urdgvu.txt,Urdu Geo Version (Perso-Arabic),2019,CC BY-NC-ND 4.0,meaning-based,low,primary,eBible urd-urd (IRV) is Urdu written in Devanagari; do not use it. urdgvh is this same text in Devanagari: a same-text script control for exploratory use
+ben,ben,Bengali,Indo-European,ebible,benobcv,ben-benobcv.txt,Biblica Bengali Contemporary Version,2022,CC BY-SA 4.0,meaning-based,high,primary,
+ory,ory,Odia,Indo-European,ebible,ory,ory-ory.txt,Indian Revised Version Odia,2021,CC BY-SA 4.0,formal,medium,primary,Only Odia text
+pes,pes,Persian,Indo-European,ebible,pesopcb,pes-pesopcb.txt,Biblica Open Persian Contemporary Bible,2022,CC BY-SA 4.0,meaning-based,high,primary,
+tam,tam,Tamil,Dravidian,ebible,tamtcv,tam-tamtcv.txt,Biblica Tamil Contemporary Version,2022,CC BY-SA 4.0,meaning-based,high,primary,
+tel,tel,Telugu,Dravidian,ebible,tel2017,tel-tel2017.txt,Indian Revised Version Telugu,2019,CC BY-SA 4.0,formal,medium,primary,Only Telugu text
+mal,mal,Malayalam,Dravidian,ebible,malc,mal-malc.txt,Biblica Malayalam Contemporary Version,2021,CC BY-SA 4.0,meaning-based,high,primary,
+tur,tur,Turkish,Turkic,ebible,turytc,tur-turytc.txt,Yorumsuz Türkçe Çeviri,2024,CC BY-ND 4.0,literal,high,primary,Only Turkish text; OT incomplete
+azj,azb,Azerbaijani,Turkic,ebible,azb,azb-azb.txt,Azərbaycan dilində Müqəddəs Kitab,2008,CC BY-NC-ND 4.0,meaning-based,low,swap-in,"Replaces Kazakh. eBible labels it azb (South Azerbaijani) but the text is Latin-script North Azerbaijani, so the project code is azj; near-identical grammar to Turkish"
+uig,uig,Uyghur,Turkic,ebible,uigara,uig-uigara.txt,Mukeddes Kalam (Arabic script),2010,CC BY-SA 4.0,meaning-based,low,primary,Same text also exists in Latin and Cyrillic scripts (uiglat/uigcyr): same-text script control
+fin,fin,Finnish,Uralic,bible-corpus,Finnish,Finnish.xml,Finnish Church Bible 1933/38,1938,Believed public domain (verify),formal,medium,primary,eBible Finnish (Biblica 1976) is not downloadable
+hun,hun,Hungarian,Uralic,ebible,hun,hun-hun.txt,Biblica Nyitott Újszövetség,2021,CC BY-SA 4.0,meaning-based,high,primary,NT only
+jpn,jpn,Japanese,Japonic,ebible,jpn1965,jpn-jpn1965.txt,Shinkaiyaku NT (1965),1965,Public domain,formal,high,primary,NT only
+kor,kor,Korean,Koreanic,bible-corpus,Korean,Korean.xml,Korean Revised Version (개역한글),1961,Copyright expiry claimed (verify),formal,high,high-risk,No Korean in eBible; archaic register
+cmn,cmn,Mandarin,Sino-Tibetan,ebible,cmn-cu89s,cmn-cmn_cu89s.txt,Chinese Union Version (simplified; new punctuation),1919,Public domain,formal,high,primary,cmnfeb is meaning-based but translated from the English FBV
+mya,mya,Burmese,Sino-Tibetan,ebible,mya,mya-mya.txt,Burmese Common Language Bible,,Public domain,meaning-based,medium,primary,126 merged-verse ranges
+tha,tha,Thai,Kra-Dai,ebible,thaKJV,tha-thaKJV.txt,Thai KJV,2003,CC BY-NC-ND 4.0,formal,high,primary,Translated from the English KJV; the only redistributable Thai
+vie,vie,Vietnamese,Austroasiatic,ebible,vieovcb,vie-vieovcb.txt,Biblica Vietnamese Contemporary Bible,2015,CC BY-SA 4.0,meaning-based,high,primary,
+ind,ind,Indonesian,Austronesian,ebible,ind,ind-ind.txt,Terjemahan Sederhana Indonesia,2021,CC BY-SA 4.0,meaning-based,high,primary,268 merged-verse ranges; indayt is formal and CC BY-NC
+jav,jvn,Javanese,Austronesian,ebible,jvnNT,jvn-jvnNT.txt,Caribbean Javanese NT,2009,CC BY-NC-ND 4.0,meaning-based,medium,high-risk,Suriname (Caribbean) Javanese only; no Indonesian Javanese available
+tgl,tgl,Tagalog,Austronesian,ebible,tglulb,tgl-tglulb.txt,Unlocked Literal Bible Tagalog,2018,CC BY-SA 4.0,literal,high,primary,Only Tagalog text
+plt,plt,Malagasy,Austronesian,bible-corpus,Malagasy,Malagasy.xml,Malagasy Protestant Bible,1865,Public domain,formal,medium,high-risk,19th-century; bracketed section headings stripped on import. eBible has only Tandroy-Mahafaly (tdx)
+mri,mri,Māori,Austronesian,bible-corpus,Maori,Maori.xml,Paipera Tapu,1868,Public domain,formal,medium,high-risk,19th-century orthography without macrons
+arb,arb,Arabic (Modern Standard),Afro-Asiatic,ebible,arbnav,arb-arbnav.txt,Biblica Arabic Contemporary (Ketab El Hayat),2012,CC BY-SA 4.0,meaning-based,high,primary,
+heb,heb,Hebrew,Afro-Asiatic,ebible,heblb,heb-heblb.txt,Biblica HaDerekh NT,2009,CC BY-SA 4.0,meaning-based,high,primary,NT only; eBible heb-heb OT is the original Biblical Hebrew and must not be used
+amh,amh,Amharic,Afro-Asiatic,bible-corpus,Amharic,Amharic.xml,Amharic Bible 1962,1962,Unclear (UBS 1962; eBible marks it redistributable),formal,medium,primary,Listed in eBible metadata but absent from the BibleNLP corpus files
+aii,aii,Assyrian Neo-Aramaic,Afro-Asiatic,ebible,aii,aii-aii.txt,New Testament in Assyrian,2014,CC BY-NC-ND 4.0,meaning-based,low,swap-in,Replaces Armenian (only the Gospels exist openly); chosen over Central Kurdish to keep Indo-European at 15 by Glottolog counting the two creoles. Semitic in vocalized Syriac script; with Arabic and Hebrew gives three Semitic languages in three scripts
+som,som,Somali,Afro-Asiatic,ebible,som,som-som.txt,Kitaabka Quduuska Ah,2008,CC BY-NC-ND 4.0,formal,low,primary,
+hau,hau,Hausa,Afro-Asiatic,ebible,hausa,hau-hausa.txt,Biblica Open Hausa Contemporary,2020,CC BY-SA 4.0,meaning-based,high,primary,
+swh,swh,Swahili,Niger-Congo,ebible,swhonen,swh-swhonen.txt,Biblica Toleo Wazi Neno,2018,CC BY-SA 4.0,meaning-based,high,primary,
+zul,zul,Zulu,Niger-Congo,bible-corpus,Zulu-NT,Zulu-NT.xml,Zulu NT,,Unknown (verify),formal,low,high-risk,No Zulu in eBible; source metadata says 1883 but orthography looks modern; identify edition before release
+yor,yor,Yoruba,Niger-Congo,ebible,yor,yor-yor.txt,Biblica Yoruba Contemporary,2017,CC BY-SA 4.0,meaning-based,high,primary,
+ibo,ibo,Igbo,Niger-Congo,ebible,ibo,ibo-ibo.txt,Biblica Igbo Contemporary,2020,CC BY-SA 4.0,meaning-based,high,swap-in,Replaces Maltese (no open text). Reserve-list language; tonal
+quy,quh,Quechua (South Bolivian),Quechuan,ebible,quhNT,quh-quhNT.txt,Dios Parlapawanchej,2011,CC BY-NC-ND 4.0,meaning-based,medium,primary,Southern Quechua variety; no Cusco or Ayacucho text in eBible
+gug,gui,Guarani (Eastern Bolivian),Tupian,ebible,guiNT,gui-guiNT.txt,Nuevo Testamento Guaraní Pe,2012,CC BY-NC-ND 4.0,meaning-based,medium,high-risk,No Paraguayan Guarani (gug) in eBible; Eastern Bolivian is closely related
+hat,hat,Haitian Creole,Creole,ebible,hatbsa,hat-hatbsa.txt,Bib Sen An,2023,CC BY-SA 4.0,meaning-based,low,primary,
+tpi,tpi,Tok Pisin,Creole,ebible,tpi,tpi-tpi.txt,Buk Baibel long Tok Pisin,2008,CC BY-NC-ND 4.0,meaning-based,high,swap-in,Replaces Georgian. English-lexifier creole; pairs with Haitian Creole (French lexifier) for RQ4
+quc,quc,K'iche',Mayan,ebible,qucNNT,quc-qucNNT.txt,Ru Loqꞌ Pixabꞌ Ri Dios (new spelling),2011,CC BY-NC-ND 4.0,meaning-based,medium,swap-in,Replaces Basque (only a 1571 text exists). Verb-initial; ergative; new family
+luo,luo,Dholuo,Nilo-Saharan,ebible,luo,luo-luo.txt,Biblica Dholuo Contemporary,2020,CC BY-SA 4.0,meaning-based,high,swap-in,Replaces Khmer (not downloadable). Tonal; new family
+ipk,esk,Iñupiaq,Eskimo-Aleut,ebible,eskNT,esk-eskNT.txt,Agaayyutim Uqałhi Iñupiatun,2010,CC BY-NC-ND 4.0,meaning-based,medium,swap-in,Replaces Mongolian. Polysynthetic; ergative; new family
+epo,epo,Esperanto,Constructed,ebible,epo,epo-epo.txt,Londona Biblio,1910,Public domain,formal,high,swap-in,Replaces Welsh. Regular agglutinative design; directly relevant to RQ4
