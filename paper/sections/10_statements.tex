@@ -1,0 +1,28 @@
+\section*{Broader impact}
+
+This study measures which properties of a language make it costly for small LMs when content is
+held fixed. If grammar contributes little, the gap in LM quality between high- and low-resource
+languages is mainly a data problem, which argues for collecting and releasing more text in
+under-served languages rather than for language-specific architectures. If writing systems matter,
+tokenizer and encoding choices that charge some scripts more bytes per unit of meaning are a
+fairness issue for the speakers of those languages. We train only small models on public
+translations; the released models are research artifacts and are not suitable for deployment.
+Results about ``harder'' languages describe models, not the languages or their speakers.
+
+\section*{Reproducibility and release}
+
+All code (MIT license), frozen configurations, per-checkpoint metrics, the typological codebook,
+the pre-registration and its deviations log are released at
+\tbd{repository URL; use an anonymous mirror if submitted to a double-blind venue}. Every figure and
+table is rebuilt from the released metrics by one command. Trained model weights are released on
+Hugging Face \tbd{link}. The eBible translations, UN corpus and OpenSubtitles text are not
+redistributed; scripts rebuild the exact training sets from the original sources, subject to each
+source's license. Compute and hardware are listed in \cref{app:repro}.
+
+\section*{Use of AI assistants}
+
+Claude (Anthropic) was used for coding help, literature checks, drafting text and, if the synthetic
+arm runs, for judging the fluency and faithfulness of generated text. No Claude output is used as
+training data for any model in this study. The author reviewed and is responsible for all content.
+\authornote{Confirm the wording and check the AI-use policy of any venue the paper is later
+submitted to.}

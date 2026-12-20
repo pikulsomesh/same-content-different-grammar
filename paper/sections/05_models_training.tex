@@ -1,0 +1,47 @@
+\section{Models and training}
+\label{sec:models}
+
+\paragraph{Architecture.}
+Every reported model is a decoder-only GPT-2 transformer \citep{radford2019language} with layer
+normalization, Gaussian error linear unit (GELU) activations, learned absolute position embeddings
+and input and output embeddings tied, implemented following nanoGPT \citep{karpathy2022nanogpt}. No
+pretrained weights and no pretrained tokenizer are used. Bible-arm models have about 2 to 3 million
+parameters (4 layers, 4 attention heads, width 192); scale-arm and synthetic-arm models have about
+10 million (8 layers, width 320). \tbd{frozen sizes and context length after the pooled pilot
+sweep}. As a robustness check, a Llama-style variant \citep{touvron2023llama} with root mean square
+layer normalization (RMSNorm) \citep{zhang2019root}, SwiGLU feed-forward layers \citep{shazeer2020glu}
+and rotary position embeddings (RoPE) \citep{su2024roformer} is trained on 12 languages with one seed.
+
+\authornote{The provisional Bible config (configs/bible.yaml in the model PR) uses a 1,024-token
+context, while the pre-registration draft proposes 256 tokens with each verse scored alone. Align
+the two before freezing.}
+
+\paragraph{Tokenizers.}
+The primary tokenizer is byte-pair encoding (BPE) \citep{sennrich2016neural} with byte fallback,
+trained from scratch for each language on that language's training text only, with a vocabulary of
+4,096 for the Bible arm and 8,192 for the larger arms. Byte fallback guarantees that every string,
+including rare Han characters in Mandarin and Japanese, can be encoded, so bits are always defined.
+The control tokenizer is raw UTF-8 bytes (256 symbols), used for all 50 languages in the Bible arm
+and for 12 languages in the larger arms.
+
+\paragraph{Training recipe.}
+All languages share one recipe: AdamW \citep{loshchilov2019decoupled} with cosine decay and linear
+warmup, a fixed number of verses (or documents) per batch, so that every language takes the same
+number of optimizer steps per epoch, and the same number of epochs. The learning rate, weight decay
+and batch size come from one pooled sweep on the training books of English, Turkish and Mandarin
+and are then frozen; no language is tuned individually. Each configuration is trained with 3
+seeds (5 for the counterfactual arm), which set both initialization and data order. Metrics are
+recorded at 20 checkpoints, one every 5\% of training. \tbd{frozen values: learning rate, weight
+decay, batch size, epochs, warmup fraction; see \cref{tab:hparams}}.
+
+Because every language sees the same content for the same number of epochs, languages whose text
+takes more tokens also receive more compute. Our main comparisons are per unit of content; we also
+report results per floating-point operation (FLOP), estimated as $6 \times \text{parameters}
+\times \text{tokens}$, as an exploratory view.
+
+\paragraph{Hardware and software.}
+Bible-arm runs are short and run on GitHub-hosted Linux runners (4 CPUs); scale-arm runs use an
+Apple M2 Mac Mini with 16\,GB of memory. The Bible arm uses one framework throughout.
+\tbd{framework chosen by the week-1 benchmark (PyTorch on CPU was about 4 times faster than MLX
+\citep{mlx2023} on Linux runners in the provisional config); measured throughput; total compute in
+\cref{app:repro}}.
