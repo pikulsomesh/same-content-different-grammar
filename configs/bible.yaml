@@ -1,0 +1,20 @@
+# Bible arm: frozen recipe for all 50 languages x 3 seeds x 2 tokenizers.
+# Provisional until the pooled pilot sweep (English, Turkish, Mandarin); freeze before reported runs.
+backend: torch      # see README: PyTorch CPU is ~4x faster than MLX CPU on Linux runners
+model:
+  block_size: 1024   # verse + 2 separators; byte-level verses in abugida scripts are the longest
+  n_layer: 4
+  n_head: 4
+  n_embd: 192        # ~2.0M params (byte) / ~2.8M (BPE 4,096) incl. embeddings
+  dropout: 0.1       # small data: ~25-30K verses per language
+train:
+  epochs: 10
+  batch_size: 32     # verses per step, identical across languages
+  lr: 1.0e-3
+  min_lr_ratio: 0.1
+  warmup_frac: 0.02
+  weight_decay: 0.1
+  grad_clip: 1.0
+  eval_every_frac: 0.05
+tokenizer:
+  vocab_size: 4096
