@@ -94,7 +94,7 @@ except ImportError:
 Transform = Callable[[Sentence], Sentence]
 
 
-def rebuild(words: list) -> Sentence:
+def rebuild(words: list, like: Sentence | None = None) -> Sentence:
     """Renumber ``words`` (given in new surface order) to 1..n and remap heads.
 
     Each word's ``id`` must still be its id *before* the edit; inserted words carry a fresh negative id and a
@@ -102,7 +102,9 @@ def rebuild(words: list) -> Sentence:
     own head (repeated until a surviving word or the root is reached).
     """
     old_to_new = {w.id: i + 1 for i, w in enumerate(words)}
-    return Sentence([replace(w, id=old_to_new[w.id], head=old_to_new.get(w.head, 0)) for w in words])
+    new = [replace(w, id=old_to_new[w.id], head=old_to_new.get(w.head, 0)) for w in words]
+    # keep any sentence-level fields of the source (e.g. init_cap in scdg.counterfactual)
+    return replace(like, words=new) if like is not None else Sentence(new)
 
 
 def delete_leaves(sent: Sentence, drop: set[int]) -> Sentence:
@@ -115,4 +117,4 @@ def delete_leaves(sent: Sentence, drop: set[int]) -> Sentence:
         return h
 
     kept = [replace(w, head=surviving_head(w.head)) for w in sent.words if w.id not in drop]
-    return rebuild(kept)
+    return rebuild(kept, sent)

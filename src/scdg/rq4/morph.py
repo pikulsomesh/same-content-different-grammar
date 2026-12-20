@@ -92,6 +92,7 @@ def _new_word(template: Word, new_id: int, form: str, upos: str, deprel: str, he
 
 
 def _edit(
+    sent: Sentence,
     words: list,
     drop: set[int] | frozenset = frozenset(),
     before: dict[int, list[Word]] | None = None,
@@ -117,7 +118,7 @@ def _edit(
         if w.id not in drop and w.id not in moved:
             out.append(replace(w, head=surviving(w.head)))
         out.extend(after.get(w.id, []))
-    return rebuild(_respace(words, out))
+    return rebuild(_respace(words, out), sent)
 
 
 _CLOSING = {".", ",", ";", ":", "!", "?", ")", "]", "»", "…"}
@@ -167,7 +168,7 @@ def regularize_en(sent: Sentence) -> Sentence:
         ):
             new = _regular_degree(lemma, f["Degree"])
         words.append(replace(w, form=_match_case(w.form, new)) if new else w)
-    return Sentence(words)
+    return replace(sent, words=words)
 
 
 # --------------------------------------------------------------------------------------------------------------
@@ -211,7 +212,7 @@ def fr_pronouns(sent: Sentence) -> Sentence:
             words.append(nw)
         else:
             words.append(w)
-    return _edit(words, after=moves)
+    return _edit(sent, words, after=moves)
 
 
 def fr_verb_tma(sent: Sentence) -> Sentence:
@@ -266,7 +267,7 @@ def fr_verb_tma(sent: Sentence) -> Sentence:
         else:
             w = replace(w, form=_match_case(w.form, w.lemma))
         new_words.append(w)
-    return _edit(new_words, drop, before=inserts)
+    return _edit(sent, new_words, drop, before=inserts)
 
 
 def fr_negation(sent: Sentence) -> Sentence:
@@ -286,7 +287,7 @@ def fr_negation(sent: Sentence) -> Sentence:
         if neg.id < start:
             continue
         before.setdefault(start, []).append(neg)
-    return _edit(list(sent.words), drop, before=before)
+    return _edit(sent, list(sent.words), drop, before=before)
 
 
 def fr_invariant_np(sent: Sentence) -> Sentence:
@@ -329,7 +330,7 @@ def fr_invariant_np(sent: Sentence) -> Sentence:
         elif w.upos == "DET" and w.feats.get("Definite") == "Ind" and w.form.lower() == "une":
             w = replace(w, form=_match_case(w.form, "un"))
         new.append(w)
-    return _edit(new, drop, after=after)
+    return _edit(sent, new, drop, after=after)
 
 
 def fr_zero_copula(sent: Sentence) -> Sentence:
@@ -344,7 +345,7 @@ def fr_zero_copula(sent: Sentence) -> Sentence:
         for w in sent.words
         if w.deprel == "cop" and w.lemma == "être" and w.feats.get("Tense", "Pres") == "Pres" and words.get(w.head) is not None and words[w.head].upos == "ADJ"
     }
-    return _edit(list(sent.words), drop) if drop else sent
+    return _edit(sent, list(sent.words), drop) if drop else sent
 
 
 CREOLE_LADDER = ["fr_invariant_np", "fr_pronouns", "fr_zero_copula", "fr_verb_tma", "fr_negation"]
