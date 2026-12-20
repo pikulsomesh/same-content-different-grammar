@@ -36,10 +36,10 @@ EXTRA_CANDIDATES: dict[str, list[str]] = {
     "quy": ["quy_latn", "que_latn"],
     "azj": ["azj_latn", "aze_latn"],
     "ory": ["ory_orya", "ori_orya"],
-    "esk": ["esk_latn", "ipk_latn"],
+    "ipk": ["ipk_latn", "esk_latn"],
+    "aii": ["aii_syrc", "syr_syrc"],
     "luo": ["luo_latn"],
     "uig": ["uig_arab"],
-    "ckb": ["ckb_arab"],
     "jpn": ["jpn_jpan"],
     "kor": ["kor_hang"],
 }

@@ -32,6 +32,8 @@ REF_EXTRA = {
     "tgl": ["tgl_Latn", "fil_Latn"],
     "swh": ["swh_Latn", "swa_Latn"],
     "arb": ["arb_Arab", "ara_Arab"],
+    "gug": ["gug_Latn", "gui_Latn", "grn_Latn"],
+    "ipk": ["ipk_Latn", "esk_Latn"],
 }
 
 
