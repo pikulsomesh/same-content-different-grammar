@@ -136,3 +136,9 @@ From `scripts/cf_ud_check.py`; the share of sentences each variant changes.
   most nouns, which matches many real gender systems but not all.
 - Clause reordering leaves sentence-level adverbials and trailing obliques in place; it changes the
   relative order of S, O and V only.
+
+## RQ4 (exploratory)
+
+- [RQ4.md](RQ4.md): the engineered English variant (pre-registered selection rule and stacking order) and the
+  content-spec "51st language". Code in `src/scdg/rq4/`, CLI `scripts/rq4_build.py`, config `configs/rq4.yaml`.
+- [haitian_creole_vs_french.md](haitian_creole_vs_french.md): French vs "creolized French" vs Haitian Creole.
