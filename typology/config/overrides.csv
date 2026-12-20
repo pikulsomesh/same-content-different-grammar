@@ -7,7 +7,6 @@ kor,script_type,alphabet,rule: script type by orthography,Hangul is a featural a
 jpn,script_type,mixed,rule: script type by orthography,Kanji (logographic) + kana (syllabic); Arnett et al. list logography
 hin,alignment,split-ergative,WALS 98A Tripartite; Grambank GB409=1,Ergative marking in perfective aspect
 urd,alignment,split-ergative,WALS 98A Tripartite (Hindi); grammar shared with Hindi,Ergative marking in perfective aspect
-ckb,alignment,split-ergative,Grambank GB409=1 (Friend: 34-35),Ergative pattern in past tenses
 mri,alignment,nominative-accusative,Grambank GB409=1 marked residual,Bauer et al. 1993: residual ergative marking only
 mya,case,8-9 cases,WALS 49A,Postpositional particles counted as case markers by WALS; brief called Burmese mostly isolating
 epo,word_order,SVO,hand: Fundamento de Esperanto,Absent from WALS and Grambank; verify
@@ -15,12 +14,16 @@ epo,gender,none,hand: Fundamento de Esperanto,Verify
 epo,case,2 cases,hand: Fundamento de Esperanto,Nominative and accusative (-n); verify
 epo,alignment,nominative-accusative,hand: Fundamento de Esperanto,Verify
 epo,pro_drop,no,hand: Fundamento de Esperanto,Verify
-esk,word_order,SOV,hand: unverified,Absent from Grambank; WALS has North Alaskan only; needs linguist
-esk,gender,none,hand: unverified,Needs linguist
-esk,alignment,ergative,hand: unverified,Needs linguist
-esk,pro_drop,yes,hand: unverified,Needs linguist
+ipk,word_order,SOV,hand: unverified,Absent from Grambank; WALS has North Alaskan only; needs linguist
+ipk,gender,none,hand: unverified,Needs linguist
+ipk,alignment,ergative,hand: unverified,Needs linguist
+ipk,pro_drop,yes,hand: unverified,Needs linguist
 ben,gender,none,hand: unverified,No Grambank entry and no WALS 30A; needs linguist
 ben,pro_drop,yes,hand: unverified,Needs linguist
 quc,word_order,verb-initial,Grambank GB131=1 (Duncan: 211),URIEL kNN imputes SVO; Grambank preferred
 eng,case,none,rule: case on full noun phrases,WALS 49A codes 2 cases from pronouns only
 ibo,alignment,neutral,rule: case on full noun phrases,WALS 98A 'marked nominative' (Green & Igwe 1963) is not morphological case; Grambank GB070=0
+aii,word_order,SVO,hand: unverified,Absent from Grambank; WALS nsy has 3 features; needs linguist
+aii,gender,2,hand: unverified,Masculine/feminine agreement; needs linguist
+aii,case,none,hand: unverified,Needs linguist
+aii,pro_drop,yes,hand: unverified,Subject agreement on verb; needs linguist
