@@ -116,7 +116,7 @@ def grambank_long(data: Path, langs: list[dict]) -> list[dict]:
             values[r["Language_ID"]][r["Parameter_ID"]] = r
     out = []
     for lg in langs:
-        gid = lg["glottocode"]
+        gid = lg.get("grambank_glottocode") or lg["glottocode"]
         if gid not in gl:
             # dialect-level glottocode (e.g. Standard Indonesian): use parent language
             gid = glotto_parent.get(gid, gid)
@@ -176,7 +176,7 @@ def byte_premium(data: Path, langs: list[dict]) -> list[dict]:
 def uriel(langs: list[dict]) -> tuple[list[dict], list[str]]:
     import lang2vec.lang2vec as l2v
 
-    iso = {lg["lang"]: URIEL_ISO.get(lg["iso639_3"], lg["iso639_3"]) for lg in langs}
+    iso = {lg["lang"]: URIEL_ISO.get(lg["text_iso639_3"], lg["text_iso639_3"]) for lg in langs}
     isos = list(iso.values())
     names = {}
     rows = {lg["lang"]: {"lang": lg["lang"]} for lg in langs}
