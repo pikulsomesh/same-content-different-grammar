@@ -1,0 +1,28 @@
+\section{Pre-registration and decision gate}
+\label{app:prereg}
+
+The pre-registration (\texttt{prereg/PREREGISTRATION.md} in the repository) was frozen at the git
+tag \texttt{prereg-v1} \tbd{date and SHA-256 hash of the file} before any held-out book was scored.
+It fixes the hypotheses, models, tests, thresholds, exclusion rules and the gate script. Changes
+after the tag are listed with their dates and reasons in \texttt{prereg/DEVIATIONS.md}; every
+deviation is reported here.
+
+\paragraph{Verdict rules.} For H1 and H2: supported if the 90\% CI of the contrast lies inside
+$\pm0.070$; refuted if the 95\% CI excludes 0 and the point estimate lies outside the bounds;
+inconclusive otherwise. For H3: supported if the bootstrap 95\% CI of the difference in $\Delta R^2$
+lies above 0, refuted if below, inconclusive otherwise. For H4: supported if at least one
+confirmatory transform passes both steps; refuted if every transform converges and none changes
+speed; inconclusive otherwise.
+
+\paragraph{Exclusions.} A run with non-finite training loss, or whose final test surprisal exceeds
+its own first checkpoint, is rerun once with the next unused seed; if the rerun also fails, the
+language is reported as failed. No verse or language outliers are removed.
+
+\paragraph{Known weaknesses stated in advance.} G1a may pass for reasons unrelated to grammar,
+because total bits differ widely between languages. G2 computed over few languages takes few
+distinct values: with six languages, one swap of two languages two ranks apart gives $\rho = 0.77$
+and fails. We therefore report the bootstrap distribution of $\rho$ over seeds beside the gate
+value, and add four OpenSubtitles languages as a separate, secondary scale comparison.
+
+\paragraph{Deviations.} \tbd{list every deviation from the registered plan, with date and whether
+it was made before or after the affected results were seen}.

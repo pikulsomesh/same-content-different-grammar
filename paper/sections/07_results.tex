@@ -1,0 +1,98 @@
+\section{Results}
+\label{sec:results}
+
+\authornote{Every number in this section is a placeholder. Fill only from results/ via the figure
+and table scripts; report each pre-registered test with its verdict even when inconclusive, and
+label everything else exploratory.}
+
+\subsection{Decision gate}
+\label{sec:results-gate}
+
+\result{G1a minimum Spearman $\rho$ (BPE and bytes); G1b $\rho$; G2 $\rho$ with its bootstrap
+distribution over seeds, for all scale-arm languages and for the UN six only; G3 variance share;
+the resulting gate outcome and whether the synthetic arm ran}.
+
+\subsection{RQ1: Languages differ even with identical content}
+\label{sec:results-rq1}
+
+\begin{figure}[t]
+  \centering
+  \placeholderfig{5cm}{(a) Mean test-set bits per English character against fraction of training
+  content seen, one curve per language (50), coloured by dominant word order; (b) the same curves
+  coloured by morphological type. Shaded bands: range over 3 seeds.}
+  \caption{\result{state the result in the caption, e.g.\ ``Final bits differ by X\% between the
+  easiest and hardest language, and curves of SOV and SVO languages overlap.''} Bible arm, BPE
+  tokenizer; bands show the range over 3 seeds.}
+  \label{fig:curves}
+\end{figure}
+
+\result{spread of final bits per verse across the 50 languages with seed CIs; which languages are
+easiest and hardest; how much of the between-language variance the verse, family and language
+random effects absorb; agreement of rankings under BPE and bytes}.
+
+\subsection{RQ2: Which typological layers explain the differences}
+\label{sec:results-rq2}
+
+\begin{table}[t]
+  \centering
+  \caption{Pre-registered tests. Estimates are differences in $\lb$ bits per verse
+  ($\pm0.070 \approx \pm5\%$). Verdicts follow the rules in \cref{app:prereg}.}
+  \label{tab:hypotheses}
+  \small
+  \begin{tabular}{@{}llccc@{}}
+    \toprule
+    Hypothesis & Contrast or statistic & Estimate & Interval & Verdict \\
+    \midrule
+    H1 & SOV $-$ SVO (BPE) & \rr & 90\% CI \rr & \rr \\
+    H2 & Agglutinative $-$ fusional (bytes) & \rr & 90\% CI \rr & \rr \\
+    H3 & $\Delta R^2_{\text{writing}} - \max \Delta R^2_{\text{grammar}}$ & \rr & 95\% CI \rr & \rr \\
+    H4 & Transforms passing both steps & \rr & Holm-adjusted & \rr \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\result{H1: TOST verdict, estimate and CI; whether adjusting for morphology and writing system or
+switching to bytes changes it. Direct comparison with the 10\% SOV penalty reported by
+\citet{arzt2026left} at 1\,GB}.
+
+\result{H2: TOST verdict under bytes; secondary test of whether the gap shrinks from BPE to bytes}.
+
+\result{H3: block-wise $\Delta R^2$ for writing system, syntax, morphology and pragmatics with
+bootstrap CIs; VIFs; leave-one-family-out stability}.
+
+\result{Controlled pairs (exploratory): Hindi--Urdu, Arabic--Maltese, Turkish--Uyghur and the other
+pairs in \cref{sec:data-languages}}.
+
+\subsection{RQ3: Causal effects of single grammatical features}
+\label{sec:results-rq3}
+
+\begin{figure}[t]
+  \centering
+  \placeholderfig{4.5cm}{Per-transform difference from the identity control: left, final
+  $\lb$ bits (with the $\pm0.070$ equivalence band); right, normalized learning-curve AUC. English
+  and Hindi bases; error bars are 95\% CIs over 5 seeds.}
+  \caption{\result{state the main causal result in the caption}.}
+  \label{fig:counterfactual}
+\end{figure}
+
+\result{H4: which transforms converge at the endpoint, which change speed, effect sizes with
+Holm-adjusted intervals; the $2\times2$ word order $\times$ case interaction; exploratory lossy
+transforms (pronoun dropping, IPA)}.
+
+\subsection{Scale}
+\label{sec:results-scale}
+
+\result{UN and OpenSubtitles arm: rankings at 5, 50 and 500\,MB; whether the gap between languages
+grows or shrinks with data; comparison with the trend in \citet{arzt2026left}}.
+
+\subsection{RQ4: Is a machine-friendly language worth designing? (Exploratory)}
+\label{sec:results-rq4}
+
+\result{engineered English variant versus the best natural language; content specifications as a
+51st ``language'', compared on task outputs rather than raw bits}.
+
+\subsection{Robustness}
+\label{sec:results-robust}
+
+\result{Llama-style architecture on 12 languages; byte-level control; 3M and 30M scale check;
+dropping the seven highest-risk languages; secondary evaluation on FLORES-200 and Crossmodal-3600}.

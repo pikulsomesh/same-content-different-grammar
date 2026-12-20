@@ -1,0 +1,93 @@
+\section{Data}
+\label{sec:data}
+
+\subsection{Language sample}
+\label{sec:data-languages}
+
+We train on 50 languages from 18 families (\cref{tab:languages}, \cref{app:languages}). The sample
+caps Indo-European at 15 languages (30\%) and covers all major dominant word orders, morphological
+types from isolating to polysynthetic tendencies, and alphabets, abugidas, abjads and logographic
+scripts. It includes controlled pairs that differ mainly in one layer: Hindi and Urdu (one grammar,
+two scripts), Arabic and Maltese (Semitic grammar in an abjad and in Latin script), Turkish and
+Uyghur (Turkic grammar, Latin versus Arabic-based script), Vietnamese and Khmer (related
+Austroasiatic languages, tonal versus non-tonal), Spanish and Portuguese (closely related grammar),
+Hindi and Bengali (grammatical gender versus none), Japanese and Korean (similar grammar, different
+scripts) and Tagalog and Malagasy (related Austronesian languages with different word orders).
+Language family enters every model as a random effect.
+
+Typological features are coded before training from WALS \citep{dryer2013wals} and Grambank
+\citep{skirgard2023grambank} by a written codebook (\cref{app:languages}), grouped into four layers:
+syntax (order of subject, object and verb, WALS 81A; adpositions, 85A; relative clauses, 90A),
+morphology (morphological type from 20A, 21A, 22A and 26A; number of genders, 30A; number of
+cases, 49A), writing system (script type; byte premium \citep{arnett2024bit}), and pragmatics
+(pronoun dropping, 101A; politeness distinctions in pronouns, 45A; evidentiality, 77A).
+
+\tbd{final language list after the eBible license and coverage check; any swaps from the reserve
+list (Dutch, Italian, Czech, Irish, Serbian, Uzbek, Kannada, Sinhala, Igbo), logged in the
+deviations file}
+
+\subsection{Bible arm}
+\label{sec:data-bible}
+
+We take one translation per language from the eBible corpus \citep{akerman2023ebible}, which
+contains 1,009 verse-aligned translations in 833 languages and was curated for permissive licenses.
+Translations are chosen by a fixed rule: permissive license first, then full Bible over New
+Testament only, then meaning-based over literal style. We keep only verses present in every chosen
+translation, so every language trains and is tested on the same content. Verses that some
+translations merge (for example, a single unit for verses 16--17) are merged identically in every
+language.
+
+The test set is a set of whole held-out books, identical in every language, so that no test verse
+or its immediate context appears in training. \tbd{held-out books: Romans, 1 Corinthians and Hebrews
+if the intersection is New Testament only (1,173 of 7,957 New Testament verses, about 15\%), plus
+Isaiah if it is the full Bible; final verse counts and megabytes per language}.
+
+Translation style (literal, meaning-based or mixed) is recorded for each chosen translation. To
+measure how much a different translation of the same text changes the result, eight languages
+that have two or more eBible translations are also trained on each additional translation
+(\cref{sec:gate}).
+
+\subsection{Scale arm}
+\label{sec:data-un}
+
+The Bible is small: the arm sits near the 5\,MB scale at which \citet{arzt2026left} found no
+word-order preference. To test whether language rankings change with 100 times more data, we use the
+six-way aligned subset of the UN Parallel Corpus v1.0 \citep{ziemski2016united}: 86,307 documents
+and 11,365,709 aligned lines in Arabic, Chinese, English, French, Russian and Spanish, with
+334,953,817 English tokens. We cut nested slices of 5\,MB, 50\,MB and 500\,MB per language, measured
+on the English side, so that every language receives the same aligned lines; the byte size of the
+other languages follows from their byte premium. Held-out documents are shared across slice sizes
+and languages.
+
+The six UN languages include no verb-final and no agglutinative language, so the scale arm cannot
+test H1 or H2 on its own. We add Turkish and Persian (verb-final) and Hungarian and Finnish
+(agglutinative) from the OpenSubtitles corpus \citep{lison2016opensubtitles}, aligned through
+English. Because the two corpora do not share content, we never rank UN and OpenSubtitles
+languages against each other: the UN six form the primary scale comparison, and the
+OpenSubtitles languages (with English as the shared anchor) form a secondary one.
+\tbd{the largest slice reachable for the OpenSubtitles languages}.
+
+\subsection{Synthetic arm (conditional)}
+\label{sec:data-synthetic}
+
+If the decision gate (\cref{sec:gate}) shows that the natural data are too small, too noisy or
+scale-dependent, we generate a content-identical corpus. Each document is first written as a
+language-neutral content specification (participants, events, their order and the discourse point,
+with concepts identified by Concepticon IDs \citep{list2026concepticon} rather than English words),
+and one openly licensed model realizes each specification natively in every language. Realizations
+are filtered by a round-trip check that extracts the specification back from the text, by language
+identification with GlotLID \citep{kargaran2023glotlid}, and by script and length checks.
+\result{gate outcome: whether this arm ran, for how many languages, and with which generator}.
+No output of the Claude models used for coding and evaluation help enters any training corpus.
+
+\subsection{Evaluation data}
+\label{sec:data-eval}
+
+The primary evaluation is held-out text from the training corpus itself (Bible books or UN
+documents), which is identical across languages. As secondary, out-of-domain checks we score
+FLORES-200 \citep{nllb2024scaling}, which contains the same human-translated sentences in more than
+200 languages, and the Crossmodal-3600 image captions \citep{thapliyal2022crossmodal}, written
+natively (not translated) for the same 3,600 images in 36 languages. Where covered, we report
+accuracy on MultiBLiMP \citep{jumelet2026multiblimp}, a benchmark of subject--verb agreement
+minimal pairs in 101 languages. \tbd{which secondary evaluations are run, and for how many of the
+50 languages each one covers}.
