@@ -211,3 +211,11 @@ def test_frames_from_sentence():
     assert frames[1] == {"id": "F2", "predicate": "eat", "time": "past", "agent": "THEY", "neg": "yes"}
     line = spec_language.serialize_frames(frames)
     assert line.startswith("(F1 give agent=jesus") and "(F2 eat agent=THEY neg=yes time=past)" in line
+
+
+def test_registry_names_are_all_groupable():
+    # every feature transform the registry offers must belong to a feature group (identity is the control)
+    for name in compose.registry():
+        if name == "identity" or name.startswith("fr_"):
+            continue
+        compose.group_of(name)
