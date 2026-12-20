@@ -74,7 +74,7 @@ jobs:
           echo "$POINT" > "$out/point.json"
           python -m scdg.train --config ${{ matrix.base }} --data data/processed/pilot-${{ matrix.scope }}/${{ matrix.lang }} \
             --lang ${{ matrix.lang }} --tokenizer ${{ matrix.tokenizer }} --seed ${{ matrix.seed }} \
-            --out "$out" --workdir /tmp/work --override "$OVERRIDE"
+            --out "$out" --workdir /tmp/work --override "$OVERRIDE" --eval-split dev
           rm -rf "$out/_work"
       - uses: actions/upload-artifact@v4
         with:

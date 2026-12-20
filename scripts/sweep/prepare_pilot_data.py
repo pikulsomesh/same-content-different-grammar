@@ -2,12 +2,13 @@
 
 The pilot never touches the held-out test books named in the pre-registration or
 the data pipeline (see TEST_BOOKS). It tunes on a *development* book
-carved out of the training books (Mark by default), so the trainer's ``test`` split here is a
-dev split. Output follows the Bible data contract::
+carved out of the training books (Mark by default), written as the ``dev`` split; no ``test``
+split exists in pilot data, so nothing can score a held-out book by accident. Train with
+``scdg.train --eval-split dev``. Layout::
 
     <out>/<lang>/train.txt   one verse per line
-    <out>/<lang>/test.txt    dev verses (line i = same verse in every language)
-    <out>/<lang>/test_ids.txt
+    <out>/<lang>/dev.txt     dev verses (line i = same verse in every language)
+    <out>/<lang>/dev_ids.txt
 
 Usage::
 
@@ -63,7 +64,7 @@ def build(out: Path, raw: Path, scope: str, dev_books: set[str], translations: d
         if ok:
             keep.append(i)
     split = {"train": [i for i in keep if vref[i].split()[0] not in dev_books],
-             "test": [i for i in keep if vref[i].split()[0] in dev_books]}
+             "dev": [i for i in keep if vref[i].split()[0] in dev_books]}
     for lang, lines in texts.items():
         d = out / lang
         d.mkdir(parents=True, exist_ok=True)
@@ -81,7 +82,7 @@ def main(argv=None):
     p.add_argument("--dev-books", default="MRK", help="comma-separated USFM book codes used as dev split")
     args = p.parse_args(argv)
     counts = build(Path(args.out), Path(args.raw), args.scope, set(args.dev_books.split(",")), TRANSLATIONS)
-    print(f"{args.scope}: {counts['train']} train / {counts['test']} dev verses per language")
+    print(f"{args.scope}: {counts['train']} train / {counts['dev']} dev verses per language")
 
 
 if __name__ == "__main__":
