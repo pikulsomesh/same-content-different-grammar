@@ -46,3 +46,19 @@ def test_overrides_reference_known_languages():
     ids = {r["lang"] for r in read("config/languages.csv")}
     for r in read("config/overrides.csv"):
         assert r["lang"] in ids
+
+
+def test_matches_bible_selection():
+    import pytest
+
+    sel = ROOT.parent / "data" / "bible" / "selection.csv"
+    if not sel.exists():
+        pytest.skip("data/bible/selection.csv not on this branch")
+    with open(sel, newline="", encoding="utf-8") as f:
+        bible = {r["lang"]: r for r in csv.DictReader(f)}
+    typ = {r["lang"]: r for r in read("config/languages.csv")}
+    assert set(typ) == set(bible)
+    for lang, r in typ.items():
+        # eBible labels the Azerbaijani text azb, but it is North Azerbaijani (azj)
+        if lang != "azj":
+            assert r["text_iso639_3"] == bible[lang]["text_iso639_3"], lang

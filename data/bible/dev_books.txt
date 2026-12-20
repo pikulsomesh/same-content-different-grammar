@@ -1,0 +1,9 @@
+# Books held out as the dev split (USFM codes), used only for choosing engineered-variant features
+# and similar decisions, never for reported results. Disjoint from test_books.txt and from Mark
+# (the hyperparameter-tuning book). The Pastoral epistles parallel one another, as do 2 Peter and
+# Jude, so each group is held out together.
+1TI
+2TI
+TIT
+2PE
+JUD

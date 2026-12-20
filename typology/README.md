@@ -18,7 +18,7 @@ python typology/scripts/code_features.py --data typology/data
 | File | What it is |
 | --- | --- |
 | `config/languages.csv` | The 50 languages with ISO 639-3, Glottocode, WALS code (and fallback), byte-premium code, ISO 15924 script, and the brief's provisional §6 values. Must stay in sync with `data/languages.csv` once that exists. |
-| `data/wals_values.csv` | Long table: every selected WALS feature per language, with chapter number, value label and the WALS source citation (page-level). `is_fallback=true` marks a value taken from a closely related WALS entry (Hindi for Urdu, Cuzco for Ayacucho Quechua). |
+| `data/wals_values.csv` | Long table: every selected WALS feature per language, with chapter number, value label and the WALS source citation (page-level). `is_fallback=true` marks a value taken from a closely related WALS entry (Hindi for Urdu, Cuzco for South Bolivian Quechua, Paraguayan Guarani for Eastern Bolivian Guarani, North Alaskan for Northwest Alaska Inupiatun). |
 | `data/grambank_values.csv` | Long table of selected Grambank features (word order, gender, case, alignment, pro-drop, politeness) with sources. |
 | `data/uriel_syntax.csv` | URIEL `syntax_wals` (observed) and `syntax_knn` (k-nearest-neighbour imputed) vectors. Imputed values must be labelled as such wherever used. |
 | `data/byte_premium.csv` | Byte premium relative to English from Arnett, Chang & Bergen (2024): the tool's chosen value and the NLLB, FLORES and Bible estimates separately. |

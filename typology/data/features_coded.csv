@@ -26,7 +26,7 @@ mya,Burmese,Sino-Tibetan,SOV,WALS 81A,none,WALS 30A,8-9 cases,WALS 49A,nominativ
 tha,Thai,Tai-Kadai,SVO,WALS 81A,none,WALS 30A,none,WALS 49A,neutral,WALS 98A,yes,WALS 101A,abugida,Arnett et al. 2024,2.741647234961396,flores
 vie,Vietnamese,Austroasiatic,SVO,WALS 81A,none,WALS 30A,none,WALS 49A,neutral,WALS 98A,yes,WALS 101A,alphabet,Arnett et al. 2024,1.3493312660627863,nllb
 ind,Indonesian,Austronesian,SVO,WALS 81A,none,WALS 30A,none,WALS 49A,neutral,WALS 98A,no,WALS 101A,alphabet,Arnett et al. 2024,1.1787462375711268,nllb
-jav,Javanese,Austronesian,SVO,Grambank GB131-133,,,none,Grambank GB070,,,,,alphabet,Arnett et al. 2024,1.146845794539677,nllb
+jav,Javanese,Austronesian,SVO,Grambank GB131-133,,,none,Grambank GB070,neutral,Grambank GB070/GB409,,,alphabet,Arnett et al. 2024,1.30806153,bible
 tgl,Tagalog,Austronesian,VSO,WALS 81A,none,rule: agreement-based gender,none,WALS 49A,neutral,WALS 98A,,,alphabet,Arnett et al. 2024,1.1175934317514988,nllb
 plt,Malagasy,Austronesian,VOS,WALS 81A,none,WALS 30A,none,WALS 49A,nominative-accusative,WALS 98A,no,WALS 101A,alphabet,Arnett et al. 2024,1.151182211384018,nllb
 mri,Maori,Austronesian,VSO,WALS 81A,none,WALS 30A,none,WALS 49A,nominative-accusative,Grambank GB409=1 marked residual,yes,Grambank GB522,alphabet,Arnett et al. 2024,1.1825430833009296,nllb
@@ -38,14 +38,14 @@ hau,Hausa,Afro-Asiatic,SVO,WALS 81A,2,WALS 30A,none,WALS 49A,neutral,WALS 98A,ye
 swh,Swahili,Atlantic-Congo,SVO,WALS 81A,5+,WALS 30A,none,WALS 49A,neutral,WALS 98A,yes,Grambank GB522,alphabet,Arnett et al. 2024,1.0694849063174054,nllb
 zul,Zulu,Atlantic-Congo,SVO,WALS 81A,5+,WALS 30A,none,WALS 49A,neutral,WALS 98A,yes,WALS 101A,alphabet,Arnett et al. 2024,1.163840155382308,nllb
 yor,Yoruba,Atlantic-Congo,SVO,WALS 81A,none,WALS 30A,none,WALS 49A,neutral,WALS 98A,yes,WALS 101A,alphabet,Arnett et al. 2024,1.3749481774962748,nllb
-quy,Quechua (Southern),Quechuan,SOV,Grambank GB131-133,,,"present, count not coded",Grambank GB070,non-ergative,Grambank GB409,yes,Grambank GB522,alphabet,Arnett et al. 2024,1.163741956695455,nllb
-gug,Guarani,Tupian,SVO,WALS 81A,none,WALS 30A,none,WALS 49A,nominative-accusative,WALS 98A,yes,WALS 101A,alphabet,Arnett et al. 2024,0.992314188,nllb
+quy,Quechua (Southern),Quechuan,SOV,Grambank GB131-133,,,"present, count not coded",Grambank GB070,non-ergative,Grambank GB409,yes,Grambank GB522,alphabet,Arnett et al. 2024,1.293227583,bible
+gug,Guarani,Tupian,SVO,WALS 81A (gua),none,WALS 30A (gua),none,WALS 49A (gua),nominative-accusative,WALS 98A (gua),yes,Grambank GB522,alphabet,Arnett et al. 2024,1.269168705,bible
 hat,Haitian Creole,Indo-European,SVO,Grambank GB131-133,none,rule: agreement-based gender,none,Grambank GB070,neutral,Grambank GB070/GB409,no,Grambank GB522,alphabet,Arnett et al. 2024,0.9657950702301386,nllb
 quc,K'iche',Mayan,verb-initial,Grambank GB131=1 (Duncan: 211),none,Grambank GB051/GB053,none,Grambank GB070,neutral,Grambank GB070/GB409,yes,Grambank GB522,alphabet,Arnett et al. 2024,1.452707367,bible
 epo,Esperanto,Artificial Language,SVO,hand: Fundamento de Esperanto,none,hand: Fundamento de Esperanto,2 cases,hand: Fundamento de Esperanto,nominative-accusative,hand: Fundamento de Esperanto,no,hand: Fundamento de Esperanto,alphabet,Arnett et al. 2024,0.9954937917041212,nllb
 tpi,Tok Pisin,Indo-European,SVO,Grambank GB131-133,none,Grambank GB051/GB053,none,Grambank GB070,neutral,Grambank GB070/GB409,no,Grambank GB522,alphabet,Arnett et al. 2024,1.1768779769785047,nllb
 luo,Dholuo,Nilotic,SVO,WALS 81A,none,Grambank GB051/GB053,none,Grambank GB070,neutral,Grambank GB070/GB409,yes,Grambank GB522,alphabet,Arnett et al. 2024,1.0357451540464786,nllb
-esk,Inupiaq,Eskimo-Aleut,SOV,hand: unverified,none,hand: unverified,,,ergative,hand: unverified,yes,hand: unverified,alphabet,Arnett et al. 2024,1.207151837,bible
+ipk,Inupiaq,Eskimo-Aleut,SOV,hand: unverified,none,hand: unverified,,,ergative,hand: unverified,yes,hand: unverified,alphabet,Arnett et al. 2024,1.207151837,bible
 ibo,Igbo,Atlantic-Congo,SVO,WALS 81A,none,WALS 30A,none,WALS 49A,neutral,rule: case on full noun phrases,no,Grambank GB522,alphabet,Arnett et al. 2024,1.3450209683801222,nllb
-ckb,Central Kurdish,Indo-European,SOV,WALS 81A,,,,,split-ergative,Grambank GB409=1 (Friend: 34-35),yes,WALS 101A,abjad,Arnett et al. 2024,1.651286029479276,nllb
+aii,Assyrian Neo-Aramaic,Afro-Asiatic,SVO,hand: unverified,2,hand: unverified,none,hand: unverified,,,yes,hand: unverified,abjad,Arnett et al. 2024,1.896699504,bible
 azj,Azerbaijani,Turkic,SOV,WALS 81A,none,Grambank GB051/GB053,"present, count not coded",Grambank GB070,non-ergative,Grambank GB409,yes,Grambank GB522,alphabet,Arnett et al. 2024,1.0761159557868176,nllb
