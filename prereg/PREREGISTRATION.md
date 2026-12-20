@@ -107,6 +107,8 @@ Every value in this table is fixed before any held-out book is scored; cells mar
 
 **UN arm:** six-way aligned subcorpus, slices of 5, 50 and 500 MB per language taken as the same aligned lines in every language (content-matched, so byte sizes differ by language; slice size is set by the English side). About 10M parameters, 3 seeds. Test set: one fixed set of held-out documents, identical across languages.
 
+**OpenSubtitles scale set:** English-pivot multi-way alignment over 10 languages (data pipeline in repository PR 4). Slices at 5 MB and S\_max English-side bytes, nested, about 10M parameters, 3 seeds. S\_max = FREEZE (from the overlap measurement on the Mac Mini).
+
 ## 4. Outcome metrics
 
 The primary outcome is verse surprisal in bits at the final checkpoint; per-token perplexity is never a headline metric because token units differ across languages.
@@ -189,7 +191,7 @@ The gate decides whether a synthetic corpus is generated; it is computed by a sc
 | --- | --- | --- | --- |
 | **G1a** Seed stability **\[Proposed split\]** | Spearman’s rho between rankings from each pair of seeds (3 pairs), separately for tokenizer A and B; take the minimum of the 6 values | min rho ≥ 0.90 | Bible arm too noisy: full 50-language synthetic corpus |
 | G1b Tokenizer agreement | Spearman’s rho between seed-averaged rankings under A and under B | Reported, not a gate | Finding about tokenization; feeds the BPE-versus-bytes decision |
-| **G2** Scale stability | Spearman’s rho between seed-averaged rankings at the smallest and largest slice, over all 10–12 scale-arm languages (UN plus a second corpus, pending) | rho ≥ 0.80 | Scale changes the answer: synthetic corpus for about 20 languages |
+| **G2** Scale stability | Primary: Spearman’s rho between seed-averaged rankings at 5 MB and at S\_max on the OpenSubtitles multi-way set (10 languages). S\_max = the largest English-side size every language reaches, measured before training and written here. Also reported: UN 6 languages, 5 vs 500 MB | rho ≥ 0.80 | Scale changes the answer: synthetic corpus for about 20 languages |
 | **G3** Translation noise **\[Proposed redesign\]** | For 8 languages with 2+ eBible translations, train each extra translation (3 seeds, tokenizer A). Share = between-translation variance / (between-translation + between-language variance), the language variance taken from the 50-language arm | Share < 0.20 | Translations too noisy: full 50-language synthetic corpus |
 
 **Outcomes (as in the brief):** all pass, no large-scale generation; only G2 fails, synthetic data for about 20 languages, prioritizing verb-final and agglutinative ones; G1a or G3 fails, the full 50-language synthetic corpus.
@@ -197,7 +199,7 @@ The gate decides whether a synthetic corpus is generated; it is computed by a sc
 **Known weaknesses, stated in advance**
 
 - **G1a may be too easy.** Total bits differ a lot between languages, so seed rankings may agree almost perfectly for reasons unrelated to grammar. G1a guards against noise, not against confounds; confounds are handled in §7.
-- **G2 has 6 data points.** Spearman’s rho on 6 items takes few values: two adjacent swaps give 0.89 and pass, but one swap of languages two ranks apart gives 0.77 and fails. The bootstrap distribution over seeds is reported beside it. **Decided: the scale arm grows to 10–12 languages by adding a second content-parallel corpus (corpus pending; named and fixed before training). G2 is computed on all scale-arm languages; the UN-only rho is also reported.**
+- **G2 has 6 data points.** Spearman’s rho on 6 items takes few values: two adjacent swaps give 0.89 and pass, but one swap of languages two ranks apart gives 0.77 and fails. The bootstrap distribution over seeds is reported beside it. **Decided: the scale arm adds an OpenSubtitles English-pivot multi-way set covering 10 languages (Arabic, Chinese, English, French, Russian, Spanish, Turkish, Persian, Hungarian, Finnish), at 5 MB and S\_max, 3 seeds. With 10 languages one distance-2 swap gives rho = 0.95, so G2 becomes informative. Caveat: subtitles are often adapted rather than translated line for line, so content matching is looser than in the Bible or UN data; the alignment filter is fixed before training.**
 - **Why G3 changed.** The brief measures translation style as a covariate with one translation per language, so style is confounded with language and may barely vary. The redesign measures translation noise directly at a cost of about 24–48 extra Bible-scale runs. The brief’s version (share of variance explained by the style covariate) is still reported.
 - **Extra translations change the verse intersection.** The verse set is computed once, over all chosen and extra translations, before training.
 
