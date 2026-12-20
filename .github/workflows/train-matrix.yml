@@ -1,0 +1,171 @@
+# One reusable training matrix for every arm (Bible, counterfactual, RQ4 Bible variants, UN on the Mac Mini).
+#
+# GitHub-terms guardrails for hosted runners (brief §13): concurrency is capped (project cap: 15 hosted
+# jobs in total across workflows), each job stays well under an hour, the corpus is built once per
+# dispatch and cached, and only small metrics files leave the runner (checkpoints never do).
+name: Train matrix
+
+on:
+  workflow_dispatch:
+    inputs:
+      arm:
+        description: "Arm name; results go to results/<arm>/<lang>/<tokenizer>/seed<k>"
+        required: true
+        default: bible
+      langs:
+        description: "Comma list of data directories, or @<csv>:<column>"
+        required: true
+        default: "@data/bible/selection.csv:iso639_3"
+      tokenizers:
+        description: "bpe, byte or bpe,byte (a dispatch holds at most 256 runs)"
+        default: bpe
+      seeds:
+        default: "0,1,2"
+      config:
+        default: configs/bible.yaml
+      data_root:
+        description: "Directory holding one sub-directory per language"
+        default: data/processed/bible
+      data_build:
+        description: "Command that writes data_root (hosted runners); empty if data_root is already on the runner"
+        default: "python data/bible/prepare_bible.py all --out data/processed/bible"
+      data_key_files:
+        description: "Glob(s) whose hash keys the data cache, one per line or comma separated"
+        default: "data/bible/**,counterfactual/**"
+      runs_on:
+        description: "ubuntu-latest or mac-mini"
+        default: ubuntu-latest
+      max_parallel:
+        default: "12"
+      job_timeout_minutes:
+        default: "90"
+      force:
+        description: "Re-run even where committed results exist"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
+      data_key: ${{ steps.key.outputs.key }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          python scripts/runs/plan.py --arm "${{ inputs.arm }}" --langs "${{ inputs.langs }}" \
+            --tokenizers "${{ inputs.tokenizers }}" --seeds "${{ inputs.seeds }}" \
+            ${{ inputs.force && '--force' || '' }} >> "$GITHUB_OUTPUT"
+      - id: key
+        env:
+          BUILD: ${{ inputs.data_build }}
+          KEYFILES: ${{ inputs.data_key_files }}
+        run: |
+          # hash the build command plus every file matched by the key globs
+          shopt -s globstar nullglob
+          h=$( { echo "$BUILD"; for g in ${KEYFILES//,/ }; do for f in $g; do [ -f "$f" ] && sha256sum "$f"; done; done; } | sha256sum | cut -c1-20)
+          echo "key=data-${{ inputs.arm }}-$h" >> "$GITHUB_OUTPUT"
+      - name: Restore corpus cache
+        if: inputs.data_build != '' && inputs.runs_on == 'ubuntu-latest'
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ inputs.data_root }}
+          key: ${{ steps.key.outputs.key }}
+      - uses: actions/setup-python@v5
+        if: inputs.data_build != '' && inputs.runs_on == 'ubuntu-latest' && steps.cache.outputs.cache-hit != 'true'
+        with:
+          python-version: "3.12"
+      - name: Build corpus once (cached for every matrix job)
+        if: inputs.data_build != '' && inputs.runs_on == 'ubuntu-latest' && steps.cache.outputs.cache-hit != 'true'
+        env:
+          BUILD: ${{ inputs.data_build }}
+        run: |
+          pip install -e .
+          bash -c "$BUILD"
+          du -sh "${{ inputs.data_root }}"
+
+  train:
+    needs: plan
+    if: needs.plan.outputs.count != '0'
+    name: ${{ inputs.arm }} ${{ matrix.lang }} ${{ matrix.tokenizer }} s${{ matrix.seed }}
+    runs-on: ${{ inputs.runs_on == 'mac-mini' && fromJSON('["self-hosted","mac-mini"]') || inputs.runs_on }}
+    timeout-minutes: ${{ fromJSON(inputs.job_timeout_minutes) }}
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(inputs.max_parallel) }}
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      ART: ${{ inputs.arm }}-${{ matrix.lang }}-${{ matrix.tokenizer }}-seed${{ matrix.seed }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore corpus
+        if: inputs.data_build != '' && inputs.runs_on == 'ubuntu-latest'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ inputs.data_root }}
+          key: ${{ needs.plan.outputs.data_key }}
+          fail-on-cache-miss: true
+      - uses: actions/setup-python@v5
+        if: inputs.runs_on == 'ubuntu-latest'
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install (PyTorch CPU)
+        if: inputs.runs_on == 'ubuntu-latest'
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e .
+      - name: Install (Mac Mini)
+        if: inputs.runs_on == 'mac-mini'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv" && . "$RUNNER_TEMP/venv/bin/activate"
+          pip install -q torch -e ".[mlx]"
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+      - name: Train
+        run: |
+          python -m scdg.train --config "${{ inputs.config }}" \
+            --data "${{ inputs.data_root }}/${{ matrix.lang }}" --lang "${{ matrix.lang }}" \
+            --tokenizer "${{ matrix.tokenizer }}" --seed "${{ matrix.seed }}" \
+            --out "${{ matrix.out }}" --workdir "$RUNNER_TEMP/work"
+      - name: Stage metrics (no checkpoints)
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/art"
+          for f in meta.json curve.jsonl verse_bits.tsv; do
+            [ -f "${{ matrix.out }}/$f" ] && cp "${{ matrix.out }}/$f" "$RUNNER_TEMP/art/" || true
+          done
+          echo "${{ matrix.out }}" > "$RUNNER_TEMP/art/out.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ env.ART }}
+          path: ${{ runner.temp }}/art
+          retention-days: 30
+
+  collect:
+    needs: train
+    if: always() && needs.train.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ${{ inputs.arm }}-*
+          path: ${{ runner.temp }}/runs
+      - name: Merge into results/
+        run: python scripts/runs/collect.py "$RUNNER_TEMP/runs" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results-${{ inputs.arm }}-${{ github.run_id }}
+          path: results/${{ inputs.arm }}
+          retention-days: 90

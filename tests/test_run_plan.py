@@ -1,0 +1,24 @@
+import json
+from pathlib import Path
+
+from scripts.runs.plan import parse_langs, plan
+
+
+def test_plan_skips_finished_runs(tmp_path: Path):
+    res = tmp_path / "results"
+    done = res / "bible" / "eng" / "bpe" / "seed0"
+    done.mkdir(parents=True)
+    (done / "verse_bits.tsv").write_text("verse_id\tbits\n")
+    runs, skipped = plan("bible", ["eng", "hin"], ["bpe"], [0, 1], res, force=False)
+    assert skipped == 1
+    assert [(r["lang"], r["seed"]) for r in runs] == [("eng", 1), ("hin", 0), ("hin", 1)]
+    assert runs[0]["out"] == "results/bible/eng/bpe/seed1"
+    runs, skipped = plan("bible", ["eng"], ["bpe"], [0], res, force=True)
+    assert len(runs) == 1 and skipped == 0
+
+
+def test_parse_langs_from_csv(tmp_path: Path):
+    f = tmp_path / "sel.csv"
+    f.write_text("iso639_3,name\neng,English\nhin,Hindi\n")
+    assert parse_langs(f"@{f}:iso639_3") == ["eng", "hin"]
+    assert parse_langs("eng, hin,") == ["eng", "hin"]
