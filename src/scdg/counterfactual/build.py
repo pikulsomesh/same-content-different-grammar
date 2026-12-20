@@ -1,0 +1,137 @@
+"""Build counterfactual corpus variants from parsed Bible text.
+
+Reads the CoNLL-U written by :mod:`scdg.counterfactual.parse` and writes one directory per variant
+in the Bible data contract::
+
+    data/processed/bible/<lang>-cf-<variant>/train.txt   # one verse per line, same order as the source
+    data/processed/bible/<lang>-cf-<variant>/test.txt
+    data/processed/bible/<lang>-cf-<variant>/test_ids.txt  # copied from the source
+    data/processed/bible/<lang>-cf-<variant>/cf_stats.json # what changed, for the paper
+
+    python -m scdg.counterfactual.build --lang eng \\
+        --src data/processed/bible/eng --parsed data/processed/conllu/bible/eng \\
+        --out-root data/processed/bible [--variants sov,case]
+
+Compare each variant with ``<lang>-cf-identity`` (parsed and re-rendered with no change), not with
+the raw source, so that tokenization and spacing artifacts cancel out.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+from .morph import GenderRemover
+from .registry import TEXT_TRANSFORMS, TRANSFORMS, Variant, variants_for
+from .sentence import Sentence, read_conllu, render
+
+SPLITS = ("train", "test")
+
+
+def _count_lines(path: Path) -> int:
+    text = path.read_text(encoding="utf-8")
+    lines = text.split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+    return len(lines)
+
+
+def load_parsed(parsed_dir: Path, split: str) -> dict[int, list[Sentence]]:
+    """Sentences grouped by 0-based line, from ``<split>.conllu`` or its shards."""
+    files = [parsed_dir / f"{split}.conllu"]
+    if not files[0].exists():
+        files = sorted(parsed_dir.glob(f"{split}.*-of-*.conllu"))
+    if not files:
+        raise FileNotFoundError(f"no parse for split {split!r} in {parsed_dir}")
+    by_line: dict[int, list[tuple[int, Sentence]]] = defaultdict(list)
+    for f in files:
+        for s in read_conllu(f):
+            by_line[int(s.meta["line"])].append((int(s.meta.get("sent", 0)), s))
+    return {li: [s for _, s in sorted(v, key=lambda x: x[0])] for li, v in by_line.items()}
+
+
+def render_variant(sents: list[Sentence], variant: Variant, tree_fns: dict) -> str:
+    parts = []
+    for s in sents:
+        for name in variant.tree:
+            s = tree_fns[name](s)
+        parts.append(render(s))
+    text = " ".join(p for p in parts if p)
+    for name in variant.text:
+        text = TEXT_TRANSFORMS[name](text)
+    return text
+
+
+def build_variant(variant: Variant, src: Path, parsed: dict[str, dict[int, list[Sentence]]],
+                  out_root: Path, tree_fns: dict) -> dict:
+    out_dir = out_root / variant.dirname
+    out_dir.mkdir(parents=True, exist_ok=True)
+    identity = Variant("identity", variant.lang, "control")
+    stats = {"variant": variant.name, "lang": variant.lang, "feature": variant.feature,
+             "tree_transforms": list(variant.tree), "text_transforms": list(variant.text),
+             "note": variant.note, "splits": {}}
+    for split in SPLITS:
+        n = _count_lines(src / f"{split}.txt")
+        by_line = parsed[split]
+        lines, changed, missing, n_bytes, n_words = [], 0, 0, 0, 0
+        for i in range(n):
+            sents = by_line.get(i)
+            if not sents:
+                missing += 1
+                lines.append("")
+                continue
+            text = render_variant(sents, variant, tree_fns)
+            if "\n" in text:
+                raise ValueError(f"newline in rendered line {i}")
+            if text != render_variant(sents, identity, tree_fns):
+                changed += 1
+            lines.append(text)
+            n_bytes += len(text.encode("utf-8"))
+            n_words += len(text.split())
+        (out_dir / f"{split}.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        stats["splits"][split] = {"lines": n, "lines_changed_vs_identity": changed,
+                                  "lines_missing_parse": missing, "utf8_bytes": n_bytes,
+                                  "whitespace_words": n_words}
+    ids = src / "test_ids.txt"
+    if ids.exists():
+        shutil.copyfile(ids, out_dir / "test_ids.txt")
+    (out_dir / "cf_stats.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False) + "\n")
+    return stats
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--lang", required=True, help="base language: eng or hin")
+    ap.add_argument("--src", required=True, type=Path, help="source dir with train.txt, test.txt, test_ids.txt")
+    ap.add_argument("--parsed", required=True, type=Path, help="dir with the CoNLL-U parse of --src")
+    ap.add_argument("--out-root", required=True, type=Path, help="usually data/processed/bible")
+    ap.add_argument("--variants", default="all", help="comma-separated variant names, or 'all'")
+    args = ap.parse_args(argv)
+
+    variants = variants_for(args.lang)
+    if args.variants != "all":
+        wanted = set(args.variants.split(","))
+        unknown = wanted - {v.name for v in variants}
+        if unknown:
+            ap.error(f"unknown variants for {args.lang}: {sorted(unknown)}")
+        variants = [v for v in variants if v.name in wanted]
+
+    parsed = {split: load_parsed(args.parsed, split) for split in SPLITS}
+    tree_fns = dict(TRANSFORMS)
+    if any("gender_remove" in v.tree for v in variants):
+        # corpus-attested masculine forms, learned from the training split only
+        tree_fns["gender_remove"] = GenderRemover().fit(s for ss in parsed["train"].values() for s in ss)
+    for v in variants:
+        stats = build_variant(v, args.src, parsed, args.out_root, tree_fns)
+        tr = stats["splits"]["train"]
+        print(f"{v.dirname}: {tr['lines_changed_vs_identity']}/{tr['lines']} train lines changed",
+              file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -15,6 +15,7 @@ mlx = ["mlx>=0.29"]
 mlx-cpu = ["mlx[cpu]>=0.29"]
 torch = ["torch>=2.3"]
 dev = ["pytest>=8"]
+counterfactual = ["stanza>=1.9"]  # only the parse step; the transforms need nothing
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -1,4 +1,138 @@
 # Counterfactual transforms
 
-Deterministic single-feature rewrites of a parsed base corpus (English, Hindi): clause order, head direction,
-gender agreement, case marking, pronoun dropping, script. Each transform changes one feature and nothing else.
+Deterministic single-feature rewrites of a parsed base corpus (brief section 12). English is the
+subject-verb-object (SVO) base and Hindi the subject-object-verb (SOV) base. Each transform changes
+one typological feature and nothing else, so a difference in learning curves between a variant and
+its control can be attributed to that feature.
+
+Code: [`src/scdg/counterfactual/`](../src/scdg/counterfactual). Tests: `tests/counterfactual/`.
+
+## Pipeline
+
+```bash
+# 1. dependency-parse the processed Bible text (slow step; shardable with --shard k/n)
+python -m scdg.counterfactual.parse --lang eng --src data/processed/bible/eng --out data/processed/conllu/bible/eng
+python -m scdg.counterfactual.parse --lang hin --src data/processed/bible/hin --out data/processed/conllu/bible/hin
+
+# 2. write every variant in the Bible data contract
+python -m scdg.counterfactual.build --lang eng --src data/processed/bible/eng \
+    --parsed data/processed/conllu/bible/eng --out-root data/processed/bible
+python -m scdg.counterfactual.build --lang hin --src data/processed/bible/hin \
+    --parsed data/processed/conllu/bible/hin --out-root data/processed/bible
+
+# 3. optional: behaviour on gold treebank trees (no parser errors)
+python scripts/cf_ud_check.py
+```
+
+Parsing uses [Stanza](https://stanfordnlp.github.io/stanza/) (Qi et al. 2020; `pip install stanza`),
+trained on the Universal Dependencies (UD) English EWT and Hindi HDTB treebanks. Models download
+from Hugging Face on first use. The transforms themselves are pure Python with no dependencies.
+
+Each variant lands in `data/processed/bible/<lang>-cf-<variant>/` with `train.txt`, `test.txt`,
+`test_ids.txt` (copied, so line *i* is still the same verse) and `cf_stats.json` (lines changed,
+bytes, words). **The control for every variant is `<lang>-cf-identity`** (parsed and re-rendered,
+no change), not the raw source, so that any spacing or tokenization artifact of the pipeline is
+shared by both sides of the comparison.
+
+## Variants
+
+| Directory | Feature | What changes |
+| --- | --- | --- |
+| `eng-cf-identity` | control | nothing (parse + render) |
+| `eng-cf-sov`, `eng-cf-vso` | clause order (WALS 81A) | subject, object and verb blocks of every clause reordered |
+| `eng-cf-postpositions` | adposition order (85A) | prepositions move to the end of their phrase |
+| `eng-cf-relcl_pre` | relative clause order (90A) | relative clauses move before the noun |
+| `eng-cf-head_final` | head direction | postpositions + prenominal relative clauses |
+| `eng-cf-gender_add` | gender (30A, 31A) | agreement suffixes on adjectives and verbs |
+| `eng-cf-case` | case marking (49A) | role suffixes on subject, object and indirect-object nouns |
+| `eng-cf-sov_case`, `eng-cf-vso_case` | order × case | 2 × 2 with identity, sov, case |
+| `eng-cf-prodrop` | pro-drop (101A) | personal subject pronouns dropped |
+| `hin-cf-identity` | control | nothing |
+| `hin-cf-svo`, `hin-cf-vso` | clause order | as above |
+| `hin-cf-prepositions` | adposition order | postpositions move to the start of their phrase |
+| `hin-cf-relcl_post` | relative clause order | prenominal relative clauses move after the noun |
+| `hin-cf-head_initial` | head direction | prepositions + postnominal relative clauses |
+| `hin-cf-gender_remove` | gender | feminine agreement forms replaced by masculine ones |
+| `hin-cf-prodrop` | pro-drop | remaining personal subject pronouns dropped |
+| `hin-cf-romanize` | writing system | Devanagari → Latin (ISO 15919 letters), spelling-faithful |
+| `hin-cf-ipa` | writing system | Devanagari → broad IPA with rule-based schwa deletion |
+
+All transforms are also available individually and composably (`scdg.counterfactual.TRANSFORMS`,
+`apply(sent, ["sov", "case"])`), for the RQ4 engineered variant.
+
+## Exact rules
+
+**Clause order.** For every clause head (a verb, or a predicate with a copula, or any word with a
+subject or object), dependents are grouped into S (`nsubj`, `csubj`), O (`obj`, `iobj`; for copular
+clauses the predicate nominal with its own modifiers) and V (the head with `aux`, `cop`,
+`compound:prt`, negation, Hindi conjunct-verb `compound`, and postpositions after a Hindi verbal
+noun). The S, O and V blocks are put in the target order. Material before the first block and after
+the last stays where it was; material in between travels with a neighbouring block (case, mark and
+cc forward, everything else backward). Relative and interrogative pronouns stay clause-initial.
+After Ravfogel, Goldberg & Linzen (2019).
+
+**Adposition order.** `case` dependents tagged ADP move, as one block, to the end of their phrase
+(before trailing punctuation) or to its start. English possessive *'s* is not an adposition and
+stays.
+
+**Relative clauses.** `acl:relcl` subtrees move to the start of their noun phrase (after any
+adposition) or right after it.
+
+**Case (English).** The head noun (NOUN, PROPN) of a subject takes `-ka`, of an object `-ri`, of an
+indirect object `-mu`; coordinated nouns share the first conjunct's role. Pronouns are untouched
+(English already marks case on them).
+
+**Gender added (English).** Nouns get a class: natural gender for a short list of sex-specific
+nouns (king, woman, ...) and pronouns (he, she), otherwise a fixed hash of the lemma (about half and
+half). Attributive adjectives take `-o` (masculine) or `-a` (feminine) after their noun; in each
+clause with a subject, the first auxiliary or copula (or the main verb if there is none) and a
+predicative adjective take the subject's suffix. Subjects with no gender (I, you, they, clauses)
+take the masculine default, as in many gendered languages.
+
+**Gender removed (Hindi).** Feminine agreement forms of verbs, auxiliaries, adjectives,
+possessives, ordinals and the genitive का/की/के become masculine. Verb forms come from the
+training corpus (most frequent masculine form with the same lemma and other features) with a rule
+fallback (ी→ा/े, ीं→े, ई→या/ए, irregular दी→दिया, ली→लिया, की→किया, गई→गया, हुई→हुआ). For adjectives,
+possessives and the genitive, the -ā/-ē choice follows the number and case of the noun they agree
+with; compound postpositions (की ओर) take के. Forms attested as masculine at least 25% of the time
+(invariant adjectives like पापी) are left alone. Nouns keep their lexical gender.
+
+**Pro-drop.** Personal subject pronouns (`nsubj`, PronType=Prs) are deleted with any attached
+case marker (उसने, उस ने). Expletives, relative, interrogative, indefinite and reflexive pronouns,
+and pronouns with other dependents ("he and I") stay.
+
+**Script (Hindi).** `romanize` is a one-to-one ISO 15919 transliteration that keeps the inherent
+vowel (परमेश्वर → paramēśvara). `ipa` is broad phonemic IPA with word-final and V C _ C V schwa
+deletion (Ohala 1983; Choudhury, Basu & Sarkar 2004), homorganic nasals for anusvara before stops
+and nasalized vowels otherwise (परमेश्वर → pərmeːʃʋər). Both turn । and ॥ into "." and Devanagari
+digits into ASCII.
+
+## Coverage on gold UD trees (dev sets)
+
+From `scripts/cf_ud_check.py`; the share of sentences each variant changes.
+
+| Variant | English EWT (2,001) | Hindi HDTB (1,659) |
+| --- | --- | --- |
+| sov / svo | 59% | 75% |
+| vso | 61% | 97% |
+| postpositions / prepositions | 49% | 97% |
+| relcl_pre / relcl_post | 10% | 2% |
+| head_final / head_initial | 51% | 97% |
+| gender_add / gender_remove | 74% | 57% |
+| case | 51% | n/a |
+| prodrop | 38% | 19% |
+
+## Known limitations
+
+- **Parser errors become transform errors.** Bible text is out of domain for EWT/HDTB models.
+  Compare gold-tree and parsed-tree outputs on the UD sets before trusting small effects.
+- **Hindi relative clauses** are mostly correlative (जो ... वह) rather than `acl:relcl`, so
+  `hin-cf-relcl_post` changes few verses. Treat it as a weak manipulation.
+- **Hindi pro-drop "off"** (inserting dropped subjects) was tried and dropped: on HDTB most
+  subject-less clauses are existential, passive, dative-subject or light-verb clauses where no
+  pronoun is missing, so insertion was usually wrong. Hindi gets "more pro-drop" instead.
+- **Schwa deletion** is rule-based and gets some compounds and loanwords wrong.
+- **English gender** is assigned per lemma, so it is consistent but semantically arbitrary for
+  most nouns, which matches many real gender systems but not all.
+- Clause reordering leaves sentence-level adverbials and trailing obliques in place; it changes the
+  relative order of S, O and V only.
