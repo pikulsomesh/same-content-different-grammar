@@ -15,7 +15,7 @@ on:
       langs:
         description: "Comma list of data directories, @<csv>:<column>, or @glob:<pattern> (after the build)"
         required: true
-        default: "@data/bible/selection.csv:iso639_3"
+        default: "@data/bible/selection.csv:lang"
       tokenizers:
         description: "bpe, byte or bpe,byte (a dispatch holds at most 256 runs)"
         default: bpe

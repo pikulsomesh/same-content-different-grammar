@@ -1,7 +1,9 @@
-import json
 from pathlib import Path
 
-from scripts.runs.plan import parse_langs, plan
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "runs"))
+from plan import parse_langs, plan  # noqa: E402
 
 
 def test_plan_skips_finished_runs(tmp_path: Path):
