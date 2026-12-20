@@ -1,0 +1,17 @@
+# Pooled hyperparameter pilot (brief §10, prereg §2-3): English, Turkish, Mandarin, training books only.
+# Each stage is a grid over config overrides applied on top of `base`; every grid point runs in every
+# language. Selection rule (fixed before any run, see scripts/sweep/README.md): lowest pooled dev score.
+#
+# To launch a stage on GitHub runners, write its name into configs/sweep/queue.txt and push.
+
+stage1:
+  # Coarse grid: learning rate x dropout x model size, BPE, New Testament scale, 10 epochs.
+  base: configs/bible.yaml
+  scope: nt
+  tokenizer: bpe
+  langs: [eng, tur, cmn]
+  seeds: [0]
+  grid:
+    train.lr: [1.0e-3, 2.0e-3, 4.0e-3]
+    model.dropout: [0.0, 0.1, 0.2]
+    model.size: ["4x128", "4x192"]
