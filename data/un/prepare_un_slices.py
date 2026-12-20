@@ -5,6 +5,9 @@ Input: the extracted six-way files UNv1.0.6way.{ar,en,es,fr,ru,zh} (line i is th
 sentence in every language) and, if present, UNv1.0.6way.ids (first space-separated field of
 line i is the id of the document that line i comes from).
 
+Any other line-aligned N-way corpus with the same layout works too (for example the OpenSubtitles
+set built by data/nway/build_pivot_nway.py): pass --prefix, --langs and --anchor.
+
 Output (default under data/processed/un/):
 
     <lang>/test.txt            held-out documents, identical lines in every language
@@ -77,14 +80,14 @@ def normalize(line: str) -> str:
     return _WS.sub(" ", unicodedata.normalize("NFC", line)).strip()
 
 
-def find_sources(src: Path, langs: tuple[str, ...]) -> tuple[dict[str, Path], Path | None]:
+def find_sources(src: Path, langs, prefix: str = "UNv1.0.6way") -> tuple[dict[str, Path], Path | None]:
     files = {}
     for lang in langs:
-        hits = sorted(src.rglob(f"UNv1.0.6way.{lang}"))
+        hits = sorted(src.rglob(f"{prefix}.{lang}"))
         if not hits:
-            sys.exit(f"error: UNv1.0.6way.{lang} not found under {src}")
+            sys.exit(f"error: {prefix}.{lang} not found under {src}")
         files[lang] = hits[0]
-    ids = sorted(src.rglob("UNv1.0.6way.ids"))
+    ids = sorted(src.rglob(f"{prefix}.ids"))
     return files, (ids[0] if ids else None)
 
 
@@ -103,7 +106,7 @@ def scan(args, files, ids_path):
     seen: set[bytes] = set()
     counts = {"rows": 0, "empty": 0, "too_long": 0, "ratio": 0, "duplicate": 0, "kept": 0}
     langs = list(files)
-    ai = langs.index(ANCHOR)
+    ai = langs.index(args.anchor)
     last_doc = None
     t0 = time.time()
 
@@ -257,7 +260,7 @@ def write(args, files, doc_of, doc_names, tier, sizes):
     for s in split_names:
         for lang in langs:
             stats[s][lang]["sha256"] = digests[s][lang].hexdigest()
-        en_b = stats[s][ANCHOR]["bytes"]
+        en_b = stats[s][args.anchor]["bytes"]
         for lang in langs:
             stats[s][lang]["bytes_vs_en"] = round(stats[s][lang]["bytes"] / en_b, 4) if en_b else None
     return split_names, stats
@@ -267,6 +270,12 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--src", required=True, help="directory containing the extracted UNv1.0.6way.* files")
     p.add_argument("--out", default="data/processed/un", help="output directory")
+    p.add_argument("--langs", nargs="+", default=list(LANGS), help="languages (default: the six UN languages)")
+    p.add_argument("--prefix", default="UNv1.0.6way", help="input files are <prefix>.<lang> and <prefix>.ids")
+    p.add_argument("--anchor", default=ANCHOR, help="language whose UTF-8 bytes define slice sizes")
+    p.add_argument("--source-name", default="United Nations Parallel Corpus v1.0, six-way subcorpus "
+                   "(Ziemski, Junczys-Dowmunt & Pouliquen, LREC 2016)", help="source description for the manifest")
+    p.add_argument("--acknowledgement", default="Source: United Nations.")
     p.add_argument("--sizes", nargs="+", type=parse_size, default=[parse_size(s) for s in ("5MB", "50MB", "500MB")],
                    help="training slice sizes, measured on the English side (default: 5MB 50MB 500MB)")
     p.add_argument("--test-size", type=parse_size, default=parse_size("2MB"), help="held-out test set, English bytes")
@@ -284,9 +293,11 @@ def main(argv=None):
     p.add_argument("--max-rows", type=int, default=0, help="read only the first N rows (for quick trials)")
     args = p.parse_args(argv)
 
-    files, ids_path = find_sources(Path(args.src), LANGS)
+    if args.anchor not in args.langs:
+        p.error("--anchor must be one of --langs")
+    files, ids_path = find_sources(Path(args.src), args.langs, args.prefix)
     if ids_path is None:
-        print(f"warning: UNv1.0.6way.ids not found; using {args.pseudo_doc_lines}-line blocks as documents",
+        print(f"warning: {args.prefix}.ids not found; using {args.pseudo_doc_lines}-line blocks as documents",
               file=sys.stderr)
 
     t0 = time.time()
@@ -299,8 +310,9 @@ def main(argv=None):
     split_names, stats = write(args, files, doc_of, doc_names, tier, sizes)
 
     manifest = {
-        "source": "United Nations Parallel Corpus v1.0, six-way subcorpus (Ziemski, Junczys-Dowmunt & Pouliquen, LREC 2016)",
-        "acknowledgement": "Source: United Nations.",
+        "source": args.source_name,
+        "acknowledgement": args.acknowledgement,
+        "anchor_language": args.anchor,
         "source_files": {lang: str(f) for lang, f in files.items()},
         "ids_file": str(ids_path) if ids_path else None,
         "settings": {
@@ -312,7 +324,7 @@ def main(argv=None):
             "max_chars": args.max_chars,
             "max_ratio": args.max_ratio,
             "normalization": "NFC, whitespace runs collapsed to one space, stripped",
-            "size_unit": "UTF-8 bytes of the English side, one newline per line included; 1MB = 10^6 bytes",
+            "size_unit": f"UTF-8 bytes of the {args.anchor} side, one newline per line included; 1MB = 10^6 bytes",
             "max_rows": args.max_rows or None,
         },
         "filter_counts": counts,
@@ -324,7 +336,7 @@ def main(argv=None):
         json.dump(manifest, f, indent=2, ensure_ascii=False)
     for s in split_names:
         line = "  ".join(f"{lang}={stats[s][lang]['bytes'] / 1e6:.2f}MB" for lang in files)
-        print(f"{s:>12}: {stats[s][ANCHOR]['lines']:>9,} lines  {line}", file=sys.stderr)
+        print(f"{s:>12}: {stats[s][args.anchor]['lines']:>9,} lines  {line}", file=sys.stderr)
     print(f"wrote {args.out}/manifest.json in {manifest['seconds']}s", file=sys.stderr)
 
 
