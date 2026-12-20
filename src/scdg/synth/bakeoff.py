@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from . import anthropic_batch, prompts
+from . import anthropic_batch, names, prompts
 from .checks import check_text
 from .concepts import ConceptPool
 from .dedup import deduplicate
@@ -52,6 +52,7 @@ class BakeoffConfig:
     dedup_threshold: float = 0.8
     budget_usd_per_candidate: float = 5.0
     workers: int = 4
+    names_mode: str = "fixed"  # "fixed" (data/synth/names lists, mapping recorded) or "localized" (generator picks)
     glotlid_model: str | None = None
     byte_premiums: dict[str, float] = field(default_factory=dict)
     selection: dict[str, Any] = field(default_factory=lambda: {
@@ -147,15 +148,24 @@ class Bakeoff:
     def realize(self, candidate: str, live: bool = False, limit: int | None = None) -> None:
         specs = self._load_specs()[:limit] if limit else self._load_specs()
         jobs = []
+        missing_names: set[str] = set()
         for lk in self.cfg.languages:
             lang = get_lang(lk)
             for s in specs:
+                mapping = names.assign(s, lk) if self.cfg.names_mode == "fixed" else None
+                if self.cfg.names_mode == "fixed" and mapping is None:
+                    missing_names.add(lk)
                 jobs.append({
-                    "job_id": job_id("realize", candidate, lk, s["id"]), "stage": "realize",
-                    "prompt_id": prompts.REALIZE_ID, "messages": prompts.realize_messages(s, lang, self.pool),
+                    "job_id": job_id("realize", candidate, lk, s["id"], json.dumps(mapping, sort_keys=True)),
+                    "stage": "realize", "prompt_id": prompts.REALIZE_ID,
+                    "messages": prompts.realize_messages(s, lang, self.pool, names=mapping),
                     "meta": {"lang": lk, "spec_id": s["id"], "candidate": candidate, "script": lang.script,
-                             "sentences": s["length"]["sentences"]},
+                             "sentences": s["length"]["sentences"], "names": mapping,
+                             "names_mode": "fixed" if mapping is not None else "localized"},
                 })
+        if missing_names:
+            self.log(f"WARNING: no name list for {sorted(missing_names)}; the generator picks names there "
+                     "(run build-name-lists). Recorded as names_mode=localized.")
         Runner(make_provider(candidate, live), self.dir / f"realize_{candidate}.jsonl", live=live,
                workers=self.cfg.workers, budget=Budget(max_cost_usd=self.cfg.budget_usd_per_candidate),
                log=self.log).run(jobs)

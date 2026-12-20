@@ -45,3 +45,18 @@ def test_dedup(example_spec):
     kept, pairs = deduplicate([a, b, c], threshold=0.8)
     assert [s["id"] for s in kept] == ["doc_004217", "doc_000003"]
     assert pairs[0][:2] == ("doc_004217", "doc_000002")
+
+
+def test_fixed_names_are_deterministic_distinct_and_length_matched(tmp_path, example_spec):
+    from scdg.synth import names
+
+    rows = [{"name": n, "sex": "female", "count": 10 - i} for i, n in enumerate(["Ana", "Maria", "Lucia", "Bea", "Xiomarita"])]
+    rows += [{"name": n, "sex": "male", "count": 10 - i} for i, n in enumerate(["Juan", "Pedro", "Luis", "Bartolomeo", "Jo"])]
+    names.write_list("tst", rows, root=tmp_path)
+    names.load_list.cache_clear()
+    m1 = names.assign(example_spec, "tst", root=tmp_path)
+    m2 = names.assign(example_spec, "tst", root=tmp_path)
+    assert m1 == m2 and set(m1) == {"NAME_1", "NAME_2"} and len(set(m1.values())) == 2
+    lists = names.load_list("tst", root=tmp_path)
+    assert "Xiomarita" not in lists["female"] and "Bartolomeo" not in lists["male"]
+    assert names.assign(example_spec, "nope", root=tmp_path) is None

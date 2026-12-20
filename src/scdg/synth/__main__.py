@@ -35,6 +35,10 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("build-concept-pool", help="download Concepticon and rebuild data/synth/concept_pool.tsv")
     p.add_argument("--min-representation", type=int, default=40)
 
+    p = sub.add_parser("build-name-lists", help="fetch per-language given names from Wikidata")
+    p.add_argument("--langs", nargs="*", help="language keys (default: all 50)")
+    p.add_argument("--top", type=int, default=100)
+
     p = sub.add_parser("sample-seeds", help="print N seeds as JSONL")
     p.add_argument("-n", type=int, default=10)
     p.add_argument("--start", type=int, default=0)
@@ -72,6 +76,18 @@ def main(argv: list[str] | None = None) -> int:
         pool = concepts.download_and_build(args.min_representation)
         concepts.write_pool(pool)
         print(f"wrote {len(pool)} concepts -> {concepts.DEFAULT_POOL}")
+    elif args.cmd == "build-name-lists":
+        from . import languages, names
+
+        for k in args.langs or sorted(languages.LANGUAGES):
+            try:
+                rows = names.fetch_wikidata(languages.get(k).iso639_3)
+            except Exception as e:  # noqa: BLE001 - report and continue with the next language
+                print(f"{k}: failed ({e})")
+                continue
+            p = names.write_list(k, rows, args.top)
+            print(f"{k}: {sum(r['sex'] == 'female' for r in rows)} female, "
+                  f"{sum(r['sex'] == 'male' for r in rows)} male candidates -> {p}")
     elif args.cmd == "sample-seeds":
         for s in sample_seeds(ConceptPool.load(), args.n, args.start, args.base_seed):
             print(json.dumps(s.to_dict()))

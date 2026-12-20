@@ -67,6 +67,14 @@ PRESETS: dict[str, ProviderConfig] = {
         price_in=0.13, price_out=0.40,
         params={"temperature": 1.0, "top_p": 0.95, "max_tokens": 2048},
     ),
+    "local-gemma-4-26b-a4b": ProviderConfig(
+        name="local-gemma-4-26b-a4b", base_url="http://127.0.0.1:8080/v1",
+        model="google/gemma-4-26b-a4b-it", api_key_env=None, rpm=600,
+        params={"temperature": 1.0, "top_p": 0.95, "max_tokens": 2048},
+        notes="Self-hosted on the Mac Mini (e.g. a 4-bit MLX conversion behind mlx_lm.server); the default "
+              "plan for the full corpus if the gate calls for it. Same model as bedrock-gemma-4-26b-a4b, so "
+              "the bake-off result transfers. Check the exact repo id and measure tokens per second first.",
+    ),
     "local-apertus-8b": ProviderConfig(
         name="local-apertus-8b", base_url="http://127.0.0.1:8080/v1",
         model="swiss-ai/Apertus-v1.5-8B-Instruct", api_key_env=None, rpm=600,

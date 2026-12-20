@@ -136,16 +136,28 @@ language, then by mean round-trip score.
 round-trip extraction of 2,000 documents is roughly $65–90 of the plan's API credit at batch prices; halve it by
 judging 25 documents per language.
 
-## Open decisions for Somesh
+## Decisions (Dec 20, 2026) and what is still open
 
-1. **Where to generate the full corpus**, now that the NVIDIA free tier is ruled out for it: Bedrock Gemma 4
-   (~$700–900, needs credits beyond the $100), self-hosting on the Mac Mini (Gemma 4 26B-A4B at ~4B active
-   parameters is the only realistic size; throughput to be measured), or a smaller corpus (10M words per
-   language, or fewer languages). This also limits the bake-off: only Gemma 4 can be compared on the provider
-   that would actually generate the corpus.
-2. **Names:** localized by the generator (default here, no mapping recorded) or fixed per-language name
-   lists with a recorded mapping (brief's open question). `realize_messages(..., names=...)` supports both.
-3. **Apertus:** accept its usage policy and serve the 8B on the Mac Mini, or drop it from the bake-off.
-4. **Language-ID labels** for Quechua (`quy_Latn`), Guarani (`gug_Latn`) and Iñupiaq (`esk_Latn`) must match
-   the Bible translations chosen; GlotLID may not have a label for Iñupiaq at all, in which case the script check
-   is the only automatic language check for it.
+Defaults Somesh can revisit:
+
+1. **Where to generate the full corpus** is deferred until the decision gate says synthetic data is needed.
+   The plan is to **self-host Gemma 4 26B-A4B on the Mac Mini** (now dedicated to this project; preset
+   `local-gemma-4-26b-a4b`, ~4B active parameters) or to cut the corpus (10M words per language, or fewer
+   languages). Bedrock at ~$700–900 is not the plan. The bake-off still includes Gemma 4 26B-A4B on Bedrock
+   (about $0.25), because it is the same model the Mac Mini would serve. Measure Mac Mini tokens per second
+   before committing: at 1.5B output tokens, every 100 tokens/s is about 170 days of continuous generation, so a
+   full-size corpus needs either high batched throughput or the cut.
+2. **Names come from fixed per-language lists** (`data/synth/names/<lang>.tsv`, `names.py`), length-matched,
+   assigned deterministically per (spec, language, slot), and the mapping is stored in each realization's
+   `meta.names`. Build them with `python scripts/synth.py build-name-lists` from a machine that can reach
+   `query.wikidata.org` (blocked from the cloud session that wrote this code). Until a list exists, that language
+   falls back to generator-chosen names and the row says `names_mode: localized`.
+3. **Apertus stays optional**, lowest priority: run `local-apertus-8b` on the Mac Mini only when it is not
+   training. Its usage policy must be read first.
+
+Still open:
+
+- **Language-ID labels** for Quechua (`quy_Latn`), Guarani (`gug_Latn`) and Iñupiaq (`esk_Latn`) must match
+  the Bible translations chosen; GlotLID may not have a label for Iñupiaq at all, in which case the script check
+  is the only automatic language check for it.
+- Whether the AWS credit covers Bedrock Gemma 4 (check the invoice after the bake-off).
