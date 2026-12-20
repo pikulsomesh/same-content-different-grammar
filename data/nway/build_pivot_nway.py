@@ -40,7 +40,7 @@ _WS = re.compile(r"\s+")
 
 
 def normalize(line: str) -> str:
-    return _WS.sub(" ", unicodedata.normalize("NFC", line)).strip()
+    return _WS.sub(" ", unicodedata.normalize("NFC", line).replace("\ufeff", "")).strip()
 
 
 def key_of(text: str) -> bytes:
@@ -68,8 +68,10 @@ def doc_from_ids(line: str, pivot: str) -> str:
 
 def stream(piv: Path, oth: Path, ids: Path | None):
     """Yield (english, other, idsline) for rows where both sides are non-empty."""
-    with open(piv, encoding="utf-8", errors="replace") as fp, open(oth, encoding="utf-8", errors="replace") as fo:
-        fi = open(ids, encoding="utf-8", errors="replace") if ids else None
+    # newline="\n": a stray \r inside a line must not split it, or every later row would shift
+    kw = dict(encoding="utf-8", errors="replace", newline="\n")
+    with open(piv, **kw) as fp, open(oth, **kw) as fo:
+        fi = open(ids, **kw) if ids else None
         try:
             for e, o in zip(fp, fo, strict=True):
                 i = fi.readline() if fi else ""
@@ -144,9 +146,9 @@ def build(args, files):
         sys.exit("error: the intersection is empty")
 
     order: dict[bytes, int] = {}
-    with open(out / f"{args.name}.{args.pivot}", "w", encoding="utf-8") as fe, \
-         open(out / f"{args.name}.{base}", "w", encoding="utf-8") as fb, \
-         open(out / f"{args.name}.ids", "w", encoding="utf-8") as fi:
+    with open(out / f"{args.name}.{args.pivot}", "w", encoding="utf-8", newline="\n") as fe, \
+         open(out / f"{args.name}.{base}", "w", encoding="utf-8", newline="\n") as fb, \
+         open(out / f"{args.name}.ids", "w", encoding="utf-8", newline="\n") as fi:
         for e, o, idl in stream(*files[base]):
             k = key_of(e)
             if k in keys and k not in order:
@@ -165,7 +167,7 @@ def build(args, files):
         missing = sum(t is None for t in texts)
         if missing:
             sys.exit(f"error: {missing} rows lost for {lang}; inputs changed between passes?")
-        with open(out / f"{args.name}.{lang}", "w", encoding="utf-8") as f:
+        with open(out / f"{args.name}.{lang}", "w", encoding="utf-8", newline="\n") as f:
             for t in texts:
                 f.write(t + "\n")
         print(f"  wrote {lang} ({time.time() - t0:.0f}s)", file=sys.stderr)

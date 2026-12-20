@@ -14,6 +14,14 @@ Processed Bible data expected by the trainer (one directory per language, writte
 data/processed/bible/<lang>/train.txt   # one verse per line, verses in canonical order
 data/processed/bible/<lang>/test.txt    # held-out books; line i is the same verse in every language
 data/processed/bible/<lang>/test_ids.txt
+data/processed/bible/<lang>/dev.txt     # pilot split: whole books taken from the training side
+data/processed/bible/<lang>/dev_ids.txt
 ```
+
+The trainer scores `test.txt` unless given `--eval-split dev`. The pre-registration forbids scoring
+the held-out books before it is frozen, so hyperparameter pilots and debugging runs must pass
+`--eval-split dev`, with `dev` books removed from `train.txt` for those runs. A verse missing in any
+translation must be dropped from every language: the trainer refuses empty held-out lines.
+Held-out verses longer than the context are scored in full with a sliding window.
 
 `data/raw/` and `data/processed/` are git-ignored.
