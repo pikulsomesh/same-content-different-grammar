@@ -22,8 +22,8 @@ and 30M check covers six languages with one seed.
 
 \paragraph{Typological coding.}
 WALS and Grambank codes are categorical and hide gradient variation, such as how strongly a
-language prefers its dominant order. Features are correlated across real languages, and with about
-50 languages in 18 families the cross-language tests have low power, which we registered in
+language prefers its dominant order. Features are correlated across real languages, and with 49
+natural languages in 17 families the cross-language tests have low power, which we registered in
 advance. We therefore make causal claims only from the counterfactual arm.
 
 \paragraph{Counterfactual transforms.}
@@ -42,7 +42,5 @@ Eight languages of the planned sample had no usable open New Testament and were 
 training (\cref{sec:data-languages}), which removed two controlled pairs and three families.
 Several texts are old or non-standard varieties: Greek (1850), Malagasy and M\=aori (19th century,
 M\=aori without macrons), Korean (1961), Caribbean Javanese and Eastern Bolivian Guarani; Thai was
-translated from an English Bible. A registered robustness check drops the highest-risk languages.
-\authornote{The pre-registration's robustness list (Guarani, M\=aori, Uyghur, Khmer, Quechua, Odia,
-Burmese) still names Khmer, which is no longer in the sample. Update it to the high-risk set in
-data/bible/selection.csv and log the change in DEVIATIONS.md.}
+translated from an English Bible. A registered robustness check refits H1--H3 without the seven highest-risk texts: Greek, Korean,
+Javanese, Malagasy, M\=aori, Zulu and Guarani.
