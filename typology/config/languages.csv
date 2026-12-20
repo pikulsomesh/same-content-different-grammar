@@ -1,0 +1,51 @@
+lang,name,iso639_3,text_iso639_3,glottocode,grambank_glottocode,wals_code,wals_fallback,byte_premium_code,iso15924,brief_family,brief_word_order,brief_morphology,brief_gender,brief_script,code_notes
+eng,English,eng,eng,stan1293,,eng,,eng_latn,Latn,Indo-European,SVO,Analytic,None (pronouns only),Latin,
+deu,German,deu,deu,stan1295,,ger,,deu_latn,Latn,Indo-European,No dominant (verb-second),"Fusional, 4 cases",3,Latin,
+spa,Spanish,spa,spa,stan1288,,spa,,spa_latn,Latn,Indo-European,SVO,Fusional,2,Latin,
+por,Portuguese,por,por,port1283,,por,,por_latn,Latn,Indo-European,SVO,Fusional,2,Latin,
+fra,French,fra,fra,stan1290,,fre,,fra_latn,Latn,Indo-European,SVO,Fusional,2,Latin,
+rus,Russian,rus,rus,russ1263,,rus,,rus_cyrl,Cyrl,Indo-European,"SVO, free","Fusional, 6 cases",3,Cyrillic,
+pol,Polish,pol,pol,poli1260,,pol,,pol_latn,Latn,Indo-European,"SVO, free","Fusional, 7 cases",3,Latin,
+ell,Greek,ell,ell,mode1248,,grk,,ell_grek,Grek,Indo-European,"SVO, free",Fusional,3,Greek,
+hin,Hindi,hin,hin,hind1269,,hin,,hin_deva,Deva,Indo-European,SOV,Fusional,2,Devanagari (abugida),
+urd,Urdu,urd,urd,urdu1245,,urd,hin,urd_arab,Arab,Indo-European,SOV,Fusional,2,Perso-Arabic (abjad),Hindi used as WALS fallback (same grammar; brief's controlled pair)
+ben,Bengali,ben,ben,beng1280,,ben,,ben_beng,Beng,Indo-European,SOV,Fusional,None,Bengali (abugida),
+ory,Odia,ory,ory,oriy1255,,oya,,ory_orya,Orya,Indo-European,SOV,Fusional,None,Odia (abugida),
+pes,Persian,pes,pes,west2369,,prs,,pes_arab,Arab,Indo-European,SOV,Mostly analytic,None,Perso-Arabic (abjad),Iranian Persian assumed
+tam,Tamil,tam,tam,tami1289,,tml,,tam_taml,Taml,Dravidian,SOV,Agglutinative,Semantic,Tamil (abugida),
+tel,Telugu,tel,tel,telu1262,,tel,,tel_telu,Telu,Dravidian,SOV,Agglutinative,Semantic,Telugu (abugida),
+mal,Malayalam,mal,mal,mala1464,,mym,,mal_mlym,Mlym,Dravidian,SOV,Agglutinative,Semantic,Malayalam (abugida),
+tur,Turkish,tur,tur,nucl1301,,tur,,tur_latn,Latn,Turkic,SOV,Agglutinative,None,Latin,
+uig,Uyghur,uig,uig,uigh1240,,uyg,,uig_arab,Arab,Turkic,SOV,Agglutinative,None,Arabic-based alphabet,
+fin,Finnish,fin,fin,finn1318,,fin,,fin_latn,Latn,Uralic,SVO,"Agglutinative, ~15 cases",None,Latin,
+hun,Hungarian,hun,hun,hung1274,,hun,,hun_latn,Latn,Uralic,No dominant,"Agglutinative, ~18 cases",None,Latin,
+jpn,Japanese,jpn,jpn,nucl1643,,jpn,,jpn_jpan,Jpan,Japonic,SOV,Agglutinative,None,Kanji + kana,
+kor,Korean,kor,kor,kore1280,,kor,,kor_hang,Hang,Koreanic,SOV,Agglutinative,None,Hangul,
+cmn,Mandarin,cmn,cmn,mand1415,,mnd,,zho_hans,Hans,Sino-Tibetan,SVO,Isolating,None,Han characters,Byte premium uses zho_hans (cmn_hans has no value); simplified script assumed
+mya,Burmese,mya,mya,nucl1310,,brm,,mya_mymr,Mymr,Sino-Tibetan,SOV,Mostly isolating,None,Burmese (abugida),
+tha,Thai,tha,tha,thai1261,,tha,,tha_thai,Thai,Kra-Dai,SVO,"Isolating, tonal",None,Thai (abugida),
+vie,Vietnamese,vie,vie,viet1252,,vie,,vie_latn,Latn,Austroasiatic,SVO,"Isolating, tonal",None,Latin with diacritics,
+ind,Indonesian,ind,ind,stin1234,,ind,,ind_latn,Latn,Austronesian,SVO,Mildly agglutinative,None,Latin,
+jav,Javanese,jav,jvn,cari1276,,jav,,jvn_latn,Latn,Austronesian,SVO,"Mildly agglutinative, politeness speech levels",None,Latin,Text is Caribbean (Suriname) Javanese (jvn); Grambank codes it directly; WALS values are Indonesian Javanese
+tgl,Tagalog,tgl,tgl,taga1270,,tag,,tgl_latn,Latn,Austronesian,Verb-initial,"Agglutinative, voice system",None,Latin,
+plt,Malagasy,plt,plt,plat1254,,mal,,plt_latn,Latn,Austronesian,VOS,"Agglutinative, voice system",None,Latin,Plateau Malagasy (WALS code is 'mal')
+mri,Maori,mri,mri,maor1246,,mao,,mri_latn,Latn,Austronesian,VSO,Isolating,None,Latin,
+arb,Arabic (Modern Standard),arb,arb,stan1318,,ams,,arb_arab,Arab,Afro-Asiatic,VSO / SVO,Root-and-pattern,2,Arabic (abjad),WALS MSA (ams) is sparse; no colloquial variety used as fallback
+heb,Hebrew,heb,heb,hebr1245,,heb,,heb_hebr,Hebr,Afro-Asiatic,SVO,Root-and-pattern,2,Hebrew (abjad),Modern Hebrew (WALS heb)
+amh,Amharic,amh,amh,amha1245,,amh,,amh_ethi,Ethi,Afro-Asiatic,SOV,Root-and-pattern,2,Ge'ez (abugida),
+som,Somali,som,som,soma1255,,som,,som_latn,Latn,Afro-Asiatic,SOV,Agglutinative,2,Latin,
+hau,Hausa,hau,hau,haus1257,,hau,,hau_latn,Latn,Afro-Asiatic,SVO,"Mostly analytic, tonal",2,Latin,
+swh,Swahili,swh,swh,swah1253,,swa,,swh_latn,Latn,Niger-Congo,SVO,Agglutinative,~15 noun classes,Latin,
+zul,Zulu,zul,zul,zulu1248,,zul,,zul_latn,Latn,Niger-Congo,SVO,Agglutinative,~15 noun classes,Latin,
+yor,Yoruba,yor,yor,yoru1245,,yor,,yor_latn,Latn,Niger-Congo,SVO,"Isolating, tonal",None,Latin with diacritics,
+quy,Quechua (Southern),quy,quh,sout2991,ayac1239,qco,qcu,quh_latn,Latn,Quechuan,SOV,Agglutinative,None,Latin,"Text is South Bolivian Quechua (quh); WALS Cochabamba (qco) is that variety, Cuzco (qcu) as fallback; Grambank has no South Bolivian entry, Ayacucho used"
+gug,Guarani,gug,gui,east2555,,crg,gua,gui_latn,Latn,Tupian,"SVO, flexible",Polysynthetic tendencies,None,Latin,"Text is Eastern Bolivian Guarani (gui, WALS Chiriguano); Paraguayan Guarani (gua) only as WALS fallback; brief values were for Paraguayan Guarani"
+hat,Haitian Creole,hat,hat,hait1244,,hcr,,hat_latn,Latn,French-based creole,SVO,Isolating,None,Latin,
+quc,K'iche',quc,quc,kich1262,,qch,,quc_latn,Latn,Mayan,,,,,Added Dec 20 2026; not in brief section 6
+epo,Esperanto,epo,epo,espe1235,,,,epo_latn,Latn,Constructed,,,,,"Added Dec 20 2026; absent from WALS and Grambank, needs manual coding"
+tpi,Tok Pisin,tpi,tpi,tokp1240,,tpi,,tpi_latn,Latn,English-based creole,,,,,Added Dec 20 2026; Glottolog classifies under Indo-European
+luo,Dholuo,luo,luo,luok1236,,luo,,luo_latn,Latn,Nilotic,,,,,Added Dec 20 2026
+ipk,Inupiaq,esk,esk,nort2945,,inu,,esk_latn,Latn,Eskimo-Aleut,,,,,"Project id ipk; text is Northwest Alaska Inupiatun (ISO esk); WALS only has North Alaskan Inupiatun (inu), used as fallback"
+ibo,Igbo,ibo,ibo,nucl1417,,igb,,ibo_latn,Latn,Niger-Congo,,,,,Added Dec 20 2026
+aii,Assyrian Neo-Aramaic,aii,aii,assy1241,,nsy,,aii_syrc,Syrc,Afro-Asiatic,,,,,"Replaced Central Kurdish on Dec 20 2026 to keep Indo-European at 15 (Glottolog); vocalized Syriac script; absent from Grambank, WALS has 3 features"
+azj,Azerbaijani,azj,azj,nort2697,,aze,,azj_latn,Latn,Turkic,,,,,eBible labels the text azb but it is Latin-script North Azerbaijani; WALS aze does not separate North/South

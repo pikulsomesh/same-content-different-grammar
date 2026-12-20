@@ -1,0 +1,45 @@
+# line = 0
+# sent = 0
+# text = राजा ने शहर में घर बनाया।
+1	राजा	राजा	NOUN	_	Case=Nom|Gender=Masc|Number=Sing|Person=3	6	nsubj	_	_
+2	ने	ने	ADP	_	AdpType=Post	1	case	_	_
+3	शहर	शहर	NOUN	_	Case=Acc|Gender=Masc|Number=Sing|Person=3	6	obl	_	_
+4	में	में	ADP	_	AdpType=Post	3	case	_	_
+5	घर	घर	NOUN	_	Case=Nom|Gender=Masc|Number=Sing|Person=3	6	obj	_	_
+6	बनाया	बना	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Part|Voice=Act	0	root	_	SpaceAfter=No
+7	।	।	PUNCT	_	_	6	punct	_	_
+
+# line = 1
+# sent = 0
+# text = वह अच्छी लड़की घर गई।
+1	वह	वह	DET	_	Number=Sing|PronType=Dem	3	det	_	_
+2	अच्छी	अच्छा	ADJ	_	Case=Nom|Gender=Fem|Number=Sing	3	amod	_	_
+3	लड़की	लड़की	NOUN	_	Case=Nom|Gender=Fem|Number=Sing|Person=3	5	nsubj	_	_
+4	घर	घर	NOUN	_	Case=Acc|Gender=Masc|Number=Sing|Person=3	5	obl	_	_
+5	गई	जा	VERB	_	Aspect=Perf|Gender=Fem|Number=Sing|Person=3|VerbForm=Part	0	root	_	SpaceAfter=No
+6	।	।	PUNCT	_	_	5	punct	_	_
+
+# line = 2
+# sent = 0
+# text = उसने राजा की बेटी को देखा था।
+1	उसने	वह	PRON	_	Case=Erg|Number=Sing|Person=3|PronType=Prs	6	nsubj	_	_
+2	राजा	राजा	NOUN	_	Case=Acc|Gender=Masc|Number=Sing|Person=3	4	nmod	_	_
+3	की	का	ADP	_	AdpType=Post|Gender=Fem|Number=Sing	2	case	_	_
+4	बेटी	बेटी	NOUN	_	Case=Acc|Gender=Fem|Number=Sing|Person=3	6	obj	_	_
+5	को	को	ADP	_	AdpType=Post	4	case	_	_
+6	देखा	देख	VERB	_	Aspect=Perf|Gender=Masc|Number=Sing|Person=3|VerbForm=Part	0	root	_	_
+7	था	था	AUX	_	Gender=Masc|Number=Sing|Person=3|Tense=Past	6	aux	_	SpaceAfter=No
+8	।	।	PUNCT	_	_	6	punct	_	_
+
+# line = 3
+# sent = 0
+# text = वे नदी की ओर जा रही थीं।
+1	वे	वह	PRON	_	Case=Nom|Number=Plur|Person=3|PronType=Prs	5	nsubj	_	_
+2	नदी	नदी	NOUN	_	Case=Acc|Gender=Fem|Number=Sing|Person=3	5	obl	_	_
+3	की	का	ADP	_	AdpType=Post|Gender=Fem|Number=Sing	2	case	_	_
+4	ओर	ओर	ADP	_	AdpType=Post	2	case	_	_
+5	जा	जा	VERB	_	VerbForm=Inf	0	root	_	_
+6	रही	रह	AUX	_	Aspect=Prog|Gender=Fem|Number=Plur	5	aux	_	_
+7	थीं	था	AUX	_	Gender=Fem|Number=Plur|Person=3|Tense=Past	5	aux	_	SpaceAfter=No
+8	।	।	PUNCT	_	_	5	punct	_	_
+

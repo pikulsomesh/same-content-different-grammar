@@ -1,0 +1,959 @@
+lang,layer,feature,chapter,feature_name,value,value_label,wals_language,is_fallback,source
+eng,syntax,81A,81,"Order of Subject, Object and Verb",2,SVO,eng,false,
+eng,syntax,82A,82,Order of Subject and Verb,1,SV,eng,false,
+eng,syntax,83A,83,Order of Object and Verb,2,VO,eng,false,
+eng,syntax,85A,85,Order of Adposition and Noun Phrase,2,Prepositions,eng,false,
+eng,syntax,86A,86,Order of Genitive and Noun,3,No dominant order,eng,false,
+eng,syntax,87A,87,Order of Adjective and Noun,1,Adjective-Noun,eng,false,
+eng,syntax,88A,88,Order of Demonstrative and Noun,1,Demonstrative-Noun,eng,false,
+eng,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,eng,false,
+eng,syntax,90A,90,Order of Relative Clause and Noun,1,Noun-Relative clause,eng,false,
+eng,syntax,143A,143,Order of Negative Morpheme and Verb,1,NegV,eng,false,
+eng,morphology,20A,20,Fusion of Selected Inflectional Formatives,1,Exclusively concatenative,eng,false,
+eng,morphology,21A,21,Exponence of Selected Inflectional Formatives,5,No case,eng,false,
+eng,morphology,22A,22,Inflectional Synthesis of the Verb,2,2-3 categories per word,eng,false,
+eng,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,2,Strongly suffixing,eng,false,
+eng,morphology,30A,30,Number of Genders,3,Three,eng,false,
+eng,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,2,Sex-based,eng,false,
+eng,morphology,32A,32,Systems of Gender Assignment,2,Semantic,eng,false,
+eng,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,3,3rd person singular only,eng,false,Quirk-et-al-1972[205]
+eng,morphology,49A,49,Number of Cases,2,2 cases,eng,false,"Quirk-et-al-1985[318-331, 336-339, 361-371]"
+eng,morphology,51A,51,Position of Case Affixes,9,No case affixes or adpositional clitics,eng,false,
+eng,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,1,Neutral,eng,false,
+eng,morphology,100A,100,Alignment of Verbal Person Marking,2,Accusative,eng,false,Quirk-et-al-1972[71-73]
+eng,morphology,37A,37,Definite Articles,1,Definite word distinct from demonstrative,eng,false,
+eng,morphology,38A,38,Indefinite Articles,1,Indefinite word distinct from 'one',eng,false,
+eng,pragmatics,101A,101,Expression of Pronominal Subjects,1,Obligatory pronouns in subject position,eng,false,
+eng,pragmatics,45A,45,Politeness Distinctions in Pronouns,1,No politeness distinction,eng,false,
+eng,pragmatics,77A,77,Semantic Distinctions of Evidentiality,1,No grammatical evidentials,eng,false,
+eng,pragmatics,78A,78,Coding of Evidentiality,1,No grammatical evidentials,eng,false,
+deu,syntax,81A,81,"Order of Subject, Object and Verb",7,No dominant order,ger,false,"Lederer-1969[575ff., own knowledge]"
+deu,syntax,81B,81,"Languages with two Dominant Orders of Subject, Object, and Verb",1,SOV or SVO,ger,false,"Lederer-1969[575ff, own knowledge]"
+deu,syntax,82A,82,Order of Subject and Verb,1,SV,ger,false,"Lederer-1969[575ff., own knowledge]"
+deu,syntax,83A,83,Order of Object and Verb,3,No dominant order,ger,false,"Lederer-1969[575ff., own knowledge]"
+deu,syntax,85A,85,Order of Adposition and Noun Phrase,2,Prepositions,ger,false,Lederer-1969[356-357]
+deu,syntax,86A,86,Order of Genitive and Noun,2,Noun-Genitive,ger,false,"Lederer-1969[605, 608]"
+deu,syntax,87A,87,Order of Adjective and Noun,1,Adjective-Noun,ger,false,Lederer-1969[604]
+deu,syntax,88A,88,Order of Demonstrative and Noun,1,Demonstrative-Noun,ger,false,Lederer-1969[604]
+deu,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,ger,false,Lederer-1969[604]
+deu,syntax,90A,90,Order of Relative Clause and Noun,1,Noun-Relative clause,ger,false,"Lederer-1969[604, 612-613]"
+deu,syntax,143A,143,Order of Negative Morpheme and Verb,6,Type 1 / Type 2,ger,false,Lederer-1969[583]
+deu,morphology,20A,20,Fusion of Selected Inflectional Formatives,1,Exclusively concatenative,ger,false,
+deu,morphology,21A,21,Exponence of Selected Inflectional Formatives,2,Case + number,ger,false,
+deu,morphology,22A,22,Inflectional Synthesis of the Verb,2,2-3 categories per word,ger,false,
+deu,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,2,Strongly suffixing,ger,false,Lederer-1969[passim]
+deu,morphology,30A,30,Number of Genders,3,Three,ger,false,
+deu,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,2,Sex-based,ger,false,
+deu,morphology,32A,32,Systems of Gender Assignment,3,Semantic and formal,ger,false,
+deu,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,3,3rd person singular only,ger,false,Borgert-and-Nyhan-1975[361]
+deu,morphology,49A,49,Number of Cases,4,4 cases,ger,false,"Duden-1998[220-229, 237-239, 281-286, 311-313, 329-333, 338-349]"
+deu,morphology,51A,51,Position of Case Affixes,1,Case suffixes,ger,false,Lederer-1969[181]
+deu,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,2,Nominative - accusative (standard),ger,false,
+deu,morphology,100A,100,Alignment of Verbal Person Marking,2,Accusative,ger,false,Borgert-and-Nyhan-1975[367]
+deu,morphology,37A,37,Definite Articles,1,Definite word distinct from demonstrative,ger,false,Lederer-1969[604]
+deu,morphology,38A,38,Indefinite Articles,2,Indefinite word same as 'one',ger,false,Lederer-1969[604]
+deu,pragmatics,101A,101,Expression of Pronominal Subjects,1,Obligatory pronouns in subject position,ger,false,"Lederer-1969[46, 48]"
+deu,pragmatics,45A,45,Politeness Distinctions in Pronouns,2,Binary politeness distinction,ger,false,
+deu,pragmatics,77A,77,Semantic Distinctions of Evidentiality,2,Indirect only,ger,false,Palmer-1986[75]
+deu,pragmatics,78A,78,Coding of Evidentiality,5,Modal morpheme,ger,false,Palmer-1986[75]
+spa,syntax,81A,81,"Order of Subject, Object and Verb",2,SVO,spa,false,Green-1988[114-115]
+spa,syntax,82A,82,Order of Subject and Verb,3,No dominant order,spa,false,
+spa,syntax,83A,83,Order of Object and Verb,2,VO,spa,false,Green-1988[103]
+spa,syntax,85A,85,Order of Adposition and Noun Phrase,2,Prepositions,spa,false,Green-1988[103]
+spa,syntax,86A,86,Order of Genitive and Noun,2,Noun-Genitive,spa,false,Green-1988[103]
+spa,syntax,87A,87,Order of Adjective and Noun,2,Noun-Adjective,spa,false,Green-1988[104-105]
+spa,syntax,88A,88,Order of Demonstrative and Noun,1,Demonstrative-Noun,spa,false,Green-1988[104]
+spa,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,spa,false,Green-1988[104]
+spa,syntax,90A,90,Order of Relative Clause and Noun,1,Noun-Relative clause,spa,false,Green-1988[104-105]
+spa,syntax,143A,143,Order of Negative Morpheme and Verb,1,NegV,spa,false,Green-1988[116]
+spa,morphology,20A,20,Fusion of Selected Inflectional Formatives,1,Exclusively concatenative,spa,false,Butt-and-Benjamin-2000
+spa,morphology,21A,21,Exponence of Selected Inflectional Formatives,1,Monoexponential case,spa,false,Butt-and-Benjamin-2000
+spa,morphology,22A,22,Inflectional Synthesis of the Verb,3,4-5 categories per word,spa,false,Butt-and-Benjamin-2000
+spa,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,2,Strongly suffixing,spa,false,Butt-and-Benjamin-2000[passim];Green-1988[passim]
+spa,morphology,30A,30,Number of Genders,2,Two,spa,false,
+spa,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,2,Sex-based,spa,false,
+spa,morphology,32A,32,Systems of Gender Assignment,3,Semantic and formal,spa,false,
+spa,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,1,In 3rd person + 1st and/or 2nd person,spa,false,Green-1988[96]
+spa,morphology,49A,49,Number of Cases,1,No morphological case-marking,spa,false,"Butt-and-Benjamin-2000[127-128, 132-136, 149-154]"
+spa,morphology,51A,51,Position of Case Affixes,9,No case affixes or adpositional clitics,spa,false,
+spa,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,2,Nominative - accusative (standard),spa,false,
+spa,morphology,100A,100,Alignment of Verbal Person Marking,2,Accusative,spa,false,Green-1988[98]
+spa,morphology,37A,37,Definite Articles,1,Definite word distinct from demonstrative,spa,false,Green-1988[104]
+spa,morphology,38A,38,Indefinite Articles,2,Indefinite word same as 'one',spa,false,Green-1988[104]
+spa,pragmatics,101A,101,Expression of Pronominal Subjects,2,Subject affixes on verb,spa,false,
+spa,pragmatics,45A,45,Politeness Distinctions in Pronouns,2,Binary politeness distinction,spa,false,Berschin-etal-1995[190-200]
+spa,pragmatics,77A,77,Semantic Distinctions of Evidentiality,1,No grammatical evidentials,spa,false,Butt-and-Benjamin-2000
+spa,pragmatics,78A,78,Coding of Evidentiality,1,No grammatical evidentials,spa,false,Butt-and-Benjamin-2000
+por,syntax,81A,81,"Order of Subject, Object and Verb",2,SVO,por,false,Parkinson-1988[156]
+por,syntax,82A,82,Order of Subject and Verb,1,SV,por,false,Parkinson-1988[157]
+por,syntax,83A,83,Order of Object and Verb,2,VO,por,false,Parkinson-1988[156]
+por,syntax,85A,85,Order of Adposition and Noun Phrase,2,Prepositions,por,false,Hutchinson-and-Lloyd-1996[90]
+por,syntax,86A,86,Order of Genitive and Noun,2,Noun-Genitive,por,false,Parkinson-1988[157]
+por,syntax,87A,87,Order of Adjective and Noun,2,Noun-Adjective,por,false,"Parkinson-1988[157, 159]"
+por,syntax,88A,88,Order of Demonstrative and Noun,1,Demonstrative-Noun,por,false,Parkinson-1988[159]
+por,syntax,90A,90,Order of Relative Clause and Noun,1,Noun-Relative clause,por,false,Parkinson-1988[157]
+por,syntax,143A,143,Order of Negative Morpheme and Verb,1,NegV,por,false,Parkinson-1988[158]
+por,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,2,Strongly suffixing,por,false,Hutchinson-and-Lloyd-1996[passim];Parkinson-1988[passim]
+por,morphology,51A,51,Position of Case Affixes,9,No case affixes or adpositional clitics,por,false,Parkinson-1988[passim]
+por,morphology,37A,37,Definite Articles,1,Definite word distinct from demonstrative,por,false,"Parkinson-1988[147, 159]"
+por,morphology,38A,38,Indefinite Articles,2,Indefinite word same as 'one',por,false,"Parkinson-1988[147, 159]"
+por,pragmatics,101A,101,Expression of Pronominal Subjects,2,Subject affixes on verb,por,false,Hutchinson-and-Lloyd-1996[35]
+por,pragmatics,45A,45,Politeness Distinctions in Pronouns,2,Binary politeness distinction,por,false,Muhlhausler-and-Harre-1990[145-150]
+fra,syntax,81A,81,"Order of Subject, Object and Verb",2,SVO,fre,false,
+fra,syntax,82A,82,Order of Subject and Verb,1,SV,fre,false,
+fra,syntax,83A,83,Order of Object and Verb,2,VO,fre,false,
+fra,syntax,85A,85,Order of Adposition and Noun Phrase,2,Prepositions,fre,false,
+fra,syntax,86A,86,Order of Genitive and Noun,2,Noun-Genitive,fre,false,
+fra,syntax,87A,87,Order of Adjective and Noun,2,Noun-Adjective,fre,false,Harris-1988[227]
+fra,syntax,88A,88,Order of Demonstrative and Noun,1,Demonstrative-Noun,fre,false,
+fra,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,fre,false,
+fra,syntax,90A,90,Order of Relative Clause and Noun,1,Noun-Relative clause,fre,false,
+fra,syntax,143A,143,Order of Negative Morpheme and Verb,15,OptDoubleNeg,fre,false,
+fra,morphology,20A,20,Fusion of Selected Inflectional Formatives,1,Exclusively concatenative,fre,false,Harris-1988;Judge-and-Healey-1985
+fra,morphology,21A,21,Exponence of Selected Inflectional Formatives,5,No case,fre,false,Harris-1988;Judge-and-Healey-1985
+fra,morphology,22A,22,Inflectional Synthesis of the Verb,3,4-5 categories per word,fre,false,Harris-1988;Judge-and-Healey-1985
+fra,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,2,Strongly suffixing,fre,false,Harris-1988[passim]
+fra,morphology,30A,30,Number of Genders,2,Two,fre,false,
+fra,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,2,Sex-based,fre,false,
+fra,morphology,32A,32,Systems of Gender Assignment,3,Semantic and formal,fre,false,
+fra,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,3,3rd person singular only,fre,false,Harris-1988[219-20]
+fra,morphology,49A,49,Number of Cases,1,No morphological case-marking,fre,false,"Judge-and-Healey-1985[55-68, 340-344, 421-423]"
+fra,morphology,51A,51,Position of Case Affixes,7,Prepositional clitics,fre,false,
+fra,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,1,Neutral,fre,false,
+fra,morphology,100A,100,Alignment of Verbal Person Marking,2,Accusative,fre,false,Harris-1988[223-4]
+fra,morphology,37A,37,Definite Articles,1,Definite word distinct from demonstrative,fre,false,
+fra,morphology,38A,38,Indefinite Articles,2,Indefinite word same as 'one',fre,false,
+fra,pragmatics,101A,101,Expression of Pronominal Subjects,1,Obligatory pronouns in subject position,fre,false,
+fra,pragmatics,45A,45,Politeness Distinctions in Pronouns,2,Binary politeness distinction,fre,false,Judge-and-Healey-1985
+fra,pragmatics,77A,77,Semantic Distinctions of Evidentiality,2,Indirect only,fre,false,
+fra,pragmatics,78A,78,Coding of Evidentiality,5,Modal morpheme,fre,false,
+rus,syntax,81A,81,"Order of Subject, Object and Verb",2,SVO,rus,false,Bivon-1971[42]
+rus,syntax,82A,82,Order of Subject and Verb,1,SV,rus,false,Bivon-1971[30]
+rus,syntax,83A,83,Order of Object and Verb,2,VO,rus,false,Bivon-1971[35]
+rus,syntax,85A,85,Order of Adposition and Noun Phrase,2,Prepositions,rus,false,Borras-and-Christian-1959[passim]
+rus,syntax,86A,86,Order of Genitive and Noun,2,Noun-Genitive,rus,false,Bivon-1971[11]
+rus,syntax,87A,87,Order of Adjective and Noun,1,Adjective-Noun,rus,false,Krylova-and-Khavronina-1976[39];Launer-1974[49];Bivon-1971[75];Borras-and-Christian-1959[386]
+rus,syntax,88A,88,Order of Demonstrative and Noun,1,Demonstrative-Noun,rus,false,Krylova-and-Khavronina-1976[39-41];Bivon-1971[80]
+rus,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,rus,false,Bivon-1971[82]
+rus,syntax,90A,90,Order of Relative Clause and Noun,1,Noun-Relative clause,rus,false,Bivon-1971[84]
+rus,syntax,143A,143,Order of Negative Morpheme and Verb,1,NegV,rus,false,Launer-1974[36]
+rus,morphology,20A,20,Fusion of Selected Inflectional Formatives,1,Exclusively concatenative,rus,false,Wade-1992
+rus,morphology,21A,21,Exponence of Selected Inflectional Formatives,2,Case + number,rus,false,Wade-1992
+rus,morphology,22A,22,Inflectional Synthesis of the Verb,3,4-5 categories per word,rus,false,Wade-1992
+rus,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,2,Strongly suffixing,rus,false,Bivon-1971[passim];Borras-and-Christian-1959[passim];Krylova-and-Khavronina-1976[passim];Launer-1974[passim];Stilman-and-Harkins-1964[passim];Wade-1992[passim]
+rus,morphology,30A,30,Number of Genders,3,Three,rus,false,Fraser-and-Corbett-1995;Corbett-1991[34-43]
+rus,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,2,Sex-based,rus,false,Fraser-and-Corbett-1995;Corbett-1991[34-43]
+rus,morphology,32A,32,Systems of Gender Assignment,3,Semantic and formal,rus,false,Fraser-and-Corbett-1995;Corbett-1991[34-43]
+rus,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,3,3rd person singular only,rus,false,Wade-1992[844]
+rus,morphology,49A,49,Number of Cases,6,6-7 cases,rus,false,"Wade-1992[53-58, 65-71, 73-78, 85-110, 117-118, 123-127, 134-139, 154-164]"
+rus,morphology,51A,51,Position of Case Affixes,1,Case suffixes,rus,false,"Stilman-and-Harkins-1964[174, 491-494]"
+rus,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,2,Nominative - accusative (standard),rus,false,
+rus,morphology,100A,100,Alignment of Verbal Person Marking,2,Accusative,rus,false,Wade-1992[852-3]
+rus,morphology,37A,37,Definite Articles,5,No definite or indefinite article,rus,false,Stilman-and-Harkins-1964[18]
+rus,morphology,38A,38,Indefinite Articles,5,No definite or indefinite article,rus,false,Stilman-and-Harkins-1964[18]
+rus,pragmatics,101A,101,Expression of Pronominal Subjects,1,Obligatory pronouns in subject position,rus,false,Stilman-and-Harkins-1964[338-343]
+rus,pragmatics,45A,45,Politeness Distinctions in Pronouns,2,Binary politeness distinction,rus,false,Wade-1992[117-152]
+rus,pragmatics,77A,77,Semantic Distinctions of Evidentiality,1,No grammatical evidentials,rus,false,
+rus,pragmatics,78A,78,Coding of Evidentiality,1,No grammatical evidentials,rus,false,
+pol,syntax,81A,81,"Order of Subject, Object and Verb",2,SVO,pol,false,Siewierska-1993[235];Brooks-1975[393]
+pol,syntax,82A,82,Order of Subject and Verb,3,No dominant order,pol,false,Siewierska-1993[235-236]
+pol,syntax,83A,83,Order of Object and Verb,2,VO,pol,false,Siewierska-1993[235];Brooks-1975[393]
+pol,syntax,85A,85,Order of Adposition and Noun Phrase,2,Prepositions,pol,false,Stone-1980[9];Bielec-1998[209ff];Brooks-1975[334-347]
+pol,syntax,86A,86,Order of Genitive and Noun,2,Noun-Genitive,pol,false,Bielec-1998[110]
+pol,syntax,87A,87,Order of Adjective and Noun,1,Adjective-Noun,pol,false,Bielec-1998[157];Brooks-1975[382]
+pol,syntax,88A,88,Order of Demonstrative and Noun,1,Demonstrative-Noun,pol,false,
+pol,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,pol,false,"Brooks-1975[381-382, passim]"
+pol,syntax,90A,90,Order of Relative Clause and Noun,1,Noun-Relative clause,pol,false,
+pol,syntax,143A,143,Order of Negative Morpheme and Verb,1,NegV,pol,false,Bielec-1998[25-26]
+pol,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,2,Strongly suffixing,pol,false,Bielec-1998[passim];Brooks-1975[passim];Siewierska-1993[passim];Stone-1980[passim]
+pol,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,2,"3rd person only, but also non-singular",pol,false,"Szober-1957[222, 227]"
+pol,morphology,49A,49,Number of Cases,6,6-7 cases,pol,false,"Bielec-1998[84-92, 101-146, 148-153, 167-169]"
+pol,morphology,51A,51,Position of Case Affixes,1,Case suffixes,pol,false,"Stone-1980[73];Bielec-1998[86, 140-146]"
+pol,morphology,100A,100,Alignment of Verbal Person Marking,2,Accusative,pol,false,Szober-1957[272-283]
+pol,morphology,37A,37,Definite Articles,5,No definite or indefinite article,pol,false,Bielec-1998[15]
+pol,morphology,38A,38,Indefinite Articles,5,No definite or indefinite article,pol,false,Bielec-1998[15]
+pol,pragmatics,101A,101,Expression of Pronominal Subjects,3,Subject clitics on variable host,pol,false,"Stone-1980[13, 34ff]"
+pol,pragmatics,45A,45,Politeness Distinctions in Pronouns,2,Binary politeness distinction,pol,false,Muhlhausler-and-Harre-1990[145-150]
+ell,syntax,81A,81,"Order of Subject, Object and Verb",7,No dominant order,grk,false,Mackridge-1985[236]
+ell,syntax,81B,81,"Languages with two Dominant Orders of Subject, Object, and Verb",3,SVO or VSO,grk,false,Mackridge-1985[236]
+ell,syntax,82A,82,Order of Subject and Verb,3,No dominant order,grk,false,Holton-et-al-1997[427-428]
+ell,syntax,83A,83,Order of Object and Verb,2,VO,grk,false,Mackridge-1985[236]
+ell,syntax,85A,85,Order of Adposition and Noun Phrase,2,Prepositions,grk,false,Mackridge-1985[203]
+ell,syntax,86A,86,Order of Genitive and Noun,2,Noun-Genitive,grk,false,"Mackridge-1985[64, passim]"
+ell,syntax,87A,87,Order of Adjective and Noun,1,Adjective-Noun,grk,false,Mackridge-1985[193]
+ell,syntax,88A,88,Order of Demonstrative and Noun,1,Demonstrative-Noun,grk,false,Mackridge-1985[193]
+ell,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,grk,false,Mackridge-1985[193]
+ell,syntax,90A,90,Order of Relative Clause and Noun,1,Noun-Relative clause,grk,false,Mackridge-1985[passim]
+ell,syntax,143A,143,Order of Negative Morpheme and Verb,1,NegV,grk,false,Mackridge-1985[243-244]
+ell,morphology,20A,20,Fusion of Selected Inflectional Formatives,1,Exclusively concatenative,grk,false,Holton-et-al-1997;Joseph-and-Philippaki-Warburton-1987;Mackridge-1985
+ell,morphology,21A,21,Exponence of Selected Inflectional Formatives,2,Case + number,grk,false,Holton-et-al-1997;Joseph-and-Philippaki-Warburton-1987;Mackridge-1985
+ell,morphology,22A,22,Inflectional Synthesis of the Verb,3,4-5 categories per word,grk,false,Holton-et-al-1997;Mackridge-1985
+ell,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,2,Strongly suffixing,grk,false,Holton-et-al-1997[passim];Joseph-and-Philippaki-Warburton-1987[passim];Mackridge-1985[passim]
+ell,morphology,30A,30,Number of Genders,3,Three,grk,false,Mackridge-1985[43-54]
+ell,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,2,Sex-based,grk,false,Mackridge-1985[43-54]
+ell,morphology,32A,32,Systems of Gender Assignment,3,Semantic and formal,grk,false,Mackridge-1985[43-54]
+ell,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,3,3rd person singular only,grk,false,Mackridge-1985[145]
+ell,morphology,49A,49,Number of Cases,3,3 cases,grk,false,"Holton-et-al-1997[48-86, 95-107]"
+ell,morphology,51A,51,Position of Case Affixes,1,Case suffixes,grk,false,Mackridge-1985[361]
+ell,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,2,Nominative - accusative (standard),grk,false,"Holton-et-al-1997[187, 213]"
+ell,morphology,100A,100,Alignment of Verbal Person Marking,2,Accusative,grk,false,Mackridge-1985[172-182]
+ell,morphology,37A,37,Definite Articles,1,Definite word distinct from demonstrative,grk,false,Mackridge-1985[193]
+ell,morphology,38A,38,Indefinite Articles,2,Indefinite word same as 'one',grk,false,Mackridge-1985[passim]
+ell,pragmatics,101A,101,Expression of Pronominal Subjects,2,Subject affixes on verb,grk,false,Joseph-and-Philippaki-Warburton-1987[36]
+ell,pragmatics,45A,45,Politeness Distinctions in Pronouns,2,Binary politeness distinction,grk,false,"Mackridge-1985[77-78, 123, 144]"
+ell,pragmatics,77A,77,Semantic Distinctions of Evidentiality,1,No grammatical evidentials,grk,false,Joseph-and-Philippaki-Warburton-1987
+ell,pragmatics,78A,78,Coding of Evidentiality,1,No grammatical evidentials,grk,false,Joseph-and-Philippaki-Warburton-1987
+hin,syntax,81A,81,"Order of Subject, Object and Verb",1,SOV,hin,false,McGregor-1977[4]
+hin,syntax,82A,82,Order of Subject and Verb,1,SV,hin,false,McGregor-1977[4]
+hin,syntax,83A,83,Order of Object and Verb,1,OV,hin,false,McGregor-1977[4]
+hin,syntax,85A,85,Order of Adposition and Noun Phrase,1,Postpositions,hin,false,"McGregor-1977[3, 30-32, 49-52]"
+hin,syntax,86A,86,Order of Genitive and Noun,1,Genitive-Noun,hin,false,"McGregor-1977[9, passim]"
+hin,syntax,87A,87,Order of Adjective and Noun,1,Adjective-Noun,hin,false,McGregor-1977[7]
+hin,syntax,88A,88,Order of Demonstrative and Noun,1,Demonstrative-Noun,hin,false,McGregor-1977[8]
+hin,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,hin,false,"McGregor-1977[63, passim]"
+hin,syntax,90A,90,Order of Relative Clause and Noun,4,Correlative,hin,false,"McGregor-1977[46-47, 82]"
+hin,syntax,143A,143,Order of Negative Morpheme and Verb,1,NegV,hin,false,"McGregor-1977[18-19, 26, 58]"
+hin,morphology,20A,20,Fusion of Selected Inflectional Formatives,1,Exclusively concatenative,hin,false,Butt-1994;McGregor-1977;Sandahl-2000;Snell-and-Weightman-1989
+hin,morphology,21A,21,Exponence of Selected Inflectional Formatives,1,Monoexponential case,hin,false,Butt-1994;McGregor-1977;Sandahl-2000;Snell-and-Weightman-1989
+hin,morphology,22A,22,Inflectional Synthesis of the Verb,2,2-3 categories per word,hin,false,Snell-and-Weightman-1989
+hin,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,2,Strongly suffixing,hin,false,McGregor-1995[passim]
+hin,morphology,30A,30,Number of Genders,2,Two,hin,false,McGregor-1995[1-3]
+hin,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,2,Sex-based,hin,false,McGregor-1995[1-3]
+hin,morphology,32A,32,Systems of Gender Assignment,3,Semantic and formal,hin,false,McGregor-1995[1-3]
+hin,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,6,No gender distinctions,hin,false,McGregor-1977[11]
+hin,morphology,51A,51,Position of Case Affixes,1,Case suffixes,hin,false,McGregor-1977[1-2]
+hin,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,5,Tripartite,hin,false,
+hin,morphology,100A,100,Alignment of Verbal Person Marking,2,Accusative,hin,false,McGregor-1977[16]
+hin,morphology,37A,37,Definite Articles,5,No definite or indefinite article,hin,false,McGregor-1977[3]
+hin,morphology,38A,38,Indefinite Articles,5,No definite or indefinite article,hin,false,McGregor-1977[3]
+hin,pragmatics,45A,45,Politeness Distinctions in Pronouns,3,Multiple politeness distinctions,hin,false,Sharma-and-Vermeer-1963[48]
+hin,pragmatics,77A,77,Semantic Distinctions of Evidentiality,1,No grammatical evidentials,hin,false,McGregor-1977
+hin,pragmatics,78A,78,Coding of Evidentiality,1,No grammatical evidentials,hin,false,McGregor-1977
+urd,syntax,81A,81,"Order of Subject, Object and Verb",1,SOV,urd,false,
+urd,syntax,82A,82,Order of Subject and Verb,1,SV,urd,false,
+urd,syntax,83A,83,Order of Object and Verb,1,OV,urd,false,
+urd,syntax,85A,85,Order of Adposition and Noun Phrase,1,Postpositions,urd,false,Bender-1967[78]
+urd,syntax,86A,86,Order of Genitive and Noun,1,Genitive-Noun,urd,false,Bender-1967[109]
+urd,syntax,87A,87,Order of Adjective and Noun,1,Adjective-Noun,urd,false,Bender-1967[109]
+urd,syntax,88A,88,Order of Demonstrative and Noun,1,Demonstrative-Noun,urd,false,Bender-1967[passim]
+urd,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,urd,false,"Bender-1967[46, 58]"
+urd,syntax,90A,90,Order of Relative Clause and Noun,4,Correlative,urd,false,Bender-1967[passim]
+urd,syntax,143A,143,Order of Negative Morpheme and Verb,1,NegV,urd,false,Bender-1967[191];Schmidt-1999[191]
+urd,morphology,20A,20,Fusion of Selected Inflectional Formatives,1,Exclusively concatenative,hin,true,Butt-1994;McGregor-1977;Sandahl-2000;Snell-and-Weightman-1989
+urd,morphology,21A,21,Exponence of Selected Inflectional Formatives,1,Monoexponential case,hin,true,Butt-1994;McGregor-1977;Sandahl-2000;Snell-and-Weightman-1989
+urd,morphology,22A,22,Inflectional Synthesis of the Verb,2,2-3 categories per word,hin,true,Snell-and-Weightman-1989
+urd,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,2,Strongly suffixing,urd,false,Schmidt-1999[passim]
+urd,morphology,30A,30,Number of Genders,2,Two,hin,true,McGregor-1995[1-3]
+urd,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,2,Sex-based,hin,true,McGregor-1995[1-3]
+urd,morphology,32A,32,Systems of Gender Assignment,3,Semantic and formal,hin,true,McGregor-1995[1-3]
+urd,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,6,No gender distinctions,hin,true,McGregor-1977[11]
+urd,morphology,49A,49,Number of Cases,2,2 cases,urd,false,"Schmidt-1999[7-12, 15-24, 27-28, 68-80]"
+urd,morphology,51A,51,Position of Case Affixes,9,No case affixes or adpositional clitics,urd,false,Bender-1967[passim]
+urd,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,5,Tripartite,hin,true,
+urd,morphology,100A,100,Alignment of Verbal Person Marking,2,Accusative,hin,true,McGregor-1977[16]
+urd,morphology,37A,37,Definite Articles,5,No definite or indefinite article,urd,false,Bender-1967[passim]
+urd,morphology,38A,38,Indefinite Articles,5,No definite or indefinite article,urd,false,Bender-1967[passim]
+urd,pragmatics,45A,45,Politeness Distinctions in Pronouns,3,Multiple politeness distinctions,urd,false,Schmidt-1999[17-18]
+urd,pragmatics,77A,77,Semantic Distinctions of Evidentiality,1,No grammatical evidentials,hin,true,McGregor-1977
+urd,pragmatics,78A,78,Coding of Evidentiality,1,No grammatical evidentials,hin,true,McGregor-1977
+ben,syntax,81A,81,"Order of Subject, Object and Verb",1,SOV,ben,false,Dasgupta-2003[375]
+ben,syntax,82A,82,Order of Subject and Verb,1,SV,ben,false,Dasgupta-2003[375]
+ben,syntax,83A,83,Order of Object and Verb,1,OV,ben,false,Dasgupta-2003[375]
+ben,syntax,143A,143,Order of Negative Morpheme and Verb,2,VNeg,ben,false,Dasgupta-2003[375]
+ben,morphology,51A,51,Position of Case Affixes,1,Case suffixes,ben,false,Dasgupta-2003[364]
+ory,syntax,81A,81,"Order of Subject, Object and Verb",1,SOV,oya,false,Ray-2003[465]
+ory,syntax,82A,82,Order of Subject and Verb,1,SV,oya,false,Ray-2003[465]
+ory,syntax,83A,83,Order of Object and Verb,1,OV,oya,false,Ray-2003[465]
+ory,syntax,89A,89,Order of Numeral and Noun,3,No dominant order,oya,false,Ray-2003[451]
+ory,syntax,90A,90,Order of Relative Clause and Noun,4,Correlative,oya,false,Ray-2003[470]
+ory,syntax,143A,143,Order of Negative Morpheme and Verb,4,[V-Neg],oya,false,Ray-2003[471]
+ory,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,2,Strongly suffixing,oya,false,Ray-2003[passim]
+ory,morphology,51A,51,Position of Case Affixes,1,Case suffixes,oya,false,Ray-2003[454]
+ory,morphology,37A,37,Definite Articles,3,Definite affix,oya,false,Ray-2003[455]
+pes,syntax,81A,81,"Order of Subject, Object and Verb",1,SOV,prs,false,"Lambton-1967[5];Elwell-Sutton-1941[12];Rastorgueva-1964[49, 22];Lazard-1957a[207-208]"
+pes,syntax,82A,82,Order of Subject and Verb,1,SV,prs,false,"Lambton-1967[5];Elwell-Sutton-1941[12];Rastorgueva-1964[49, 22];Lazard-1957a[207-208]"
+pes,syntax,83A,83,Order of Object and Verb,1,OV,prs,false,"Lambton-1967[5];Elwell-Sutton-1941[12];Rastorgueva-1964[49, 22];Lazard-1957a[207-208]"
+pes,syntax,85A,85,Order of Adposition and Noun Phrase,2,Prepositions,prs,false,"Elwell-Sutton-1941[17, 24-25];Rastorgueva-1964[25]"
+pes,syntax,86A,86,Order of Genitive and Noun,2,Noun-Genitive,prs,false,Rastorgueva-1964[21];Elwell-Sutton-1963[41]
+pes,syntax,87A,87,Order of Adjective and Noun,2,Noun-Adjective,prs,false,"Lambton-1967[19, 21];Rastorgueva-1964[21, 23];Lazard-1957a[81]"
+pes,syntax,88A,88,Order of Demonstrative and Noun,1,Demonstrative-Noun,prs,false,"Lambton-1967[5];Rastorgueva-1964[20, 30]"
+pes,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,prs,false,Rastorgueva-1964[32];Lambton-1967[42]
+pes,syntax,90A,90,Order of Relative Clause and Noun,1,Noun-Relative clause,prs,false,Rastorgueva-1964[60]
+pes,syntax,143A,143,Order of Negative Morpheme and Verb,3,[Neg-V],prs,false,Rastorgueva-1964[35];Lambton-1967[18]
+pes,morphology,20A,20,Fusion of Selected Inflectional Formatives,1,Exclusively concatenative,prs,false,Lambton-1974;Lazard-1957a;Mahootian-1997;Majidi-1986;Rastorgueva-1964
+pes,morphology,21A,21,Exponence of Selected Inflectional Formatives,1,Monoexponential case,prs,false,Lambton-1974;Lazard-1957a;Mahootian-1997;Majidi-1986;Rastorgueva-1964
+pes,morphology,22A,22,Inflectional Synthesis of the Verb,3,4-5 categories per word,prs,false,Lambton-1974;Rastorgueva-1964
+pes,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,3,Weakly suffixing,prs,false,Elwell-Sutton-1941[passim];Elwell-Sutton-1963[passim];Lambton-1967[passim];Lazard-1957a[passim];Rastorgueva-1964[passim]
+pes,morphology,30A,30,Number of Genders,1,None,prs,false,Lambton-1974[4n3]
+pes,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,1,No gender,prs,false,Lambton-1974[4n3]
+pes,morphology,32A,32,Systems of Gender Assignment,1,No gender,prs,false,Lambton-1974[4n3]
+pes,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,3,3rd person singular only,prs,false,Mahootian-1997[205]
+pes,morphology,49A,49,Number of Cases,2,2 cases,prs,false,"Mahootian-1997[66-70, 198-201, 213-214]"
+pes,morphology,51A,51,Position of Case Affixes,9,No case affixes or adpositional clitics,prs,false,Rastorgueva-1964[passim]
+pes,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,2,Nominative - accusative (standard),prs,false,"Mahootian-1997[116, 137, 226]"
+pes,morphology,100A,100,Alignment of Verbal Person Marking,2,Accusative,prs,false,Mahootian-1997[253]
+pes,morphology,37A,37,Definite Articles,4,"No definite, but indefinite article",prs,false,Rastorgueva-1964[passim]
+pes,pragmatics,101A,101,Expression of Pronominal Subjects,2,Subject affixes on verb,prs,false,Lambton-1967[11];Rastorgueva-1964[34]
+pes,pragmatics,45A,45,Politeness Distinctions in Pronouns,2,Binary politeness distinction,prs,false,Mahootian-1997[205-213]
+pes,pragmatics,77A,77,Semantic Distinctions of Evidentiality,3,Direct and indirect,prs,false,Windfuhr-1982
+pes,pragmatics,78A,78,Coding of Evidentiality,3,Part of the tense system,prs,false,Windfuhr-1982
+tam,syntax,81A,81,"Order of Subject, Object and Verb",1,SOV,tml,false,"Asher-1982[25, 55]"
+tam,syntax,82A,82,Order of Subject and Verb,1,SV,tml,false,"Asher-1982[25, 55]"
+tam,syntax,83A,83,Order of Object and Verb,1,OV,tml,false,"Asher-1982[25, 55]"
+tam,syntax,85A,85,Order of Adposition and Noun Phrase,1,Postpositions,tml,false,Asher-1982[59-60]
+tam,syntax,86A,86,Order of Genitive and Noun,1,Genitive-Noun,tml,false,Asher-1982[113]
+tam,syntax,87A,87,Order of Adjective and Noun,1,Adjective-Noun,tml,false,"Asher-1982[65, passim]"
+tam,syntax,88A,88,Order of Demonstrative and Noun,1,Demonstrative-Noun,tml,false,"Asher-1982[65, passim]"
+tam,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,tml,false,"Asher-1982[65, passim]"
+tam,syntax,90A,90,Order of Relative Clause and Noun,2,Relative clause-Noun,tml,false,"Asher-1982[65, 26, passim]"
+tam,syntax,143A,143,Order of Negative Morpheme and Verb,4,[V-Neg],tml,false,"Asher-1982[77, 175]"
+tam,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,2,Strongly suffixing,tml,false,Asher-1982[passim]
+tam,morphology,30A,30,Number of Genders,3,Three,tml,false,Asher-1985[136-137]
+tam,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,2,Sex-based,tml,false,Asher-1985[136-137]
+tam,morphology,32A,32,Systems of Gender Assignment,2,Semantic,tml,false,Asher-1985[136-137]
+tam,morphology,51A,51,Position of Case Affixes,1,Case suffixes,tml,false,Asher-1982[103]
+tam,pragmatics,45A,45,Politeness Distinctions in Pronouns,3,Multiple politeness distinctions,tml,false,Brown-and-Levinson-1987[293f]
+tam,pragmatics,77A,77,Semantic Distinctions of Evidentiality,2,Indirect only,tml,false,Asher-1982[172]
+tam,pragmatics,78A,78,Coding of Evidentiality,2,Verbal affix or clitic,tml,false,Asher-1982[172]
+tel,syntax,81A,81,"Order of Subject, Object and Verb",1,SOV,tel,false,Lisker-1963[passim]
+tel,syntax,82A,82,Order of Subject and Verb,1,SV,tel,false,Lisker-1963[passim]
+tel,syntax,83A,83,Order of Object and Verb,1,OV,tel,false,Lisker-1963[passim]
+tel,syntax,85A,85,Order of Adposition and Noun Phrase,1,Postpositions,tel,false,Lisker-1963[passim]
+tel,syntax,86A,86,Order of Genitive and Noun,1,Genitive-Noun,tel,false,"Lisker-1963[33, passim]"
+tel,syntax,87A,87,Order of Adjective and Noun,1,Adjective-Noun,tel,false,Lisker-1963[18]
+tel,syntax,88A,88,Order of Demonstrative and Noun,1,Demonstrative-Noun,tel,false,"Lisker-1963[18, passim]"
+tel,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,tel,false,Lisker-1963[passim]
+tel,syntax,90A,90,Order of Relative Clause and Noun,2,Relative clause-Noun,tel,false,"Lisker-1963[228-229, passim]"
+tel,syntax,143A,143,Order of Negative Morpheme and Verb,4,[V-Neg],tel,false,"Lisker-1963[204-207, 259]"
+tel,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,2,Strongly suffixing,tel,false,Lisker-1963[passim]
+tel,morphology,51A,51,Position of Case Affixes,1,Case suffixes,tel,false,"Lisker-1963[69, 73-74, 112-113]"
+mal,syntax,81A,81,"Order of Subject, Object and Verb",1,SOV,mym,false,Asher-and-Kumari-1997[109]
+mal,syntax,82A,82,Order of Subject and Verb,1,SV,mym,false,Asher-and-Kumari-1997[109]
+mal,syntax,83A,83,Order of Object and Verb,1,OV,mym,false,Asher-and-Kumari-1997[109]
+mal,syntax,86A,86,Order of Genitive and Noun,1,Genitive-Noun,mym,false,"Asher-and-Kumari-1997[124, 131]"
+mal,syntax,87A,87,Order of Adjective and Noun,1,Adjective-Noun,mym,false,Asher-and-Kumari-1997[123]
+mal,syntax,88A,88,Order of Demonstrative and Noun,1,Demonstrative-Noun,mym,false,"Asher-and-Kumari-1997[125, 131]"
+mal,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,mym,false,Asher-and-Kumari-1997[133]
+mal,syntax,90A,90,Order of Relative Clause and Noun,2,Relative clause-Noun,mym,false,Asher-and-Kumari-1997[133]
+mal,syntax,143A,143,Order of Negative Morpheme and Verb,4,[V-Neg],mym,false,Asher-and-Kumari-1997[passim]
+mal,morphology,49A,49,Number of Cases,6,6-7 cases,mym,false,"Asher-and-Kumari-1997[120-123, 191-197, 258, 263-267]"
+mal,pragmatics,101A,101,Expression of Pronominal Subjects,5,Optional pronouns in subject position,mym,false,Asher-and-Kumari-1997[156]
+mal,pragmatics,45A,45,Politeness Distinctions in Pronouns,3,Multiple politeness distinctions,mym,false,Asher-and-Kumari-1997[258-260]
+tur,syntax,81A,81,"Order of Subject, Object and Verb",1,SOV,tur,false,Erguvanli-1984[2];Lewis-1967[240]
+tur,syntax,82A,82,Order of Subject and Verb,1,SV,tur,false,Underhill-1976[71]
+tur,syntax,83A,83,Order of Object and Verb,1,OV,tur,false,Underhill-1976[71]
+tur,syntax,85A,85,Order of Adposition and Noun Phrase,1,Postpositions,tur,false,"Lewis-1967[85];Underhill-1976[157-160, 234-239]"
+tur,syntax,86A,86,Order of Genitive and Noun,1,Genitive-Noun,tur,false,Underhill-1976[91];Lewis-1967[239]
+tur,syntax,87A,87,Order of Adjective and Noun,1,Adjective-Noun,tur,false,Thomas-1967[18];Lewis-1967[239]
+tur,syntax,88A,88,Order of Demonstrative and Noun,1,Demonstrative-Noun,tur,false,Lewis-1967[71];Underhill-1976[124]
+tur,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,tur,false,Lewis-1967[26]
+tur,syntax,90A,90,Order of Relative Clause and Noun,2,Relative clause-Noun,tur,false,Underhill-1976[276]
+tur,syntax,143A,143,Order of Negative Morpheme and Verb,4,[V-Neg],tur,false,Lewis-1967[110];Underhill-1976[57]
+tur,morphology,20A,20,Fusion of Selected Inflectional Formatives,1,Exclusively concatenative,tur,false,Lewis-1967;Swift-1963;Underhill-1976
+tur,morphology,21A,21,Exponence of Selected Inflectional Formatives,1,Monoexponential case,tur,false,Lewis-1967;Swift-1963;Underhill-1976
+tur,morphology,22A,22,Inflectional Synthesis of the Verb,4,6-7 categories per word,tur,false,Lewis-1967;Underhill-1976
+tur,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,2,Strongly suffixing,tur,false,Erguvanli-1984[passim];Kornfilt-1997[passim];Lewis-1967[passim];Thomas-1967[passim];Underhill-1976[passim]
+tur,morphology,30A,30,Number of Genders,1,None,tur,false,"Kornfilt-1997[291, 322, 383]"
+tur,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,1,No gender,tur,false,"Kornfilt-1997[291, 322, 383]"
+tur,morphology,32A,32,Systems of Gender Assignment,1,No gender,tur,false,"Kornfilt-1997[291, 322, 383]"
+tur,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,6,No gender distinctions,tur,false,Lewis-1967[67]
+tur,morphology,49A,49,Number of Cases,6,6-7 cases,tur,false,"Kornfilt-1997[212-215, 281, 301-302, 311-313, 316-317]"
+tur,morphology,51A,51,Position of Case Affixes,1,Case suffixes,tur,false,"Lewis-1967[28];Underhill-1976[50, 67, 68, 79]"
+tur,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,2,Nominative - accusative (standard),tur,false,"Kornfilt-1997[219-220, 243]"
+tur,morphology,100A,100,Alignment of Verbal Person Marking,2,Accusative,tur,false,Lewis-1967[106-132]
+tur,morphology,37A,37,Definite Articles,4,"No definite, but indefinite article",tur,false,Erguvanli-1984[passim]
+tur,morphology,38A,38,Indefinite Articles,2,Indefinite word same as 'one',tur,false,Thomas-1967[18];Underhill-1976[38];Lewis-1967[54]
+tur,pragmatics,101A,101,Expression of Pronominal Subjects,2,Subject affixes on verb,tur,false,Lewis-1967[68];Kornfilt-1997[281]
+tur,pragmatics,45A,45,Politeness Distinctions in Pronouns,2,Binary politeness distinction,tur,false,Lewis-1967[67-84]
+tur,pragmatics,77A,77,Semantic Distinctions of Evidentiality,3,Direct and indirect,tur,false,Aksu-Koc-and-Slobin-1986
+tur,pragmatics,78A,78,Coding of Evidentiality,3,Part of the tense system,tur,false,Aksu-Koc-and-Slobin-1986
+uig,syntax,81A,81,"Order of Subject, Object and Verb",1,SOV,uyg,false,Hahn-1998[394]
+uig,syntax,82A,82,Order of Subject and Verb,1,SV,uyg,false,Hahn-1998[394]
+uig,syntax,83A,83,Order of Object and Verb,1,OV,uyg,false,Hahn-1998[394]
+uig,syntax,87A,87,Order of Adjective and Noun,1,Adjective-Noun,uyg,false,Hahn-1998[393]
+uig,syntax,90A,90,Order of Relative Clause and Noun,2,Relative clause-Noun,uyg,false,Hahn-1998[394]
+uig,syntax,143A,143,Order of Negative Morpheme and Verb,4,[V-Neg],uyg,false,Hahn-1998[392]
+uig,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,2,Strongly suffixing,uyg,false,Hahn-1998[passim]
+uig,morphology,51A,51,Position of Case Affixes,1,Case suffixes,uyg,false,Hahn-1998[389]
+uig,pragmatics,101A,101,Expression of Pronominal Subjects,1,Obligatory pronouns in subject position,uyg,false,Hahn-1998[394]
+fin,syntax,81A,81,"Order of Subject, Object and Verb",2,SVO,fin,false,Sulkala-and-Karjalainen-1992[69];Whitney-1973[241]
+fin,syntax,82A,82,Order of Subject and Verb,1,SV,fin,false,Sulkala-and-Karjalainen-1992[69];Whitney-1973[241]
+fin,syntax,83A,83,Order of Object and Verb,2,VO,fin,false,Sulkala-and-Karjalainen-1992[69];Whitney-1973[241]
+fin,syntax,85A,85,Order of Adposition and Noun Phrase,1,Postpositions,fin,false,Neuvonen-1935[68];Sulkala-and-Karjalainen-1992[83]
+fin,syntax,86A,86,Order of Genitive and Noun,1,Genitive-Noun,fin,false,"Whitney-1973[22];Sulkala-and-Karjalainen-1992[95, 227]"
+fin,syntax,87A,87,Order of Adjective and Noun,1,Adjective-Noun,fin,false,Whitney-1973[22];Sulkala-and-Karjalainen-1992[87]
+fin,syntax,88A,88,Order of Demonstrative and Noun,1,Demonstrative-Noun,fin,false,Sulkala-and-Karjalainen-1992[90]
+fin,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,fin,false,"Sulkala-and-Karjalainen-1992[91, 99]"
+fin,syntax,90A,90,Order of Relative Clause and Noun,1,Noun-Relative clause,fin,false,"Sulkala-and-Karjalainen-1992[43, 88]"
+fin,syntax,143A,143,Order of Negative Morpheme and Verb,1,NegV,fin,false,Sulkala-and-Karjalainen-1992[115-116]
+fin,morphology,20A,20,Fusion of Selected Inflectional Formatives,1,Exclusively concatenative,fin,false,Karlsson-1999;Whitney-1973
+fin,morphology,21A,21,Exponence of Selected Inflectional Formatives,2,Case + number,fin,false,Karlsson-1999;Sulkala-and-Karjalainen-1992;Whitney-1973
+fin,morphology,22A,22,Inflectional Synthesis of the Verb,2,2-3 categories per word,fin,false,Whitney-1973
+fin,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,2,Strongly suffixing,fin,false,Neuvonen-1935[passim];Sulkala-and-Karjalainen-1992[passim];Whitney-1973[passim]
+fin,morphology,30A,30,Number of Genders,1,None,fin,false,Karlsson-1999
+fin,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,1,No gender,fin,false,Karlsson-1999
+fin,morphology,32A,32,Systems of Gender Assignment,1,No gender,fin,false,Karlsson-1999
+fin,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,6,No gender distinctions,fin,false,Sulkala-and-Karjalainen-1992[271]
+fin,morphology,49A,49,Number of Cases,8,10 or more cases,fin,false,"Karlsson-1999[63-66, 76-128, 136-151]"
+fin,morphology,51A,51,Position of Case Affixes,1,Case suffixes,fin,false,"Whitney-1973[21, 29, 36, 50, 61, 74];Sulkala-and-Karjalainen-1992[208]"
+fin,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,2,Nominative - accusative (standard),fin,false,
+fin,morphology,100A,100,Alignment of Verbal Person Marking,2,Accusative,fin,false,Sulkala-and-Karjalainen-1992[321]
+fin,morphology,37A,37,Definite Articles,5,No definite or indefinite article,fin,false,"Sulkala-and-Karjalainen-1992[90, 269]"
+fin,morphology,38A,38,Indefinite Articles,5,No definite or indefinite article,fin,false,"Sulkala-and-Karjalainen-1992[90, 269]"
+fin,pragmatics,101A,101,Expression of Pronominal Subjects,6,Mixed,fin,false,"Sulkala-and-Karjalainen-1992[120, 272]"
+fin,pragmatics,45A,45,Politeness Distinctions in Pronouns,2,Binary politeness distinction,fin,false,"Karlsson-1999[74-77, 151-153]"
+fin,pragmatics,77A,77,Semantic Distinctions of Evidentiality,2,Indirect only,fin,false,Kangasniemi-1992[199]
+fin,pragmatics,78A,78,Coding of Evidentiality,5,Modal morpheme,fin,false,Kangasniemi-1992[199]
+hun,syntax,81A,81,"Order of Subject, Object and Verb",7,No dominant order,hun,false,Kenesei-et-al-1998[73]
+hun,syntax,81B,81,"Languages with two Dominant Orders of Subject, Object, and Verb",1,SOV or SVO,hun,false,Kenesei-et-al-1998[73]
+hun,syntax,82A,82,Order of Subject and Verb,1,SV,hun,false,Kenesei-et-al-1998[73]
+hun,syntax,83A,83,Order of Object and Verb,2,VO,hun,false,Kenesei-et-al-1998[73]
+hun,syntax,85A,85,Order of Adposition and Noun Phrase,1,Postpositions,hun,false,Kiefer-1967[24];Kenesei-et-al-1998[86];Benko-and-Imre-1972[132]
+hun,syntax,86A,86,Order of Genitive and Noun,1,Genitive-Noun,hun,false,Benko-and-Imre-1972[132]
+hun,syntax,87A,87,Order of Adjective and Noun,1,Adjective-Noun,hun,false,Kenesei-et-al-1998[92];Benko-and-Imre-1972[132]
+hun,syntax,88A,88,Order of Demonstrative and Noun,1,Demonstrative-Noun,hun,false,"Benko-and-Imre-1972[89, 166];Kenesei-et-al-1998[95]"
+hun,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,hun,false,Kenesei-et-al-1998[96]
+hun,syntax,90A,90,Order of Relative Clause and Noun,7,Mixed,hun,false,Kenesei-et-al-1998[38]
+hun,syntax,143A,143,Order of Negative Morpheme and Verb,1,NegV,hun,false,Benko-and-Imre-1972[133];Kiefer-1967[188];Kenesei-et-al-1998[112]
+hun,morphology,20A,20,Fusion of Selected Inflectional Formatives,1,Exclusively concatenative,hun,false,Kenesei-et-al-1998
+hun,morphology,21A,21,Exponence of Selected Inflectional Formatives,1,Monoexponential case,hun,false,Kenesei-et-al-1998
+hun,morphology,22A,22,Inflectional Synthesis of the Verb,3,4-5 categories per word,hun,false,Kenesei-et-al-1998
+hun,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,2,Strongly suffixing,hun,false,Benko-and-Imre-1972[passim];Kenesei-et-al-1998[passim];Kiefer-1967[passim];Schaap-1980[passim]
+hun,morphology,30A,30,Number of Genders,1,None,hun,false,
+hun,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,1,No gender,hun,false,
+hun,morphology,32A,32,Systems of Gender Assignment,1,No gender,hun,false,
+hun,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,6,No gender distinctions,hun,false,Kenesei-et-al-1998[260]
+hun,morphology,49A,49,Number of Cases,8,10 or more cases,hun,false,"Tompa-1968[61-62, 77-79, 176-177, 188-210]"
+hun,morphology,51A,51,Position of Case Affixes,1,Case suffixes,hun,false,Benko-and-Imre-1972[163]
+hun,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,2,Nominative - accusative (standard),hun,false,Kenesei-et-al-1998[195]
+hun,morphology,100A,100,Alignment of Verbal Person Marking,2,Accusative,hun,false,Kenesei-et-al-1998[321-328]
+hun,morphology,37A,37,Definite Articles,1,Definite word distinct from demonstrative,hun,false,Benko-and-Imre-1972[89-90];Kenesei-et-al-1998[94]
+hun,morphology,38A,38,Indefinite Articles,1,Indefinite word distinct from 'one',hun,false,Benko-and-Imre-1972[89-90];Kenesei-et-al-1998[94]
+hun,pragmatics,101A,101,Expression of Pronominal Subjects,2,Subject affixes on verb,hun,false,Kenesei-et-al-1998[263]
+hun,pragmatics,45A,45,Politeness Distinctions in Pronouns,3,Multiple politeness distinctions,hun,false,Keresztes-1992[95-96]
+hun,pragmatics,77A,77,Semantic Distinctions of Evidentiality,1,No grammatical evidentials,hun,false,Kenesei-et-al-1998
+hun,pragmatics,78A,78,Coding of Evidentiality,1,No grammatical evidentials,hun,false,Kenesei-et-al-1998
+jpn,syntax,81A,81,"Order of Subject, Object and Verb",1,SOV,jpn,false,"Hinds-1986[75];Shibatani-1990[257, 259]"
+jpn,syntax,82A,82,Order of Subject and Verb,1,SV,jpn,false,"Hinds-1986[75];Shibatani-1990[257, 259]"
+jpn,syntax,83A,83,Order of Object and Verb,1,OV,jpn,false,"Hinds-1986[75];Shibatani-1990[257, 259]"
+jpn,syntax,85A,85,Order of Adposition and Noun Phrase,1,Postpositions,jpn,false,"Hinds-1986[80, 350]"
+jpn,syntax,86A,86,Order of Genitive and Noun,1,Genitive-Noun,jpn,false,Hinds-1986[136];Shibatani-1990[257]
+jpn,syntax,87A,87,Order of Adjective and Noun,1,Adjective-Noun,jpn,false,Hinds-1986[82];Shibatani-1990[257]
+jpn,syntax,88A,88,Order of Demonstrative and Noun,1,Demonstrative-Noun,jpn,false,"Hinds-1986[82, 137];Shibatani-1990[257]"
+jpn,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,jpn,false,Kim-1991;Hinds-1986[82-83];Shibatani-1990[257]
+jpn,syntax,90A,90,Order of Relative Clause and Noun,2,Relative clause-Noun,jpn,false,"Hinds-1986[59, 61];Shibatani-1990[257]"
+jpn,syntax,143A,143,Order of Negative Morpheme and Verb,4,[V-Neg],jpn,false,Hinds-1986[98]
+jpn,morphology,20A,20,Fusion of Selected Inflectional Formatives,1,Exclusively concatenative,jpn,false,Hinds-1986;Kuno-1973;Shibatani-1990
+jpn,morphology,21A,21,Exponence of Selected Inflectional Formatives,1,Monoexponential case,jpn,false,Hinds-1986;Kuno-1973;Shibatani-1990
+jpn,morphology,22A,22,Inflectional Synthesis of the Verb,3,4-5 categories per word,jpn,false,Hinds-1986;Shibatani-1990
+jpn,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,2,Strongly suffixing,jpn,false,Hinds-1986[passim];Kim-1991[passim];Shibatani-1990[passim]
+jpn,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,2,"3rd person only, but also non-singular",jpn,false,Hinds-1986[251]
+jpn,morphology,49A,49,Number of Cases,7,8-9 cases,jpn,false,"Kaiser-et-al-2001[110-115, 134-137, 144-152, 199-203, 225-232, 297-305, 321-328, 353-356, 363, 526-527, 611-613];Hinds-1986[191-222]"
+jpn,morphology,51A,51,Position of Case Affixes,6,Postpositional clitics,jpn,false,Hinds-1986[passim]
+jpn,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,2,Nominative - accusative (standard),jpn,false,
+jpn,morphology,100A,100,Alignment of Verbal Person Marking,1,Neutral,jpn,false,Hinds-1986[323]
+jpn,morphology,37A,37,Definite Articles,4,"No definite, but indefinite article",jpn,false,Hinds-1986[82]
+jpn,morphology,38A,38,Indefinite Articles,1,Indefinite word distinct from 'one',jpn,false,Hinds-1986[82]
+jpn,pragmatics,101A,101,Expression of Pronominal Subjects,5,Optional pronouns in subject position,jpn,false,"Hinds-1986[75, 108]"
+jpn,pragmatics,45A,45,Politeness Distinctions in Pronouns,4,Pronouns avoided for politeness,jpn,false,Hinds-1986[238-265]
+jpn,pragmatics,77A,77,Semantic Distinctions of Evidentiality,2,Indirect only,jpn,false,Martin-1975[984]
+jpn,pragmatics,78A,78,Coding of Evidentiality,2,Verbal affix or clitic,jpn,false,Martin-1975[984]
+kor,syntax,81A,81,"Order of Subject, Object and Verb",1,SOV,kor,false,Ramstedt-1968[184];Sohn-1999[293]
+kor,syntax,82A,82,Order of Subject and Verb,1,SV,kor,false,Ramstedt-1968[184];Sohn-1999[293]
+kor,syntax,83A,83,Order of Object and Verb,1,OV,kor,false,Ramstedt-1968[184];Sohn-1999[293]
+kor,syntax,85A,85,Order of Adposition and Noun Phrase,1,Postpositions,kor,false,Sohn-1999[213]
+kor,syntax,86A,86,Order of Genitive and Noun,1,Genitive-Noun,kor,false,"Ramstedt-1968[42];Sohn-1999[265, 293]"
+kor,syntax,87A,87,Order of Adjective and Noun,1,Adjective-Noun,kor,false,"Ramstedt-1968[34, 105, 185];Sohn-1999[265, 293]"
+kor,syntax,88A,88,Order of Demonstrative and Noun,1,Demonstrative-Noun,kor,false,"Ramstedt-1968[35, 48, 385]"
+kor,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,kor,false,"Ramstedt-1968[34-35, 54, 185]"
+kor,syntax,90A,90,Order of Relative Clause and Noun,2,Relative clause-Noun,kor,false,Sohn-1999[293]
+kor,syntax,143A,143,Order of Negative Morpheme and Verb,1,NegV,kor,false,"Ramstedt-1968[104, 159];Sohn-1999[389]"
+kor,morphology,20A,20,Fusion of Selected Inflectional Formatives,1,Exclusively concatenative,kor,false,Chang-1996;Martin-and-Lee-1969;Ramstedt-1968;Sohn-1994;Song-1988
+kor,morphology,21A,21,Exponence of Selected Inflectional Formatives,1,Monoexponential case,kor,false,Chang-1996;Martin-and-Lee-1969;Ramstedt-1968;Sohn-1994;Song-1988
+kor,morphology,22A,22,Inflectional Synthesis of the Verb,4,6-7 categories per word,kor,false,Chang-1996;Song-1988
+kor,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,2,Strongly suffixing,kor,false,Ramstedt-1968[passim];Sohn-1999[passim]
+kor,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,3,3rd person singular only,kor,false,Sohn-1994[287]
+kor,morphology,49A,49,Number of Cases,6,6-7 cases,kor,false,"Chang-1996[55-57];Lee-and-Ramsey-2000[143-160, 171];Sohn-1999[326-345]"
+kor,morphology,51A,51,Position of Case Affixes,1,Case suffixes,kor,false,Ramstedt-1968[36]
+kor,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,2,Nominative - accusative (standard),kor,false,"Sohn-1994[235, 302]"
+kor,morphology,100A,100,Alignment of Verbal Person Marking,1,Neutral,kor,false,Sohn-1994[358]
+kor,morphology,37A,37,Definite Articles,5,No definite or indefinite article,kor,false,Sohn-1999[265]
+kor,morphology,38A,38,Indefinite Articles,5,No definite or indefinite article,kor,false,Sohn-1999[265]
+kor,pragmatics,101A,101,Expression of Pronominal Subjects,5,Optional pronouns in subject position,kor,false,Sohn-1999[passim]
+kor,pragmatics,45A,45,Politeness Distinctions in Pronouns,4,Pronouns avoided for politeness,kor,false,Sohn-1999[207f 251f 407-413]
+kor,pragmatics,77A,77,Semantic Distinctions of Evidentiality,2,Indirect only,kor,false,Chang-1996
+kor,pragmatics,78A,78,Coding of Evidentiality,2,Verbal affix or clitic,kor,false,Chang-1996
+cmn,syntax,81A,81,"Order of Subject, Object and Verb",2,SVO,mnd,false,Li-and-Thompson-1981[26]
+cmn,syntax,82A,82,Order of Subject and Verb,1,SV,mnd,false,Li-and-Thompson-1981[26]
+cmn,syntax,83A,83,Order of Object and Verb,2,VO,mnd,false,Li-and-Thompson-1981[26]
+cmn,syntax,85A,85,Order of Adposition and Noun Phrase,4,No dominant order,mnd,false,Li-and-Thompson-1981[passim]
+cmn,syntax,86A,86,Order of Genitive and Noun,1,Genitive-Noun,mnd,false,Li-and-Thompson-1981[24]
+cmn,syntax,87A,87,Order of Adjective and Noun,1,Adjective-Noun,mnd,false,"Li-and-Thompson-1981[116, 124]"
+cmn,syntax,88A,88,Order of Demonstrative and Noun,1,Demonstrative-Noun,mnd,false,Li-and-Thompson-1981[104]
+cmn,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,mnd,false,Li-and-Thompson-1981[104]
+cmn,syntax,90A,90,Order of Relative Clause and Noun,2,Relative clause-Noun,mnd,false,Li-and-Thompson-1981[124]
+cmn,syntax,143A,143,Order of Negative Morpheme and Verb,1,NegV,mnd,false,Li-and-Thompson-1981[417]
+cmn,morphology,20A,20,Fusion of Selected Inflectional Formatives,7,Isolating/concatenative,mnd,false,Bisang-1991;Bisang-1992;Li-and-Thompson-1981
+cmn,morphology,21A,21,Exponence of Selected Inflectional Formatives,1,Monoexponential case,mnd,false,Bisang-1991;Bisang-1992;Li-and-Thompson-1981
+cmn,morphology,22A,22,Inflectional Synthesis of the Verb,1,0-1 category per word,mnd,false,Li-and-Thompson-1981
+cmn,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,2,Strongly suffixing,mnd,false,Li-and-Thompson-1981[passim]
+cmn,morphology,30A,30,Number of Genders,1,None,mnd,false,Li-and-Thompson-1981
+cmn,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,1,No gender,mnd,false,Li-and-Thompson-1981
+cmn,morphology,32A,32,Systems of Gender Assignment,1,No gender,mnd,false,Li-and-Thompson-1981
+cmn,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,3,3rd person singular only,mnd,false,Li-and-Thompson-1981[132]
+cmn,morphology,49A,49,Number of Cases,1,No morphological case-marking,mnd,false,Li-and-Thompson-1981[passim]
+cmn,morphology,51A,51,Position of Case Affixes,9,No case affixes or adpositional clitics,mnd,false,Li-and-Thompson-1981[passim]
+cmn,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,1,Neutral,mnd,false,"Li-and-Thompson-1981[20, 157]"
+cmn,morphology,100A,100,Alignment of Verbal Person Marking,1,Neutral,mnd,false,Norman-1988[161-167]
+cmn,pragmatics,101A,101,Expression of Pronominal Subjects,5,Optional pronouns in subject position,mnd,false,Li-and-Thompson-1981[657ff]
+cmn,pragmatics,45A,45,Politeness Distinctions in Pronouns,2,Binary politeness distinction,mnd,false,Li-and-Thompson-1981[134]
+cmn,pragmatics,77A,77,Semantic Distinctions of Evidentiality,1,No grammatical evidentials,mnd,false,Li-and-Thompson-1981
+cmn,pragmatics,78A,78,Coding of Evidentiality,1,No grammatical evidentials,mnd,false,Li-and-Thompson-1981
+mya,syntax,81A,81,"Order of Subject, Object and Verb",1,SOV,brm,false,Wheatley-1982[49];Okell-1969[passim];Stewart-1955[passim]
+mya,syntax,82A,82,Order of Subject and Verb,1,SV,brm,false,Okell-1969[123]
+mya,syntax,83A,83,Order of Object and Verb,1,OV,brm,false,Okell-1969[123]
+mya,syntax,85A,85,Order of Adposition and Noun Phrase,1,Postpositions,brm,false,"Stewart-1955[15, 17, 19];Wheatley-1982[46-48]"
+mya,syntax,86A,86,Order of Genitive and Noun,1,Genitive-Noun,brm,false,Okell-1969[56];Wheatley-1982[103]
+mya,syntax,87A,87,Order of Adjective and Noun,2,Noun-Adjective,brm,false,"Okell-1969[43, 79, 81];Wheatley-1982[53]"
+mya,syntax,88A,88,Order of Demonstrative and Noun,1,Demonstrative-Noun,brm,false,Okell-1969[102]
+mya,syntax,89A,89,Order of Numeral and Noun,2,Noun-Numeral,brm,false,"Stewart-1955[21];Okell-1969[76, 209];Wheatley-1982[113]"
+mya,syntax,90A,90,Order of Relative Clause and Noun,2,Relative clause-Noun,brm,false,"Okell-1969[59, passim];Wheatley-1982[104-108]"
+mya,syntax,143A,143,Order of Negative Morpheme and Verb,14,ObligDoubleNeg,brm,false,Okell-1969[passim];Cornyn-and-Roop-1968[44];Soe-1999[144-145]
+mya,morphology,20A,20,Fusion of Selected Inflectional Formatives,1,Exclusively concatenative,brm,false,Okell-1969
+mya,morphology,21A,21,Exponence of Selected Inflectional Formatives,1,Monoexponential case,brm,false,Okell-1969
+mya,morphology,22A,22,Inflectional Synthesis of the Verb,2,2-3 categories per word,brm,false,Okell-1969
+mya,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,2,Strongly suffixing,brm,false,Soe-1999[passim]
+mya,morphology,30A,30,Number of Genders,1,None,brm,false,Okell-1969
+mya,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,1,No gender,brm,false,Okell-1969
+mya,morphology,32A,32,Systems of Gender Assignment,1,No gender,brm,false,Okell-1969
+mya,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,3,3rd person singular only,brm,false,Okell-1969[99-101]
+mya,morphology,49A,49,Number of Cases,7,8-9 cases,brm,false,"Okell-1969[56-59, 119-121, 124-134, 177-178, 249-250, 255-256, 259-260, 268-269, 282-284, 315-320, 323-327, 359-360, 364-367, 439-440, 462]"
+mya,morphology,51A,51,Position of Case Affixes,1,Case suffixes,brm,false,Stewart-1955[10-11];Okell-1969[passim]
+mya,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,2,Nominative - accusative (standard),brm,false,"Cornyn-and-Roop-1968[27, 212, 281]"
+mya,morphology,100A,100,Alignment of Verbal Person Marking,1,Neutral,brm,false,Okell-1969[169-172]
+mya,morphology,37A,37,Definite Articles,5,No definite or indefinite article,brm,false,Okell-1969[passim]
+mya,morphology,38A,38,Indefinite Articles,5,No definite or indefinite article,brm,false,Okell-1969[passim]
+mya,pragmatics,101A,101,Expression of Pronominal Subjects,5,Optional pronouns in subject position,brm,false,Okell-1969[passim]
+mya,pragmatics,45A,45,Politeness Distinctions in Pronouns,4,Pronouns avoided for politeness,brm,false,Okell-1969[99-105]
+mya,pragmatics,77A,77,Semantic Distinctions of Evidentiality,1,No grammatical evidentials,brm,false,Bernot-1980
+mya,pragmatics,78A,78,Coding of Evidentiality,1,No grammatical evidentials,brm,false,Bernot-1980
+tha,syntax,81A,81,"Order of Subject, Object and Verb",2,SVO,tha,false,"Warotamasikkhadit-1972[14, passim];Anthony-et-al-1968[88-91, 95]"
+tha,syntax,82A,82,Order of Subject and Verb,1,SV,tha,false,"Warotamasikkhadit-1972[14, passim];Anthony-et-al-1968[88-91, 95]"
+tha,syntax,83A,83,Order of Object and Verb,2,VO,tha,false,"Warotamasikkhadit-1972[14, passim];Anthony-et-al-1968[88-91, 95]"
+tha,syntax,85A,85,Order of Adposition and Noun Phrase,2,Prepositions,tha,false,"Warotamasikkhadit-1972[41-42];Anthony-et-al-1968[206, passim]"
+tha,syntax,86A,86,Order of Genitive and Noun,2,Noun-Genitive,tha,false,Warotamasikkhadit-1972[39-49];Anthony-et-al-1968[passim]
+tha,syntax,87A,87,Order of Adjective and Noun,2,Noun-Adjective,tha,false,"Warotamasikkhadit-1972[14, 50, 17]"
+tha,syntax,88A,88,Order of Demonstrative and Noun,2,Noun-Demonstrative,tha,false,"Warotamasikkhadit-1972[20, 223, passim];Anthony-et-al-1968[51-53]"
+tha,syntax,89A,89,Order of Numeral and Noun,2,Noun-Numeral,tha,false,"Warotamasikkhadit-1972[26-27, 56];Anthony-et-al-1968[48-50]"
+tha,syntax,90A,90,Order of Relative Clause and Noun,1,Noun-Relative clause,tha,false,Warotamasikkhadit-1972[48];Anthony-et-al-1968[502]
+tha,syntax,143A,143,Order of Negative Morpheme and Verb,1,NegV,tha,false,"Anthony-et-al-1968[478-479, 14, 140-142, passim];Warotamasikkhadit-1972[14, passim]"
+tha,morphology,20A,20,Fusion of Selected Inflectional Formatives,7,Isolating/concatenative,tha,false,Bisang-1991;Bisang-1992;Noss-1964;Warotamasikkhadit-1972
+tha,morphology,21A,21,Exponence of Selected Inflectional Formatives,5,No case,tha,false,Bisang-1991;Bisang-1992;Noss-1964;Warotamasikkhadit-1972
+tha,morphology,22A,22,Inflectional Synthesis of the Verb,2,2-3 categories per word,tha,false,Warotamasikkhadit-1972
+tha,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,1,Little affixation,tha,false,Anthony-et-al-1968[passim];Warotamasikkhadit-1972[passim]
+tha,morphology,30A,30,Number of Genders,1,None,tha,false,Campbell-and-Shaweevongse-1962
+tha,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,1,No gender,tha,false,Campbell-and-Shaweevongse-1962
+tha,morphology,32A,32,Systems of Gender Assignment,1,No gender,tha,false,Campbell-and-Shaweevongse-1962
+tha,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,6,No gender distinctions,tha,false,Noss-1964[98]
+tha,morphology,49A,49,Number of Cases,1,No morphological case-marking,tha,false,Campbell-2000[1631-1640]
+tha,morphology,51A,51,Position of Case Affixes,9,No case affixes or adpositional clitics,tha,false,
+tha,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,1,Neutral,tha,false,"Smyth-2002[43, 116]"
+tha,morphology,100A,100,Alignment of Verbal Person Marking,1,Neutral,tha,false,Noss-1964[123]
+tha,morphology,37A,37,Definite Articles,4,"No definite, but indefinite article",tha,false,
+tha,morphology,38A,38,Indefinite Articles,1,Indefinite word distinct from 'one',tha,false,Anthony-et-al-1968[54]
+tha,pragmatics,101A,101,Expression of Pronominal Subjects,5,Optional pronouns in subject position,tha,false,
+tha,pragmatics,45A,45,Politeness Distinctions in Pronouns,4,Pronouns avoided for politeness,tha,false,Cooke-1968[4-66]
+tha,pragmatics,77A,77,Semantic Distinctions of Evidentiality,1,No grammatical evidentials,tha,false,Burusphat-1991
+tha,pragmatics,78A,78,Coding of Evidentiality,1,No grammatical evidentials,tha,false,Burusphat-1991
+vie,syntax,81A,81,"Order of Subject, Object and Verb",2,SVO,vie,false,"Nguyen-1975[4, 13];Binh-1971[70];Vuong-Gia-Thuy-1975[121]"
+vie,syntax,82A,82,Order of Subject and Verb,1,SV,vie,false,"Nguyen-1975[4, 13];Binh-1971[70];Vuong-Gia-Thuy-1975[121]"
+vie,syntax,83A,83,Order of Object and Verb,2,VO,vie,false,"Nguyen-1975[4, 13];Binh-1971[70];Vuong-Gia-Thuy-1975[121]"
+vie,syntax,85A,85,Order of Adposition and Noun Phrase,2,Prepositions,vie,false,Binh-1971[passim];Nguyen-1975[passim];Thompson-1965[passim];Vuong-Gia-Thuy-1975[passim]
+vie,syntax,86A,86,Order of Genitive and Noun,2,Noun-Genitive,vie,false,Vuong-Gia-Thuy-1975[106];Binh-1971[130ff];Thompson-1965[passim]
+vie,syntax,87A,87,Order of Adjective and Noun,2,Noun-Adjective,vie,false,"Nguyen-1974b[59];Vuong-Gia-Thuy-1975[102];Binh-1971[112, 125ff];Thompson-1965[125, passim]"
+vie,syntax,88A,88,Order of Demonstrative and Noun,2,Noun-Demonstrative,vie,false,Nguyen-1974b[92];Vuong-Gia-Thuy-1975[99];Thompson-1965[191-192];Binh-1971[passim]
+vie,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,vie,false,"Vuong-Gia-Thuy-1975[100];Binh-1971[113];Thompson-1965[181, passim]"
+vie,syntax,90A,90,Order of Relative Clause and Noun,1,Noun-Relative clause,vie,false,"Vuong-Gia-Thuy-1975[120];Binh-1971[130];Thompson-1965[191, passim]"
+vie,syntax,143A,143,Order of Negative Morpheme and Verb,1,NegV,vie,false,"Binh-1971[70, 150, 164];Vuong-Gia-Thuy-1975[110];Thompson-1965[314, 208-211]"
+vie,morphology,20A,20,Fusion of Selected Inflectional Formatives,2,Exclusively isolating,vie,false,Binh-1971;Bisang-1991;Bisang-1992;Nguyen-1997;Thompson-1965
+vie,morphology,21A,21,Exponence of Selected Inflectional Formatives,5,No case,vie,false,Binh-1971;Bisang-1991;Bisang-1992;Nguyen-1997;Thompson-1965
+vie,morphology,22A,22,Inflectional Synthesis of the Verb,1,0-1 category per word,vie,false,Thompson-1965
+vie,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,1,Little affixation,vie,false,Binh-1971[passim];Nguyen-1974b[passim];Huffman-and-Hai-1980[passim];Nguyen-1975[passim];Thompson-1965[passim];Vuong-Gia-Thuy-1975[passim]
+vie,morphology,30A,30,Number of Genders,1,None,vie,false,Thompson-1965
+vie,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,1,No gender,vie,false,Thompson-1965
+vie,morphology,32A,32,Systems of Gender Assignment,1,No gender,vie,false,Thompson-1965
+vie,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,6,No gender distinctions,vie,false,Thompson-1965[248]
+vie,morphology,49A,49,Number of Cases,1,No morphological case-marking,vie,false,Nguyen-1997[passim]
+vie,morphology,51A,51,Position of Case Affixes,9,No case affixes or adpositional clitics,vie,false,Binh-1971[passim]
+vie,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,1,Neutral,vie,false,"Thompson-1991[144, 268]"
+vie,morphology,100A,100,Alignment of Verbal Person Marking,1,Neutral,vie,false,Thompson-1965[217-220]
+vie,morphology,37A,37,Definite Articles,1,Definite word distinct from demonstrative,vie,false,Binh-1971[117]
+vie,pragmatics,101A,101,Expression of Pronominal Subjects,5,Optional pronouns in subject position,vie,false,Thompson-1965[248]
+vie,pragmatics,45A,45,Politeness Distinctions in Pronouns,4,Pronouns avoided for politeness,vie,false,"Thompson-1965[252, 299]"
+vie,pragmatics,77A,77,Semantic Distinctions of Evidentiality,1,No grammatical evidentials,vie,false,Nguyen-1997
+vie,pragmatics,78A,78,Coding of Evidentiality,1,No grammatical evidentials,vie,false,Nguyen-1997
+ind,syntax,81A,81,"Order of Subject, Object and Verb",2,SVO,ind,false,Macdonald-1976[141];Sneddon-1996a[256]
+ind,syntax,82A,82,Order of Subject and Verb,1,SV,ind,false,Macdonald-1976[141];Sneddon-1996a[256]
+ind,syntax,83A,83,Order of Object and Verb,2,VO,ind,false,Macdonald-1976[141];Sneddon-1996a[256]
+ind,syntax,85A,85,Order of Adposition and Noun Phrase,2,Prepositions,ind,false,"Macdonald-1976[112-115];Sneddon-1996a[129, 189]"
+ind,syntax,86A,86,Order of Genitive and Noun,2,Noun-Genitive,ind,false,Macdonald-1976[87];Sneddon-1996a[144];Danusugondo-1975[passim]
+ind,syntax,87A,87,Order of Adjective and Noun,2,Noun-Adjective,ind,false,"Danusugondo-1975[20, 24];Macdonald-1976[88];Sneddon-1996a[146]"
+ind,syntax,88A,88,Order of Demonstrative and Noun,2,Noun-Demonstrative,ind,false,Macdonald-1976[89];Danusugondo-1975[passim]
+ind,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,ind,false,Macdonald-1976[86];Sneddon-1996a[132];Danusugondo-1975[passim]
+ind,syntax,90A,90,Order of Relative Clause and Noun,1,Noun-Relative clause,ind,false,"Macdonald-1976[89];Sneddon-1996a[148, 286ff];Danusugondo-1975[passim]"
+ind,syntax,143A,143,Order of Negative Morpheme and Verb,1,NegV,ind,false,Danusugondo-1975[45];Macdonald-1976[99-100];Sneddon-1996a[195]
+ind,morphology,20A,20,Fusion of Selected Inflectional Formatives,2,Exclusively isolating,ind,false,Macdonald-1976;Sneddon-1996b
+ind,morphology,21A,21,Exponence of Selected Inflectional Formatives,5,No case,ind,false,Macdonald-1976;Sneddon-1996b
+ind,morphology,22A,22,Inflectional Synthesis of the Verb,3,4-5 categories per word,ind,false,Macdonald-1976;Sneddon-1996b
+ind,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,2,Strongly suffixing,ind,false,Danusugondo-1975[passim];Echols-and-Shadily-1990[passim];Macdonald-1976[passim];Mintz-1994[passim];Sneddon-1996a[passim]
+ind,morphology,30A,30,Number of Genders,1,None,ind,false,Sneddon-1996
+ind,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,1,No gender,ind,false,Sneddon-1996
+ind,morphology,32A,32,Systems of Gender Assignment,1,No gender,ind,false,Sneddon-1996
+ind,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,6,No gender distinctions,ind,false,Sneddon-1996b[71-2]
+ind,morphology,49A,49,Number of Cases,1,No morphological case-marking,ind,false,Sneddon-1996[passim]
+ind,morphology,51A,51,Position of Case Affixes,9,No case affixes or adpositional clitics,ind,false,Danusugondo-1975[passim]
+ind,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,1,Neutral,ind,false,Sneddon-1996b[241]
+ind,morphology,100A,100,Alignment of Verbal Person Marking,2,Accusative,ind,false,Sneddon-1996b[72]
+ind,morphology,37A,37,Definite Articles,2,Demonstrative word used as definite article,ind,false,"Macdonald-1976[85];Sneddon-1996a[130, 150];Danusugondo-1975[passim]"
+ind,morphology,38A,38,Indefinite Articles,4,"No indefinite, but definite article",ind,false,"Macdonald-1976[85];Sneddon-1996a[130, 150]"
+ind,pragmatics,101A,101,Expression of Pronominal Subjects,1,Obligatory pronouns in subject position,ind,false,Sneddon-1996a[passim]
+ind,pragmatics,45A,45,Politeness Distinctions in Pronouns,4,Pronouns avoided for politeness,ind,false,Sneddon-1996b[160-175]
+ind,pragmatics,77A,77,Semantic Distinctions of Evidentiality,1,No grammatical evidentials,ind,false,Roels-Sianturi-et-al-1990
+ind,pragmatics,78A,78,Coding of Evidentiality,1,No grammatical evidentials,ind,false,Roels-Sianturi-et-al-1990
+tgl,syntax,81A,81,"Order of Subject, Object and Verb",3,VSO,tag,false,Kroeger-1993[111]
+tgl,syntax,82A,82,Order of Subject and Verb,2,VS,tag,false,Schachter-and-Otanes-1972[66]
+tgl,syntax,83A,83,Order of Object and Verb,2,VO,tag,false,Schachter-and-Otanes-1972[66]
+tgl,syntax,86A,86,Order of Genitive and Noun,2,Noun-Genitive,tag,false,Schachter-and-Otanes-1972[136]
+tgl,syntax,87A,87,Order of Adjective and Noun,3,No dominant order,tag,false,"Schachter-and-Otanes-1972[118, 121-122]"
+tgl,syntax,88A,88,Order of Demonstrative and Noun,6,Mixed,tag,false,Schachter-and-Otanes-1972[120]
+tgl,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,tag,false,Schachter-and-Otanes-1972[121]
+tgl,syntax,90A,90,Order of Relative Clause and Noun,1,Noun-Relative clause,tag,false,Aldridge-2004[200]
+tgl,syntax,143A,143,Order of Negative Morpheme and Verb,1,NegV,tag,false,Schachter-and-Otanes-1972[517]
+tgl,morphology,20A,20,Fusion of Selected Inflectional Formatives,1,Exclusively concatenative,tag,false,Himmelmann-1999;Kroeger-1993;Schachter-and-Otanes-1972;Shkarban-1998
+tgl,morphology,21A,21,Exponence of Selected Inflectional Formatives,3,Case + referentiality,tag,false,Himmelmann-1999;Kroeger-1993;Schachter-and-Otanes-1972;Shkarban-1998
+tgl,morphology,22A,22,Inflectional Synthesis of the Verb,2,2-3 categories per word,tag,false,Himmelmann-1999;Shkarban-1998
+tgl,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,1,Little affixation,tag,false,Aldridge-2004[passim];Kroeger-1993[passim]
+tgl,morphology,30A,30,Number of Genders,2,Two,tag,false,Schachter-and-Otanes-1972[197-198]
+tgl,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,2,Sex-based,tag,false,Schachter-and-Otanes-1972[197-198]
+tgl,morphology,32A,32,Systems of Gender Assignment,2,Semantic,tag,false,Schachter-and-Otanes-1972[197-198]
+tgl,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,6,No gender distinctions,tag,false,Schachter-and-Otanes-1972[88]
+tgl,morphology,49A,49,Number of Cases,1,No morphological case-marking,tag,false,"Schachter-and-Otanes-1972[59-85, 88-93]"
+tgl,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,1,Neutral,tag,false,"Schachter-and-Otanes-1972[315, 317]"
+tgl,morphology,100A,100,Alignment of Verbal Person Marking,1,Neutral,tag,false,Schachter-and-Otanes-1972[283]
+tgl,pragmatics,45A,45,Politeness Distinctions in Pronouns,3,Multiple politeness distinctions,tag,false,Schachter-and-Otanes-1972[88-91]
+tgl,pragmatics,77A,77,Semantic Distinctions of Evidentiality,2,Indirect only,tag,false,Ramos-and-Morales-Goulet-1981
+tgl,pragmatics,78A,78,Coding of Evidentiality,4,Separate particle,tag,false,Ramos-and-Morales-Goulet-1981
+plt,syntax,81A,81,"Order of Subject, Object and Verb",4,VOS,mal,false,Bennett-1986[24-25];Domenichini-Ramiaramanana-1977[63]
+plt,syntax,82A,82,Order of Subject and Verb,2,VS,mal,false,Bennett-1986[24-25];Domenichini-Ramiaramanana-1977[63]
+plt,syntax,83A,83,Order of Object and Verb,2,VO,mal,false,Bennett-1986[24-25];Domenichini-Ramiaramanana-1977[63]
+plt,syntax,85A,85,Order of Adposition and Noun Phrase,2,Prepositions,mal,false,Bennett-1986[54-62]
+plt,syntax,86A,86,Order of Genitive and Noun,2,Noun-Genitive,mal,false,Domenichini-Ramiaramanana-1977[passim];Dez-1980b[passim 98]
+plt,syntax,87A,87,Order of Adjective and Noun,2,Noun-Adjective,mal,false,Bennett-1986[43-44];Dez-1980b[84]
+plt,syntax,88A,88,Order of Demonstrative and Noun,5,Demonstrative before and after Noun,mal,false,Bennett-1986[40-41];Dez-1980b[94]
+plt,syntax,89A,89,Order of Numeral and Noun,2,Noun-Numeral,mal,false,Bennett-1986[43-44]
+plt,syntax,90A,90,Order of Relative Clause and Noun,1,Noun-Relative clause,mal,false,"Domenichini-Ramiaramanana-1977[96];Dez-1980b[107-108, 117]"
+plt,syntax,143A,143,Order of Negative Morpheme and Verb,1,NegV,mal,false,Dez-1990[165];Domenichini-Ramiaramanana-1977[92]
+plt,morphology,20A,20,Fusion of Selected Inflectional Formatives,1,Exclusively concatenative,mal,false,Dez-1980b;Domenichini-Ramiaramanana-1977;Keenan-2000;Rajemisa-Raolison-1969
+plt,morphology,21A,21,Exponence of Selected Inflectional Formatives,1,Monoexponential case,mal,false,Dez-1980b;Domenichini-Ramiaramanana-1977;Keenan-2000;Rajemisa-Raolison-1969
+plt,morphology,22A,22,Inflectional Synthesis of the Verb,3,4-5 categories per word,mal,false,Rajemisa-Raolison-1969
+plt,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,1,Little affixation,mal,false,Bennett-1986[passim];Dez-1980b[passim];Dez-1990[passim];Domenichini-Ramiaramanana-1977[passim];Keenan-1976[passim]
+plt,morphology,30A,30,Number of Genders,1,None,mal,false,
+plt,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,1,No gender,mal,false,
+plt,morphology,32A,32,Systems of Gender Assignment,1,No gender,mal,false,
+plt,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,6,No gender distinctions,mal,false,Domenichini-Ramiaramanana-1977[37]
+plt,morphology,49A,49,Number of Cases,1,No morphological case-marking,mal,false,"Dez-1980b[36-40, 84, 97-98]"
+plt,morphology,51A,51,Position of Case Affixes,7,Prepositional clitics,mal,false,Bennett-1986[54-62]
+plt,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,2,Nominative - accusative (standard),mal,false,"Randriamasimanana-1986[37, 39, 357]"
+plt,morphology,100A,100,Alignment of Verbal Person Marking,1,Neutral,mal,false,Domenichini-Ramiaramanana-1977[88-9]
+plt,morphology,37A,37,Definite Articles,1,Definite word distinct from demonstrative,mal,false,Bennett-1986[41]
+plt,morphology,38A,38,Indefinite Articles,4,"No indefinite, but definite article",mal,false,Dez-1980b[45]
+plt,pragmatics,101A,101,Expression of Pronominal Subjects,1,Obligatory pronouns in subject position,mal,false,Domenichini-Ramiaramanana-1977[61]
+plt,pragmatics,45A,45,Politeness Distinctions in Pronouns,1,No politeness distinction,mal,false,"Rajaonarimanana-1995[45, 60]"
+plt,pragmatics,77A,77,Semantic Distinctions of Evidentiality,1,No grammatical evidentials,mal,false,Rabenilaina-1983
+plt,pragmatics,78A,78,Coding of Evidentiality,1,No grammatical evidentials,mal,false,Rabenilaina-1983
+mri,syntax,81A,81,"Order of Subject, Object and Verb",3,VSO,mao,false,Bauer-1993[89]
+mri,syntax,82A,82,Order of Subject and Verb,2,VS,mao,false,Bauer-1993[89]
+mri,syntax,83A,83,Order of Object and Verb,2,VO,mao,false,Bauer-1993[89]
+mri,syntax,85A,85,Order of Adposition and Noun Phrase,2,Prepositions,mao,false,"Bauer-1993[93, 103]"
+mri,syntax,86A,86,Order of Genitive and Noun,2,Noun-Genitive,mao,false,Bauer-1993[108]
+mri,syntax,87A,87,Order of Adjective and Noun,2,Noun-Adjective,mao,false,"Bauer-1993[96, 107, 120]"
+mri,syntax,88A,88,Order of Demonstrative and Noun,6,Mixed,mao,false,Bauer-1993[112]
+mri,syntax,89A,89,Order of Numeral and Noun,2,Noun-Numeral,mao,false,Bauer-1993[113]
+mri,syntax,90A,90,Order of Relative Clause and Noun,1,Noun-Relative clause,mao,false,"Bauer-1993[51, 107]"
+mri,syntax,143A,143,Order of Negative Morpheme and Verb,1,NegV,mao,false,Bauer-1993[139]
+mri,morphology,20A,20,Fusion of Selected Inflectional Formatives,7,Isolating/concatenative,mao,false,Bauer-1993
+mri,morphology,21A,21,Exponence of Selected Inflectional Formatives,1,Monoexponential case,mao,false,Bauer-1993;Harlow-1996
+mri,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,1,Little affixation,mao,false,Bauer-1993[passim]
+mri,morphology,30A,30,Number of Genders,1,None,mao,false,Bauer-1993[354]
+mri,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,1,No gender,mao,false,Bauer-1993[354]
+mri,morphology,32A,32,Systems of Gender Assignment,1,No gender,mao,false,Bauer-1993[354]
+mri,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,6,No gender distinctions,mao,false,Bauer-1993[371]
+mri,morphology,49A,49,Number of Cases,1,No morphological case-marking,mao,false,"Bauer-1993[209-215, 260-261, 375-379]"
+mri,morphology,51A,51,Position of Case Affixes,9,No case affixes or adpositional clitics,mao,false,Bauer-1993[passim]
+mri,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,2,Nominative - accusative (standard),mao,false,Bauer-1993[266-268]
+mri,morphology,100A,100,Alignment of Verbal Person Marking,1,Neutral,mao,false,Bauer-1993[470]
+mri,morphology,37A,37,Definite Articles,1,Definite word distinct from demonstrative,mao,false,"Bauer-1993[110, 120]"
+mri,morphology,38A,38,Indefinite Articles,1,Indefinite word distinct from 'one',mao,false,"Bauer-1993[110, 120]"
+mri,pragmatics,101A,101,Expression of Pronominal Subjects,5,Optional pronouns in subject position,mao,false,"Bauer-1993[148ff., 366]"
+mri,pragmatics,45A,45,Politeness Distinctions in Pronouns,1,No politeness distinction,mao,false,"Bauer-1993[371, 369]"
+mri,pragmatics,77A,77,Semantic Distinctions of Evidentiality,1,No grammatical evidentials,mao,false,Bauer-1993
+mri,pragmatics,78A,78,Coding of Evidentiality,1,No grammatical evidentials,mao,false,Bauer-1993
+arb,syntax,81A,81,"Order of Subject, Object and Verb",3,VSO,ams,false,Cowan-1958[57]
+arb,syntax,82A,82,Order of Subject and Verb,2,VS,ams,false,Cowan-1958[57]
+arb,syntax,83A,83,Order of Object and Verb,2,VO,ams,false,Cowan-1958[57]
+arb,syntax,85A,85,Order of Adposition and Noun Phrase,2,Prepositions,ams,false,Cowan-1958[35]
+arb,syntax,86A,86,Order of Genitive and Noun,2,Noun-Genitive,ams,false,Cowan-1958[33]
+arb,syntax,87A,87,Order of Adjective and Noun,2,Noun-Adjective,ams,false,Cowan-1958[10]
+arb,syntax,88A,88,Order of Demonstrative and Noun,1,Demonstrative-Noun,ams,false,Haywood-and-Nahmad-1965[81];Cowan-1958[passim]
+arb,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,ams,false,Cowan-1958[184-185]
+arb,syntax,143A,143,Order of Negative Morpheme and Verb,1,NegV,ams,false,Cowan-1958[passim]
+arb,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,2,Strongly suffixing,ams,false,Cowan-1958[passim];Haywood-and-Nahmad-1965[passim]
+arb,morphology,51A,51,Position of Case Affixes,1,Case suffixes,ams,false,Cowan-1958[passim]
+arb,morphology,37A,37,Definite Articles,3,Definite affix,ams,false,Cowan-1958[9]
+heb,syntax,81A,81,"Order of Subject, Object and Verb",2,SVO,heb,false,Glinert-1989[413]
+heb,syntax,82A,82,Order of Subject and Verb,1,SV,heb,false,Glinert-1989[413]
+heb,syntax,83A,83,Order of Object and Verb,2,VO,heb,false,Glinert-1989[413]
+heb,syntax,85A,85,Order of Adposition and Noun Phrase,2,Prepositions,heb,false,"Glinert-1989[150, 199, 497]"
+heb,syntax,86A,86,Order of Genitive and Noun,2,Noun-Genitive,heb,false,Glinert-1989[24]
+heb,syntax,87A,87,Order of Adjective and Noun,2,Noun-Adjective,heb,false,Glinert-1989[103]
+heb,syntax,88A,88,Order of Demonstrative and Noun,2,Noun-Demonstrative,heb,false,Glinert-1989[98]
+heb,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,heb,false,Glinert-1989[82]
+heb,syntax,90A,90,Order of Relative Clause and Noun,1,Noun-Relative clause,heb,false,Glinert-1989[359]
+heb,syntax,143A,143,Order of Negative Morpheme and Verb,1,NegV,heb,false,Glinert-1989[294-295]
+heb,morphology,20A,20,Fusion of Selected Inflectional Formatives,6,Ablaut/concatenative,heb,false,Aikhenvald-1990
+heb,morphology,21A,21,Exponence of Selected Inflectional Formatives,5,No case,heb,false,Aikhenvald-1990
+heb,morphology,22A,22,Inflectional Synthesis of the Verb,3,4-5 categories per word,heb,false,Aikhenvald-1990
+heb,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,3,Weakly suffixing,heb,false,Glinert-1989[passim]
+heb,morphology,30A,30,Number of Genders,2,Two,heb,false,"Glinert-1994[4, 14-16]"
+heb,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,2,Sex-based,heb,false,"Glinert-1994[4, 14-16]"
+heb,morphology,32A,32,Systems of Gender Assignment,3,Semantic and formal,heb,false,"Glinert-1994[4, 14-16]"
+heb,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,1,In 3rd person + 1st and/or 2nd person,heb,false,Glinert-1989[51]
+heb,morphology,49A,49,Number of Cases,1,No morphological case-marking,heb,false,Glinert-1989[passim]
+heb,morphology,51A,51,Position of Case Affixes,7,Prepositional clitics,heb,false,"Glinert-1989[150, 199, 497]"
+heb,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,2,Nominative - accusative (standard),heb,false,
+heb,morphology,100A,100,Alignment of Verbal Person Marking,2,Accusative,heb,false,Glinert-1989[468]
+heb,morphology,37A,37,Definite Articles,3,Definite affix,heb,false,Glinert-1989[12]
+heb,morphology,38A,38,Indefinite Articles,2,Indefinite word same as 'one',heb,false,"Glinert-1989[98, 12]"
+heb,pragmatics,101A,101,Expression of Pronominal Subjects,6,Mixed,heb,false,Glinert-1989[53]
+heb,pragmatics,45A,45,Politeness Distinctions in Pronouns,1,No politeness distinction,heb,false,Glinert-1989[51]
+heb,pragmatics,77A,77,Semantic Distinctions of Evidentiality,1,No grammatical evidentials,heb,false,Glinert-1989
+heb,pragmatics,78A,78,Coding of Evidentiality,1,No grammatical evidentials,heb,false,Glinert-1989
+amh,syntax,81A,81,"Order of Subject, Object and Verb",1,SOV,amh,false,Leslau-1995[836]
+amh,syntax,82A,82,Order of Subject and Verb,1,SV,amh,false,Leslau-1995[836]
+amh,syntax,83A,83,Order of Object and Verb,1,OV,amh,false,Leslau-1995[836]
+amh,syntax,85A,85,Order of Adposition and Noun Phrase,4,No dominant order,amh,false,Cowley-et-al-1976[81]
+amh,syntax,86A,86,Order of Genitive and Noun,1,Genitive-Noun,amh,false,Leslau-1995[191]
+amh,syntax,87A,87,Order of Adjective and Noun,1,Adjective-Noun,amh,false,Leslau-1995[208]
+amh,syntax,88A,88,Order of Demonstrative and Noun,1,Demonstrative-Noun,amh,false,Cotterell-1964[12]
+amh,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,amh,false,Cotterell-1964[12]
+amh,syntax,90A,90,Order of Relative Clause and Noun,2,Relative clause-Noun,amh,false,Leslau-1966[613]
+amh,syntax,143A,143,Order of Negative Morpheme and Verb,14,ObligDoubleNeg,amh,false,"Leslau-1966[609-610];Leslau-1995[292, 302]"
+amh,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,3,Weakly suffixing,amh,false,Leslau-1995[passim]
+amh,morphology,30A,30,Number of Genders,2,Two,amh,false,Leslau-1995[161-169]
+amh,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,2,Sex-based,amh,false,Leslau-1995[161-169]
+amh,morphology,32A,32,Systems of Gender Assignment,3,Semantic and formal,amh,false,Leslau-1995[161-169]
+amh,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,1,In 3rd person + 1st and/or 2nd person,amh,false,Hudson-1997[462]
+amh,morphology,49A,49,Number of Cases,2,2 cases,amh,false,"Leslau-1995[48, 181-190]"
+amh,morphology,51A,51,Position of Case Affixes,1,Case suffixes,amh,false,Cotterell-1964[4];Leslau-1966[601]
+amh,morphology,100A,100,Alignment of Verbal Person Marking,2,Accusative,amh,false,Hudson-1997[470-3]
+amh,morphology,37A,37,Definite Articles,1,Definite word distinct from demonstrative,amh,false,Leslau-1966[600]
+amh,morphology,38A,38,Indefinite Articles,2,Indefinite word same as 'one',amh,false,Leslau-1966[154]
+amh,pragmatics,101A,101,Expression of Pronominal Subjects,2,Subject affixes on verb,amh,false,Cotterell-1964[11]
+som,syntax,81A,81,"Order of Subject, Object and Verb",1,SOV,som,false,"Kirk-1903[36];Kirk-1905[81, passim]"
+som,syntax,82A,82,Order of Subject and Verb,1,SV,som,false,"Kirk-1903[36];Kirk-1905[81, passim]"
+som,syntax,83A,83,Order of Object and Verb,1,OV,som,false,"Kirk-1903[36];Kirk-1905[81, passim]"
+som,syntax,85A,85,Order of Adposition and Noun Phrase,4,No dominant order,som,false,Kirk-1905[78]
+som,syntax,86A,86,Order of Genitive and Noun,3,No dominant order,som,false,Saeed-1987[112-113];Kirk-1905[passim 26]
+som,syntax,87A,87,Order of Adjective and Noun,2,Noun-Adjective,som,false,"Kirk-1903[25];Kirk-1905[35];Saeed-1987[111-112, passim]"
+som,syntax,88A,88,Order of Demonstrative and Noun,4,Demonstrative suffix,som,false,Kirk-1903[11-12];Kirk-1905[19-20];Saeed-1987[153-154]
+som,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,som,false,Kirk-1903[26];Saeed-1987[passim]
+som,syntax,90A,90,Order of Relative Clause and Noun,1,Noun-Relative clause,som,false,Kirk-1905[125];Saeed-1987[228-229]
+som,syntax,143A,143,Order of Negative Morpheme and Verb,1,NegV,som,false,Kirk-1905[48-49];Saeed-1987[71]
+som,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,2,Strongly suffixing,som,false,Kirk-1903[passim];Kirk-1905[passim];Saeed-1987[passim]
+som,morphology,49A,49,Number of Cases,3,3 cases,som,false,"Saeed-1999[63-66, 68-69, 72-79, 109-117]"
+som,morphology,51A,51,Position of Case Affixes,9,No case affixes or adpositional clitics,som,false,Kirk-1903[passim]
+som,morphology,37A,37,Definite Articles,3,Definite affix,som,false,Kirk-1903[10];Kirk-1905[90-91];Saeed-1987[150-152]
+som,morphology,38A,38,Indefinite Articles,4,"No indefinite, but definite article",som,false,Kirk-1905[90]
+som,pragmatics,101A,101,Expression of Pronominal Subjects,4,Subject pronouns in different position,som,false,"Saeed-1987[27-28, 30, 58, 59];Kirk-1905[44]"
+som,pragmatics,45A,45,Politeness Distinctions in Pronouns,1,No politeness distinction,som,false,Saeed-1999
+hau,syntax,81A,81,"Order of Subject, Object and Verb",2,SVO,hau,false,"Kraft-1963[(Vol. 1) 35, 105, 149, 165];Migeod-1914[45];Smirnova-1982[71];Newman-2000[718]"
+hau,syntax,82A,82,Order of Subject and Verb,1,SV,hau,false,"Kraft-1963[(Vol. 1) 35, 105, 149, 165];Migeod-1914[45];Smirnova-1982[71];Newman-2000[718]"
+hau,syntax,83A,83,Order of Object and Verb,2,VO,hau,false,"Kraft-1963[(Vol. 1) 35, 105, 149, 165];Migeod-1914[45];Smirnova-1982[71];Newman-2000[718]"
+hau,syntax,85A,85,Order of Adposition and Noun Phrase,2,Prepositions,hau,false,Migeod-1914[44];Newman-2000[466]
+hau,syntax,86A,86,Order of Genitive and Noun,2,Noun-Genitive,hau,false,"Kraft-1963[(Vol. 1) 27, 54-58];Migeod-1914[45];Kraft-and-Kraft-1973[121];Newman-2000[passim 374]"
+hau,syntax,87A,87,Order of Adjective and Noun,1,Adjective-Noun,hau,false,Newman-2000[30]
+hau,syntax,88A,88,Order of Demonstrative and Noun,6,Mixed,hau,false,Migeod-1914[passim]
+hau,syntax,89A,89,Order of Numeral and Noun,2,Noun-Numeral,hau,false,Smirnova-1982[38];Migeod-1914[64];Howeidy-1959[74];Newman-2000[155]
+hau,syntax,90A,90,Order of Relative Clause and Noun,1,Noun-Relative clause,hau,false,"Kraft-1963[(Vol. 1) 66, (Vol. 1) 71, (Vol. 2) 85];Newman-2000[376]"
+hau,syntax,143A,143,Order of Negative Morpheme and Verb,15,OptDoubleNeg,hau,false,"Kraft-1963[Vol. 1:125, 132-134, 149];Migeod-1914[179];Kraft-and-Kirk-Greene-1973[37];Newman-2000[357ff]"
+hau,morphology,20A,20,Fusion of Selected Inflectional Formatives,2,Exclusively isolating,hau,false,Kraft-and-Kraft-1973;Newman-2000;Smirnova-1982;Wolff-1993
+hau,morphology,21A,21,Exponence of Selected Inflectional Formatives,5,No case,hau,false,Kraft-and-Kraft-1973;Newman-2000;Smirnova-1982;Wolff-1993
+hau,morphology,22A,22,Inflectional Synthesis of the Verb,4,6-7 categories per word,hau,false,Kraft-and-Kraft-1973;Wolff-1993
+hau,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,1,Little affixation,hau,false,Howeidy-1959[passim];Kraft-1963[passim];Kraft-and-Kirk-Greene-1973[passim];Kraft-and-Kraft-1973[passim];Migeod-1914[passim];Newman-2000[passim];Smirnova-1982[passim]
+hau,morphology,30A,30,Number of Genders,2,Two,hau,false,Newman-1979;Newman-2000[200-215]
+hau,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,2,Sex-based,hau,false,Newman-1979;Newman-2000[200-215]
+hau,morphology,32A,32,Systems of Gender Assignment,3,Semantic and formal,hau,false,Newman-1979;Newman-2000[200-215]
+hau,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,1,In 3rd person + 1st and/or 2nd person,hau,false,Robinson-1942[477]
+hau,morphology,49A,49,Number of Cases,1,No morphological case-marking,hau,false,Wolff-1993[91-117]
+hau,morphology,51A,51,Position of Case Affixes,9,No case affixes or adpositional clitics,hau,false,Migeod-1914[passim]
+hau,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,1,Neutral,hau,false,"Newman-2000[683, 687]"
+hau,morphology,100A,100,Alignment of Verbal Person Marking,1,Neutral,hau,false,Robinson-1942[485]
+hau,morphology,37A,37,Definite Articles,1,Definite word distinct from demonstrative,hau,false,"Howeidy-1959[26-27];Newman-2000[143, 372]"
+hau,morphology,38A,38,Indefinite Articles,1,Indefinite word distinct from 'one',hau,false,"Kraft-1963[(Vol. 1) 74, (Vol. 2) 204, (Vol. 2) 205];Kraft-and-Kraft-1973[136, 383];Newman-2000[154]"
+hau,pragmatics,101A,101,Expression of Pronominal Subjects,4,Subject pronouns in different position,hau,false,Newman-2000[passim]
+hau,pragmatics,45A,45,Politeness Distinctions in Pronouns,1,No politeness distinction,hau,false,Smirnova-1982[40ff]
+hau,pragmatics,77A,77,Semantic Distinctions of Evidentiality,1,No grammatical evidentials,hau,false,Smirnova-1982
+hau,pragmatics,78A,78,Coding of Evidentiality,1,No grammatical evidentials,hau,false,Smirnova-1982
+swh,syntax,81A,81,"Order of Subject, Object and Verb",2,SVO,swa,false,Ashton-1947[passim]
+swh,syntax,82A,82,Order of Subject and Verb,1,SV,swa,false,Ashton-1947[passim]
+swh,syntax,83A,83,Order of Object and Verb,2,VO,swa,false,Ashton-1947[passim]
+swh,syntax,85A,85,Order of Adposition and Noun Phrase,2,Prepositions,swa,false,Ashton-1947[195]
+swh,syntax,86A,86,Order of Genitive and Noun,2,Noun-Genitive,swa,false,Ashton-1947[56]
+swh,syntax,87A,87,Order of Adjective and Noun,2,Noun-Adjective,swa,false,Ashton-1947[46]
+swh,syntax,88A,88,Order of Demonstrative and Noun,2,Noun-Demonstrative,swa,false,Ashton-1947[59]
+swh,syntax,89A,89,Order of Numeral and Noun,2,Noun-Numeral,swa,false,Ashton-1947[52]
+swh,syntax,90A,90,Order of Relative Clause and Noun,1,Noun-Relative clause,swa,false,Ashton-1947[110-113]
+swh,syntax,143A,143,Order of Negative Morpheme and Verb,3,[Neg-V],swa,false,Ashton-1947[70]
+swh,morphology,20A,20,Fusion of Selected Inflectional Formatives,1,Exclusively concatenative,swa,false,Ashton-1947;Perrott-1950
+swh,morphology,21A,21,Exponence of Selected Inflectional Formatives,5,No case,swa,false,Ashton-1947;Perrott-1950
+swh,morphology,22A,22,Inflectional Synthesis of the Verb,3,4-5 categories per word,swa,false,Ashton-1947;Perrott-1950
+swh,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,5,Weakly prefixing,swa,false,Ashton-1947[passim]
+swh,morphology,30A,30,Number of Genders,5,Five or more,swa,false,"Gregersen-1967[12-13, 17-19];Corbett-1991[43-49];Wald-1975[272-273]"
+swh,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,3,Non-sex-based,swa,false,"Gregersen-1967[12-13, 17-19];Corbett-1991[43-49];Wald-1975[272-273]"
+swh,morphology,32A,32,Systems of Gender Assignment,3,Semantic and formal,swa,false,"Gregersen-1967[12-13, 17-19];Corbett-1991[43-49];Wald-1975[272-273]"
+swh,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,2,"3rd person only, but also non-singular",swa,false,Ashton-1947[42]
+swh,morphology,49A,49,Number of Cases,1,No morphological case-marking,swa,false,"Vitale-1981[13-14, 48-50];Blake-1994[17-18];Ashton-1947[18, 158-162]"
+swh,morphology,51A,51,Position of Case Affixes,5,Mixed morphological case,swa,false,Ashton-1947[158]
+swh,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,1,Neutral,swa,false,"Ashton-1969[62, 184]"
+swh,morphology,100A,100,Alignment of Verbal Person Marking,2,Accusative,swa,false,Ashton-1947[42]
+swh,morphology,37A,37,Definite Articles,2,Demonstrative word used as definite article,swa,false,Ashton-1947[59]
+swh,pragmatics,101A,101,Expression of Pronominal Subjects,2,Subject affixes on verb,swa,false,Ashton-1947[42]
+swh,pragmatics,45A,45,Politeness Distinctions in Pronouns,1,No politeness distinction,swa,false,Ashton-1947
+swh,pragmatics,77A,77,Semantic Distinctions of Evidentiality,1,No grammatical evidentials,swa,false,Ashton-1947
+swh,pragmatics,78A,78,Coding of Evidentiality,1,No grammatical evidentials,swa,false,Ashton-1947
+zul,syntax,81A,81,"Order of Subject, Object and Verb",2,SVO,zul,false,"Ziervogel-et-al-1981[100, passim]"
+zul,syntax,82A,82,Order of Subject and Verb,1,SV,zul,false,"Ziervogel-et-al-1981[100, passim]"
+zul,syntax,83A,83,Order of Object and Verb,2,VO,zul,false,"Ziervogel-et-al-1981[100, passim]"
+zul,syntax,85A,85,Order of Adposition and Noun Phrase,2,Prepositions,zul,false,Ziervogel-et-al-1981[141]
+zul,syntax,86A,86,Order of Genitive and Noun,2,Noun-Genitive,zul,false,"Ziervogel-et-al-1981[118, 124-125, 128-129]"
+zul,syntax,87A,87,Order of Adjective and Noun,2,Noun-Adjective,zul,false,"Ziervogel-et-al-1981[120-121, 142]"
+zul,syntax,88A,88,Order of Demonstrative and Noun,6,Mixed,zul,false,Ziervogel-et-al-1981[113-114]
+zul,syntax,90A,90,Order of Relative Clause and Noun,1,Noun-Relative clause,zul,false,"Ziervogel-et-al-1981[127-128, 220-225]"
+zul,syntax,143A,143,Order of Negative Morpheme and Verb,15,OptDoubleNeg,zul,false,"Ziervogel-et-al-1981[82-83, 88, 92];Poulos-and-Bosch-1997[21-23]"
+zul,morphology,20A,20,Fusion of Selected Inflectional Formatives,1,Exclusively concatenative,zul,false,Doke-1927;Poulos-and-Bosch-1997;Ziervogel-et-al-1981
+zul,morphology,21A,21,Exponence of Selected Inflectional Formatives,5,No case,zul,false,Doke-1927;Poulos-and-Bosch-1997;Ziervogel-et-al-1981
+zul,morphology,22A,22,Inflectional Synthesis of the Verb,3,4-5 categories per word,zul,false,Doke-1927;Ziervogel-et-al-1981
+zul,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,6,Strong prefixing,zul,false,Poulos-and-Bosch-1997[passim]
+zul,morphology,30A,30,Number of Genders,5,Five or more,zul,false,Ziervogel-et-al-1981[2-4]
+zul,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,3,Non-sex-based,zul,false,Ziervogel-et-al-1981[2-4]
+zul,morphology,32A,32,Systems of Gender Assignment,3,Semantic and formal,zul,false,Ziervogel-et-al-1981[2-4]
+zul,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,2,"3rd person only, but also non-singular",zul,false,Ziervogel-et-al-1967[55]
+zul,morphology,49A,49,Number of Cases,1,No morphological case-marking,zul,false,Poulos-and-Msimang-1998[404-409]
+zul,morphology,51A,51,Position of Case Affixes,2,Case prefixes,zul,false,Ziervogel-et-al-1981[64]
+zul,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,1,Neutral,zul,false,"Poulos-and-Msimang-1998[122, 223, 225]"
+zul,morphology,100A,100,Alignment of Verbal Person Marking,2,Accusative,zul,false,Ziervogel-et-al-1967[44-45]
+zul,morphology,37A,37,Definite Articles,5,No definite or indefinite article,zul,false,Ziervogel-et-al-1981[passim]
+zul,morphology,38A,38,Indefinite Articles,5,No definite or indefinite article,zul,false,Ziervogel-et-al-1981[passim]
+zul,pragmatics,101A,101,Expression of Pronominal Subjects,2,Subject affixes on verb,zul,false,Ziervogel-et-al-1981[38]
+zul,pragmatics,45A,45,Politeness Distinctions in Pronouns,1,No politeness distinction,zul,false,"Poulos-and-Bosch-1997[10, 18]"
+zul,pragmatics,77A,77,Semantic Distinctions of Evidentiality,1,No grammatical evidentials,zul,false,Doke-1927
+zul,pragmatics,78A,78,Coding of Evidentiality,1,No grammatical evidentials,zul,false,Doke-1927
+yor,syntax,81A,81,"Order of Subject, Object and Verb",2,SVO,yor,false,"Rowlands-1969[9, 19];Bamgbose-1966[67, 79]"
+yor,syntax,82A,82,Order of Subject and Verb,1,SV,yor,false,"Rowlands-1969[9, 19];Bamgbose-1966[67, 79]"
+yor,syntax,83A,83,Order of Object and Verb,2,VO,yor,false,"Rowlands-1969[9, 19];Bamgbose-1966[67, 79]"
+yor,syntax,85A,85,Order of Adposition and Noun Phrase,2,Prepositions,yor,false,Ogunbowale-1970[88]
+yor,syntax,86A,86,Order of Genitive and Noun,2,Noun-Genitive,yor,false,Rowlands-1969[44-45]
+yor,syntax,87A,87,Order of Adjective and Noun,2,Noun-Adjective,yor,false,Ogunbowale-1970[75]
+yor,syntax,88A,88,Order of Demonstrative and Noun,2,Noun-Demonstrative,yor,false,Bamgbose-1966[124-125];Rowlands-1969[125]
+yor,syntax,89A,89,Order of Numeral and Noun,2,Noun-Numeral,yor,false,Ogunbowale-1970[76];Bamgbose-1966[124];Rowlands-1969[125]
+yor,syntax,90A,90,Order of Relative Clause and Noun,1,Noun-Relative clause,yor,false,Rowlands-1969[87]
+yor,syntax,143A,143,Order of Negative Morpheme and Verb,1,NegV,yor,false,Rowlands-1969[13];Ogunbowale-1970[62-63];Bamgbose-1966[72]
+yor,morphology,20A,20,Fusion of Selected Inflectional Formatives,4,Tonal/isolating,yor,false,Awobuluyi-1978;Bamgbose-1966;Jakovleva-1963;Rowlands-1969
+yor,morphology,21A,21,Exponence of Selected Inflectional Formatives,1,Monoexponential case,yor,false,Awobuluyi-1978;Bamgbose-1966;Jakovleva-1963;Rowlands-1969
+yor,morphology,22A,22,Inflectional Synthesis of the Verb,4,6-7 categories per word,yor,false,Awobuluyi-1978;Rowlands-1969
+yor,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,1,Little affixation,yor,false,Awobuluyi-1978[passim];Bamgbose-1966[passim];Ogunbowale-1970[passim];Rowlands-1969[passim]
+yor,morphology,30A,30,Number of Genders,1,None,yor,false,Ogunbowale-1970[38-39]
+yor,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,1,No gender,yor,false,Ogunbowale-1970[38-39]
+yor,morphology,32A,32,Systems of Gender Assignment,1,No gender,yor,false,Ogunbowale-1970[38-39]
+yor,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,6,No gender distinctions,yor,false,Bamgbose-1966[105-6]
+yor,morphology,49A,49,Number of Cases,1,No morphological case-marking,yor,false,"Awobuluyi-1978[12, 22-25, 39]"
+yor,morphology,51A,51,Position of Case Affixes,9,No case affixes or adpositional clitics,yor,false,Bamgbose-1966[passim]
+yor,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,1,Neutral,yor,false,"Rowlands-1969[92, 187]"
+yor,morphology,100A,100,Alignment of Verbal Person Marking,1,Neutral,yor,false,Bamgbose-1966[67-69]
+yor,morphology,37A,37,Definite Articles,5,No definite or indefinite article,yor,false,Bamgbose-1966[passim]
+yor,morphology,38A,38,Indefinite Articles,5,No definite or indefinite article,yor,false,Bamgbose-1966[passim]
+yor,pragmatics,101A,101,Expression of Pronominal Subjects,5,Optional pronouns in subject position,yor,false,Awobuluyi-1978[22-24]
+yor,pragmatics,45A,45,Politeness Distinctions in Pronouns,2,Binary politeness distinction,yor,false,Bamgbose-1966[105-109]
+yor,pragmatics,77A,77,Semantic Distinctions of Evidentiality,1,No grammatical evidentials,yor,false,Bamgbose-1966
+yor,pragmatics,78A,78,Coding of Evidentiality,1,No grammatical evidentials,yor,false,Bamgbose-1966
+gug,syntax,81A,81,"Order of Subject, Object and Verb",2,SVO,gua,true,Gregores-and-Suarez-1967[182]
+gug,syntax,82A,82,Order of Subject and Verb,1,SV,gua,true,Gregores-and-Suarez-1967[182]
+gug,syntax,83A,83,Order of Object and Verb,2,VO,gua,true,Gregores-and-Suarez-1967[182]
+gug,syntax,85A,85,Order of Adposition and Noun Phrase,1,Postpositions,gua,true,Gregores-and-Suarez-1967[160ff]
+gug,syntax,86A,86,Order of Genitive and Noun,1,Genitive-Noun,gua,true,"Gregores-and-Suarez-1967[124, passim]"
+gug,syntax,87A,87,Order of Adjective and Noun,2,Noun-Adjective,gua,true,Gregores-and-Suarez-1967[147-148]
+gug,syntax,88A,88,Order of Demonstrative and Noun,1,Demonstrative-Noun,gua,true,Gregores-and-Suarez-1967[150]
+gug,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,gua,true,Gregores-and-Suarez-1967[150]
+gug,syntax,143A,143,Order of Negative Morpheme and Verb,14,ObligDoubleNeg,gua,true,Gregores-and-Suarez-1967[151]
+gug,morphology,20A,20,Fusion of Selected Inflectional Formatives,1,Exclusively concatenative,gua,true,Gregores-and-Suarez-1967;Jensen-1998
+gug,morphology,21A,21,Exponence of Selected Inflectional Formatives,5,No case,gua,true,Gregores-and-Suarez-1967;Jensen-1998
+gug,morphology,22A,22,Inflectional Synthesis of the Verb,3,4-5 categories per word,gua,true,Gregores-and-Suarez-1967;Jensen-1998
+gug,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,6,Strong prefixing,gua,true,Gregores-and-Suarez-1967[passim]
+gug,morphology,30A,30,Number of Genders,1,None,gua,true,Gregores-and-Suarez-1967
+gug,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,1,No gender,gua,true,Gregores-and-Suarez-1967
+gug,morphology,32A,32,Systems of Gender Assignment,1,No gender,gua,true,Gregores-and-Suarez-1967
+gug,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,6,No gender distinctions,gua,true,Gregores-and-Suarez-1967[141]
+gug,morphology,49A,49,Number of Cases,1,No morphological case-marking,gua,true,"Gregores-and-Suarez-1967[109, 141, 143, 155-157]"
+gug,morphology,51A,51,Position of Case Affixes,9,No case affixes or adpositional clitics,gua,true,Gregores-and-Suarez-1967[passim]
+gug,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,2,Nominative - accusative (standard),gua,true,"Guasch-1976[123, 236]"
+gug,morphology,100A,100,Alignment of Verbal Person Marking,4,Active,gua,true,Gregores-and-Suarez-1967[131]
+gug,morphology,37A,37,Definite Articles,1,Definite word distinct from demonstrative,gua,true,"Gregores-and-Suarez-1967[147, 150]"
+gug,morphology,38A,38,Indefinite Articles,4,"No indefinite, but definite article",gua,true,Gregores-and-Suarez-1967[passim]
+gug,pragmatics,101A,101,Expression of Pronominal Subjects,2,Subject affixes on verb,gua,true,Gregores-and-Suarez-1967[131-132]
+gug,pragmatics,45A,45,Politeness Distinctions in Pronouns,1,No politeness distinction,gua,true,"Gregores-and-Suarez-1967[131-132, 140-141]"
+gug,pragmatics,77A,77,Semantic Distinctions of Evidentiality,2,Indirect only,gua,true,Rosbottom-1967[150]
+gug,pragmatics,78A,78,Coding of Evidentiality,4,Separate particle,gua,true,Rosbottom-1967[150]
+luo,syntax,81A,81,"Order of Subject, Object and Verb",2,SVO,luo,false,"Omondi-1982[45, 118-119]"
+luo,syntax,82A,82,Order of Subject and Verb,1,SV,luo,false,"Omondi-1982[45, 118-119]"
+luo,syntax,83A,83,Order of Object and Verb,2,VO,luo,false,"Omondi-1982[45, 118-119]"
+luo,syntax,85A,85,Order of Adposition and Noun Phrase,2,Prepositions,luo,false,"Omondi-1982[120, 127, 210-210, 368-369]"
+luo,syntax,86A,86,Order of Genitive and Noun,2,Noun-Genitive,luo,false,"Omondi-1982[65, 333-335]"
+luo,syntax,87A,87,Order of Adjective and Noun,2,Noun-Adjective,luo,false,Omondi-1982[59]
+luo,syntax,88A,88,Order of Demonstrative and Noun,2,Noun-Demonstrative,luo,false,"Omondi-1982[68-69, 123-125]"
+luo,syntax,89A,89,Order of Numeral and Noun,2,Noun-Numeral,luo,false,"Omondi-1982[69-70, 123-124, 126-127]"
+luo,syntax,90A,90,Order of Relative Clause and Noun,1,Noun-Relative clause,luo,false,Omondi-1982[231-232]
+luo,syntax,143A,143,Order of Negative Morpheme and Verb,1,NegV,luo,false,Omondi-1982[152-156]
+luo,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,4,Equal prefixing and suffixing,luo,false,Omondi-1982[passim]
+luo,morphology,51A,51,Position of Case Affixes,9,No case affixes or adpositional clitics,luo,false,Omondi-1982[passim]
+luo,morphology,37A,37,Definite Articles,1,Definite word distinct from demonstrative,luo,false,Omondi-1982[123-124]
+luo,morphology,38A,38,Indefinite Articles,1,Indefinite word distinct from 'one',luo,false,Omondi-1982[123-124]
+luo,pragmatics,101A,101,Expression of Pronominal Subjects,2,Subject affixes on verb,luo,false,"Omondi-1982[35-39, 102-103, 358-359]"
+ibo,syntax,81A,81,"Order of Subject, Object and Verb",2,SVO,igb,false,Carrell-1970[2]
+ibo,syntax,82A,82,Order of Subject and Verb,1,SV,igb,false,Carrell-1970[2]
+ibo,syntax,83A,83,Order of Object and Verb,2,VO,igb,false,Carrell-1970[2]
+ibo,syntax,85A,85,Order of Adposition and Noun Phrase,2,Prepositions,igb,false,Emenanjo-1978[83]
+ibo,syntax,86A,86,Order of Genitive and Noun,2,Noun-Genitive,igb,false,Carrell-1970[3];Green-and-Igwe-1963[20]
+ibo,syntax,87A,87,Order of Adjective and Noun,2,Noun-Adjective,igb,false,Emenanjo-1978[70-71]
+ibo,syntax,88A,88,Order of Demonstrative and Noun,2,Noun-Demonstrative,igb,false,Emenanjo-1978[72]
+ibo,syntax,89A,89,Order of Numeral and Noun,2,Noun-Numeral,igb,false,Emenanjo-1978[80]
+ibo,syntax,90A,90,Order of Relative Clause and Noun,1,Noun-Relative clause,igb,false,Emenanjo-1978[80]
+ibo,morphology,30A,30,Number of Genders,1,None,igb,false,Green-and-Igwe-1963
+ibo,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,1,No gender,igb,false,Green-and-Igwe-1963
+ibo,morphology,32A,32,Systems of Gender Assignment,1,No gender,igb,false,Green-and-Igwe-1963
+ibo,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,6,No gender distinctions,igb,false,Carrell-1970[5]
+ibo,morphology,49A,49,Number of Cases,1,No morphological case-marking,igb,false,"Green-and-Igwe-1963[20-26, 32-36]"
+ibo,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,3,Nominative - accusative (marked nominative),igb,false,"Green-and-Igwe-1963[24, 180]"
+ibo,morphology,100A,100,Alignment of Verbal Person Marking,1,Neutral,igb,false,Carrell-1970[4]
+ibo,pragmatics,101A,101,Expression of Pronominal Subjects,4,Subject pronouns in different position,igb,false,Emenanjo-1978[passim]
+ibo,pragmatics,45A,45,Politeness Distinctions in Pronouns,1,No politeness distinction,igb,false,Green-and-Igwe-1963[32-36]
+ibo,pragmatics,77A,77,Semantic Distinctions of Evidentiality,1,No grammatical evidentials,igb,false,Green-and-Igwe-1963
+ibo,pragmatics,78A,78,Coding of Evidentiality,1,No grammatical evidentials,igb,false,Green-and-Igwe-1963
+azj,syntax,81A,81,"Order of Subject, Object and Verb",1,SOV,aze,false,Householder-and-Lofti-1965[25]
+azj,syntax,82A,82,Order of Subject and Verb,1,SV,aze,false,Householder-and-Lofti-1965[25]
+azj,syntax,83A,83,Order of Object and Verb,1,OV,aze,false,Householder-and-Lofti-1965[25]
+azj,syntax,86A,86,Order of Genitive and Noun,1,Genitive-Noun,aze,false,Householder-and-Lofti-1965[passim]
+azj,syntax,87A,87,Order of Adjective and Noun,1,Adjective-Noun,aze,false,Householder-and-Lofti-1965[24]
+azj,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,aze,false,Householder-and-Lofti-1965[24]
+azj,syntax,143A,143,Order of Negative Morpheme and Verb,4,[V-Neg],aze,false,Householder-and-Lofti-1965[61]
+azj,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,2,Strongly suffixing,aze,false,Householder-and-Lofti-1965[passim]
+azj,morphology,51A,51,Position of Case Affixes,1,Case suffixes,aze,false,"Householder-and-Lofti-1965[17, 34-35]"

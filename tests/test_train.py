@@ -36,3 +36,35 @@ def test_resume_from_checkpoint(tmp_path):
     main(base + ["--max-steps", "4", "--resume"])  # already complete: no new training steps
     steps = [json.loads(l)["step"] for l in (out / "curve.jsonl").read_text().splitlines()]
     assert steps[-1] == 4
+
+
+def test_resume_drops_curve_rows_logged_after_checkpoint(tmp_path):
+    pytest.importorskip("torch")
+    d = write_toy_corpus(tmp_path / "data", n_train=64, n_test=8)["toy_svo"]
+    out = tmp_path / "run"
+    base = ["--data", str(d), "--tokenizer", "byte", "--config", str(ROOT / "configs/smoke.yaml"),
+            "--backend", "torch", "--out", str(out), "--max-steps", "8"]
+    main(base[:-1] + ["4", "--keep-checkpoint"])  # checkpoint at step 4
+    # simulate a crash after evaluations past the checkpoint were logged
+    with open(out / "curve.jsonl", "a") as f:
+        f.write(json.dumps({"step": 6}) + "\n")
+    main(base)
+    steps = [json.loads(l)["step"] for l in (out / "curve.jsonl").read_text().splitlines()]
+    assert steps == sorted(set(steps)) and steps[-1] == 8
+
+
+def test_eval_split_and_empty_verse_guard(tmp_path):
+    pytest.importorskip("torch")
+    d = write_toy_corpus(tmp_path / "data", n_train=64, n_test=8)["toy_svo"]
+    (d / "dev.txt").write_text("\n".join((d / "train.txt").read_text().splitlines()[:5]) + "\n")
+    out = tmp_path / "run"
+    base = ["--data", str(d), "--tokenizer", "byte", "--config", str(ROOT / "configs/smoke.yaml"),
+            "--backend", "torch", "--max-steps", "2"]
+    main(base + ["--out", str(out), "--eval-split", "dev"])
+    meta = json.loads((out / "meta.json").read_text())
+    assert meta["eval_split"] == "dev" and meta["test_verses"] == 5 and meta["device"] == "cpu"
+    lines = (d / "test.txt").read_text().splitlines()
+    lines[3] = " "
+    (d / "test.txt").write_text("\n".join(lines) + "\n")
+    with pytest.raises(ValueError, match="empty test verses"):
+        main(base + ["--out", str(tmp_path / "run2")])

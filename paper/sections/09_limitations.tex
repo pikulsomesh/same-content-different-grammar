@@ -1,0 +1,41 @@
+\section{Limitations}
+\label{sec:limitations}
+
+\paragraph{Translated text.}
+Every training corpus is a translation, and in the UN corpus most languages are translated from
+English. Translated text differs from text written natively in the same language, and Bible
+translations vary in how literal they are. We record translation style, measure translation noise
+directly on eight languages (G3), and use natively written Crossmodal-3600 captions as a secondary
+test, but the main results describe learning from translations.
+
+\paragraph{Domain and scale.}
+The Bible is a single, archaic-register domain of a few megabytes per language, at the scale where
+\citet{arzt2026left} found no word-order preference. The scale arm reaches 500\,MB for only a few
+languages and none of them is in all of our typological cells. Conclusions about models of billions
+of parameters trained on web data do not follow from this study.
+
+\paragraph{Small models.}
+Models have 1 to 30 million parameters. Rankings of languages may change with model size; the 3M
+and 30M check covers six languages with one seed.
+
+\paragraph{Typological coding.}
+WALS and Grambank codes are categorical and hide gradient variation, such as how strongly a
+language prefers its dominant order. Features are correlated across real languages, and with about
+50 languages in 18 families the cross-language tests have low power, which we registered in
+advance. We therefore make causal claims only from the counterfactual arm.
+
+\paragraph{Counterfactual transforms.}
+Transforms are applied to only two base languages, depend on an automatic parser, and produce
+patterns that are typologically attested in isolation but may not co-occur with the rest of the
+base language's grammar. The identity control removes parser noise common to all variants but not
+errors specific to a transform.
+
+\paragraph{Tokenization and compute.}
+Per-language BPE and byte-level input are two of many possible tokenizers, and token premiums
+persist even under controlled conditions \citep{arnett2025explaining}. Equal epochs over equal
+content give token-hungry languages more compute; the per-FLOP view is exploratory.
+
+\paragraph{Language coverage and data quality.}
+Seven languages (Guarani, M\=aori, Uyghur, Khmer, Southern Quechua, Odia and Burmese) carry the
+highest risk of poor or unrepresentative translations; a registered robustness check drops them.
+\tbd{note any language swaps and whether any translation predates modern orthography}.

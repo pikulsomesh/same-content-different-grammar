@@ -1,0 +1,53 @@
+# line = 0
+# sent = 0
+# text = The king gave the old man a house in the city.
+1	The	the	DET	_	Definite=Def|PronType=Art	2	det	_	_
+2	king	king	NOUN	_	Number=Sing	3	nsubj	_	_
+3	gave	give	VERB	_	Mood=Ind|Tense=Past|VerbForm=Fin	0	root	_	_
+4	the	the	DET	_	Definite=Def|PronType=Art	6	det	_	_
+5	old	old	ADJ	_	Degree=Pos	6	amod	_	_
+6	man	man	NOUN	_	Number=Sing	3	iobj	_	_
+7	a	a	DET	_	Definite=Ind|PronType=Art	8	det	_	_
+8	house	house	NOUN	_	Number=Sing	3	obj	_	_
+9	in	in	ADP	_	_	11	case	_	_
+10	the	the	DET	_	Definite=Def|PronType=Art	11	det	_	_
+11	city	city	NOUN	_	Number=Sing	8	nmod	_	SpaceAfter=No
+12	.	.	PUNCT	_	_	3	punct	_	_
+
+# line = 1
+# sent = 0
+# text = She did not see the woman who came.
+1	She	she	PRON	_	Case=Nom|Gender=Fem|Number=Sing|Person=3|PronType=Prs	4	nsubj	_	_
+2	did	do	AUX	_	Mood=Ind|Tense=Past|VerbForm=Fin	4	aux	_	_
+3	not	not	PART	_	Polarity=Neg	4	advmod	_	_
+4	see	see	VERB	_	VerbForm=Inf	0	root	_	_
+5	the	the	DET	_	Definite=Def|PronType=Art	6	det	_	_
+6	woman	woman	NOUN	_	Number=Sing	4	obj	_	_
+7	who	who	PRON	_	PronType=Rel	8	nsubj	_	_
+8	came	come	VERB	_	Mood=Ind|Tense=Past|VerbForm=Fin	6	acl:relcl	_	SpaceAfter=No
+9	.	.	PUNCT	_	_	4	punct	_	_
+
+# line = 1
+# sent = 1
+# text = He was good.
+1	He	he	PRON	_	Case=Nom|Gender=Masc|Number=Sing|Person=3|PronType=Prs	3	nsubj	_	_
+2	was	be	AUX	_	Mood=Ind|Tense=Past|VerbForm=Fin	3	cop	_	_
+3	good	good	ADJ	_	Degree=Pos	0	root	_	SpaceAfter=No
+4	.	.	PUNCT	_	_	3	punct	_	_
+
+# line = 2
+# sent = 0
+# text = Then Moses and Aaron built an altar, and they prayed.
+1	Then	then	ADV	_	PronType=Dem	5	advmod	_	_
+2	Moses	Moses	PROPN	_	Number=Sing	5	nsubj	_	_
+3	and	and	CCONJ	_	_	4	cc	_	_
+4	Aaron	Aaron	PROPN	_	Number=Sing	2	conj	_	_
+5	built	build	VERB	_	Mood=Ind|Tense=Past|VerbForm=Fin	0	root	_	_
+6	an	a	DET	_	Definite=Ind|PronType=Art	7	det	_	_
+7	altar	altar	NOUN	_	Number=Sing	5	obj	_	SpaceAfter=No
+8	,	,	PUNCT	_	_	11	punct	_	_
+9	and	and	CCONJ	_	_	11	cc	_	_
+10	they	they	PRON	_	Case=Nom|Number=Plur|Person=3|PronType=Prs	11	nsubj	_	_
+11	prayed	pray	VERB	_	Mood=Ind|Tense=Past|VerbForm=Fin	5	conj	_	SpaceAfter=No
+12	.	.	PUNCT	_	_	5	punct	_	_
+

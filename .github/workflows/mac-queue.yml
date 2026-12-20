@@ -1,0 +1,35 @@
+# Runs the Mac Mini training queue (configs/mac_queue.toml) on the self-hosted runner.
+# Every run resumes whatever was interrupted, so the schedule doubles as auto-restart after a
+# reboot or power cut. Off until the repository variable MAC_RUNNER_ENABLED is "true"
+# (see scripts/mac/README.md), so no jobs queue up for a runner that does not exist yet.
+name: Mac Mini queue
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 */3 * * *"   # every 3 hours; a no-op while a run is already going
+  push:
+    branches: [main]
+    paths: [configs/mac_queue.toml]
+
+concurrency:
+  group: mac-mini-queue
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  queue:
+    if: vars.MAC_RUNNER_ENABLED == 'true'
+    runs-on: [self-hosted, mac-mini]
+    timeout-minutes: 7190     # just under GitHub's 5-day self-hosted job limit; the runner stops at 118 h
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run queue
+        run: bash scripts/mac/run_queue.sh
+      - name: Queue status
+        if: always()
+        run: |
+          PY="$HOME/scdg/venv/bin/python"
+          { echo '```'; "$PY" scripts/queue_runner.py status --queue configs/mac_queue.toml; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

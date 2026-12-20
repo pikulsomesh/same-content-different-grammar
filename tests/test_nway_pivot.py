@@ -81,3 +81,20 @@ def test_build_and_slice(tmp_path):
         n = {lang: man["splits"][s][lang]["lines"] for lang in ("en", "fa", "tr", "hu")}
         assert len(set(n.values())) == 1
     assert 0.99 * 15_000 <= man["splits"]["train_15KB"]["en"]["bytes"] <= 15_000
+
+
+def test_stray_carriage_return_does_not_shift_rows(tmp_path):
+    pairs = tmp_path / "pairs"
+    make_pairs(pairs)
+    for lang, k in (("en", 300), ("fa", 310)):  # rows inside the 4-way intersection
+        f = pairs / "en-fa" / f"OpenSubtitles.en-fa.{lang}"
+        rows = f.read_text(encoding="utf-8").split("\n")
+        rows[k] = rows[k].replace(" ", " \r", 1)
+        f.write_bytes("\n".join(rows).encode("utf-8"))
+    out = tmp_path / "nway"
+    piv.main(["--pairs", str(pairs), "--langs", "fa", "tr", "hu", "--out", str(out), "--name", "os"])
+    en = (out / "os.en").read_text(encoding="utf-8").splitlines()
+    fa = (out / "os.fa").read_text(encoding="utf-8").splitlines()
+    assert len(en) == len(fa) == 1250
+    for e, o in zip(en, fa):
+        assert o == f"fa satır {int(e.split()[2])}"
