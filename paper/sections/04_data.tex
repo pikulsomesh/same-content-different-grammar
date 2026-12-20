@@ -31,16 +31,18 @@ deviations file}
 
 We take one translation per language from the eBible corpus \citep{akerman2023ebible}, which
 contains 1,009 verse-aligned translations in 833 languages and was curated for permissive licenses.
-Translations are chosen by a fixed rule: permissive license first, then full Bible over New
-Testament only, then meaning-based over literal style. We keep only verses present in every chosen
+Translations are chosen by a fixed rule: permissive license first, then meaning-based over literal
+style. Under the registered rule that all languages use the New Testament if
+any chosen translation covers only the New Testament, the Bible arm uses the New Testament in every
+language. We keep only verses present in every chosen
 translation, so every language trains and is tested on the same content. Verses that some
 translations merge (for example, a single unit for verses 16--17) are merged identically in every
 language.
 
 The test set is a set of whole held-out books, identical in every language, so that no test verse
-or its immediate context appears in training. \tbd{held-out books: Romans, 1 Corinthians and Hebrews
-if the intersection is New Testament only (1,173 of 7,957 New Testament verses, about 15\%), plus
-Isaiah if it is the full Bible; final verse counts and megabytes per language}.
+or its immediate context appears in training. The held-out books are Romans, 1 Corinthians and
+Hebrews: 1,173 of the 7,957 New Testament verses, about 15\%. \tbd{final verse counts after the
+intersection, and megabytes per language}.
 
 Translation style (literal, meaning-based or mixed) is recorded for each chosen translation. To
 measure how much a different translation of the same text changes the result, eight languages
