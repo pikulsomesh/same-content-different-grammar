@@ -1,0 +1,110 @@
+\section{Metrics and analysis}
+\label{sec:analysis}
+
+\subsection{Metrics}
+\label{sec:metrics}
+
+\paragraph{Verse surprisal (primary).}
+For verse $v$ in language $l$ and a model trained with seed $s$, the surprisal is the total
+number of bits the model needs to encode the verse,
+\begin{equation}
+  \bits(v,l,s) = -\sum_{i=1}^{n} \lb p_{\theta_{l,s}}\!\left(t_i \mid t_{<i}\right),
+  \label{eq:surprisal}
+\end{equation}
+where $t_1,\dots,t_n$ are the verse's tokens followed by an end-of-sequence token, and each verse is
+scored on its own from a beginning-of-sequence token. Because the verse content is the same in
+every language, $\bits$ is comparable across languages, scripts and tokenizers, which per-token
+perplexity is not: a language whose text takes twice as many tokens can have a lower perplexity and
+still need more bits for the same content. The same definition applies to held-out UN documents.
+For display we divide total test-set bits by the number of characters in the English test set
+(bits per English character, as in \citet{arzt2026left}); all tests use $\lb \bits$.
+
+\paragraph{Learning speed.}
+For each run we compute the area under the learning curve (AUC) of mean test-set surprisal against
+the fraction of training content seen, by the trapezoid rule over the 20 checkpoints, and divide it
+by the run's final surprisal. Raw AUC mostly restates the endpoint; the normalized AUC measures the
+shape of the curve, which is what H4 is about.
+
+\subsection{Mixed-effects models}
+\label{sec:lmm}
+
+Confirmatory tests use linear mixed-effects models (LMMs) fitted with lme4 \citep{bates2015fitting}
+in R:
+\begin{equation}
+  \lb \bits_{v,l,s} = \beta_0 + \mathbf{x}_l^{\top}\boldsymbol{\beta} + u_v + w_{f(l)} + a_l
+  + c_{l,s} + \varepsilon_{v,l,s},
+  \label{eq:lmm}
+\end{equation}
+where $\mathbf{x}_l$ holds the tested typological predictor and the controls, $u_v$ is a verse
+random intercept (some content is harder in every language), $w_{f(l)}$ a random intercept for the
+family of language $l$, $a_l$ a language random intercept, and $c_{l,s}$ a seed-within-language
+intercept. Language-level predictors are therefore tested against between-language residual
+variance, with Satterthwaite degrees of freedom, and the effective sample is about 50 languages in
+18 families rather than the many thousands of verse rows. Every interval is also checked with a
+language-level cluster bootstrap (2,000 resamples, stratified by family).
+
+\paragraph{Controls.}
+The only confirmatory control in the Bible arm is translation style. Tokens per verse, vocabulary
+size and type-to-token ratio (TTR) are consequences of morphology and script; adjusting for them
+would remove the effects H2 and H3 measure, so they enter only as exploratory mediators. Byte
+premium is a writing-system predictor in H3, never a control.
+
+\paragraph{Tests.}
+H1 and H2 use TOST on the SOV--SVO and agglutinative--fusional coefficients of \cref{eq:lmm} with
+bounds $\pm0.070$. H3 averages $\lb \bits$ over verses and seeds for each language and compares the
+gain in adjusted marginal $R^2$ from each feature block over a controls-plus-family model; the test
+statistic is the writing-system gain minus the largest grammatical-block gain, with a bootstrap
+95\% CI. H4 is described in \cref{sec:counterfactual}. Collinearity is reported as variance
+inflation factors (VIF) for every multi-predictor model.
+
+\subsection{Counterfactual arm}
+\label{sec:counterfactual}
+
+We parse the English and Hindi Bibles with Stanza \citep{qi2020stanza} at a pinned version and
+apply deterministic, unit-tested transforms that each change one feature (\cref{tab:transforms},
+\cref{app:counterfactuals}): clause order (SVO, SOV, VSO), head direction (adpositions and relative
+clauses), gender agreement (added to English, removed from Hindi), case marking (added to English),
+pronoun dropping, and script (romanized and International Phonetic Alphabet (IPA) Hindi). Word
+order and case marking are crossed in a $2\times2$ design on English, which tests the typological
+observation that verb-final and free orders tend to rely on case.
+
+Two design choices guard against artifacts. First, every transform is compared with an
+\emph{identity} variant that is parsed and relinearized in the original order through the same
+code path. Parser errors add irregularity only to transformed text, and irregularity alone raises
+surprisal \citep{mayermartins2026vocabulary}; the identity control absorbs that effect. Second,
+only information-preserving transforms (those whose output can be mapped back to the input exactly)
+are confirmatory. Pronoun dropping and IPA transcription remove information, so their bits fall for
+a trivial reason; they are reported as exploratory.
+
+H4 is tested in two steps. For each transform, TOST on final $\lb\bits$ against the identity
+variant checks whether the endpoints converge within $\pm0.070$. For each transform that passes,
+an LMM on normalized AUC with verse and seed random effects tests whether learning speed differs,
+with Holm correction across transforms.
+
+\subsection{Decision gate}
+\label{sec:gate}
+
+A pre-registered gate, computed by a script that is committed before any of its inputs exist, decides
+whether the synthetic arm runs. A ranking is the order of languages by mean test-set $\lb\bits$.
+\begin{description}[leftmargin=1.2cm,style=nextline]
+  \item[G1a] \emph{Seed stability.} The minimum Spearman rank correlation between rankings from any
+             two seeds, over both tokenizers, must be at least 0.90.
+  \item[G1b] \emph{Tokenizer agreement.} Spearman correlation between rankings under BPE and under
+             bytes. Reported, not a gate: disagreement is a finding about tokenization.
+  \item[G2]  \emph{Scale stability.} Spearman correlation between rankings at the smallest and
+             largest scale-arm slice must be at least 0.80.
+  \item[G3]  \emph{Translation noise.} For the eight languages with extra translations, the share
+             of between-translation variance in the sum of between-translation and between-language
+             variance must be below 0.20.
+\end{description}
+If all checks pass, no large-scale generation is needed. If only G2 fails, we generate data for
+about 20 languages, prioritizing verb-final and agglutinative ones. If G1a or G3 fails, we generate
+the full 50-language corpus.
+
+\paragraph{Exploratory analyses.}
+Learning-curve plots coloured by word order and by morphological type; mediation through tokens
+per verse; individual WALS features; compute-normalized comparisons; the Llama-style and byte-level
+robustness runs; comparison with Goldfish models scored on the same test verses (whose training
+data may include Bible text); and RQ4, which combines the features that helped most into one
+engineered English variant and also trains on the serialized content specifications as a
+51st ``language''.
