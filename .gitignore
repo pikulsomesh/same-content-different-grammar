@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+# raw and processed corpora are rebuilt by scripts, never committed
+data/raw/
+data/processed/
+runs/
+checkpoints/
+*.safetensors
+*.pt
+*.npz
+!tests/fixtures/**
