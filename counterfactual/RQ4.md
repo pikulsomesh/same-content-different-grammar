@@ -24,6 +24,9 @@ information-preserving.
 1. Metric: for each held-out verse, the seed-mean area under the learning curve (bits per verse averaged over
    the 20 evaluation checkpoints), variant minus the parse-relinearize identity control. Learning speed is the
    metric because H4 predicts effects on speed even where final quality converges. Final bits are reported too.
+   This deliberately differs from H4's confirmatory metric (AUC normalized by final bits): H4 asks whether
+   *speed* changes even when the endpoint does not, so it factors the endpoint out; the engineered variant is
+   meant to be better overall, so raw bits over the whole curve (speed and endpoint together) is the target.
 2. A transform is *helpful* if the mean delta is negative and the one-sided 95% bootstrap upper bound (verses
    resampled, 2,000 draws, seed 0) is below zero.
 3. From each feature group (e.g. clause order: SVO/SOV/VSO) keep the single most helpful member.
