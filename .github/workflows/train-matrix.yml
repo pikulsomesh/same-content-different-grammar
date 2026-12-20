@@ -81,6 +81,7 @@ jobs:
         if: inputs.data_build != '' && inputs.runs_on == 'ubuntu-latest' && steps.cache.outputs.cache-hit != 'true'
         env:
           BUILD: ${{ inputs.data_build }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}   # read-only; Stanza parser models come from Hugging Face
         run: |
           pip install -e .
           bash -c "$BUILD"
@@ -135,7 +136,19 @@ jobs:
           python -m scdg.train --config "${{ inputs.config }}" \
             --data "${{ inputs.data_root }}/${{ matrix.lang }}" --lang "${{ matrix.lang }}" \
             --tokenizer "${{ matrix.tokenizer }}" --seed "${{ matrix.seed }}" \
-            --out "${{ matrix.out }}" --workdir "$RUNNER_TEMP/work"
+            --out "${{ matrix.out }}" --workdir "$RUNNER_TEMP/work" --keep-checkpoint
+      - name: Export release weights (licence-gated)
+        id: weights
+        env:
+          LANG_DIR: ${{ matrix.lang }}
+        run: |
+          base="${LANG_DIR%%-cf-*}"   # counterfactual variants inherit their base text's licence
+          ok=$(python scripts/launch/weights_allowed.py "$base")
+          echo "allowed=$ok" >> "$GITHUB_OUTPUT"
+          if [ "$ok" = true ] && python -c "import scdg.release.export" 2>/dev/null; then
+            python -m scdg.release.export --workdir "$RUNNER_TEMP/work" --out "$RUNNER_TEMP/weights"
+            echo "exported=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Stage metrics (no checkpoints)
         if: always()
         run: |
@@ -150,6 +163,12 @@ jobs:
           name: ${{ env.ART }}
           path: ${{ runner.temp }}/art
           retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: steps.weights.outputs.exported == 'true'
+        with:
+          name: weights-${{ env.ART }}
+          path: ${{ runner.temp }}/weights
+          retention-days: 90
 
   collect:
     needs: train
