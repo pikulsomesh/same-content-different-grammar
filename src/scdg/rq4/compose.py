@@ -23,13 +23,13 @@ from .types import Sentence, Transform
 
 # Mutually exclusive settings of one feature. At most one member of a group may be in a pipeline.
 FEATURE_GROUPS: dict[str, tuple[str, ...]] = {
-    "clause_order": ("svo", "sov", "vso"),
+    "clause_order": ("svo", "sov", "vso", "vos", "osv", "ovs"),
     "adposition": ("prepositions", "postpositions"),
     "relative_clause": ("relcl_pre", "relcl_post"),
     "head_direction": ("head_initial", "head_final"),
     "gender": ("gender_add", "gender_remove"),
     "case": ("case",),
-    "pro_drop": ("prodrop", "proins"),
+    "pro_drop": ("prodrop",),
     "regularity": ("regularize_en",),
 }
 
@@ -42,7 +42,6 @@ CANONICAL_ORDER: tuple[str, ...] = (
     "gender_remove",
     "case",
     "prodrop",
-    "proins",
     "prepositions",
     "postpositions",
     "relcl_pre",
@@ -52,6 +51,9 @@ CANONICAL_ORDER: tuple[str, ...] = (
     "svo",
     "sov",
     "vso",
+    "vos",
+    "osv",
+    "ovs",
 )
 
 # head_final/head_initial are bundles of adposition + relative-clause order; they cannot be stacked with them.
