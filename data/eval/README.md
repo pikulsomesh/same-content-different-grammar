@@ -62,10 +62,15 @@ All scoring needs only `surprisal_bits(texts, contexts=None)` (total bits per te
 ```bash
 export HF_TOKEN=...                                   # needed for FLORES+ only
 python scripts/fetch_eval_data.py                     # all sets, all covered languages
-python scripts/eval_human_sets.py --lang hin --scorer mypkg:load_scorer --scorer-arg <checkpoint> \
-    --step 2000 --out results/bible/hin/bpe/seed0.eval.jsonl
+python scripts/eval_human_sets.py --lang hin --scorer scdg.evaldata.checkpoint:load_scorer \
+    --scorer-arg results/bible/hin/bpe/seed0 --out results/bible/hin/bpe/seed0/human_eval.jsonl
 python scripts/check_eval_contamination.py --lang hin --train data/processed/bible/hin/train.txt
 ```
+
+For a run trained with `python -m scdg.train --keep-checkpoint`, use the built-in scorer:
+`--scorer scdg.evaldata.checkpoint:load_scorer --scorer-arg results/bible/hin/bpe/seed0`. It scores each
+text exactly like a training verse (`[EOS] text [EOS]`), and a unit test checks it reproduces the
+trainer's own test bits.
 
 `fetch_eval_data.py` records the source URL, resolved Hugging Face revision and SHA-256 of each raw file
 in `data/processed/eval/manifest.json`. Copy the revisions into the pre-registration so every run uses
