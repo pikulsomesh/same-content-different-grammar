@@ -1,0 +1,781 @@
+lang,layer,feature,feature_name,value,value_label,grambank_language,source
+eng,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,stan1293,"g_HuddlestonPullum_English[53, 216]"
+eng,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,stan1293,"g_HuddlestonPullum_English[53, 216]"
+eng,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,1,present,stan1293,"g_HuddlestonPullum_English[53, 216]"
+eng,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,0,absent,stan1293,"g_HuddlestonPullum_English[53, 216]"
+eng,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,1,present,stan1293,"g_HuddlestonPullum_English[236, 244, 1372-1373, 1381-1386]"
+eng,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,stan1293,"g_HuddlestonPullum_English[46, 53, 1011-1022]"
+eng,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,0,absent,stan1293,"g_HuddlestonPullum_English[485, 1680-1683]"
+eng,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,stan1293,g_HuddlestonPullum_English[485]
+eng,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,0,absent,stan1293,g_HuddlestonPullum_English[485]
+eng,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,1,present,stan1293,g_HuddlestonPullum_English[426]
+eng,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,0,absent,stan1293,g_HuddlestonPullum_English[527-530]
+eng,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,0,absent,stan1293,"g_HuddlestonPullum_English[373, 1504-1506]"
+eng,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,0,absent,stan1293,g_HuddlestonPullum_English[485-499]
+eng,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,0,absent,stan1293,g_HuddlestonPullum_English[457]
+eng,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,1,present,stan1293,g_HuddlestonPullum_English[425-429]
+eng,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,0,absent,stan1293,g_HuddlestonPullum_English[457]
+eng,morphology,GB409,Is there any ergative alignment of flagging?,0,absent,stan1293,"g_HuddlestonPullum_English[426, 457]"
+eng,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",0,absent,stan1293,"g_HuddlestonPullum_English[74, 1596-1597, 1713]"
+eng,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,stan1293,"g_HuddlestonPullum_English[74, 1597]"
+eng,pragmatics,GB522,"Can the S or A argument be omitted from a pragmatically unmarked clause when the referent is inferrable from context (""pro-drop"" or ""null anaphora"")?",0,absent,stan1293,"g_HuddlestonPullum_English[350, 503,1281,1501]"
+eng,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,0,absent,stan1293,"g_HuddlestonPullum_English[426, 1465]"
+por,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,port1283,g_HutchinsonLloyd_Portuguese[1]
+por,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,port1283,g_HutchinsonLloyd_Portuguese[1]
+por,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,1,present,port1283,g_HutchinsonLloyd_Portuguese[1]
+por,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,0,absent,port1283,g_HutchinsonLloyd_Portuguese[1]
+por,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,1,present,port1283,g_HutchinsonLloyd_Portuguese[1]
+por,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,port1283,g_HutchinsonLloyd_Portuguese[113]
+por,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,1,present,port1283,g_HutchinsonLloyd_Portuguese[9]
+por,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,port1283,g_HutchinsonLloyd_Portuguese
+por,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,0,absent,port1283,g_HutchinsonLloyd_Portuguese
+por,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,1,present,port1283,g_HutchinsonLloyd_Portuguese[43]
+por,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,1,present,port1283,g_HutchinsonLloyd_Portuguese[15]
+por,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,1,present,port1283,g_HutchinsonLloyd_Portuguese[55]
+por,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,0,absent,port1283,g_HutchinsonLloyd_Portuguese
+por,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,0,absent,port1283,g_HutchinsonLloyd_Portuguese
+por,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,1,present,port1283,g_HutchinsonLloyd_Portuguese[44]
+por,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,0,absent,port1283,g_HutchinsonLloyd_Portuguese
+por,morphology,GB409,Is there any ergative alignment of flagging?,0,absent,port1283,g_HutchinsonLloyd_Portuguese
+por,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,port1283,g_Whitlam_Brazilian-Portuguese[252]
+por,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",0,absent,port1283,g_HutchinsonLloyd_Portuguese;g_Prista_Portuguese;g_Whitlam_Brazilian-Portuguese
+por,pragmatics,GB522,"Can the S or A argument be omitted from a pragmatically unmarked clause when the referent is inferrable from context (""pro-drop"" or ""null anaphora"")?",1,present,port1283,g_HutchinsonLloyd_Portuguese[44]
+por,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,0,absent,port1283,g_HutchinsonLloyd_Portuguese[43]
+fra,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,stan1290,g_Rowlett_French[4]
+fra,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,stan1290,g_Rowlett_French[4]
+fra,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,1,present,stan1290,g_Rowlett_French[4]
+fra,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,0,absent,stan1290,g_Rowlett_French[4]
+fra,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,1,present,stan1290,g_Rowlett_French[4]
+fra,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,0,absent,stan1290,g_JudgeHealey_French[195]
+fra,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,1,present,stan1290,g_Batchelor_French[119];g_JudgeHealey_French[8]
+fra,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,stan1290,g_Batchelor_French[119];g_JudgeHealey_French[8]
+fra,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,0,absent,stan1290,g_Batchelor_French[119];g_JudgeHealey_French[8]
+fra,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,1,present,stan1290,g_Batchelor_French[435]
+fra,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,1,present,stan1290,g_Batchelor_French[119]
+fra,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,1,present,stan1290,g_Batchelor_French[609]
+fra,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,0,absent,stan1290,g_Batchelor_French[119];g_JudgeHealey_French[8]
+fra,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,0,absent,stan1290,g_Rowlett_French[17]
+fra,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,1,present,stan1290,g_Batchelor_French[435]
+fra,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,0,absent,stan1290,g_Rowlett_French[17]
+fra,morphology,GB409,Is there any ergative alignment of flagging?,0,absent,stan1290,g_Batchelor_French[435];g_Rowlett_French[17]
+fra,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",0,absent,stan1290,g_JudgeHealey_French[232]
+fra,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,stan1290,g_JudgeHealey_French[232]
+fra,pragmatics,GB522,"Can the S or A argument be omitted from a pragmatically unmarked clause when the referent is inferrable from context (""pro-drop"" or ""null anaphora"")?",0,absent,stan1290,g_Batchelor_French[436]
+fra,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,1,present,stan1290,g_Batchelor_French[435]
+rus,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,russ1263,g_DunnKhairov_Russian[375]
+rus,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,russ1263,g_Andrews_Russian[123]
+rus,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,1,present,russ1263,g_Andrews_Russian[123]
+rus,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,1,present,russ1263,g_Andrews_Russian[123]
+rus,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,0,absent,russ1263,g_Andrews_Russian[123];g_DunnKhairov_Russian[375-376]
+rus,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,russ1263,g_DunnKhairov_Russian[375-379]
+rus,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,1,present,russ1263,g_DunnKhairov_Russian
+rus,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,russ1263,g_DunnKhairov_Russian
+rus,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,1,present,russ1263,g_DunnKhairov_Russian[23-25]
+rus,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,1,present,russ1263,g_Andrews_Russian[49]
+rus,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,1,present,russ1263,g_Andrews_Russian[41];g_DunnKhairov_Russian[131]
+rus,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,1,present,russ1263,g_Andrews_Russian[54]
+rus,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,1,present,russ1263,"g_Andrews_Russian[22-23, 28]"
+rus,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,1,present,russ1263,g_Andrews_Russian[34-36];g_DunnKhairov_Russian[54-70]
+rus,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,1,present,russ1263,g_Timberlake_Russian[117]
+rus,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,1,present,russ1263,"g_Andrews_Russian[34, 36-41]"
+rus,morphology,GB409,Is there any ergative alignment of flagging?,0,absent,russ1263,g_DunnKhairov_Russian[20-21]
+rus,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,russ1263,g_DunnKhairov_Russian[236-248]
+rus,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,russ1263,"g_Andrews_Russian[89-91];g_DunnKhairov_Russian[72, 75, 97-98, 101]"
+rus,pragmatics,GB522,"Can the S or A argument be omitted from a pragmatically unmarked clause when the referent is inferrable from context (""pro-drop"" or ""null anaphora"")?",0,absent,russ1263,g_Timberlake_Russian[223-226]
+rus,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,1,present,russ1263,g_Andrews_Russian[49]
+pol,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,poli1260,g_Swan_Polish[374-377]
+pol,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,poli1260,g_Swan_Polish[374-377]
+pol,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,1,present,poli1260,g_Swan_Polish[374-377]
+pol,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,0,absent,poli1260,g_Swan_Polish[374-377]
+pol,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,0,absent,poli1260,g_Swan_Polish[374-377]
+pol,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,poli1260,g_Swan_Polish[403-407]
+pol,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,1,present,poli1260,g_Swan_Polish[43-125]
+pol,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,poli1260,g_Swan_Polish[43-125]
+pol,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,1,present,poli1260,g_Swan_Polish[66-125]
+pol,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,1,present,poli1260,g_Swan_Polish[156-157]
+pol,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,1,present,poli1260,g_Swan_Polish[126-127]
+pol,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,1,present,poli1260,g_Swan_Polish[171-172]
+pol,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,0,absent,poli1260,g_Swan_Polish[43]
+pol,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,1,present,poli1260,g_Swan_Polish[43-125]
+pol,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,1,present,poli1260,g_Swan_Polish[153-186]
+pol,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,0,absent,poli1260,g_Swan_Polish[327-373]
+pol,morphology,GB409,Is there any ergative alignment of flagging?,0,absent,poli1260,g_Swan_Polish[327-373]
+pol,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,poli1260,g_Swan_Polish[245-255]
+pol,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,poli1260,g_Swan_Polish[245-255]
+pol,pragmatics,GB522,"Can the S or A argument be omitted from a pragmatically unmarked clause when the referent is inferrable from context (""pro-drop"" or ""null anaphora"")?",1,present,poli1260,g_Swan_Polish[165-315]
+pol,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,1,present,poli1260,g_Swan_Polish[153]
+ell,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,mode1248,g_Holton_Greek_2012[245-248]
+ell,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,mode1248,g_Holton_Greek_2012[543 -550]
+ell,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,1,present,mode1248,g_Holton_Greek_2012[543 -550]
+ell,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,0,absent,mode1248,g_Holton_Greek_2012[543 -550]
+ell,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,0,absent,mode1248,g_Holton_Greek_2012[258-260]
+ell,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,mode1248,g_Holton_Greek_2012[531-532]
+ell,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,1,present,mode1248,g_Holton_Greek_2012[317-325]
+ell,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,mode1248,g_Holton_Greek_2012[317-325]
+ell,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,0,absent,mode1248,g_Holton_Greek_2012[317-325]
+ell,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,1,present,mode1248,g_Holton_Greek_2012[112-121]
+ell,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,1,present,mode1248,g_Holton_Greek_2012[86-106]
+ell,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,1,present,mode1248,g_Holton_Greek_2012[400-403]
+ell,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,1,present,mode1248,g_Holton_Greek_2012[54-83]
+ell,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,1,present,mode1248,g_Holton_Greek_2012[328 -365]
+ell,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,1,present,mode1248,g_Holton_Greek_2012[328 -365]
+ell,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,0,absent,mode1248,g_Holton_Greek_2012[328 -365]
+ell,morphology,GB409,Is there any ergative alignment of flagging?,0,absent,mode1248,g_Holton_Greek_2012[245-249]
+ell,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,mode1248,g_Holton_Greek_2012[128-132]
+ell,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,mode1248,g_Holton_Greek_2012[128-132]
+ell,pragmatics,GB522,"Can the S or A argument be omitted from a pragmatically unmarked clause when the referent is inferrable from context (""pro-drop"" or ""null anaphora"")?",1,present,mode1248,g_Holton_Greek_2012[332-334]
+ell,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,1,present,mode1248,g_Holton_Greek_2012[113]
+hin,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,hind1269,g_Gatzlaff_Hindi[165]
+hin,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,hind1269,g_Gatzlaff_Hindi[166]
+hin,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,0,absent,hind1269,g_Gatzlaff_Hindi[166]
+hin,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,1,present,hind1269,g_Gatzlaff_Hindi[166]
+hin,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,1,present,hind1269,g_Gatzlaff_Hindi[165-166]
+hin,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,hind1269,g_Koul_Hindi[179]
+hin,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,1,present,hind1269,g_Koul_Hindi[33]
+hin,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,hind1269,g_Gatzlaff_Hindi;g_Koul_Hindi;g_McGregor_Hindi
+hin,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,1,present,hind1269,g_Koul_Hindi[34]
+hin,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,0,absent,hind1269,g_Koul_Hindi[75-76]
+hin,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,1,present,hind1269,g_Koul_Hindi[82]
+hin,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,0,absent,hind1269,g_Koul_Hindi[77]
+hin,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,0,absent,hind1269,g_Koul_Hindi
+hin,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,1,present,hind1269,g_Koul_Hindi[36]
+hin,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,1,present,hind1269,g_Koul_Hindi[75-76]
+hin,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,1,present,hind1269,g_Koul_Hindi[36]
+hin,morphology,GB409,Is there any ergative alignment of flagging?,1,present,hind1269,g_Koul_Hindi[37]
+hin,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",?,unknown,hind1269,g_Gatzlaff_Hindi;g_Koul_Hindi;g_McGregor_Hindi
+hin,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,hind1269,g_Koul_Hindi[42]
+hin,pragmatics,GB522,"Can the S or A argument be omitted from a pragmatically unmarked clause when the referent is inferrable from context (""pro-drop"" or ""null anaphora"")?",0,absent,hind1269,g_Gatzlaff_Hindi;g_Koul_Hindi;g_McGregor_Hindi
+hin,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,1,present,hind1269,g_Koul_Hindi[75-76]
+ory,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,oriy1255,g_NeukomPatnaik_Oriya[335]
+ory,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,oriy1255,g_NeukomPatnaik_Oriya[335]
+ory,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,0,absent,oriy1255,g_NeukomPatnaik_Oriya[335]
+ory,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,1,present,oriy1255,g_NeukomPatnaik_Oriya[335]
+ory,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,0,absent,oriy1255,g_NeukomPatnaik_Oriya[335-337]
+ory,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,oriy1255,"g_NeukomPatnaik_Oriya[154,  191, 335, 351, 393]"
+ory,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,0,absent,oriy1255,"g_NeukomPatnaik_Oriya[21-22, 67]"
+ory,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,oriy1255,g_NeukomPatnaik_Oriya[21-22]
+ory,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,0,absent,oriy1255,g_NeukomPatnaik_Oriya[21-22]
+ory,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,0,absent,oriy1255,g_NeukomPatnaik_Oriya[83-86]
+ory,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,1,present,oriy1255,"g_NeukomPatnaik_Oriya[21-22, 67-70]"
+ory,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,0,absent,oriy1255,"g_NeukomPatnaik_Oriya[21-22, 67, 87-92]"
+ory,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,0,absent,oriy1255,g_NeukomPatnaik_Oriya[21-22]
+ory,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,1,present,oriy1255,g_NeukomPatnaik_Oriya[46-65]
+ory,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,1,present,oriy1255,g_NeukomPatnaik_Oriya[83-84]
+ory,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,1,present,oriy1255,g_NeukomPatnaik_Oriya[46-65]
+ory,morphology,GB409,Is there any ergative alignment of flagging?,0,absent,oriy1255,g_NeukomPatnaik_Oriya[49-54]
+ory,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,oriy1255,"g_NeukomPatnaik_Oriya[222, 245]"
+ory,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,oriy1255,g_NeukomPatnaik_Oriya[135]
+ory,pragmatics,GB522,"Can the S or A argument be omitted from a pragmatically unmarked clause when the referent is inferrable from context (""pro-drop"" or ""null anaphora"")?",1,present,oriy1255,"g_NeukomPatnaik_Oriya[334, 337]"
+ory,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,1,present,oriy1255,g_NeukomPatnaik_Oriya[83-86]
+pes,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,west2369,g_Mace_Persian[78];s_WindfuhrPerry_Persian-Tajik[478]
+pes,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,west2369,g_Mace_Persian[78];s_WindfuhrPerry_Persian-Tajik[478]
+pes,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,0,absent,west2369,g_Mace_Persian[78];s_WindfuhrPerry_Persian-Tajik[478]
+pes,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,1,present,west2369,g_Mace_Persian[78];s_WindfuhrPerry_Persian-Tajik[478]
+pes,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,1,present,west2369,g_Mace_Persian[78];s_WindfuhrPerry_Persian-Tajik[478]
+pes,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,west2369,s_WindfuhrPerry_Persian-Tajik[500]
+pes,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,0,absent,west2369,g_Mace_Persian;s_WindfuhrPerry_Persian-Tajik
+pes,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,west2369,g_Mace_Persian;s_WindfuhrPerry_Persian-Tajik
+pes,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,?,unknown,west2369,g_Mace_Persian;s_WindfuhrPerry_Persian-Tajik
+pes,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,0,absent,west2369,g_Mace_Persian;s_WindfuhrPerry_Persian-Tajik
+pes,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,0,absent,west2369,s_WindfuhrPerry_Persian-Tajik[432]
+pes,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,0,absent,west2369,g_Mace_Persian[59]
+pes,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,0,absent,west2369,g_Mace_Persian;s_WindfuhrPerry_Persian-Tajik
+pes,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,1,present,west2369,g_Mace_Persian[39]
+pes,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,1,present,west2369,g_Mace_Persian[66]
+pes,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,0,absent,west2369,g_Mace_Persian[68];s_WindfuhrPerry_Persian-Tajik[441]
+pes,morphology,GB409,Is there any ergative alignment of flagging?,0,absent,west2369,g_Mace_Persian;s_WindfuhrPerry_Persian-Tajik
+pes,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,west2369,g_Mace_Persian[84]
+pes,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,west2369,s_WindfuhrPerry_Persian-Tajik[448-9]
+pes,pragmatics,GB522,"Can the S or A argument be omitted from a pragmatically unmarked clause when the referent is inferrable from context (""pro-drop"" or ""null anaphora"")?",1,present,west2369,g_Mace_Persian[78];s_WindfuhrPerry_Persian-Tajik[485]
+pes,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,1,present,west2369,g_Mace_Persian[203]
+tam,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,tami1289,g_Lehmann_Tamil[180]
+tam,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,tami1289,g_Lehmann_Tamil[176-180]
+tam,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,0,absent,tami1289,g_Lehmann_Tamil[176-180]
+tam,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,1,present,tami1289,g_Lehmann_Tamil[176-180]
+tam,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,0,absent,tami1289,g_Lehmann_Tamil[176-180]
+tam,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,tami1289,"g_Lehmann_Tamil[180-193, 251-256]"
+tam,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,1,present,tami1289,g_Lehmann_Tamil[60-64]
+tam,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,tami1289,g_Lehmann_Tamil[60-64]
+tam,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,0,absent,tami1289,g_Lehmann_Tamil[60-64]
+tam,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,1,present,tami1289,"g_Lehmann_Tamil[98, 100-101]"
+tam,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,0,absent,tami1289,g_Lehmann_Tamil[131-134]
+tam,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,0,absent,tami1289,"g_Lehmann_Tamil[104-105, 149]"
+tam,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,0,absent,tami1289,g_Lehmann_Tamil[60-64]
+tam,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,1,present,tami1289,"g_Lehmann_Tamil[11-13, 23-30]"
+tam,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,1,present,tami1289,"g_Lehmann_Tamil[23-30, 93-109]"
+tam,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,1,present,tami1289,"g_Lehmann_Tamil[11-18, 23-25, 30-42]"
+tam,morphology,GB409,Is there any ergative alignment of flagging?,0,absent,tami1289,g_Lehmann_Tamil[23-42]
+tam,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",0,absent,tami1289,g_Lehmann_Tamil[60]
+tam,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,tami1289,g_Lehmann_Tamil[60]
+tam,pragmatics,GB522,"Can the S or A argument be omitted from a pragmatically unmarked clause when the referent is inferrable from context (""pro-drop"" or ""null anaphora"")?",1,present,tami1289,g_Lehmann_Tamil[367-368]
+tam,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,1,present,tami1289,"g_Lehmann_Tamil[98, 101]"
+tel,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,telu1262,g_Krishnamurti_Telugu[144]
+tel,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,telu1262,g_Krishnamurti_Telugu[144]
+tel,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,0,absent,telu1262,g_Krishnamurti_Telugu[144]
+tel,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,1,present,telu1262,g_Krishnamurti_Telugu[144]
+tel,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,0,absent,telu1262,g_Krishnamurti_Telugu[144]
+tel,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,telu1262,g_Krishnamurti_Telugu[340]
+tel,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,1,present,telu1262,g_Krishnamurti_Telugu[56]
+tel,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,telu1262,g_Krishnamurti_Telugu[56]
+tel,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,0,absent,telu1262,g_Krishnamurti_Telugu[56]
+tel,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,1,present,telu1262,g_Krishnamurti_Telugu[68]
+tel,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,0,absent,telu1262,g_Krishnamurti_Telugu[116]
+tel,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,1,present,telu1262,g_Krishnamurti_Telugu[68]
+tel,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,0,absent,telu1262,g_Krishnamurti_Telugu[56]
+tel,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,1,present,telu1262,g_Krishnamurti_Telugu[88]
+tel,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,1,present,telu1262,g_Krishnamurti_Telugu[90]
+tel,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,1,present,telu1262,g_Krishnamurti_Telugu[88]
+tel,morphology,GB409,Is there any ergative alignment of flagging?,?,unknown,telu1262,g_Krishnamurti_Telugu[1-459]
+tel,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",?,unknown,telu1262,g_Krishnamurti_Telugu[1-459]
+tel,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,telu1262,g_Krishnamurti_Telugu[147]
+tel,pragmatics,GB522,"Can the S or A argument be omitted from a pragmatically unmarked clause when the referent is inferrable from context (""pro-drop"" or ""null anaphora"")?",1,present,telu1262,g_Krishnamurti_Telugu[144]
+tel,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,0,absent,telu1262,g_Krishnamurti_Telugu[76]
+mal,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,mala1464,"g_Asher_Malayalam[1, 179-180]"
+mal,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,mala1464,"g_Asher_Malayalam[1, 179-180]"
+mal,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,0,absent,mala1464,"g_Asher_Malayalam[1, 179-180]"
+mal,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,1,present,mala1464,"g_Asher_Malayalam[1, 179-180]"
+mal,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,0,absent,mala1464,"g_Asher_Malayalam[1, 179-180]"
+mal,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,mala1464,"g_Asher_Malayalam[1, 15-16, 69-73]"
+mal,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,1,present,mala1464,g_Asher_Malayalam[252]
+mal,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,mala1464,g_Asher_Malayalam[252]
+mal,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,1,present,mala1464,g_Asher_Malayalam[252]
+mal,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,1,present,mala1464,g_Asher_Malayalam[258]
+mal,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,0,absent,mala1464,"g_Asher_Malayalam[123, 127]"
+mal,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,0,absent,mala1464,"g_Asher_Malayalam[123, 266-267]"
+mal,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,0,absent,mala1464,g_Asher_Malayalam[252]
+mal,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,1,present,mala1464,"g_Asher_Malayalam[105-106, 108, 191-192]"
+mal,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,1,present,mala1464,"g_Asher_Malayalam[105-106, 108, 263-264]"
+mal,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,1,present,mala1464,"g_Asher_Malayalam[113-114, 191-192]"
+mal,morphology,GB409,Is there any ergative alignment of flagging?,0,absent,mala1464,"g_Asher_Malayalam[105-106, 108]"
+mal,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",0,absent,mala1464,g_Asher_Malayalam[268-349]
+mal,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,mala1464,g_Asher_Malayalam[268-349]
+mal,pragmatics,GB522,"Can the S or A argument be omitted from a pragmatically unmarked clause when the referent is inferrable from context (""pro-drop"" or ""null anaphora"")?",1,present,mala1464,g_Asher_Malayalam[106]
+mal,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,1,present,mala1464,g_Asher_Malayalam[258-259]
+tur,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,nucl1301,"g_Kornfilt_Turskish[46, 82]"
+tur,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,nucl1301,g_Kornfilt_Turskish[91]
+tur,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,0,absent,nucl1301,g_Kornfilt_Turskish[91]
+tur,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,1,present,nucl1301,g_Kornfilt_Turskish[91]
+tur,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,1,present,nucl1301,"g_Kornfilt_Turskish[82, 91, 215]"
+tur,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,nucl1301,"g_Kornfilt_Turskish[46, 91]"
+tur,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,0,absent,nucl1301,g_Kornfilt_Turskish[270]
+tur,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,nucl1301,g_Kornfilt_Turskish[270]
+tur,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,0,absent,nucl1301,g_Kornfilt_Turskish[270]
+tur,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,0,absent,nucl1301,"g_Kornfilt_Turskish[281, 291]"
+tur,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,0,absent,nucl1301,g_Kornfilt_Turskish[1-553]
+tur,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,0,absent,nucl1301,g_Kornfilt_Turskish[106]
+tur,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,0,absent,nucl1301,g_Kornfilt_Turskish[270]
+tur,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,1,present,nucl1301,g_Kornfilt_Turskish[217-220]
+tur,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,1,present,nucl1301,"g_Kornfilt_Turskish[217-219, 281]"
+tur,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,1,present,nucl1301,g_Kornfilt_Turskish[220-221]
+tur,morphology,GB409,Is there any ergative alignment of flagging?,0,absent,nucl1301,g_Kornfilt_Turskish[217-220]
+tur,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",0,absent,nucl1301,g_Kornfilt_Turskish[1-553]
+tur,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,nucl1301,g_Kornfilt_Turskish[323-379]
+tur,pragmatics,GB522,"Can the S or A argument be omitted from a pragmatically unmarked clause when the referent is inferrable from context (""pro-drop"" or ""null anaphora"")?",1,present,nucl1301,"g_Kornfilt_Turskish[129, 281-283]"
+tur,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,0,absent,nucl1301,g_Kornfilt_Turskish[281]
+fin,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,finn1318,
+fin,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,finn1318,
+fin,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,1,present,finn1318,
+fin,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,0,absent,finn1318,
+fin,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,1,present,finn1318,
+fin,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,finn1318,
+fin,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,0,absent,finn1318,
+fin,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,finn1318,
+fin,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,0,absent,finn1318,
+fin,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,0,absent,finn1318,
+fin,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,0,absent,finn1318,
+fin,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,0,absent,finn1318,
+fin,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,0,absent,finn1318,
+fin,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,1,present,finn1318,
+fin,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,1,present,finn1318,
+fin,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,1,present,finn1318,
+fin,morphology,GB409,Is there any ergative alignment of flagging?,0,absent,finn1318,
+fin,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",0,absent,finn1318,
+fin,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,finn1318,
+fin,pragmatics,GB522,"Can the S or A argument be omitted from a pragmatically unmarked clause when the referent is inferrable from context (""pro-drop"" or ""null anaphora"")?",1,present,finn1318,
+fin,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,1,present,finn1318,
+hun,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,hung1274,
+hun,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,hung1274,
+hun,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,0,absent,hung1274,
+hun,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,1,present,hung1274,
+hun,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,0,absent,hung1274,
+hun,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,hung1274,
+hun,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,0,absent,hung1274,
+hun,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,hung1274,
+hun,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,0,absent,hung1274,
+hun,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,0,absent,hung1274,
+hun,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,0,absent,hung1274,
+hun,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,0,absent,hung1274,
+hun,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,0,absent,hung1274,
+hun,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,1,present,hung1274,
+hun,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,1,present,hung1274,
+hun,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,1,present,hung1274,
+hun,morphology,GB409,Is there any ergative alignment of flagging?,0,absent,hung1274,
+hun,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,hung1274,
+hun,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,hung1274,
+hun,pragmatics,GB522,"Can the S or A argument be omitted from a pragmatically unmarked clause when the referent is inferrable from context (""pro-drop"" or ""null anaphora"")?",1,present,hung1274,
+hun,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,1,present,hung1274,
+jpn,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,nucl1643,g_Hinds_Japanese[192]
+jpn,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,nucl1643,g_Hinds_Japanese[192-193]
+jpn,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,0,absent,nucl1643,g_Hinds_Japanese[192-193]
+jpn,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,1,present,nucl1643,g_Hinds_Japanese[192-193]
+jpn,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,0,absent,nucl1643,g_Hinds_Japanese[189-190]
+jpn,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,nucl1643,g_Hinds_Japanese[192-193]
+jpn,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,0,absent,nucl1643,g_Hinds_Japanese[226]
+jpn,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,nucl1643,g_Hinds_Japanese[226]
+jpn,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,0,absent,nucl1643,g_Hinds_Japanese[226]
+jpn,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,1,present,nucl1643,"g_Hinds_Japanese[239, 257]"
+jpn,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,0,absent,nucl1643,g_Hinds_Japanese[226]
+jpn,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,0,absent,nucl1643,g_Hinds_Japanese[226]
+jpn,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,0,absent,nucl1643,g_Hinds_Japanese[226]
+jpn,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,1,present,nucl1643,g_Hinds_Japanese[187]
+jpn,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,1,present,nucl1643,"g_Hinds_Japanese[239, 261]"
+jpn,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,1,present,nucl1643,g_Hinds_Japanese[187]
+jpn,morphology,GB409,Is there any ergative alignment of flagging?,0,absent,nucl1643,g_Hinds_Japanese[192-195]
+jpn,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",0,absent,nucl1643,g_Hinds_Japanese[1-445]
+jpn,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,nucl1643,g_Hinds_Japanese[294-296]
+jpn,pragmatics,GB522,"Can the S or A argument be omitted from a pragmatically unmarked clause when the referent is inferrable from context (""pro-drop"" or ""null anaphora"")?",1,present,nucl1643,g_Hinds_Japanese[73]
+jpn,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,1,present,nucl1643,"g_Hinds_Japanese[239, 257]"
+kor,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,kore1280,"g_Sohn_Korean[232-235];g_Sohn_Korean_1999[265, 277]"
+kor,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,kore1280,g_Sohn_Korean[232-238];g_Sohn_Korean_1999[265]
+kor,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,0,absent,kore1280,g_Sohn_Korean[232-238];g_Sohn_Korean_1999[265]
+kor,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,1,present,kore1280,g_Sohn_Korean[232-238];g_Sohn_Korean_1999[265]
+kor,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,0,absent,kore1280,g_Sohn_Korean[232];g_Sohn_Korean_1999[293-297]
+kor,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,kore1280,g_Sohn_Korean_1999[293]
+kor,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,0,absent,kore1280,"g_Sohn_Korean[1-430,270-276]"
+kor,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,kore1280,"g_Sohn_Korean[1-430,270-276]"
+kor,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,0,absent,kore1280,"g_Sohn_Korean[1-430,270-276]"
+kor,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,0,absent,kore1280,"g_Sohn_Korean_1999[207,207-208]"
+kor,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,0,absent,kore1280,"g_Sohn_Korean[1-430,270-276]"
+kor,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,0,absent,kore1280,g_Sohn_Korean[270-276];g_Sohn_Korean_1999[210]
+kor,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,0,absent,kore1280,"g_Sohn_Korean[1-430,270-276]"
+kor,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,1,present,kore1280,g_Sohn_Korean[230-231]
+kor,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,0,absent,kore1280,g_LeeRamsey_Korean[139-160];g_Sohn_Korean[281];g_Sohn_Korean_1999[326-344]
+kor,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,1,present,kore1280,g_Sohn_Korean[230-231]
+kor,morphology,GB409,Is there any ergative alignment of flagging?,?,unknown,kore1280,g_Sohn_Korean[229-263];g_Sohn_Korean_1999[277-280]
+kor,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",0,absent,kore1280,"g_Sohn_Korean_1999[216,224]"
+kor,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,kore1280,"g_Sohn_Korean[299-355];g_Sohn_Korean_1999[216, 265]"
+kor,pragmatics,GB522,"Can the S or A argument be omitted from a pragmatically unmarked clause when the referent is inferrable from context (""pro-drop"" or ""null anaphora"")?",1,present,kore1280,"g_Sohn_Korean_1999[266-267, 291-292]"
+kor,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,1,present,kore1280,g_Sohn_Korean_1999[207]
+cmn,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,mand1415,50906[58-60];g_HuangShi_Chinese[199]
+cmn,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,mand1415,50906[58-60];g_HuangShi_Chinese[199]
+cmn,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,1,present,mand1415,50906[58-60];g_HuangShi_Chinese[199]
+cmn,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,0,absent,mand1415,50906[58-60];g_HuangShi_Chinese[199]
+cmn,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,0,absent,mand1415,g_HuangShi_Chinese[405-406]
+cmn,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,mand1415,"50906[28-33, 231];g_HuangShi_Chinese[402, 404]"
+cmn,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,0,absent,mand1415,"g_HuangShi_Chinese[199-255, 276, 401];g_Wiedenhof_Mandarin[1-463]"
+cmn,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,mand1415,"g_HuangShi_Chinese[199-255, 276, 401];g_Wiedenhof_Mandarin[1-463]"
+cmn,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,0,absent,mand1415,"g_HuangShi_Chinese[199-255, 276, 401];g_Wiedenhof_Mandarin[1-463]"
+cmn,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,0,absent,mand1415,g_HuangShi_Chinese[228-230];g_Wiedenhof_Mandarin[107]
+cmn,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,0,absent,mand1415,g_Wiedenhof_Mandarin[181]
+cmn,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,0,absent,mand1415,g_Wiedenhof_Mandarin[107-114]
+cmn,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,0,absent,mand1415,g_Wiedenhof_Mandarin[1-463]
+cmn,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,0,absent,mand1415,"50906[307];g_HuangShi_Chinese[15, 199];g_Wiedenhof_Mandarin[100-107, 289-293]"
+cmn,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,0,absent,mand1415,"50906[307];g_HuangShi_Chinese[15, 199];g_Wiedenhof_Mandarin[100-107, 289-293]"
+cmn,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,0,absent,mand1415,"50906[307];g_HuangShi_Chinese[15, 199];g_Wiedenhof_Mandarin[100-107, 289-293]"
+cmn,morphology,GB409,Is there any ergative alignment of flagging?,0,absent,mand1415,g_Wiedenhof_Mandarin[1- 442]
+cmn,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",0,absent,mand1415,"g_Wiedenhof_Mandarin[117-177, 298-300]"
+cmn,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",0,absent,mand1415,"50906[26, 102-104];g_HuangShi_Chinese[81];g_Wiedenhof_Mandarin[117-177, 298-300]"
+cmn,pragmatics,GB522,"Can the S or A argument be omitted from a pragmatically unmarked clause when the referent is inferrable from context (""pro-drop"" or ""null anaphora"")?",1,present,mand1415,g_Wiedenhof_Mandarin[1-463]
+cmn,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,1,present,mand1415,g_Wiedenhof_Mandarin[107]
+mya,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,nucl1310,g_Okell_Burmese
+mya,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,nucl1310,g_Okell_Burmese
+mya,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,0,absent,nucl1310,g_Okell_Burmese
+mya,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,1,present,nucl1310,g_Okell_Burmese
+mya,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,1,present,nucl1310,g_Okell_Burmese
+mya,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,nucl1310,g_Okell_Burmese
+mya,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,0,absent,nucl1310,g_Okell_Burmese
+mya,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,nucl1310,g_Okell_Burmese
+mya,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,0,absent,nucl1310,g_Okell_Burmese
+mya,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,0,absent,nucl1310,g_Okell_Burmese
+mya,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,0,absent,nucl1310,g_Okell_Burmese
+mya,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,0,absent,nucl1310,g_Okell_Burmese
+mya,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,0,absent,nucl1310,g_Okell_Burmese
+mya,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,1,present,nucl1310,g_Okell_Burmese[126]
+mya,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,1,present,nucl1310,g_Okell_Burmese[124]
+mya,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,1,present,nucl1310,g_Okell_Burmese[126]
+mya,morphology,GB409,Is there any ergative alignment of flagging?,0,absent,nucl1310,g_Okell_Burmese
+mya,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,nucl1310,g_Okell_Burmese[149]
+mya,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,nucl1310,g_Okell_Burmese[149]
+mya,pragmatics,GB522,"Can the S or A argument be omitted from a pragmatically unmarked clause when the referent is inferrable from context (""pro-drop"" or ""null anaphora"")?",0,absent,nucl1310,g_Okell_Burmese
+mya,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,1,present,nucl1310,g_Okell_Burmese
+tha,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,thai1261,g_IwasakiIngkaphirom_Thai[15-17]
+tha,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,thai1261,g_IwasakiIngkaphirom_Thai[15-17]
+tha,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,1,present,thai1261,g_IwasakiIngkaphirom_Thai[15-17]
+tha,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,0,absent,thai1261,g_IwasakiIngkaphirom_Thai[15-17]
+tha,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,1,present,thai1261,g_IwasakiIngkaphirom_Thai[15-17]
+tha,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,thai1261,g_IwasakiIngkaphirom_Thai[15-17]
+tha,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,0,absent,thai1261,g_IwasakiIngkaphirom_Thai
+tha,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,thai1261,g_IwasakiIngkaphirom_Thai
+tha,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,0,absent,thai1261,g_IwasakiIngkaphirom_Thai
+tha,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,1,present,thai1261,g_IwasakiIngkaphirom_Thai[52]
+tha,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,0,absent,thai1261,g_IwasakiIngkaphirom_Thai
+tha,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,0,absent,thai1261,g_IwasakiIngkaphirom_Thai
+tha,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,0,absent,thai1261,g_IwasakiIngkaphirom_Thai
+tha,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",0,absent,thai1261,g_IwasakiIngkaphirom_Thai
+tha,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",0,absent,thai1261,g_IwasakiIngkaphirom_Thai
+vie,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,viet1252,g_Thompson_Vietnamese_1965[226]
+vie,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,viet1252,g_Thompson_Vietnamese_1965[277]
+vie,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,1,present,viet1252,g_Thompson_Vietnamese_1965[277]
+vie,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,0,absent,viet1252,g_Thompson_Vietnamese_1965[277]
+vie,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,?,unknown,viet1252,g_Thompson_Vietnamese_1965[277]
+vie,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,?,unknown,viet1252,g_Thompson_Vietnamese_1965[277]
+vie,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,0,absent,viet1252,g_Thompson_Vietnamese_1965
+vie,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,viet1252,g_Thompson_Vietnamese_1965
+vie,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,0,absent,viet1252,g_Thompson_Vietnamese_1965
+vie,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,0,absent,viet1252,g_Thompson_Vietnamese[248]
+vie,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,0,absent,viet1252,g_Thompson_Vietnamese_1965
+vie,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,0,absent,viet1252,g_Thompson_Vietnamese_1965
+vie,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,0,absent,viet1252,g_Thompson_Vietnamese_1965
+vie,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,0,absent,viet1252,g_VuongMoore_Colloquial-Vietnamese[7]
+vie,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,0,absent,viet1252,g_VuongMoore_Colloquial-Vietnamese[7]
+vie,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,0,absent,viet1252,g_VuongMoore_Colloquial-Vietnamese[7]
+vie,morphology,GB409,Is there any ergative alignment of flagging?,0,absent,viet1252,g_VuongMoore_Colloquial-Vietnamese[7]
+vie,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",?,unknown,viet1252,g_Thompson_Vietnamese_1965
+vie,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",?,unknown,viet1252,g_Thompson_Vietnamese_1965
+vie,pragmatics,GB522,"Can the S or A argument be omitted from a pragmatically unmarked clause when the referent is inferrable from context (""pro-drop"" or ""null anaphora"")?",?,unknown,viet1252,g_Thompson_Vietnamese_1965
+vie,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,1,present,viet1252,g_Thompson_Vietnamese_1965[248]
+ind,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,indo1316,d_Coope_Malay;g_Sneddon_Indonesian_1996;ld_Yusoff_Malay;typ_ArkaManning_Indonesian;typ_Djiang_Indonesia
+ind,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,indo1316,d_Coope_Malay;g_Sneddon_Indonesian_1996;ld_Yusoff_Malay;typ_ArkaManning_Indonesian;typ_Djiang_Indonesia
+ind,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,1,present,indo1316,d_Coope_Malay;g_Sneddon_Indonesian_1996;ld_Yusoff_Malay;typ_ArkaManning_Indonesian;typ_Djiang_Indonesia
+ind,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,0,absent,indo1316,d_Coope_Malay;g_Sneddon_Indonesian_1996;ld_Yusoff_Malay;typ_ArkaManning_Indonesian;typ_Djiang_Indonesia
+ind,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,1,present,indo1316,d_Coope_Malay;g_Sneddon_Indonesian_1996;ld_Yusoff_Malay;typ_ArkaManning_Indonesian;typ_Djiang_Indonesia
+ind,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,indo1316,d_Coope_Malay;g_Sneddon_Indonesian_1996;ld_Yusoff_Malay;typ_ArkaManning_Indonesian;typ_Djiang_Indonesia
+ind,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,0,absent,indo1316,d_Coope_Malay;g_Sneddon_Indonesian_1996;ld_Yusoff_Malay;typ_ArkaManning_Indonesian;typ_Djiang_Indonesia
+ind,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,0,absent,indo1316,d_Coope_Malay;g_Sneddon_Indonesian_1996;ld_Yusoff_Malay;typ_ArkaManning_Indonesian;typ_Djiang_Indonesia
+ind,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,0,absent,indo1316,d_Coope_Malay;g_Sneddon_Indonesian_1996;ld_Yusoff_Malay;typ_ArkaManning_Indonesian;typ_Djiang_Indonesia
+ind,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,0,absent,indo1316,d_Coope_Malay;g_Sneddon_Indonesian_1996;ld_Yusoff_Malay;typ_ArkaManning_Indonesian;typ_Djiang_Indonesia
+ind,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,indo1316,d_Coope_Malay;g_Sneddon_Indonesian_1996;ld_Yusoff_Malay;typ_ArkaManning_Indonesian;typ_Djiang_Indonesia
+ind,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,indo1316,d_Coope_Malay;g_Sneddon_Indonesian_1996;ld_Yusoff_Malay;typ_ArkaManning_Indonesian;typ_Djiang_Indonesia
+jav,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,java1254,s_Ogloblin_Javanese;typ_Poedjosoedarmo_Javanese
+jav,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,java1254,s_Ogloblin_Javanese[601];typ_Poedjosoedarmo_Javanese
+jav,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,1,present,java1254,s_Ogloblin_Javanese;typ_Poedjosoedarmo_Javanese
+jav,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,0,absent,java1254,s_Ogloblin_Javanese;typ_Poedjosoedarmo_Javanese
+jav,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,1,present,java1254,s_Ogloblin_Javanese;typ_Poedjosoedarmo_Javanese
+jav,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,?,unknown,java1254,s_Ogloblin_Javanese;typ_Poedjosoedarmo_Javanese
+jav,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,0,absent,java1254,s_Ogloblin_Javanese;typ_Poedjosoedarmo_Javanese
+jav,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,0,absent,java1254,s_Ogloblin_Javanese;typ_Poedjosoedarmo_Javanese
+jav,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,0,absent,java1254,s_Ogloblin_Javanese;typ_Poedjosoedarmo_Javanese
+jav,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,0,absent,java1254,s_Ogloblin_Javanese;typ_Poedjosoedarmo_Javanese
+jav,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,java1254,s_Ogloblin_Javanese;typ_Poedjosoedarmo_Javanese
+jav,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,java1254,s_Ogloblin_Javanese;typ_Poedjosoedarmo_Javanese
+tgl,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,2,VS,taga1270,g_SchachterOtanes_Tagalog_1983;s_Himmelmann_Tagalog
+tgl,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,1,present,taga1270,g_SchachterOtanes_Tagalog_1983;s_Himmelmann_Tagalog
+tgl,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,0,absent,taga1270,g_SchachterOtanes_Tagalog_1983;s_Himmelmann_Tagalog
+tgl,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,0,absent,taga1270,g_SchachterOtanes_Tagalog_1983;s_Himmelmann_Tagalog
+tgl,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,0,absent,taga1270,g_SchachterOtanes_Tagalog_1983;s_Himmelmann_Tagalog
+tgl,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,taga1270,g_SchachterOtanes_Tagalog_1983;s_Himmelmann_Tagalog
+tgl,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,?,unknown,taga1270,g_SchachterOtanes_Tagalog_1983;s_Himmelmann_Tagalog
+tgl,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,?,unknown,taga1270,g_SchachterOtanes_Tagalog_1983;s_Himmelmann_Tagalog
+tgl,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,?,unknown,taga1270,g_SchachterOtanes_Tagalog_1983;s_Himmelmann_Tagalog
+tgl,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,0,absent,taga1270,g_SchachterOtanes_Tagalog_1983;s_Himmelmann_Tagalog
+tgl,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,1,present,taga1270,g_SchachterOtanes_Tagalog_1983;s_Himmelmann_Tagalog
+tgl,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,1,present,taga1270,g_SchachterOtanes_Tagalog_1983;s_Himmelmann_Tagalog
+tgl,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,1,present,taga1270,g_SchachterOtanes_Tagalog_1983;s_Himmelmann_Tagalog
+tgl,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,taga1270,g_SchachterOtanes_Tagalog_1983;s_Himmelmann_Tagalog
+tgl,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,taga1270,g_SchachterOtanes_Tagalog_1983;s_Himmelmann_Tagalog
+plt,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,2,VS,plat1254,s_RasolosonRubino_Malagasy
+plt,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,1,present,plat1254,s_RasolosonRubino_Malagasy
+plt,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,0,absent,plat1254,s_RasolosonRubino_Malagasy
+plt,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,0,absent,plat1254,s_RasolosonRubino_Malagasy
+plt,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,1,present,plat1254,s_RasolosonRubino_Malagasy
+plt,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,?,unknown,plat1254,s_RasolosonRubino_Malagasy
+plt,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,?,unknown,plat1254,s_RasolosonRubino_Malagasy
+plt,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,?,unknown,plat1254,s_RasolosonRubino_Malagasy
+plt,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,?,unknown,plat1254,s_RasolosonRubino_Malagasy
+plt,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,0,absent,plat1254,s_RasolosonRubino_Malagasy
+plt,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,1,present,plat1254,s_RasolosonRubino_Malagasy
+plt,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,1,present,plat1254,s_RasolosonRubino_Malagasy
+plt,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,1,present,plat1254,s_RasolosonRubino_Malagasy
+plt,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,plat1254,s_RasolosonRubino_Malagasy
+plt,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,plat1254,s_RasolosonRubino_Malagasy
+mri,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,2,VS,maor1246,g_Harlow_Maori[101]
+mri,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,1,present,maor1246,g_Harlow_Maori[101]
+mri,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,0,absent,maor1246,g_Harlow_Maori[101]
+mri,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,0,absent,maor1246,g_Harlow_Maori[101]
+mri,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,1,present,maor1246,g_BauerParkersEvans_Maori[89]
+mri,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,maor1246,g_Harlow_Maori[179-187]
+mri,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,0,absent,maor1246,g_BauerParkersEvans_Maori[350]
+mri,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,maor1246,g_BauerParkersEvans_Maori[350]
+mri,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,0,absent,maor1246,g_BauerParkersEvans_Maori[350]
+mri,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,0,absent,maor1246,"g_BauerParkersEvans_Maori[151, 365]"
+mri,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,0,absent,maor1246,g_BauerParkersEvans_Maori[473]
+mri,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,0,absent,maor1246,g_BauerParkersEvans_Maori[382]
+mri,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,0,absent,maor1246,g_BauerParkersEvans_Maori[350]
+mri,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,0,absent,maor1246,g_BauerParkersEvans_Maori[259]
+mri,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,0,absent,maor1246,g_BauerParkersEvans_Maori[365];g_Harlow_Maori[111]
+mri,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,0,absent,maor1246,g_BauerParkersEvans_Maori[259]
+mri,morphology,GB409,Is there any ergative alignment of flagging?,1,present,maor1246,"g_BauerParkersEvans_Maori;g_Harlow_Maori[24, 27]"
+mri,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,maor1246,g_BauerParkersEvans_Maori[403]
+mri,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,maor1246,g_BauerParkersEvans_Maori[390-391]
+mri,pragmatics,GB522,"Can the S or A argument be omitted from a pragmatically unmarked clause when the referent is inferrable from context (""pro-drop"" or ""null anaphora"")?",1,present,maor1246,g_Harlow_Maori[172]
+mri,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,0,absent,maor1246,g_BauerParkersEvans_Maori[252]
+arb,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,2,VS,stan1318,g_Ryding_Modern-Standard-Arabic[64]
+arb,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,1,present,stan1318,g_Ryding_Modern-Standard-Arabic[64]
+arb,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,0,absent,stan1318,g_Ryding_Modern-Standard-Arabic[64]
+arb,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,0,absent,stan1318,g_Ryding_Modern-Standard-Arabic[64]
+arb,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,1,present,stan1318,g_Ryding_Modern-Standard-Arabic[64]
+arb,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,0,absent,stan1318,g_Ryding_Modern-Standard-Arabic[323]
+arb,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,1,present,stan1318,g_Ryding_Modern-Standard-Arabic[119]
+arb,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,stan1318,g_Ryding_Modern-Standard-Arabic[119]
+arb,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,0,absent,stan1318,g_Ryding_Modern-Standard-Arabic[119]
+arb,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,1,present,stan1318,g_Ryding_Modern-Standard-Arabic[298-299]
+arb,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,1,present,stan1318,g_Ryding_Modern-Standard-Arabic[239]
+arb,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,1,present,stan1318,g_Ryding_Modern-Standard-Arabic[315-316]
+arb,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,0,absent,stan1318,g_Ryding_Modern-Standard-Arabic[125]
+arb,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,1,present,stan1318,g_Ryding_Modern-Standard-Arabic[165-166]
+arb,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,1,present,stan1318,g_Ryding_Modern-Standard-Arabic[298]
+arb,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,1,present,stan1318,g_Ryding_Modern-Standard-Arabic[165-166]
+arb,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,stan1318,"g_Ryding_Modern-Standard-Arabic[438, 441-443]"
+arb,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,stan1318,g_Ryding_Modern-Standard-Arabic
+heb,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,hebr1245,g_CoffinBolozky_Modern-Hebrew[52]
+heb,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,hebr1245,g_CoffinBolozky_Modern-Hebrew[289]
+heb,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,1,present,hebr1245,g_CoffinBolozky_Modern-Hebrew[289]
+heb,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,0,absent,hebr1245,g_CoffinBolozky_Modern-Hebrew[289]
+heb,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,?,unknown,hebr1245,g_CoffinBolozky_Modern-Hebrew[1-447]
+heb,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,hebr1245,g_CoffinBolozky_Modern-Hebrew[343]
+heb,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,1,present,hebr1245,g_CoffinBolozky_Modern-Hebrew[7]
+heb,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,hebr1245,g_CoffinBolozky_Modern-Hebrew[7]
+heb,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,0,absent,hebr1245,g_CoffinBolozky_Modern-Hebrew[7]
+heb,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,1,present,hebr1245,g_CoffinBolozky_Modern-Hebrew[160]
+heb,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,1,present,hebr1245,g_CoffinBolozky_Modern-Hebrew[13]
+heb,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,1,present,hebr1245,"g_CoffinBolozky_Modern-Hebrew[14, 170]"
+heb,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,0,absent,hebr1245,g_CoffinBolozky_Modern-Hebrew[7]
+heb,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,0,absent,hebr1245,g_CoffinBolozky_Modern-Hebrew[1-447]
+heb,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,0,absent,hebr1245,g_CoffinBolozky_Modern-Hebrew[158]
+heb,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,0,absent,hebr1245,g_CoffinBolozky_Modern-Hebrew[1-447]
+heb,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,hebr1245,g_CoffinBolozky_Modern-Hebrew[36-38]
+heb,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,hebr1245,g_CoffinBolozky_Modern-Hebrew[36-38]
+amh,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,amha1245,
+amh,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,amha1245,
+amh,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,0,absent,amha1245,
+amh,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,1,present,amha1245,
+amh,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,0,absent,amha1245,
+amh,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,amha1245,
+amh,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,1,present,amha1245,
+amh,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,amha1245,
+amh,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,0,absent,amha1245,
+amh,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,1,present,amha1245,
+amh,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,1,present,amha1245,
+amh,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,1,present,amha1245,
+amh,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,1,present,amha1245,
+amh,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,1,present,amha1245,
+amh,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,amha1245,
+amh,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,amha1245,
+som,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,soma1255,g_Saeed_Somali
+som,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,soma1255,g_Saeed_Somali[185]
+som,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,0,absent,soma1255,g_Saeed_Somali[185]
+som,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,1,present,soma1255,g_Saeed_Somali[185]
+som,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,?,unknown,soma1255,"g_Saeed_Somali[184, 229]"
+som,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,soma1255,g_Saeed_Somali[210]
+som,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,1,present,soma1255,g_Saeed_Somali[54]
+som,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,soma1255,g_Saeed_Somali[54]
+som,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,1,present,soma1255,g_Saeed_Somali[54]
+som,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,1,present,soma1255,g_Saeed_Somali[68]
+som,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,?,unknown,soma1255,"g_Saeed_Somali[104, 108]"
+som,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,1,present,soma1255,g_Saeed_Somali[113]
+som,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,1,present,soma1255,"g_Saeed_Somali[63, 66]"
+som,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,1,present,soma1255,"g_Saeed_Somali[72, 73]"
+som,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,1,present,soma1255,g_Saeed_Somali[63]
+som,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,soma1255,g_Saeed_Somali[81]
+som,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,soma1255,g_Saeed_Somali[79]
+hau,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,haus1257,s_Caron_Hausa[11]
+hau,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,haus1257,s_Caron_Hausa[11]
+hau,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,1,present,haus1257,s_Caron_Hausa[11]
+hau,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,0,absent,haus1257,s_Caron_Hausa[11]
+hau,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,1,present,haus1257,g_Newman_Hausa[718]
+hau,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,haus1257,s_Caron_Hausa[37]
+hau,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,1,present,haus1257,g_Newman_Hausa[200]
+hau,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,haus1257,g_Newman_Hausa[200]
+hau,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,0,absent,haus1257,g_Newman_Hausa[200]
+hau,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,1,present,haus1257,s_Caron_Hausa[25]
+hau,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,1,present,haus1257,s_Caron_Hausa[21]
+hau,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,1,present,haus1257,s_Caron_Hausa[20]
+hau,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,0,absent,haus1257,g_Newman_Hausa
+hau,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,1,present,haus1257,s_Caron_Hausa[25]
+hau,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",?,unknown,haus1257,g_Newman_Hausa[564-567]
+hau,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",?,unknown,haus1257,g_Newman_Hausa[564-567]
+swh,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,swah1253,g_Ashton_Swhaili_1977[17]
+swh,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,swah1253,g_Ashton_Swhaili_1977[1-394]
+swh,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,1,present,swah1253,g_Ashton_Swhaili_1977[60]
+swh,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,0,absent,swah1253,g_Ashton_Swhaili_1977[1-394]
+swh,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,1,present,swah1253,g_Ashton_Swhaili_1977[1-394]
+swh,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,swah1253,g_Ashton_Swhaili_1977[111]
+swh,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,0,absent,swah1253,g_Ashton_Swhaili_1977[1-394]
+swh,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,1,present,swah1253,g_Ashton_Swhaili_1977[23]
+swh,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,1,present,swah1253,"g_Ashton_Swhaili_1977[14, 29]"
+swh,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,0,absent,swah1253,g_Ashton_Swhaili_1977[42]
+swh,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,1,present,swah1253,g_Ashton_Swhaili_1977[46-50]
+swh,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,1,present,swah1253,g_Ashton_Swhaili_1977[327]
+swh,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,0,absent,swah1253,g_Ashton_Swhaili_1977[1-394]
+swh,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,0,absent,swah1253,g_Ashton_Swhaili_1977[1-394]
+swh,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,0,absent,swah1253,g_Ashton_Swhaili_1977[1-394]
+swh,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,0,absent,swah1253,g_Ashton_Swhaili_1977[1-394]
+swh,morphology,GB409,Is there any ergative alignment of flagging?,0,absent,swah1253,g_Ashton_Swhaili_1977[1-394]
+swh,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,swah1253,g_Ashton_Swhaili_1977[35-41]
+swh,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,swah1253,g_Ashton_Swhaili_1977[214-235]
+swh,pragmatics,GB522,"Can the S or A argument be omitted from a pragmatically unmarked clause when the referent is inferrable from context (""pro-drop"" or ""null anaphora"")?",1,present,swah1253,g_Ashton_Swhaili_1977[35-45]
+swh,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,0,absent,swah1253,g_Ashton_Swhaili_1977[1-394]
+zul,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,zulu1248,s_PoulosBosch_Zulu[17-18]
+zul,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,zulu1248,s_PoulosBosch_Zulu[22]
+zul,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,1,present,zulu1248,s_PoulosBosch_Zulu[22]
+zul,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,0,absent,zulu1248,s_PoulosBosch_Zulu[22]
+zul,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,?,unknown,zulu1248,g_Buell_Zulu[1-219];s_PoulosBosch_Zulu[1-57]
+zul,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,0,absent,zulu1248,s_PoulosBosch_Zulu[3-8]
+zul,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,zulu1248,s_PoulosBosch_Zulu[3-8]
+zul,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,1,present,zulu1248,s_PoulosBosch_Zulu[3-8]
+zul,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,1,present,zulu1248,s_PoulosBosch_Zulu[10]
+quy,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,ayac1239,g_Soto-Ruiz_Ayacucho-Chanca[59]
+quy,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,ayac1239,g_Soto-Ruiz_Ayacucho-Chanca[59]
+quy,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,0,absent,ayac1239,g_Soto-Ruiz_Ayacucho-Chanca[59]
+quy,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,1,present,ayac1239,g_Soto-Ruiz_Ayacucho-Chanca[59]
+quy,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,1,present,ayac1239,g_Soto-Ruiz_Ayacucho-Chanca[59]
+quy,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,ayac1239,g_ZariquieyCordova_Chanca[239-240]
+quy,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,ayac1239,"g_Parker_Ayacuchano[27, 32-46];g_Soto-Ruiz_Ayacucho-Chanca[63-64]"
+quy,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,0,absent,ayac1239,s_Perroud_Quechwa-Ayacucho_1972[37]
+quy,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,0,absent,ayac1239,g_Parker_Ayacuchano[33];s_Perroud_Quechwa-Ayacucho_1972[25]
+quy,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,0,absent,ayac1239,g_Parker_Ayacuchano[32-46]
+quy,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,0,absent,ayac1239,g_Soto-Ruiz_Ayacucho-Chanca;g_ZariquieyCordova_Chanca
+quy,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,1,present,ayac1239,g_Parker_Ayacuchano[26-7];g_ZariquieyCordova_Chanca[93-95];s_Perroud_Quechwa-Ayacucho_1972[16-20]
+quy,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,0,absent,ayac1239,g_ZariquieyCordova_Chanca[88]
+quy,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,1,present,ayac1239,g_ZariquieyCordova_Chanca[93-98]
+quy,morphology,GB409,Is there any ergative alignment of flagging?,0,absent,ayac1239,g_Parker_Ayacuchano[39-46];g_ZariquieyCordova_Chanca[93-98]
+quy,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",0,absent,ayac1239,g_Soto-Ruiz_Ayacucho-Chanca[41]
+quy,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,ayac1239,g_ZariquieyCordova_Chanca[103-104]
+quy,pragmatics,GB522,"Can the S or A argument be omitted from a pragmatically unmarked clause when the referent is inferrable from context (""pro-drop"" or ""null anaphora"")?",1,present,ayac1239,g_ZariquieyCordova_Chanca[166-167]
+quy,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,0,absent,ayac1239,s_Perroud_Quechwa-Ayacucho_1972[37-8]
+gug,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,para1311,g_KrivosheinAcosta_Guarani[136]
+gug,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,para1311,g_KrivosheinAcosta_Guarani[136-7]
+gug,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,0,absent,para1311,g_KrivosheinAcosta_Guarani[136-7]
+gug,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,1,present,para1311,g_KrivosheinAcosta_Guarani[136-7]
+gug,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,para1311,s_Zarratea_Guarani[121-41]
+gug,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,0,absent,para1311,g_Ayala_Guarani_1996[28]
+gug,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,0,absent,para1311,g_KrivosheinAcosta_Guarani[89]
+gug,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,0,absent,para1311,s_Zarratea_Guarani[121-41]
+gug,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,0,absent,para1311,g_Ayala_Guarani_1996[28]
+hat,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,hait1244,g_Valdman_Haitian-Creole[15-9]
+hat,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,hait1244,g_Valdman_Haitian-Creole
+hat,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,1,present,hait1244,g_Valdman_Haitian-Creole
+hat,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,0,absent,hait1244,g_Valdman_Haitian-Creole
+hat,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,1,present,hait1244,g_Valdman_Haitian-Creole
+hat,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,hait1244,"g_Valdman_Haitian-Creole[122-6, 156-7]"
+hat,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,1,present,hait1244,g_Valdman_Haitian-Creole[16]
+hat,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,hait1244,g_Valdman_Haitian-Creole[16]
+hat,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,0,absent,hait1244,g_Valdman_Haitian-Creole[16]
+hat,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,0,absent,hait1244,g_Valdman_Haitian-Creole[16]
+hat,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,0,absent,hait1244,g_Valdman_Haitian-Creole
+hat,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,0,absent,hait1244,g_Valdman_Haitian-Creole
+hat,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,0,absent,hait1244,g_Valdman_Haitian-Creole[16]
+hat,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,0,absent,hait1244,g_Valdman_Haitian-Creole
+hat,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,0,absent,hait1244,g_Valdman_Haitian-Creole
+hat,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,0,absent,hait1244,g_Valdman_Haitian-Creole
+hat,morphology,GB409,Is there any ergative alignment of flagging?,0,absent,hait1244,"g_Valdman_Haitian-Creole[19, 29]"
+hat,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",0,absent,hait1244,"g_Valdman_Haitian-Creole[29, 103, 203]"
+hat,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",0,absent,hait1244,"g_Valdman_Haitian-Creole[29, 103, 203]"
+hat,pragmatics,GB522,"Can the S or A argument be omitted from a pragmatically unmarked clause when the referent is inferrable from context (""pro-drop"" or ""null anaphora"")?",0,absent,hait1244,g_Valdman_Haitian-Creole
+hat,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,0,absent,hait1244,g_Valdman_Haitian-Creole
+quc,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,2,VS,kich1262,g_Duncan_Kichee[211]
+quc,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,1,present,kich1262,g_Duncan_Kichee[211]
+quc,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,0,absent,kich1262,g_Duncan_Kichee;g_Mondloch_Quiche
+quc,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,0,absent,kich1262,g_Duncan_Kichee;g_Mondloch_Quiche
+quc,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,1,present,kich1262,g_Duncan_Kichee[211]
+quc,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,kich1262,g_Duncan_Kichee;g_Mondloch_Quiche
+quc,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,0,absent,kich1262,g_Duncan_Kichee;g_Mondloch_Quiche
+quc,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,kich1262,g_Duncan_Kichee;g_Mondloch_Quiche
+quc,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,0,absent,kich1262,g_Duncan_Kichee;g_Mondloch_Quiche
+quc,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,0,absent,kich1262,g_Duncan_Kichee[574]
+quc,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,0,absent,kich1262,g_Duncan_Kichee;g_Mondloch_Quiche
+quc,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,0,absent,kich1262,g_Duncan_Kichee;g_Mondloch_Quiche
+quc,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,0,absent,kich1262,g_Duncan_Kichee;g_Mondloch_Quiche
+quc,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,0,absent,kich1262,g_Duncan_Kichee;g_Mondloch_Quiche
+quc,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,0,absent,kich1262,g_Duncan_Kichee;g_Mondloch_Quiche
+quc,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,0,absent,kich1262,g_Duncan_Kichee;g_Mondloch_Quiche
+quc,morphology,GB409,Is there any ergative alignment of flagging?,0,absent,kich1262,g_Duncan_Kichee;g_Mondloch_Quiche
+quc,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,kich1262,g_Duncan_Kichee[577]
+quc,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,kich1262,g_Duncan_Kichee[577]
+quc,pragmatics,GB522,"Can the S or A argument be omitted from a pragmatically unmarked clause when the referent is inferrable from context (""pro-drop"" or ""null anaphora"")?",1,present,kich1262,g_Mondloch_Quiche[44]
+quc,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,1,present,kich1262,g_Duncan_Kichee[574]
+tpi,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,tokp1240,s_SmithSiegel_Tok-Pisin
+tpi,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,tokp1240,s_SmithSiegel_Tok-Pisin
+tpi,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,1,present,tokp1240,s_SmithSiegel_Tok-Pisin
+tpi,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,0,absent,tokp1240,s_SmithSiegel_Tok-Pisin
+tpi,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,1,present,tokp1240,s_SmithSiegel_Tok-Pisin
+tpi,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,tokp1240,g_Mihalic_Jacaranda[47]
+tpi,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,0,absent,tokp1240,s_SmithSiegel_Tok-Pisin
+tpi,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,tokp1240,s_SmithSiegel_Tok-Pisin
+tpi,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,0,absent,tokp1240,s_SmithSiegel_Tok-Pisin
+tpi,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,0,absent,tokp1240,s_SmithSiegel_Tok-Pisin
+tpi,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,0,absent,tokp1240,s_SmithSiegel_Tok-Pisin
+tpi,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,0,absent,tokp1240,s_SmithSiegel_Tok-Pisin
+tpi,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,0,absent,tokp1240,s_SmithSiegel_Tok-Pisin
+tpi,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,0,absent,tokp1240,g_Verhaar_TokPisin[300-301]
+tpi,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,0,absent,tokp1240,g_Mihalic_Jacaranda[13-14]
+tpi,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,0,absent,tokp1240,g_Verhaar_TokPisin[235-252]
+tpi,morphology,GB409,Is there any ergative alignment of flagging?,0,absent,tokp1240,g_Mihalic_Jacaranda
+tpi,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",0,absent,tokp1240,g_Verhaar_TokPisin[10]
+tpi,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,tokp1240,s_SmithSiegel_Tok-Pisin
+tpi,pragmatics,GB522,"Can the S or A argument be omitted from a pragmatically unmarked clause when the referent is inferrable from context (""pro-drop"" or ""null anaphora"")?",0,absent,tokp1240,g_Verhaar_TokPisin[451]
+tpi,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,0,absent,tokp1240,s_SmithSiegel_Tok-Pisin
+luo,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,luok1236,"44589[61];g_Okombo_Dholuo[67,107]"
+luo,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,luok1236,g_Stafford_Luo[4]
+luo,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,1,present,luok1236,g_Stafford_Luo[4]
+luo,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,0,absent,luok1236,g_Stafford_Luo[4]
+luo,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,0,absent,luok1236,"g_Okombo_Dholuo[36,108]"
+luo,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,luok1236,44589[77-81];g_Okombo_Dholuo[26]
+luo,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,0,absent,luok1236,"g_Tucker_Luo[103, 221, 252]"
+luo,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,luok1236,g_Tucker_Luo[252]
+luo,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,0,absent,luok1236,g_Tucker_Luo[252]
+luo,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,0,absent,luok1236,g_Stafford_Luo[1]
+luo,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,1,present,luok1236,g_Tucker_Luo[252]
+luo,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,0,absent,luok1236,g_Tucker_Luo[252]
+luo,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,0,absent,luok1236,g_Tucker_Luo[252]
+luo,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,0,absent,luok1236,g_Okombo_Dholuo[45-46]
+luo,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,0,absent,luok1236,g_Okombo_Dholuo[58]
+luo,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,1,present,luok1236,g_Okombo_Dholuo[45-46]
+luo,morphology,GB409,Is there any ergative alignment of flagging?,0,absent,luok1236,g_Okombo_Dholuo[107]
+luo,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,luok1236,g_Okombo_Dholuo[32];g_Tucker_Luo[454]
+luo,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,luok1236,g_Stafford_Luo[19]
+luo,pragmatics,GB522,"Can the S or A argument be omitted from a pragmatically unmarked clause when the referent is inferrable from context (""pro-drop"" or ""null anaphora"")?",1,present,luok1236,g_Stafford_Luo[3]
+luo,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,0,absent,luok1236,g_Okombo_Dholuo[57]
+ibo,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,nucl1417,g_Emenanjo_Igbo_2015[11-12]
+ibo,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,nucl1417,g_Emenanjo_Igbo_2015[11-12]
+ibo,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,1,present,nucl1417,g_Emenanjo_Igbo_2015[11-12]
+ibo,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,0,absent,nucl1417,g_Emenanjo_Igbo_2015[11-12]
+ibo,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,1,present,nucl1417,g_Emenanjo_Igbo_2015[337-338]
+ibo,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,nucl1417,g_Emenanjo_Igbo_2015[337-338]
+ibo,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,0,absent,nucl1417,g_Emenanjo_Igbo_2015[25]
+ibo,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,nucl1417,g_Emenanjo_Igbo_2015[25]
+ibo,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,0,absent,nucl1417,g_Emenanjo_Igbo_2015[25]
+ibo,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,0,absent,nucl1417,g_Emenanjo_Igbo_2015[304]
+ibo,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,0,absent,nucl1417,g_Emenanjo_Igbo_2015[25]
+ibo,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,0,absent,nucl1417,g_Emenanjo_Igbo_2015[25]
+ibo,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,0,absent,nucl1417,g_Emenanjo_Igbo_2015[25]
+ibo,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,0,absent,nucl1417,g_Emenanjo_Igbo_2015[28-30]
+ibo,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,0,absent,nucl1417,g_Emenanjo_Igbo_2015[304]
+ibo,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,0,absent,nucl1417,g_Emenanjo_Igbo_2015[28-30]
+ibo,morphology,GB409,Is there any ergative alignment of flagging?,?,unknown,nucl1417,"g_Emenanjo_Igbo_2015[32,]"
+ibo,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,nucl1417,"g_Emenanjo_Igbo_2015[18, 21]"
+ibo,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,nucl1417,"g_Emenanjo_Igbo_2015[18, 21]"
+ibo,pragmatics,GB522,"Can the S or A argument be omitted from a pragmatically unmarked clause when the referent is inferrable from context (""pro-drop"" or ""null anaphora"")?",0,absent,nucl1417,g_Emenanjo_Igbo_2015[279-300]
+ibo,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,0,absent,nucl1417,g_Emenanjo_Igbo_2015[304]
+ckb,morphology,GB409,Is there any ergative alignment of flagging?,1,present,cent1972,s_Friend_Suleimaniye-Kurdish[34-35]
+azj,syntax,GB130,What is the pragmatically unmarked order of S and V in intransitive clauses?,1,SV,nort2697,s_Shiraliev_Azerbajdzanskij[169]
+azj,syntax,GB131,Is a pragmatically unmarked constituent order verb-initial for transitive clauses?,0,absent,nort2697,s_Shiraliev_Azerbajdzanskij[169]
+azj,syntax,GB132,Is a pragmatically unmarked constituent order verb-medial for transitive clauses?,0,absent,nort2697,s_Shiraliev_Azerbajdzanskij[169]
+azj,syntax,GB133,Is a pragmatically unmarked constituent order verb-final for transitive clauses?,1,present,nort2697,s_Shiraliev_Azerbajdzanskij[169]
+azj,syntax,GB136,Is the order of core argument (i.e. S/A/P) constituents fixed?,1,present,nort2697,s_Shiraliev_Azerbajdzanskij[169]
+azj,syntax,GB134,Is the order of constituents the same in main and subordinate clauses?,1,present,nort2697,g_Shiraliev_Azerbajdzanskogo[385-389]
+azj,morphology,GB051,Is there a gender/noun class system where sex is a factor in class assignment?,0,absent,nort2697,s_Shiraliev_Azerbajdzanskij[163]
+azj,morphology,GB052,Is there a gender/noun class system where shape is a factor in class assignment?,0,absent,nort2697,s_Shiraliev_Azerbajdzanskij[163]
+azj,morphology,GB053,Is there a gender/noun class system where animacy is a factor in class assignment?,0,absent,nort2697,s_Shiraliev_Azerbajdzanskij[163]
+azj,morphology,GB030,Is there a gender distinction in independent 3rd person pronouns?,0,absent,nort2697,g_Shiraliev_Azerbajdzanskogo[79]
+azj,morphology,GB170,Can an adnominal property word agree with the noun in gender/noun class?,0,absent,nort2697,s_Shiraliev_Azerbajdzanskij[163]
+azj,morphology,GB171,Can an adnominal demonstrative agree with the noun in gender/noun class?,0,absent,nort2697,s_Shiraliev_Azerbajdzanskij[163]
+azj,morphology,GB321,Is there a large class of nouns whose gender/noun class is not phonologically or semantically predictable?,0,absent,nort2697,s_Shiraliev_Azerbajdzanskij[163]
+azj,morphology,GB070,Are there morphological cases for non-pronominal core arguments (i.e. S/A/P)?,1,present,nort2697,s_Shiraliev_Azerbajdzanskij[163]
+azj,morphology,GB071,Are there morphological cases for pronominal core arguments (i.e. S/A/P)?,1,present,nort2697,g_Shiraliev_Azerbajdzanskogo[80-81]
+azj,morphology,GB072,Are there morphological cases for oblique non-pronominal NPs (i.e. not S/A/P)?,1,present,nort2697,s_Shiraliev_Azerbajdzanskij[163]
+azj,morphology,GB409,Is there any ergative alignment of flagging?,0,absent,nort2697,g_Shiraliev_Azerbajdzanskogo[1-407]
+azj,morphology,GB079,"Do verbs have prefixes/proclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",0,absent,nort2697,g_Shiraliev_Azerbajdzanskogo[1-407]
+azj,morphology,GB080,"Do verbs have suffixes/enclitics, other than those that only mark A, S or P (do include portmanteau: A & S + TAM)?",1,present,nort2697,g_Shiraliev_Azerbajdzanskogo[94-146]
+azj,pragmatics,GB522,"Can the S or A argument be omitted from a pragmatically unmarked clause when the referent is inferrable from context (""pro-drop"" or ""null anaphora"")?",1,present,nort2697,
+azj,pragmatics,GB415,Is there a politeness distinction in 2nd person forms?,0,absent,nort2697,g_Shiraliev_Azerbajdzanskogo[79]
