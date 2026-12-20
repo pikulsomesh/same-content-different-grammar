@@ -1,0 +1,22 @@
+\begin{abstract}
+Language models (LMs) are reported to find some human languages harder than others, but in most
+comparisons the languages also differ in how much training text they have, what that text is about,
+and how many bytes their writing system needs to express it. We hold content fixed. We train small
+monolingual GPT-2 (Generative Pre-trained Transformer 2) models, of about 1 to 10 million parameters,
+from scratch in 50 typologically diverse languages from 18 families, with one architecture, one
+training recipe and one evaluation set, on human-translated parallel text: the Bible in all 50
+languages and the United Nations (UN) Parallel Corpus in six. Our primary metric is the number of
+bits a model needs to encode the same held-out verse or document, which is comparable across
+languages, scripts and tokenizers. Four hypotheses about word order, morphology, writing system and
+learning speed, and a decision gate for whether a synthetic content-identical corpus is needed, were
+pre-registered before any held-out text was scored. Typological correlations between languages
+cannot support causal claims, so we also train on counterfactual copies of the English and Hindi
+Bibles in which exactly one grammatical feature is changed by a deterministic rule.
+\result{one or two sentences: does the subject--object--verb (SOV) versus subject--verb--object
+(SVO) gap fall inside the pre-registered $\pm5\%$ equivalence bounds; does the
+agglutinative--fusional gap vanish under byte-level input; does the writing-system block explain
+more variance than any grammatical block}.
+\result{one sentence: the largest causal effect from the counterfactual arm, with its size and
+interval}.
+We release code, trained models, per-checkpoint metrics and the pre-registration.
+\end{abstract}

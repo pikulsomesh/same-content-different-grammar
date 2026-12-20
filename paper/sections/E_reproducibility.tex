@@ -1,0 +1,34 @@
+\section{Hyperparameters, compute and reproducibility}
+\label{app:repro}
+
+\begin{table}[h]
+  \centering
+  \caption{Training configuration. Values marked provisional are frozen from the pooled pilot
+  sweep (English, Turkish, Mandarin) before any held-out text is scored.}
+  \label{tab:hparams}
+  \small
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Setting & Bible arm & Scale and synthetic arms \\
+    \midrule
+    Layers / heads / width & 4 / 4 / 192 (provisional) & 8 / \rr / 320 \\
+    Parameters & about 2.0M (bytes), 2.8M (BPE) & about 10M \\
+    Context length & \tbd{256 or 1,024} & \rr \\
+    Dropout & 0.1 (provisional) & \rr \\
+    Tokenizer & BPE 4,096 with byte fallback; bytes & BPE 8,192; bytes (12 languages) \\
+    Optimizer & AdamW, cosine decay, warmup & same \\
+    Learning rate / min ratio & $10^{-3}$ / 0.1 (provisional) & \rr \\
+    Weight decay / grad clip & 0.1 / 1.0 (provisional) & \rr \\
+    Batch & 32 verses (provisional) & \tbd{documents} \\
+    Epochs & 10 (provisional) & about 4 \\
+    Seeds & 3 (5 for counterfactuals) & 3 \\
+    Checkpoints & 20 (every 5\%) & 20 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Compute.} \tbd{measured throughput on GitHub runners and the Mac Mini; total runs,
+wall-clock hours and estimated FLOPs per arm}.
+
+\paragraph{Software.} \tbd{framework and version; Python, R, lme4 and lmerTest versions; Stanza
+version; tokenizer library version}.

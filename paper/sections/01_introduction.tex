@@ -1,0 +1,75 @@
+\section{Introduction}
+\label{sec:intro}
+
+Are some human languages harder for a language model (LM) to learn than others? The question has a
+long history in natural language processing (NLP) and a practical edge: if grammar itself makes a
+language costly to model, speakers of that language pay for it in every model trained on it. The
+evidence so far is mixed, and much of the disagreement traces to one design problem. When two
+languages are compared, they almost never share the same training text. They differ in amount, in
+topic, in quality and in how many bytes the same meaning takes to write, and each of these
+differences can masquerade as an effect of grammar.
+
+Recent work shows how large these confounds are. \citet{cotterell2018are} trained LMs on 21
+European languages and concluded that rich inflectional morphology makes languages harder to
+model. With a larger sample of 69 languages on parallel Bible text, \citet{mielke2019what} did not
+reproduce that result: simple statistics of the text, not morphological type, predicted
+difficulty. \citet{arnett2025why} found that the gap between agglutinative and fusional languages
+shrinks most when training sets are matched by their byte premium, the number of bytes a language
+needs to encode the same content \citep{arnett2024bit}. \citet{poelman2025confounding} then
+identified further confounds in each of the explanations that \citet{arnett2025why} tested.
+
+Word order has followed a similar path. \citet{arzt2026left} trained Goldfish monolingual models
+\citep{chang2026goldfish} on 68 natural languages at 5\,MB, 10\,MB, 100\,MB and 1\,GB of web text.
+At 5\,MB they found no difference between subject--object--verb (SOV) and subject--verb--object
+(SVO) languages; at 1\,GB, SVO languages had the lowest bits per English character, and SOV
+languages were about 10\% harder. They attribute the preference to resource scale rather than word
+order. Their natural-language training data, however, is not content-matched: the 1\,GB SVO
+languages are largely high-resource European languages with large, clean web corpora. Whether the
+SVO advantage survives when every language sees the same content is open.
+
+We address this by holding content fixed by construction. We train small monolingual GPT-2
+(Generative Pre-trained Transformer 2) models \citep{radford2019language}, of about 1 to 10
+million parameters, from scratch in 50 languages from 18 families, all with one architecture, one
+training recipe and one evaluation set. Training data comes from human-translated parallel text:
+the eBible corpus \citep{akerman2023ebible} for all 50 languages, restricted to verses present in
+every chosen translation, and the six-way aligned subset of the United Nations (UN) Parallel Corpus
+\citep{ziemski2016united} at 5\,MB, 50\,MB and 500\,MB per language. Because every model encodes
+the same held-out verses, the total bits it needs per verse is directly comparable across
+languages, scripts and tokenizers, unlike per-token perplexity.
+
+Correlational comparisons across real languages cannot separate one typological feature from the
+features it travels with. Verb-final languages, for example, usually also have postpositions and case
+marking \citep{dryer2013wals}. For causal estimates we follow \citet{ravfogel2019studying} and \citet{kallini2024mission}
+in editing a natural corpus: we parse the English and Hindi Bibles and produce copies in which
+exactly one feature (clause order, head direction, gender agreement, case marking, pronoun
+dropping or script) is changed by a deterministic rule, then train on each copy under the same
+recipe. Each transform is compared with an identity control that passes through the same parser
+and relinearizer without changing anything, so that parser noise is not mistaken for a grammar
+effect.
+
+The hypotheses, the statistical tests and their thresholds, and a decision gate that determines
+whether a synthetic content-identical corpus is needed were pre-registered before any held-out
+text was scored (\cref{app:prereg}). Analyses outside the pre-registration are labelled
+exploratory.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+  \item Learning curves for 50 languages trained on content-identical text under one recipe, with
+        seed-level uncertainty. \result{headline: spread of final bits per verse across languages,
+        e.g. ``the hardest language needs X\% more bits than the easiest (95\% CI ...)''}.
+  \item Pre-registered equivalence tests of whether word order (SOV versus SVO) and morphological
+        type (agglutinative versus fusional) change final surprisal by 5\% or more once content is
+        fixed, and a block-wise comparison of word order, morphology, writing system and
+        pragmatics as explanations. \result{verdicts for H1--H3}.
+  \item Causal estimates from single-feature counterfactual variants of one corpus, separating
+        effects on final quality from effects on learning speed. \result{verdict for H4 and the
+        largest effect}.
+  \item A scale check on the UN corpus, testing whether language rankings at 5\,MB hold at
+        500\,MB. \result{Spearman rank correlation and gate outcome}.
+  \item Released code, models, per-checkpoint metrics, the typological codebook and the
+        pre-registration with its deviations log.
+\end{enumerate}
+
+\authornote{Once results exist, the last paragraph of the introduction should state the single
+headline finding in one sentence, and the contribution list should lose any item whose result is
+null and uninformative.}

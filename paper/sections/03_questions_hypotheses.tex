@@ -1,0 +1,41 @@
+\section{Research questions and pre-registered hypotheses}
+\label{sec:questions}
+
+We ask four research questions (RQ1--RQ4):
+\begin{description}[leftmargin=1.2cm,style=nextline]
+  \item[RQ1] With content held fixed, do monolingual LMs differ in how quickly and how well they
+             learn different languages?
+  \item[RQ2] Which typological layers (word order, morphology, writing system, pragmatics) explain
+             those differences?
+  \item[RQ3] When one grammatical feature of the same corpus is changed and nothing else, how much
+             does learning change?
+  \item[RQ4] Does an engineered variant of a language, or a structured machine-readable
+             representation of the same content, beat every natural language? (Exploratory.)
+\end{description}
+
+Four hypotheses (H1--H4) were registered with one primary test, one decision rule and three
+possible verdicts each: supported, refuted or inconclusive. The smallest effect size of interest
+(SESOI) is a 5\% difference in bits per verse, which is $\pm0.070$ on the $\lb$ scale. This is half
+the roughly 10\% SOV penalty reported by \citet{arzt2026left} at 1\,GB, so an effect of that size
+would be detected. Equivalence is tested with two one-sided tests (TOST) at $\alpha=0.05$, using
+90\% confidence intervals (CIs).
+
+\begin{description}[leftmargin=1.2cm,style=nextline]
+  \item[H1] \emph{Word order.} With content identical, dominant word order does not change final
+            surprisal by 5\% or more. The confirmatory contrast is SOV versus SVO (WALS feature 81A);
+            verb-initial orders have too few languages in the sample and are exploratory.
+  \item[H2] \emph{Morphology.} With content-matched data and byte-level input, agglutinative and
+            fusional languages differ in final surprisal by less than 5\%. A secondary test checks
+            whether the gap is smaller under bytes than under subword tokens.
+  \item[H3] \emph{Writing system.} A writing-system block (log byte premium and script type) adds
+            more explained variance than the syntax, morphology or pragmatics block.
+  \item[H4] \emph{Speed versus endpoint.} At least one information-preserving counterfactual
+            transform leaves final surprisal within 5\% of its identity control but changes
+            learning speed.
+\end{description}
+
+H1 and H2 are stated as equivalence claims because a non-significant difference cannot by itself
+support the absence of an effect. H3 is tested at the language level, where the sample is 50
+languages in 18 families; we registered in advance that this test has low power and that an
+inconclusive verdict is a likely outcome. The exact models are given in \cref{sec:analysis} and the
+full registration, including the decision rules, in \cref{app:prereg}.
