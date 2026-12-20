@@ -81,6 +81,7 @@ jobs:
         if: inputs.data_build != '' && inputs.runs_on == 'ubuntu-latest' && steps.cache.outputs.cache-hit != 'true'
         env:
           BUILD: ${{ inputs.data_build }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}   # read-only; Stanza parser models come from Hugging Face
         run: |
           pip install -e .
           bash -c "$BUILD"
