@@ -85,6 +85,26 @@ def load_model_table(path: Path = MODEL_TABLE) -> dict[str, dict]:
         return {r["lang"]: r for r in csv.DictReader(f)}
 
 
+def _load_tokenizer(model_id: str, revision: str | None):
+    """The repo's ``tokenizer.json`` via the ``tokenizers`` library.
+
+    Goldfish tokenizers are declared as ``AlbertTokenizer``; recent ``transformers`` releases fail to
+    rebuild their post-processor, and we never want special tokens added implicitly anyway.
+    """
+    from huggingface_hub import hf_hub_download
+    from tokenizers import Tokenizer
+
+    return Tokenizer.from_file(hf_hub_download(model_id, "tokenizer.json", revision=revision))
+
+
+def _first_id(token_to_id, *tokens: str) -> int | None:
+    for t in tokens:
+        i = token_to_id(t)
+        if i is not None:
+            return i
+    return None
+
+
 @dataclass
 class GoldfishScorer:
     """Wraps a Hugging Face causal LM in the interface :func:`scoring.score_texts` expects."""
@@ -96,16 +116,16 @@ class GoldfishScorer:
 
     def __post_init__(self):
         import torch
-        from transformers import AutoModelForCausalLM, AutoTokenizer
+        from transformers import AutoModelForCausalLM
 
-        self.tokenizer = AutoTokenizer.from_pretrained(self.model_id, revision=self.revision)
+        self.tokenizer = _load_tokenizer(self.model_id, self.revision)
         self.model = AutoModelForCausalLM.from_pretrained(self.model_id, revision=self.revision)
         self.model.to(self.device).eval()
         torch.set_grad_enabled(False)
-        tok = self.tokenizer
-        self.bos_id = tok.cls_token_id if tok.cls_token_id is not None else tok.bos_token_id
-        self.eos_id = tok.sep_token_id if tok.sep_token_id is not None else tok.eos_token_id
-        self.pad_id = tok.pad_token_id if tok.pad_token_id is not None else 0
+        tid = self.tokenizer.token_to_id
+        self.bos_id = _first_id(tid, "[CLS]", "<s>", "<|endoftext|>")
+        self.eos_id = _first_id(tid, "[SEP]", "</s>", "<|endoftext|>")
+        self.pad_id = _first_id(tid, "[PAD]", "<pad>") or 0
         if self.bos_id is None:
             raise ValueError(f"{self.model_id}: tokenizer has no [CLS]/BOS token")
         n_pos = getattr(self.model.config, "n_positions", None) or getattr(
@@ -114,7 +134,7 @@ class GoldfishScorer:
         self.max_len = min(self.max_len, int(n_pos))
 
     def encode(self, text: str) -> list[int]:
-        return self.tokenizer(text, add_special_tokens=False)["input_ids"]
+        return self.tokenizer.encode(text, add_special_tokens=False).ids
 
     def logits(self, input_ids, attention_mask):
         return self.model(input_ids=input_ids, attention_mask=attention_mask).logits

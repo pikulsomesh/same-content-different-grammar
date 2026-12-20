@@ -25,12 +25,31 @@ FINEWEB2 = "HuggingFaceFW/fineweb-2"
 FINEWEB_EN = ("HuggingFaceFW/fineweb", "sample-10BT")
 
 
-def fineweb2_config(row: dict) -> str:
-    """FineWeb-2 config name for a ``languages.csv`` row (override with ``--ref-config``)."""
-    special = {"cmn": "cmn_Hani", "gug": "gug_Latn", "esk": "esk_Latn"}
-    if row["lang"] in special:
-        return special[row["lang"]]
-    return f"{row['iso639_3']}_{row['iso15924']}"
+# FineWeb-2 names some languages by another code (macrolanguage or a related standard variety).
+REF_EXTRA = {
+    "cmn": ["cmn_Hani"],
+    "pes": ["pes_Arab", "fas_Arab"],
+    "tgl": ["tgl_Latn", "fil_Latn"],
+    "swh": ["swh_Latn", "swa_Latn"],
+    "arb": ["arb_Arab", "ara_Arab"],
+}
+
+
+def fineweb2_candidates(row: dict) -> list[str]:
+    """FineWeb-2 config candidates for a ``languages.csv`` row, best first."""
+    out = list(REF_EXTRA.get(row["lang"], []))
+    out.append(f"{row['iso639_3']}_{row['iso15924']}")
+    return list(dict.fromkeys(out))
+
+
+def fineweb2_config(row: dict, available: set[str] | None = None) -> str:
+    """First candidate present in ``available`` (or the first candidate when unknown)."""
+    cands = fineweb2_candidates(row)
+    if available:
+        for c in cands:
+            if c in available:
+                return c
+    return cands[0]
 
 
 def segments(doc: str, max_join: int = 3) -> Iterable[str]:

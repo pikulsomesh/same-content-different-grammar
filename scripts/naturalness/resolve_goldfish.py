@@ -67,7 +67,7 @@ def main(argv=None) -> int:
         if model_id:
             rev = api.model_info(model_id).sha or ""
             sources = card_sources(api, model_id)
-        ref = fineweb2_config(lang)
+        ref = fineweb2_config(lang, ref_configs)
         ref_ok = lang["lang"] == "eng" or ref in ref_configs
         rows.append(
             {

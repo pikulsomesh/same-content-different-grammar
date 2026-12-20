@@ -39,6 +39,11 @@ permissions:
 
 env:
   HF_HUB_DISABLE_PROGRESS_BARS: "1"
+  HF_TOKEN: ${{ secrets.HF_TOKEN }}
+
+defaults:
+  run:
+    shell: bash -eo pipefail {0}
 
 jobs:
   check:
@@ -64,6 +69,7 @@ jobs:
             echo "::warning::configs/goldfish_models.csv differs from the Hub; commit the uploaded artifact"
             diff configs/goldfish_models.csv /tmp/goldfish_models.csv || true
           fi
+          echo "--- goldfish_models.csv ---"; cat /tmp/goldfish_models.csv; echo "--- end ---"
           { echo '```'; column -s, -t < /tmp/goldfish_models.csv | cut -c1-160; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
