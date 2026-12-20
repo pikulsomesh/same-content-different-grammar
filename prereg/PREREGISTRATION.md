@@ -1,0 +1,268 @@
+# Pre-registration: Same Content, Different Grammar (v0)
+
+Version v0, December 20, 2026. Editable source: the project's Claude Doc; this file is the record of truth once tagged `prereg-v1`.
+
+## Status and design changes from the brief
+
+This is the working version (v0), accepted by Somesh on December 20, 2026. It turns the brief’s H1–H4 and G1–G3 into tests with fixed thresholds. Twelve changes to the brief’s design are listed below and marked **\[Proposed\]** where they appear. The FREEZE values in §3 are filled and the file is tagged prereg-v1 before any held-out book is scored; changes after that go in the deviations log.
+
+| # | Issue in the brief | Why it matters | Proposed fix |
+| --- | --- | --- | --- |
+| 1 | H1 is a null (“does not predict”). | A non-significant result cannot confirm a null; reviewers will call it absence of evidence. | Equivalence test (two one-sided tests, TOST) against a pre-stated smallest effect size of interest (SESOI) of 5% of mean bits per verse. |
+| 2 | Controls include tokens per document and type-to-token ratio (TTR). | Both are caused by morphology and script. Controlling for them removes the very effects H2 and H3 test (a “bad control”, post-treatment bias). | Keep them out of the confirmatory models; report them only as exploratory mediators. |
+| 3 | Byte premium is both a “control” and the H3 predictor. | H3 cannot be tested if its predictor is entered first as a control. | Byte premium belongs to the writing-system block, never to the controls. |
+| 4 | G1 pools seed and tokenizer agreement. | A BPE-versus-byte ranking difference is a finding, not noise; it would wrongly trigger synthetic generation. | Split into G1a (seed stability, gate) and G1b (tokenizer agreement, reported, not a gate). |
+| 5 | G2 uses Spearman’s rho over 6 languages. | With n = 6, one swap of two languages two ranks apart gives rho = 0.77 and fails. The gate is close to a coin toss. | Keep rho ≥ 0.8 but add a bootstrap rule over seeds (see G2). Optionally add 4–6 Europarl or Bible-scale-up languages. |
+| 6 | G3 measures “translation style” with one translation per language. | Style is then confounded with language, and if most picks are meaning-based it has almost no variance, so G3 passes trivially. | Train 2+ translations for 8 languages that have them; compare within-language to between-language variance. |
+| 7 | Per-language BPE with 4,096 tokens for Mandarin and Japanese. | Character-level BPE cannot even cover their character inventories; unknown tokens make bits undefined. | Byte-level BPE (byte fallback) for every language, so every string is encodable. |
+| 8 | Verb-initial languages are few (Welsh, Māori, Malagasy, Tagalog, partly Arabic). | Any VSO estimate rests on 4–5 languages. | H1’s confirmatory contrast is SOV versus SVO only; verb-initial is exploratory. |
+| 9 | Unit of analysis. | Word order and morphology vary by language, not verse. Thousands of verses do not add power for them; the effective sample is 50 languages in 18 families. | Satterthwaite degrees of freedom and a language-level bootstrap for every typology test. |
+| 10 | Counterfactual transforms differ in information. | Reordering keeps information; pro-drop deletes it, so its bits fall for a trivial reason. | H4 confirmatory on information-preserving transforms only; lossy ones exploratory. |
+| 11 | Parser errors in counterfactuals. | Stanza or spaCy mistakes add irregularity to transformed text only, which by itself raises surprisal (Mayer Martins et al. 2026). | Compare each transform with a parse-and-relinearize “identity” control, not the raw base text. |
+| 12 | Several knobs are still ranges (“1–3M parameters”, “fixed number of epochs”). | A pre-registration that leaves them open allows choosing after seeing results. | Freeze exact values in §3 from the hyperparameter pilot, before the held-out books are scored. |
+
+Decided December 20, 2026: SESOI of 5% (issue 1); expand the scale arm to 10–12 languages (issue 5); timestamp with a git tag only (§8). Somesh accepted the proposed fixes as the working version, to be revised through the deviations log as the analysis evolves.
+
+## 1. Abbreviations and terms
+
+| Term | Meaning |
+| --- | --- |
+| AUC | Area under the curve; here, the area under a learning curve |
+| BPE | Byte-pair encoding, a subword tokenizer learned from data |
+| CI | Confidence interval (95% unless stated) |
+| G1–G3 | The three pre-registered decision-gate checks |
+| GPT-2 | Generative Pre-trained Transformer 2, the decoder-only architecture used |
+| H1–H4 | The four pre-registered hypotheses |
+| ICC | Intraclass correlation coefficient: share of variance between groups |
+| IPA | International Phonetic Alphabet |
+| LM | Language model |
+| LMM | Linear mixed-effects model: regression with fixed effects plus random effects for grouping factors |
+| ML | Maximum likelihood; REML is restricted maximum likelihood |
+| NT / OT | New Testament / Old Testament |
+| OSF | Open Science Framework, a public registry for pre-registrations |
+| RQ1–RQ4 | The four research questions |
+| R² (marginal) | Share of variance explained by fixed effects alone in an LMM (Nakagawa and Schielzeth) |
+| SESOI | Smallest effect size of interest: the smallest difference treated as meaningful |
+| SOV / SVO / VSO | Subject–object–verb / subject–verb–object / verb–subject–object dominant word order |
+| Surprisal | Negative log-probability; summed over a text in bits (log base 2), it is the text’s code length |
+| TOST | Two one-sided tests, an equivalence test |
+| TTR | Type-to-token ratio |
+| UN | United Nations (Parallel Corpus v1.0) |
+| WALS | World Atlas of Language Structures |
+| Agglutinative / fusional | Morphology where each affix carries one meaning / where one affix fuses several meanings |
+| Byte premium | Bytes a language needs to encode the same content as English (Arnett, Chang and Bergen 2024) |
+| Counterfactual variant | A copy of a corpus with exactly one grammatical feature changed by a deterministic rule |
+| Information-preserving transform | A transform whose output can be mapped back to the input exactly (e.g., reordering), so no content is added or lost |
+
+## 2. Study overview and confirmatory scope
+
+The confirmatory tests of H1–H3 run on the Bible arm; H4 runs on the Bible counterfactual arm. Every other analysis is labelled exploratory. The study trains small monolingual GPT-2 language models (LMs) from scratch, one per language, with an identical recipe, and compares how many bits each needs to encode the same held-out content.
+
+**Research questions**
+
+1. RQ1 (which): with content fixed, do monolingual LMs differ in how fast and how well they learn different languages?
+2. RQ2 (why): which typological layers (word order, morphology, writing system, pragmatics) explain those differences?
+3. RQ3 (cause): when one grammatical feature of the same corpus changes and nothing else, how much does learning change?
+4. RQ4 (design): does an engineered language variant or a structured representation beat every natural language? *(Exploratory only.)*
+
+| Arm | Languages | Data | Role in this registration |
+| --- | --- | --- | --- |
+| Bible | 50 (Indo-European capped at 15) | eBible, one translation per language, verse-intersected | **Confirmatory** for H1–H3; gate checks G1 and G3 |
+| Bible counterfactual | English and Hindi bases, about 12 variants | Same Bible text, one feature changed | **Confirmatory** for H4 |
+| UN scale | 6 (Arabic, Chinese, English, French, Russian, Spanish) | UN Parallel Corpus, 5 / 50 / 500 MB | Gate check G2; scale replication (exploratory) |
+| Synthetic (only if the gate triggers it) | 20 or 50 | Generated from content specifications | **Confirmatory replication** of H1–H4, with the same tests and thresholds, registered here in advance |
+| Robustness (Llama-style, byte-only, 30M scale) | 6–12 | Subsets of the above | Exploratory |
+
+The UN arm cannot test H1 or H2: it has no verb-final language and no agglutinative language. **\[Proposed\]** If the synthetic arm runs, its H1–H4 results are reported beside the Bible results, and a hypothesis counts as supported only if both arms agree in direction; disagreement is reported as such.
+
+Hyperparameter pilots use only the training books of English, Turkish and Mandarin. No pilot or debugging run may score the held-out test books before this document is timestamped.
+
+## 3. Data, models and frozen recipe
+
+Every value in this table is fixed before any held-out book is scored; cells marked FREEZE are filled from the pilot and then locked in the timestamped version.
+
+**Bible data**
+
+- Source: [eBible corpus](https://github.com/BibleNLP/ebible), one translation per language, chosen by a written rule: permissive license first, then full Bible over New Testament (NT) only, then meaning-based over literal. The chosen translation IDs are listed in an appendix before training.
+- Identical content: keep only verses present in every chosen translation. If any language has NT only, all languages use NT only.
+- Test split: whole held-out books, identical across languages. **\[Proposed\]** NT case: Romans, 1 Corinthians and Hebrews (1,173 of 7,957 NT verses, about 15%); full-Bible case: add Isaiah. Verse ranges merged in some translations (e.g., “16–17”) are merged identically in all languages.
+- Typological features coded from WALS and Grambank by a written codebook, before training, with the WALS chapter for each feature.
+
+| Setting | Bible arm value | Status |
+| --- | --- | --- |
+| Architecture | GPT-2 decoder: LayerNorm, GELU, learned absolute positions, tied embeddings | Fixed |
+| Size | One value between 1M and 3M parameters, same for all languages | FREEZE |
+| Context length | 256 tokens; each verse is scored alone, starting from a beginning-of-sequence token | **\[Proposed\]** |
+| Tokenizer A (primary) | **\[Proposed\]** Byte-level BPE (byte fallback), 4,096 vocabulary, trained per language on that language’s training books only | Fixed once approved |
+| Tokenizer B (control) | Raw UTF-8 bytes, 256 symbols, all 50 languages | Fixed |
+| Optimizer and schedule | AdamW, cosine decay, warmup; learning rate, weight decay and batch size from a pooled sweep on English, Turkish and Mandarin | FREEZE |
+| Batch | Fixed number of verses per batch, so steps per epoch are equal across languages | Fixed |
+| Epochs | One integer, same for all languages | FREEZE |
+| Seeds | 3 (0, 1, 2), seeding initialization and data order | Fixed |
+| Checkpoints | Every 5% of training (20 per run) | Fixed |
+| Framework | Whichever wins the week-1 benchmark; one framework for the whole arm | FREEZE |
+| Runs | 50 languages × 3 seeds × 2 tokenizers = 300 | Fixed |
+
+**Counterfactual variants:** English and Hindi bases parsed with one dependency parser (version pinned). Each transform is a deterministic rule written as code and unit-tested before training; the code commit hash is recorded here. Variants and the 2 × 2 word-order × case design follow §12 of the brief; each runs 3 seeds with tokenizer A.
+
+**UN arm:** six-way aligned subcorpus, slices of 5, 50 and 500 MB per language taken as the same aligned lines in every language (content-matched, so byte sizes differ by language; slice size is set by the English side). About 10M parameters, 3 seeds. Test set: one fixed set of held-out documents, identical across languages.
+
+## 4. Outcome metrics
+
+The primary outcome is verse surprisal in bits at the final checkpoint; per-token perplexity is never a headline metric because token units differ across languages.
+
+| Metric | Definition | Role |
+| --- | --- | --- |
+| Verse surprisal, *b*(v, l, s) | Sum over tokens of −log₂ p(token \| preceding tokens of verse v), for language l and seed s, including the end-of-sequence token, at the final checkpoint | **Primary** (H1–H3, G1, G3) |
+| Relative surprisal | *Total test-set bits divided by the number of characters in the English test set (bits per English character), so languages share one denominato*r | Display only; all tests use log *b* |
+| Learning speed (AUC) | Area under the curve of mean test-set surprisal against fraction of training content seen, trapezoid rule over the 20 checkpoints, divided by the final surprisal of the same run | **Primary** for H4 |
+| Compute-normalized surprisal | Surprisal against training FLOPs (6 × parameters × tokens) | Exploratory |
+| Task quality | chrF++ (character n-gram F-score) and exact match on in-language tasks | Exploratory (synthetic arm only) |
+| Grammar probes | MultiBLiMP minimal-pair accuracy, where covered | Exploratory |
+
+**Why log bits:** surprisal is right-skewed and effects are expected to be multiplicative (a 5% harder language is 5% harder on long and short verses alike), so every model uses log₂ *b*. A coefficient of 0.07 on the log₂ scale is about a 5% difference.
+
+**Why AUC is normalized:** raw AUC mostly restates final surprisal. Dividing by the final value isolates the *shape* of the curve, which is what H4 is about (speed when endpoints converge).
+
+**Content exposure:** equal epochs over equal content means token-hungry languages get more compute. The confirmatory analyses use content exposure; the compute view is exploratory.
+
+## 5. Hypotheses and their exact tests
+
+Each hypothesis has one primary test, one decision rule and three possible verdicts: supported, refuted or inconclusive. The significance level is α = 0.05; equivalence tests use 90% CIs, as TOST requires. **\[Proposed\]** SESOI = 5% difference in verse bits, which is ±0.070 on the log₂ scale; this is half the roughly 10% SOV penalty Arzt et al. (2026) report at 1 GB, so an effect that size would be detected.
+
+### H1: Word order does not predict final learning
+
+*Statement:* With content identical, dominant word order (SOV versus SVO) does not change final verse surprisal by 5% or more.
+
+- **Data:** Bible arm, tokenizer A, final checkpoint, all 3 seeds.
+- **Predictor:** WALS 81A coded SOV, SVO or other (verb-initial and no-dominant-order). Only the SOV–SVO contrast is confirmatory **\[Proposed\]**; the provisional sample has 21 SOV and 22 SVO languages.
+- **Model:** log₂ *b* \~ word order + controls + (1 | verse) + (1 | family) + (1 | language) + (1 | language:seed). Controls are listed in §7.
+- **Test:** TOST on the SOV–SVO coefficient with bounds ±0.070.
+- **Verdict:** supported if the 90% CI lies inside ±0.070; refuted if the 95% CI excludes 0 *and* the point estimate lies outside the bounds; inconclusive otherwise.
+- **Secondary (still registered):** the same test adjusted for the morphology and writing-system blocks, and the same test with tokenizer B. Divergence from the primary is reported, not used to change the verdict.
+
+### H2: The agglutinative–fusional gap vanishes
+
+*Statement:* With content-matched data and byte-level input, agglutinative and fusional languages differ in final surprisal by less than 5%.
+
+- **Data:** Bible arm, tokenizer B (bytes), final checkpoint.
+- **Predictor:** morphological type coded from WALS 20A, 21A, 22A and 26A into agglutinative, fusional, isolating, root-and-pattern and other; only agglutinative versus fusional is confirmatory.
+- **Model and test:** as H1, with morphological type in place of word order; TOST with bounds ±0.070.
+- **Verdict:** as H1.
+- **Secondary:** the morphology × tokenizer interaction on runs with both tokenizers. The brief’s “shrinks” claim is supported if the gap under bytes is smaller than under BPE (one-sided, 95% CI). **\[Proposed\]** An exploratory comparison with Goldfish models scored on the same test verses gives an uncontrolled web-data baseline, with a caveat that Goldfish training data may include Bible text.
+
+### H3: Writing system explains more variance than any grammatical layer
+
+*Statement:* The writing-system block adds more explained variance than the syntax, morphology or pragmatics block.
+
+- **Data:** Bible arm, tokenizer A. Because content is identical, verse effects cancel in language means, so H3 is tested at language level: yₗ = mean over verses and seeds of log₂ *b*.
+- **Blocks (fixed before training):**
+  - Writing system: log byte premium; script type (alphabet, abugida, abjad, logographic or mixed).
+  - Syntax: WALS 81A, 85A, 90A.
+  - Morphology: morphological type; gender or noun-class count (30A); case count (49A).
+  - Pragmatics: pro-drop (101A); politeness in pronouns (45A); evidentiality (77A).
+- **Model:** yₗ \~ controls + block + (1 | family), fitted by maximum likelihood (ML). ΔR² is the gain in marginal R² over controls + (1 | family), penalized for the block’s degrees of freedom (adjusted R²).
+- **Test:** D = ΔR²(writing) − max(ΔR² syntax, morphology, pragmatics), with a 95% CI from 2,000 bootstrap resamples of languages, stratified by family.
+- **Verdict:** supported if the CI lies above 0; refuted if it lies below 0; inconclusive otherwise.
+- **Note:** with about 50 languages and 18 families this test has low power. An inconclusive verdict is a likely outcome and will be reported as such.
+
+### H4: Single-feature changes affect speed even when endpoints converge
+
+*Statement:* At least one information-preserving counterfactual transform leaves final surprisal within 5% of its control but changes learning speed.
+
+- **Data:** Bible counterfactual arm, tokenizer A. **\[Proposed\]** 5 seeds per variant instead of 3, since seed noise dominates learning-curve shape and Bible-scale runs take minutes.
+- **Control:** for each base language, an *identity* variant: parsed and relinearized in the original order with the same parser and code path.
+- **Confirmatory transforms (information-preserving):** clause reorder (SVO, SOV, VSO), head-direction flip, add or remove gender agreement, add case marking, lossless romanization of Hindi. **Exploratory (lossy):** pro-drop, IPA transcription.
+- **Step 1 (convergence):** for each transform, TOST on final log₂ *b* versus identity, bounds ±0.070.
+- **Step 2 (speed):** for each transform that passes step 1, test the difference in normalized AUC (§4) with an LMM: AUC \~ variant + (1 | verse) + (1 | seed). Holm correction across the transforms tested.
+- **Verdict:** supported if at least one transform passes both steps; refuted if every transform passes step 1 and none passes step 2; inconclusive otherwise (including if no transform converges).
+
+### Multiplicity
+
+H1–H4 are separate claims, each tested once at α = 0.05. Holm correction applies within H4. Secondary analyses are reported with their uncorrected intervals and labelled secondary.
+
+## 6. Decision gate G1–G3 (about February 8, 2027)
+
+The gate decides whether a synthetic corpus is generated; it is computed by a script committed before any gate input exists, and its output is accepted as is. A “ranking” is the order of languages by mean test-set log₂ *b*, averaged over verses (and over seeds where stated).
+
+| Check | Exact computation | Pass threshold | If it fails |
+| --- | --- | --- | --- |
+| **G1a** Seed stability **\[Proposed split\]** | Spearman’s rho between rankings from each pair of seeds (3 pairs), separately for tokenizer A and B; take the minimum of the 6 values | min rho ≥ 0.90 | Bible arm too noisy: full 50-language synthetic corpus |
+| G1b Tokenizer agreement | Spearman’s rho between seed-averaged rankings under A and under B | Reported, not a gate | Finding about tokenization; feeds the BPE-versus-bytes decision |
+| **G2** Scale stability | Spearman’s rho between seed-averaged rankings at the smallest and largest slice, over all 10–12 scale-arm languages (UN plus a second corpus, pending) | rho ≥ 0.80 | Scale changes the answer: synthetic corpus for about 20 languages |
+| **G3** Translation noise **\[Proposed redesign\]** | For 8 languages with 2+ eBible translations, train each extra translation (3 seeds, tokenizer A). Share = between-translation variance / (between-translation + between-language variance), the language variance taken from the 50-language arm | Share < 0.20 | Translations too noisy: full 50-language synthetic corpus |
+
+**Outcomes (as in the brief):** all pass, no large-scale generation; only G2 fails, synthetic data for about 20 languages, prioritizing verb-final and agglutinative ones; G1a or G3 fails, the full 50-language synthetic corpus.
+
+**Known weaknesses, stated in advance**
+
+- **G1a may be too easy.** Total bits differ a lot between languages, so seed rankings may agree almost perfectly for reasons unrelated to grammar. G1a guards against noise, not against confounds; confounds are handled in §7.
+- **G2 has 6 data points.** Spearman’s rho on 6 items takes few values: two adjacent swaps give 0.89 and pass, but one swap of languages two ranks apart gives 0.77 and fails. The bootstrap distribution over seeds is reported beside it. **Decided: the scale arm grows to 10–12 languages by adding a second content-parallel corpus (corpus pending; named and fixed before training). G2 is computed on all scale-arm languages; the UN-only rho is also reported.**
+- **Why G3 changed.** The brief measures translation style as a covariate with one translation per language, so style is confounded with language and may barely vary. The redesign measures translation noise directly at a cost of about 24–48 extra Bible-scale runs. The brief’s version (share of variance explained by the style covariate) is still reported.
+- **Extra translations change the verse intersection.** The verse set is computed once, over all chosen and extra translations, before training.
+
+## 7. Mixed-effects analysis plan
+
+All confirmatory models are linear mixed-effects models (LMMs) on log₂ verse bits, fitted in R with lme4 and lmerTest at pinned versions, with Satterthwaite degrees of freedom. Language-level predictors are judged against about 50 languages, not against the many thousands of verse rows.
+
+**Model structure (Bible arm)**
+
+```latex
+\log_2 b_{v,l,s} = \beta_0 + \mathbf{x}_l^\top \boldsymbol\beta + u_v + w_{f(l)} + a_l + c_{l,s} + \varepsilon_{v,l,s}
+```
+
+- *v* verse, *l* language, *s* seed, *f(l)* language family. **x**ₗ holds the tested predictor and the controls.
+- uᵥ: verse random intercept (some content is harder in every language). w: family random intercept. aₗ: language random intercept, so language predictors are tested against between-language residual variance. cₗ,ₛ: seed-within-language intercept.
+- Fitted by restricted maximum likelihood (REML) for coefficient tests; by ML when comparing nested fixed effects (H3).
+- **Convergence fallback, in this order:** change optimizer (bobyqa, then Nelder–Mead); then drop cₗ,ₛ; then drop w and add family as fixed effects. The model actually used is reported.
+
+**Controls (confirmatory models)**
+
+| Control | Why it is allowed | Arm |
+| --- | --- | --- |
+| Translation style (literal, meaning-based, mixed) | Set by translators, not by the language’s grammar | Bible |
+| Generation fluency, faithfulness and naturalness scores | Measures generator quality per language | Synthetic only |
+
+**\[Proposed\] Excluded from confirmatory controls, kept as exploratory mediators:** tokens per verse, vocabulary size actually used, TTR. Each is a downstream result of morphology and script, so adjusting for them would remove the effects H2 and H3 measure. Byte premium is a writing-system predictor (H3), never a control.
+
+**Collinearity:** variance inflation factors (VIF) are reported for every multi-predictor model. If the VIF of the tested term exceeds 5, the result is still reported, with the note that the data cannot separate it from its correlates; causal claims rest only on the counterfactual arm.
+
+**Robustness checks (registered, not confirmatory)**
+
+1. Language-level cluster bootstrap (2,000 resamples, stratified by family) for every H1–H3 interval.
+2. Leave-one-family-out refits; a result driven by one family is flagged.
+3. The same models on tokenizer B (for H1, H3) and A (for H2).
+4. Dropping the 7 highest-quality-risk languages (Guarani, Māori, Uyghur, Khmer, Quechua, Odia, Burmese).
+
+**Exploratory analyses (labelled as such):** learning-curve figures coloured by word order and by morphological type; mediation through tokens per verse; dominance analysis of the four blocks; individual WALS features; UN-arm scale trends; Llama-style and 30M-scale robustness; RQ4 engineered variant and the content-spec “language”; compute-normalized comparisons.
+
+## 8. Exclusions, deviations and timestamping
+
+Exclusion rules are fixed now so that no language or run can be dropped after its result is seen.
+
+**Exclusions**
+
+- **Language swap (before training only):** a language without a permissively licensed eBible translation, or whose translation covers under 90% of the verse intersection, is replaced from the reserve list (Dutch, Italian, Czech, Irish, Serbian, Uzbek, Kannada, Sinhala, Igbo) in that order, keeping the Indo-European cap of 15. Swaps are logged.
+- **Failed run:** a run whose training loss is not finite, or whose final test surprisal is above its own first checkpoint, is rerun once with the next unused seed (3, 4, …). If the rerun also fails, the language is reported as failed and kept in tables, not silently dropped.
+- **No outlier removal** on verse or language values. Influence is examined only in the registered robustness checks.
+
+**Deviations:** any change after timestamping goes into a dated deviations log in the repository, with the reason and whether it happened before or after the affected results were seen. The paper reports every deviation.
+
+**Timestamping (decided: git tag)**
+
+| Option | What it gives | Anonymity for NeurIPS review |
+| --- | --- | --- |
+| Git tag on a signed commit in the project repository | Free, immediate, tied to the code | Repository is private until release; reviewers see it only via the anonymous mirror, where commit dates can be shown |
+| **\[Recommended\]** Git tag plus an OSF (Open Science Framework) registration under embargo | Third-party timestamp that reviewers trust more than git dates | OSF supports [anonymized view-only links for embargoed registrations](https://help.osf.io/article/643-leveraging-view-only-links-for-private-projects-and-embargoed-preregistrations-on-osf), which hide contributor names |
+
+Either way, the registered file is `prereg/PREREGISTRATION.md` in the repository, frozen at the tag `prereg-v1`, with the SHA-256 hash of the file recorded in the tag message.
+
+**Freeze checklist (all before any held-out book is scored)**
+
+- [ ] Somesh approves this text and the three open decisions
+- [ ] FREEZE values in §3 filled from the hyperparameter pilot
+- [ ] Language list, translation IDs and WALS/Grambank codebook appended
+- [ ] Gate script and analysis scripts committed and hashed
+- [ ] Tag `prereg-v1` pushed
+
+**Sources:** project brief (December 20, 2026); [OSF help: view-only links for embargoed preregistrations](https://help.osf.io/article/643-leveraging-view-only-links-for-private-projects-and-embargoed-preregistrations-on-osf); [Arzt, Hanbury and Blevins 2026](https://arxiv.org/pdf/2608.15129); [Mielke et al. 2019](https://aclanthology.org/P19-1491/); [Arnett, Chang and Bergen 2024](https://arxiv.org/abs/2403.00686); [Mayer Martins et al. 2026](https://aclanthology.org/2026.acl-long.1510.pdf); [eBible corpus](https://github.com/BibleNLP/ebible).
