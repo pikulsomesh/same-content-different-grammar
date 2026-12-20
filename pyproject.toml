@@ -14,7 +14,8 @@ dependencies = ["numpy>=1.26", "tokenizers>=0.20,<1.0", "pyyaml>=6"]
 mlx = ["mlx>=0.29"]
 mlx-cpu = ["mlx[cpu]>=0.29"]
 torch = ["torch>=2.3"]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "jsonschema>=4.18"]
+synth = ["jsonschema>=4.18"]  # content specs and generation client; GlotLID also needs fasttext
 
 [tool.setuptools.packages.find]
 where = ["src"]
