@@ -22,3 +22,10 @@ def test_parse_langs_from_csv(tmp_path: Path):
     f.write_text("iso639_3,name\neng,English\nhin,Hindi\n")
     assert parse_langs(f"@{f}:iso639_3") == ["eng", "hin"]
     assert parse_langs("eng, hin,") == ["eng", "hin"]
+
+
+def test_parse_langs_glob(tmp_path: Path, monkeypatch):
+    for d in ("eng", "eng-cf-identity", "eng-cf-sov", "hin-cf-identity"):
+        (tmp_path / "bible" / d).mkdir(parents=True)
+    monkeypatch.chdir(tmp_path)
+    assert parse_langs("@glob:bible/*-cf-*") == ["eng-cf-identity", "eng-cf-sov", "hin-cf-identity"]

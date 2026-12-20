@@ -13,7 +13,7 @@ on:
         required: true
         default: bible
       langs:
-        description: "Comma list of data directories, or @<csv>:<column>"
+        description: "Comma list of data directories, @<csv>:<column>, or @glob:<pattern> (after the build)"
         required: true
         default: "@data/bible/selection.csv:iso639_3"
       tokenizers:
@@ -50,18 +50,13 @@ permissions:
 jobs:
   plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 90   # the counterfactual build parses two Bibles with Stanza (cached afterwards)
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       count: ${{ steps.plan.outputs.count }}
       data_key: ${{ steps.key.outputs.key }}
     steps:
       - uses: actions/checkout@v4
-      - id: plan
-        run: |
-          python scripts/runs/plan.py --arm "${{ inputs.arm }}" --langs "${{ inputs.langs }}" \
-            --tokenizers "${{ inputs.tokenizers }}" --seeds "${{ inputs.seeds }}" \
-            ${{ inputs.force && '--force' || '' }} >> "$GITHUB_OUTPUT"
       - id: key
         env:
           BUILD: ${{ inputs.data_build }}
@@ -90,6 +85,11 @@ jobs:
           pip install -e .
           bash -c "$BUILD"
           du -sh "${{ inputs.data_root }}"
+      - id: plan
+        run: |
+          python scripts/runs/plan.py --arm "${{ inputs.arm }}" --langs "${{ inputs.langs }}" \
+            --tokenizers "${{ inputs.tokenizers }}" --seeds "${{ inputs.seeds }}" \
+            ${{ inputs.force && '--force' || '' }} >> "$GITHUB_OUTPUT"
 
   train:
     needs: plan
