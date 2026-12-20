@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import argparse
 import array
+import gzip
 import hashlib
 import json
 import random
@@ -98,17 +99,24 @@ def overlap_key(lang_index: int, text: str) -> bytes | None:
 def find_sources(src: Path, langs, prefix: str = "UNv1.0.6way") -> tuple[dict[str, Path], Path | None]:
     files = {}
     for lang in langs:
-        hits = sorted(src.rglob(f"{prefix}.{lang}"))
+        hits = sorted(src.rglob(f"{prefix}.{lang}")) or sorted(src.rglob(f"{prefix}.{lang}.gz"))
         if not hits:
             sys.exit(f"error: {prefix}.{lang} not found under {src}")
         files[lang] = hits[0]
-    ids = sorted(src.rglob(f"{prefix}.ids"))
+    ids = sorted(src.rglob(f"{prefix}.ids")) or sorted(src.rglob(f"{prefix}.ids.gz"))
     return files, (ids[0] if ids else None)
 
 
+def _open_in(path: Path, newline=None):
+    """Open an input as UTF-8 text; a .gz name is decompressed on the fly (saves ~10 GB for the UN corpus)."""
+    if str(path).endswith(".gz"):
+        return gzip.open(path, "rt", encoding="utf-8", newline=newline)
+    return open(path, encoding="utf-8", newline=newline)
+
+
 def open_rows(stack: ExitStack, files: dict[str, Path], ids_path: Path | None):
-    handles = [stack.enter_context(open(files[lang], encoding="utf-8", newline="\n")) for lang in files]
-    ids = stack.enter_context(open(ids_path, encoding="utf-8", newline="\n")) if ids_path else None
+    handles = [stack.enter_context(_open_in(files[lang], newline="\n")) for lang in files]
+    ids = stack.enter_context(_open_in(ids_path, newline="\n")) if ids_path else None
     return handles, ids
 
 
