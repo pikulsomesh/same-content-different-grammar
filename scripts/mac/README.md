@@ -4,7 +4,7 @@ The Mac Mini (Apple M2, 16 GB unified memory) runs every reported ~10M-parameter
 This folder sets it up. Three parts:
 
 1. **Throughput benchmark** (do this first; no runner needed): decides MLX vs PyTorch for all reported runs.
-2. **Self-hosted GitHub Actions runner** with its own label (`scdg`), so GitHub launches the Mac's jobs.
+2. **Self-hosted GitHub Actions runner** with the `mac-mini` label, so GitHub launches the Mac's jobs.
 3. **Training queue** that checkpoints and resumes by itself after a crash, reboot, power cut or the 5-day job limit.
 
 Terms: **MLX** is Apple's array framework for Apple silicon. **MPS** (Metal Performance Shaders) is PyTorch's
@@ -67,12 +67,13 @@ Before registering the runner:
 
    ```bash
    ./config.sh --url https://github.com/pikulsomesh/same-content-different-grammar \
-     --token <TOKEN FROM THE PAGE> --name mac-mini-scdg --labels scdg --work _work --unattended
+     --token <TOKEN FROM THE PAGE> --name mac-mini-scdg --labels mac-mini,scdg --work _work --unattended
    ```
 
-   GitHub adds `self-hosted`, `macOS` and `ARM64` itself; workflows here target
-   `[self-hosted, macOS, ARM64, scdg]`, which the Lean project's runner (registered to a different
-   repository) never matches.
+   GitHub adds `self-hosted`, `macOS` and `ARM64` itself. Every Mac workflow here (`mac-queue.yml`,
+   `mac-bench.yml`, and `train-matrix.yml` with `runs_on: mac-mini`) targets `[self-hosted, mac-mini]`.
+   A repository's runner only takes that repository's jobs, so the Lean project's runner (registered to its
+   own repository, in its own folder) never picks these up, and vice versa.
 4. Install it as a service so it starts at login: `./svc.sh install && ./svc.sh start`.
 5. Keep the Mac up: System Settings → Energy → turn on *Start up automatically after a power failure* and
    *Prevent automatic sleeping when the display is off*; enable automatic login for the runner user (the
@@ -82,8 +83,8 @@ Before registering the runner:
 
 **Concurrency, and sharing the Mac with the Lean project**
 
-- One registered runner runs one job at a time, and both Mac workflows share the concurrency group
-  `mac-mini-queue`, so at most one job from this repository runs on the Mac.
+- One registered runner runs one job at a time, so at most one job from this repository runs on the Mac
+  (the queue and benchmark workflows also share the concurrency group `mac-mini-queue`).
 - GitHub concurrency groups cannot span repositories, so the two projects share a **machine-wide lock**,
   `/Users/Shared/gpu-jobs.lock`. The queue runner holds it while each training job runs. In the Lean
   project's self-hosted workflow, wrap memory-heavy steps so they wait instead of competing for memory:

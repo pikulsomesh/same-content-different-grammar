@@ -22,7 +22,7 @@ permissions:
 jobs:
   queue:
     if: vars.MAC_RUNNER_ENABLED == 'true'
-    runs-on: [self-hosted, macOS, ARM64, scdg]
+    runs-on: [self-hosted, mac-mini]
     timeout-minutes: 7190     # just under GitHub's 5-day self-hosted job limit; the runner stops at 118 h
     steps:
       - uses: actions/checkout@v4
