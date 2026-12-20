@@ -1,0 +1,105 @@
+"""nanoGPT-style GPT-2 in MLX (Apple's array framework).
+
+GPT-2 choices kept for comparability with Kallini et al. (2024) and Arzt et al. (2026):
+pre-LayerNorm blocks, GELU MLP (4x width), learned absolute position embeddings, input and output
+embeddings tied, normal(0, 0.02) init with residual projections scaled by 1/sqrt(2 * n_layer).
+"""
+
+from __future__ import annotations
+
+import math
+
+import mlx.core as mx
+import mlx.nn as nn
+
+from .config import ModelConfig
+
+
+class CausalSelfAttention(nn.Module):
+    def __init__(self, cfg: ModelConfig):
+        super().__init__()
+        assert cfg.n_embd % cfg.n_head == 0
+        self.n_head = cfg.n_head
+        self.c_attn = nn.Linear(cfg.n_embd, 3 * cfg.n_embd, bias=cfg.bias)
+        self.c_proj = nn.Linear(cfg.n_embd, cfg.n_embd, bias=cfg.bias)
+        self.resid_dropout = nn.Dropout(cfg.dropout)
+
+    def __call__(self, x, mask):
+        B, T, C = x.shape
+        q, k, v = mx.split(self.c_attn(x), 3, axis=-1)
+        h, hd = self.n_head, C // self.n_head
+        q, k, v = (t.reshape(B, T, h, hd).transpose(0, 2, 1, 3) for t in (q, k, v))
+        y = mx.fast.scaled_dot_product_attention(q, k, v, scale=1.0 / math.sqrt(hd), mask=mask)
+        y = y.transpose(0, 2, 1, 3).reshape(B, T, C)
+        return self.resid_dropout(self.c_proj(y))
+
+
+class MLP(nn.Module):
+    def __init__(self, cfg: ModelConfig):
+        super().__init__()
+        self.c_fc = nn.Linear(cfg.n_embd, 4 * cfg.n_embd, bias=cfg.bias)
+        self.c_proj = nn.Linear(4 * cfg.n_embd, cfg.n_embd, bias=cfg.bias)
+        self.dropout = nn.Dropout(cfg.dropout)
+
+    def __call__(self, x):
+        # GPT-2 uses the tanh approximation of GELU
+        return self.dropout(self.c_proj(nn.gelu_approx(self.c_fc(x))))
+
+
+class Block(nn.Module):
+    def __init__(self, cfg: ModelConfig):
+        super().__init__()
+        self.ln_1 = nn.LayerNorm(cfg.n_embd, bias=cfg.bias)
+        self.attn = CausalSelfAttention(cfg)
+        self.ln_2 = nn.LayerNorm(cfg.n_embd, bias=cfg.bias)
+        self.mlp = MLP(cfg)
+
+    def __call__(self, x, mask):
+        x = x + self.attn(self.ln_1(x), mask)
+        return x + self.mlp(self.ln_2(x))
+
+
+class GPT(nn.Module):
+    def __init__(self, cfg: ModelConfig):
+        super().__init__()
+        self.cfg = cfg
+        self.wte = nn.Embedding(cfg.vocab_size, cfg.n_embd)
+        self.wpe = nn.Embedding(cfg.block_size, cfg.n_embd)
+        self.drop = nn.Dropout(cfg.dropout)
+        self.h = [Block(cfg) for _ in range(cfg.n_layer)]
+        self.ln_f = nn.LayerNorm(cfg.n_embd, bias=cfg.bias)
+        self._init_weights()
+
+    def _init_weights(self):
+        std = 0.02
+        proj_std = 0.02 / math.sqrt(2 * self.cfg.n_layer)
+
+        def init(path, p):
+            if path.endswith("bias"):
+                return mx.zeros_like(p)
+            if path.startswith("ln") or ".ln_" in path:
+                return mx.ones_like(p)
+            s = proj_std if path.endswith("c_proj.weight") else std
+            return mx.random.normal(p.shape) * s
+
+        from mlx.utils import tree_flatten, tree_unflatten
+
+        flat = tree_flatten(self.parameters())
+        self.update(tree_unflatten([(k, init(k, v)) for k, v in flat]))
+
+    def __call__(self, idx):
+        B, T = idx.shape
+        mask = nn.MultiHeadAttention.create_additive_causal_mask(T).astype(self.wte.weight.dtype)
+        x = self.drop(self.wte(idx) + self.wpe(mx.arange(T)))
+        for block in self.h:
+            x = block(x, mask)
+        x = self.ln_f(x)
+        return self.wte.as_linear(x)  # tied output embedding
+
+    def num_params(self, non_embedding: bool = False) -> int:
+        from mlx.utils import tree_flatten
+
+        n = sum(v.size for _, v in tree_flatten(self.parameters()))
+        if non_embedding:
+            n -= self.wpe.weight.size
+        return n
