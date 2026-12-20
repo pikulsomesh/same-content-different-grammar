@@ -87,7 +87,7 @@ jobs:
           du -sh "${{ inputs.data_root }}"
       - id: plan
         run: |
-          python scripts/runs/plan.py --arm "${{ inputs.arm }}" --langs "${{ inputs.langs }}" \
+          python scripts/launch/plan.py --arm "${{ inputs.arm }}" --langs "${{ inputs.langs }}" \
             --tokenizers "${{ inputs.tokenizers }}" --seeds "${{ inputs.seeds }}" \
             ${{ inputs.force && '--force' || '' }} >> "$GITHUB_OUTPUT"
 
@@ -163,7 +163,7 @@ jobs:
           pattern: ${{ inputs.arm }}-*
           path: ${{ runner.temp }}/runs
       - name: Merge into results/
-        run: python scripts/runs/collect.py "$RUNNER_TEMP/runs" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: python scripts/launch/collect.py "$RUNNER_TEMP/runs" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: results-${{ inputs.arm }}-${{ github.run_id }}

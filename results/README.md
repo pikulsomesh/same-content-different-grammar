@@ -12,7 +12,7 @@ Every arm runs through one workflow, [`train-matrix.yml`](../.github/workflows/t
 gh workflow run train-matrix.yml -f arm=bible -f tokenizers=bpe
 # Counterfactual arm: parse English/Hindi with Stanza, build every variant, train each against <lang>-cf-identity
 gh workflow run train-matrix.yml -f arm=bible-cf -f tokenizers=bpe \
-  -f data_build="bash scripts/runs/build_cf.sh data/processed/bible" \
+  -f data_build="bash scripts/launch/build_cf.sh data/processed/bible" \
   -f "langs=@glob:data/processed/bible/*-cf-*"
 # Mac Mini (self-hosted, label mac-mini): data already on disk, one job at a time
 gh workflow run train-matrix.yml -f runs_on=mac-mini -f max_parallel=1 -f data_build= \
