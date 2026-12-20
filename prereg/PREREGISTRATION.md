@@ -75,6 +75,8 @@ The confirmatory tests of H1–H3 run on the Bible arm; H4 runs on the Bible cou
 
 The UN arm cannot test H1 or H2: it has no verb-final language and no agglutinative language. **\[Proposed\]** If the synthetic arm runs, its H1–H4 results are reported beside the Bible results, and a hypothesis counts as supported only if both arms agree in direction; disagreement is reported as such.
 
+**Esperanto is excluded from the confirmatory H1–H3 models.** It is a constructed language with no family and a deliberately regular design, so it would act as an outlier by construction rather than as a sample of natural typology. It is trained with the Bible arm and used in RQ4 (exploratory) as a natural benchmark for an engineered language. H1–H3 therefore use 49 languages.
+
 Hyperparameter pilots use only the training books of English, Turkish and Mandarin. No pilot or debugging run may score the held-out test books before this document is timestamped.
 
 ## 3. Data, models and frozen recipe
@@ -85,7 +87,7 @@ Every value in this table is fixed before any held-out book is scored; cells mar
 
 - Source: [eBible corpus](https://github.com/BibleNLP/ebible), one translation per language, chosen by a written rule: permissive license first, then full Bible over New Testament (NT) only, then meaning-based over literal. The chosen translation IDs are listed in an appendix before training.
 - Identical content: keep only verses present in every chosen translation. If any language has NT only, all languages use NT only.
-- Test split: whole held-out books, identical across languages. **\[Proposed\]** NT case: Romans, 1 Corinthians and Hebrews (1,173 of 7,957 NT verses, about 15%); full-Bible case: add Isaiah. Verse ranges merged in some translations (e.g., “16–17”) are merged identically in all languages.
+- Test split: whole held-out books, identical across languages. **\[Proposed\]** The 50-language intersection is NT only: 6,853 alignment units. Test books: Galatians, Ephesians, Philippians, Colossians, 1–2 Thessalonians, James, 1 Peter (685 units, 10%). Dev books, used only for RQ4 selection: 1–2 Timothy, Titus, 2 Peter, Jude. All other books, including Romans, 1 Corinthians and Hebrews, are training data. The split is implemented in data/bible/prepare\_bible.py. Verse ranges merged in some translations (e.g., “16–17”) are merged identically in all languages.
 - Typological features coded from WALS and Grambank by a written codebook, before training, with the WALS chapter for each feature.
 
 | Setting | Bible arm value | Status |
@@ -137,7 +139,7 @@ Each hypothesis has one primary test, one decision rule and three possible verdi
 *Statement:* With content identical, dominant word order (SOV versus SVO) does not change final verse surprisal by 5% or more.
 
 - **Data:** Bible arm, tokenizer A, final checkpoint, all 3 seeds.
-- **Predictor:** WALS 81A coded SOV, SVO or other (verb-initial and no-dominant-order). Only the SOV–SVO contrast is confirmatory **\[Proposed\]**; the provisional sample has 21 SOV and 22 SVO languages.
+- **Predictor:** WALS 81A coded SOV, SVO or other (verb-initial and no-dominant-order). Only the SOV–SVO contrast is confirmatory **\[Proposed\]**; counts per order come from the typology codebook for the final sample.
 - **Model:** log₂ *b* \~ word order + controls + (1 | verse) + (1 | family) + (1 | language) + (1 | language:seed). Controls are listed in §7.
 - **Test:** TOST on the SOV–SVO coefficient with bounds ±0.070.
 - **Verdict:** supported if the 90% CI lies inside ±0.070; refuted if the 95% CI excludes 0 *and* the point estimate lies outside the bounds; inconclusive otherwise.
@@ -234,7 +236,7 @@ All confirmatory models are linear mixed-effects models (LMMs) on log₂ verse b
 1. Language-level cluster bootstrap (2,000 resamples, stratified by family) for every H1–H3 interval.
 2. Leave-one-family-out refits; a result driven by one family is flagged.
 3. The same models on tokenizer B (for H1, H3) and A (for H2).
-4. Dropping the 7 highest-quality-risk languages (Guarani, Māori, Uyghur, Khmer, Quechua, Odia, Burmese).
+4. Dropping every language marked high-risk in data/bible/selection.csv: Greek, Korean, Javanese, Malagasy, Māori, Zulu and Guarani (archaic, regional or unidentified editions).
 
 **Exploratory analyses (labelled as such):** learning-curve figures coloured by word order and by morphological type; mediation through tokens per verse; dominance analysis of the four blocks; individual WALS features; UN-arm scale trends; Llama-style and 30M-scale robustness; RQ4 engineered variant and the content-spec “language”; compute-normalized comparisons.
 
@@ -246,7 +248,7 @@ Exclusion rules are fixed now so that no language or run can be dropped after it
 
 **Exclusions**
 
-- **Language swap (before training only):** a language without a permissively licensed eBible translation, or whose translation covers under 90% of the verse intersection, is replaced from the reserve list (Dutch, Italian, Czech, Irish, Serbian, Uzbek, Kannada, Sinhala, Igbo) in that order, keeping the Indo-European cap of 15. Swaps are logged.
+- **Language swap (before training only):** a language without a permissively licensed eBible translation, or whose translation covers under 90% of the verse intersection, is replaced by a language with an open text, chosen to keep the Indo-European cap of 15 and to add family or typological diversity. Every swap and its reason is recorded in data/bible/selection.csv, which is the authoritative language list at the prereg-v1 tag.
 - **Failed run:** a run whose training loss is not finite, or whose final test surprisal is above its own first checkpoint, is rerun once with the next unused seed (3, 4, …). If the rerun also fails, the language is reported as failed and kept in tables, not silently dropped.
 - **No outlier removal** on verse or language values. Influence is examined only in the registered robustness checks.
 

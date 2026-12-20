@@ -1,0 +1,35 @@
+# Mac Mini throughput benchmark (MLX vs PyTorch-MPS) on the self-hosted runner, on demand.
+# The same thing by hand on the Mac:  bash scripts/bench/run.sh
+name: Mac Mini benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      quick:
+        description: "Main (~10M) size only, about 10 minutes"
+        type: boolean
+        default: false
+
+concurrency:
+  group: mac-mini-queue    # share the queue's group: never benchmark while training
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    runs-on: [self-hosted, mac-mini]
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Benchmark
+        run: bash scripts/bench/run.sh ${{ inputs.quick && '--quick' || '' }} --out bench-out
+      - name: Summary
+        if: always()
+        run: cat bench-out/*.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac-bench
+          path: bench-out/

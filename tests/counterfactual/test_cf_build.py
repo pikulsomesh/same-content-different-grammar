@@ -1,0 +1,61 @@
+import json
+
+from scdg.counterfactual import format_conllu
+from scdg.counterfactual.build import main as build_main
+
+
+def _make_corpus(tmp_path, lang, sents):
+    src = tmp_path / "bible" / lang
+    parsed = tmp_path / "conllu" / lang
+    src.mkdir(parents=True)
+    parsed.mkdir(parents=True)
+    lines = {}
+    for s in sents:
+        lines.setdefault(int(s.meta["line"]), []).append(s.meta["text"])
+    n = max(lines) + 1
+    text = "\n".join(" ".join(lines.get(i, [])) for i in range(n)) + "\n"
+    for split in ("train", "test"):
+        (src / f"{split}.txt").write_text(text, encoding="utf-8")
+        (parsed / f"{split}.conllu").write_text("".join(format_conllu(s) + "\n" for s in sents), encoding="utf-8")
+    (src / "test_ids.txt").write_text("".join(f"VERSE {i}\n" for i in range(n)))
+    return src, parsed, n
+
+
+def test_build_writes_contract(tmp_path, eng, hin):
+    for lang, sents in (("eng", eng), ("hin", hin)):
+        src, parsed, n = _make_corpus(tmp_path, lang, sents)
+        out_root = tmp_path / "out"
+        assert build_main(["--lang", lang, "--src", str(src), "--parsed", str(parsed),
+                           "--out-root", str(out_root)]) == 0
+        ident = (out_root / f"{lang}-cf-identity" / "train.txt").read_text(encoding="utf-8")
+        assert ident == (src / "train.txt").read_text(encoding="utf-8")
+        for d in out_root.glob(f"{lang}-cf-*"):
+            for split in ("train", "test"):
+                lines = (d / f"{split}.txt").read_text(encoding="utf-8").split("\n")
+                assert len(lines) == n + 1 and lines[-1] == ""
+            assert (d / "test_ids.txt").read_text() == (src / "test_ids.txt").read_text()
+            stats = json.loads((d / "cf_stats.json").read_text())
+            assert stats["splits"]["train"]["lines"] == n
+            if d.name.endswith("-identity"):
+                assert stats["splits"]["train"]["lines_changed_vs_identity"] == 0
+
+
+def test_build_joins_sentences_of_one_verse(tmp_path, eng):
+    src, parsed, _ = _make_corpus(tmp_path, "eng", eng)
+    out_root = tmp_path / "out"
+    build_main(["--lang", "eng", "--src", str(src), "--parsed", str(parsed), "--out-root", str(out_root),
+                "--variants", "sov"])
+    line1 = (out_root / "eng-cf-sov" / "train.txt").read_text().split("\n")[1]
+    assert line1 == "She the woman who came did not see. He good was."
+
+
+def test_build_reads_shards(tmp_path, hin):
+    src, parsed, _ = _make_corpus(tmp_path, "hin", hin)
+    for split in ("train", "test"):
+        f = parsed / f"{split}.conllu"
+        f.rename(parsed / f"{split}.0-of-1.conllu")
+    out_root = tmp_path / "out"
+    build_main(["--lang", "hin", "--src", str(src), "--parsed", str(parsed), "--out-root", str(out_root),
+                "--variants", "romanize"])
+    first = (out_root / "hin-cf-romanize" / "train.txt").read_text(encoding="utf-8").split("\n")[0]
+    assert first == "rājā nē śahara mēṁ ghara banāyā."

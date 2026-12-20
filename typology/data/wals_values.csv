@@ -886,33 +886,33 @@ yor,pragmatics,101A,101,Expression of Pronominal Subjects,5,Optional pronouns in
 yor,pragmatics,45A,45,Politeness Distinctions in Pronouns,2,Binary politeness distinction,yor,false,Bamgbose-1966[105-109]
 yor,pragmatics,77A,77,Semantic Distinctions of Evidentiality,1,No grammatical evidentials,yor,false,Bamgbose-1966
 yor,pragmatics,78A,78,Coding of Evidentiality,1,No grammatical evidentials,yor,false,Bamgbose-1966
-gug,syntax,81A,81,"Order of Subject, Object and Verb",2,SVO,gua,false,Gregores-and-Suarez-1967[182]
-gug,syntax,82A,82,Order of Subject and Verb,1,SV,gua,false,Gregores-and-Suarez-1967[182]
-gug,syntax,83A,83,Order of Object and Verb,2,VO,gua,false,Gregores-and-Suarez-1967[182]
-gug,syntax,85A,85,Order of Adposition and Noun Phrase,1,Postpositions,gua,false,Gregores-and-Suarez-1967[160ff]
-gug,syntax,86A,86,Order of Genitive and Noun,1,Genitive-Noun,gua,false,"Gregores-and-Suarez-1967[124, passim]"
-gug,syntax,87A,87,Order of Adjective and Noun,2,Noun-Adjective,gua,false,Gregores-and-Suarez-1967[147-148]
-gug,syntax,88A,88,Order of Demonstrative and Noun,1,Demonstrative-Noun,gua,false,Gregores-and-Suarez-1967[150]
-gug,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,gua,false,Gregores-and-Suarez-1967[150]
-gug,syntax,143A,143,Order of Negative Morpheme and Verb,14,ObligDoubleNeg,gua,false,Gregores-and-Suarez-1967[151]
-gug,morphology,20A,20,Fusion of Selected Inflectional Formatives,1,Exclusively concatenative,gua,false,Gregores-and-Suarez-1967;Jensen-1998
-gug,morphology,21A,21,Exponence of Selected Inflectional Formatives,5,No case,gua,false,Gregores-and-Suarez-1967;Jensen-1998
-gug,morphology,22A,22,Inflectional Synthesis of the Verb,3,4-5 categories per word,gua,false,Gregores-and-Suarez-1967;Jensen-1998
-gug,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,6,Strong prefixing,gua,false,Gregores-and-Suarez-1967[passim]
-gug,morphology,30A,30,Number of Genders,1,None,gua,false,Gregores-and-Suarez-1967
-gug,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,1,No gender,gua,false,Gregores-and-Suarez-1967
-gug,morphology,32A,32,Systems of Gender Assignment,1,No gender,gua,false,Gregores-and-Suarez-1967
-gug,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,6,No gender distinctions,gua,false,Gregores-and-Suarez-1967[141]
-gug,morphology,49A,49,Number of Cases,1,No morphological case-marking,gua,false,"Gregores-and-Suarez-1967[109, 141, 143, 155-157]"
-gug,morphology,51A,51,Position of Case Affixes,9,No case affixes or adpositional clitics,gua,false,Gregores-and-Suarez-1967[passim]
-gug,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,2,Nominative - accusative (standard),gua,false,"Guasch-1976[123, 236]"
-gug,morphology,100A,100,Alignment of Verbal Person Marking,4,Active,gua,false,Gregores-and-Suarez-1967[131]
-gug,morphology,37A,37,Definite Articles,1,Definite word distinct from demonstrative,gua,false,"Gregores-and-Suarez-1967[147, 150]"
-gug,morphology,38A,38,Indefinite Articles,4,"No indefinite, but definite article",gua,false,Gregores-and-Suarez-1967[passim]
-gug,pragmatics,101A,101,Expression of Pronominal Subjects,2,Subject affixes on verb,gua,false,Gregores-and-Suarez-1967[131-132]
-gug,pragmatics,45A,45,Politeness Distinctions in Pronouns,1,No politeness distinction,gua,false,"Gregores-and-Suarez-1967[131-132, 140-141]"
-gug,pragmatics,77A,77,Semantic Distinctions of Evidentiality,2,Indirect only,gua,false,Rosbottom-1967[150]
-gug,pragmatics,78A,78,Coding of Evidentiality,4,Separate particle,gua,false,Rosbottom-1967[150]
+gug,syntax,81A,81,"Order of Subject, Object and Verb",2,SVO,gua,true,Gregores-and-Suarez-1967[182]
+gug,syntax,82A,82,Order of Subject and Verb,1,SV,gua,true,Gregores-and-Suarez-1967[182]
+gug,syntax,83A,83,Order of Object and Verb,2,VO,gua,true,Gregores-and-Suarez-1967[182]
+gug,syntax,85A,85,Order of Adposition and Noun Phrase,1,Postpositions,gua,true,Gregores-and-Suarez-1967[160ff]
+gug,syntax,86A,86,Order of Genitive and Noun,1,Genitive-Noun,gua,true,"Gregores-and-Suarez-1967[124, passim]"
+gug,syntax,87A,87,Order of Adjective and Noun,2,Noun-Adjective,gua,true,Gregores-and-Suarez-1967[147-148]
+gug,syntax,88A,88,Order of Demonstrative and Noun,1,Demonstrative-Noun,gua,true,Gregores-and-Suarez-1967[150]
+gug,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,gua,true,Gregores-and-Suarez-1967[150]
+gug,syntax,143A,143,Order of Negative Morpheme and Verb,14,ObligDoubleNeg,gua,true,Gregores-and-Suarez-1967[151]
+gug,morphology,20A,20,Fusion of Selected Inflectional Formatives,1,Exclusively concatenative,gua,true,Gregores-and-Suarez-1967;Jensen-1998
+gug,morphology,21A,21,Exponence of Selected Inflectional Formatives,5,No case,gua,true,Gregores-and-Suarez-1967;Jensen-1998
+gug,morphology,22A,22,Inflectional Synthesis of the Verb,3,4-5 categories per word,gua,true,Gregores-and-Suarez-1967;Jensen-1998
+gug,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,6,Strong prefixing,gua,true,Gregores-and-Suarez-1967[passim]
+gug,morphology,30A,30,Number of Genders,1,None,gua,true,Gregores-and-Suarez-1967
+gug,morphology,31A,31,Sex-based and Non-sex-based Gender Systems,1,No gender,gua,true,Gregores-and-Suarez-1967
+gug,morphology,32A,32,Systems of Gender Assignment,1,No gender,gua,true,Gregores-and-Suarez-1967
+gug,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,6,No gender distinctions,gua,true,Gregores-and-Suarez-1967[141]
+gug,morphology,49A,49,Number of Cases,1,No morphological case-marking,gua,true,"Gregores-and-Suarez-1967[109, 141, 143, 155-157]"
+gug,morphology,51A,51,Position of Case Affixes,9,No case affixes or adpositional clitics,gua,true,Gregores-and-Suarez-1967[passim]
+gug,morphology,98A,98,Alignment of Case Marking of Full Noun Phrases,2,Nominative - accusative (standard),gua,true,"Guasch-1976[123, 236]"
+gug,morphology,100A,100,Alignment of Verbal Person Marking,4,Active,gua,true,Gregores-and-Suarez-1967[131]
+gug,morphology,37A,37,Definite Articles,1,Definite word distinct from demonstrative,gua,true,"Gregores-and-Suarez-1967[147, 150]"
+gug,morphology,38A,38,Indefinite Articles,4,"No indefinite, but definite article",gua,true,Gregores-and-Suarez-1967[passim]
+gug,pragmatics,101A,101,Expression of Pronominal Subjects,2,Subject affixes on verb,gua,true,Gregores-and-Suarez-1967[131-132]
+gug,pragmatics,45A,45,Politeness Distinctions in Pronouns,1,No politeness distinction,gua,true,"Gregores-and-Suarez-1967[131-132, 140-141]"
+gug,pragmatics,77A,77,Semantic Distinctions of Evidentiality,2,Indirect only,gua,true,Rosbottom-1967[150]
+gug,pragmatics,78A,78,Coding of Evidentiality,4,Separate particle,gua,true,Rosbottom-1967[150]
 luo,syntax,81A,81,"Order of Subject, Object and Verb",2,SVO,luo,false,"Omondi-1982[45, 118-119]"
 luo,syntax,82A,82,Order of Subject and Verb,1,SV,luo,false,"Omondi-1982[45, 118-119]"
 luo,syntax,83A,83,Order of Object and Verb,2,VO,luo,false,"Omondi-1982[45, 118-119]"
@@ -948,23 +948,6 @@ ibo,pragmatics,101A,101,Expression of Pronominal Subjects,4,Subject pronouns in 
 ibo,pragmatics,45A,45,Politeness Distinctions in Pronouns,1,No politeness distinction,igb,false,Green-and-Igwe-1963[32-36]
 ibo,pragmatics,77A,77,Semantic Distinctions of Evidentiality,1,No grammatical evidentials,igb,false,Green-and-Igwe-1963
 ibo,pragmatics,78A,78,Coding of Evidentiality,1,No grammatical evidentials,igb,false,Green-and-Igwe-1963
-ckb,syntax,81A,81,"Order of Subject, Object and Verb",1,SOV,krd,false,"Blau-1980[42];Abdulla-and-McCarus-1967[182, 245]"
-ckb,syntax,82A,82,Order of Subject and Verb,1,SV,krd,false,"Blau-1980[42];Abdulla-and-McCarus-1967[182, 245]"
-ckb,syntax,83A,83,Order of Object and Verb,1,OV,krd,false,"Blau-1980[42];Abdulla-and-McCarus-1967[182, 245]"
-ckb,syntax,85A,85,Order of Adposition and Noun Phrase,2,Prepositions,krd,false,Blau-1980[102];Abdulla-and-McCarus-1967[passim]
-ckb,syntax,86A,86,Order of Genitive and Noun,2,Noun-Genitive,krd,false,Abdulla-and-McCarus-1967[75]
-ckb,syntax,87A,87,Order of Adjective and Noun,2,Noun-Adjective,krd,false,Blau-1980[60-61];Abdulla-and-McCarus-1967[75]
-ckb,syntax,88A,88,Order of Demonstrative and Noun,6,Mixed,krd,false,"Blau-1980[44, 65];Abdulla-and-McCarus-1967[74, 97]"
-ckb,syntax,89A,89,Order of Numeral and Noun,1,Numeral-Noun,krd,false,"Blau-1980[79];Abdulla-and-McCarus-1967[144, passim]"
-ckb,syntax,90A,90,Order of Relative Clause and Noun,1,Noun-Relative clause,krd,false,Blau-1980[156-157]
-ckb,syntax,143A,143,Order of Negative Morpheme and Verb,3,[Neg-V],krd,false,"Abdulla-and-McCarus-1967[78, 214];Blau-1980[68]"
-ckb,morphology,26A,26,Prefixing vs. Suffixing in Inflectional Morphology,3,Weakly suffixing,krd,false,Abdulla-and-McCarus-1967[passim];Blau-1980[passim]
-ckb,morphology,44A,44,Gender Distinctions in Independent Personal Pronouns,6,No gender distinctions,krd,false,Fattah-1997[164]
-ckb,morphology,51A,51,Position of Case Affixes,9,No case affixes or adpositional clitics,krd,false,Abdulla-and-McCarus-1967[passim]
-ckb,morphology,100A,100,Alignment of Verbal Person Marking,2,Accusative,krd,false,Fattah-1997[284]
-ckb,morphology,37A,37,Definite Articles,3,Definite affix,krd,false,"Abdulla-and-McCarus-1967[37, 121-122];Blau-1980[44]"
-ckb,morphology,38A,38,Indefinite Articles,3,Indefinite affix,krd,false,Abdulla-and-McCarus-1967[36];Blau-1980[45]
-ckb,pragmatics,101A,101,Expression of Pronominal Subjects,2,Subject affixes on verb,krd,false,Abdulla-and-McCarus-1967[179]
 azj,syntax,81A,81,"Order of Subject, Object and Verb",1,SOV,aze,false,Householder-and-Lofti-1965[25]
 azj,syntax,82A,82,Order of Subject and Verb,1,SV,aze,false,Householder-and-Lofti-1965[25]
 azj,syntax,83A,83,Order of Object and Verb,1,OV,aze,false,Householder-and-Lofti-1965[25]
