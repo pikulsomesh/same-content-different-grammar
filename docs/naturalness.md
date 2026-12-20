@@ -21,9 +21,14 @@ window).
 Model choice is fixed in `configs/goldfish_models.csv` (largest of 1000mb > 100mb > 10mb > 5mb for
 the first matching code; revision pinned). `scripts/naturalness/resolve_goldfish.py` rebuilds it, and
 the `check` job in the workflow reruns it and warns if the Hub has changed. The table also records
-the model card's training sources and flags Bible-like sources (`bible_in_training`): a Goldfish
-model that saw Bible text will make Bible verses look natural, so those languages need a note or a
-sensitivity check.
+the model card's training sources and flags Bible exposure (`bible_in_training`: `yes` if a Bible
+source is named, `possible` for Glot500 or NLLB data, whose low-resource parts include religious
+text, else `no`). A Goldfish model that saw Bible text will make Bible verses look natural, so the
+analysis runs a sensitivity check without the `possible` languages.
+
+Resolved Dec 20, 2026: 48 of 50 languages have a model (none for K'iche' `quc` or Inupiaq `esk`).
+Real-model check on the runner: natural sentences cost 1.04 (eng), 1.08 (deu), 1.31 (tur) bits per
+byte against 2.24, 2.44, 1.98 for the same words shuffled.
 
 ```bash
 # Any text (one per line)

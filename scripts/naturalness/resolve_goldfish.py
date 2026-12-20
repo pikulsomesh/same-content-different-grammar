@@ -19,7 +19,18 @@ from pathlib import Path
 from scdg.naturalness.goldfish import MODEL_TABLE, ORG, code_candidates, pick_model, study_languages
 from scdg.naturalness.reference import FINEWEB2, fineweb2_config
 
-BIBLE_HINTS = re.compile(r"bible|ebible|jw300|jw\b|tanzil|quran|biblenlp|christian", re.I)
+BIBLE_HINTS = re.compile(r"bible|ebible|jw300|jw\b|biblenlp|christian", re.I)
+# Multi-source crawls whose low-resource portions include religious (Bible/JW) text.
+MAYBE_BIBLE = re.compile(r"glot500|nllb", re.I)
+
+
+def bible_flag(sources: str) -> str:
+    """``yes`` (a Bible source is named), ``possible`` (Glot500/NLLB), ``no``, or empty if unknown."""
+    if not sources:
+        return ""
+    if BIBLE_HINTS.search(sources):
+        return "yes"
+    return "possible" if MAYBE_BIBLE.search(sources) else "no"
 
 
 def card_sources(api, model_id: str) -> str:
@@ -78,7 +89,7 @@ def main(argv=None) -> int:
                 "size": model_id.rsplit("_", 1)[1] if model_id else "",
                 "revision": rev,
                 "train_sources": sources,
-                "bible_in_training": bool(BIBLE_HINTS.search(sources)) if sources else "",
+                "bible_in_training": bible_flag(sources),
                 "ref_config": ref if ref_ok else "",
             }
         )
