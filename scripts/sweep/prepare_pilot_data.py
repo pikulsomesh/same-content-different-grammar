@@ -1,7 +1,7 @@
 """Build the hyperparameter-pilot data for English, Turkish and Mandarin from eBible.
 
-The pilot never touches the held-out test books named in the pre-registration (Romans,
-1 Corinthians, Hebrews, and Isaiah in the full-Bible case). It tunes on a *development* book
+The pilot never touches the held-out test books named in the pre-registration or
+the data pipeline (see TEST_BOOKS). It tunes on a *development* book
 carved out of the training books (Mark by default), so the trainer's ``test`` split here is a
 dev split. Output follows the Bible data contract::
 
@@ -21,9 +21,12 @@ import urllib.request
 from pathlib import Path
 
 EBIBLE = "https://raw.githubusercontent.com/BibleNLP/ebible/main"
-# Pilot translations: permissive licence, full text available.
-TRANSLATIONS = {"eng": "eng-engwebp", "tur": "tur-turytc", "cmn": "cmn-cmn_cu89s"}
-TEST_BOOKS = {"ROM", "1CO", "HEB", "ISA"}  # pre-registered held-out books: never read by the pilot
+# Pilot translations: the Bible arm's picks for these languages.
+TRANSLATIONS = {"eng": "eng-engfbv", "tur": "tur-turytc", "cmn": "cmn-cmn_cu89s"}
+# Held-out books are never read by the pilot. Both candidate NT test sets are excluded until the
+# pre-registration and the data pipeline agree on one: prereg v0 (ROM, 1CO, HEB; ISA in the full-Bible
+# case) and the alignment split (GAL EPH PHP COL 1TH 2TH JAS 1PE).
+TEST_BOOKS = {"ROM", "1CO", "HEB", "ISA", "GAL", "EPH", "PHP", "COL", "1TH", "2TH", "JAS", "1PE"}
 NT_BOOKS = (
     "MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV"
 ).split()
