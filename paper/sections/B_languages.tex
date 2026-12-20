@@ -1,81 +1,89 @@
 \section{Language sample and typological coding}
 \label{app:languages}
 
-\Cref{tab:languages} lists the 50 languages with provisional feature values. Every value is
-re-coded from WALS \citep{dryer2013wals} and Grambank \citep{skirgard2023grambank} by the written
-codebook before training; the codebook and the final table are released with the code.
-\tbd{replace provisional values with the coded table, adding WALS 81A, 85A, 90A, 30A, 49A, 101A,
-45A and 77A values, byte premium, and the chosen eBible translation ID and style for each language}.
+\Cref{tab:languages} lists the 50 languages, the translation used for each, and two of the coded
+features. Features are coded from WALS \citep{dryer2013wals} and Grambank \citep{skirgard2023grambank}
+by the written codebook in the repository (\texttt{typology/}); the full table, with every WALS and
+Grambank feature used in H1--H3 and the byte premium, is released with the code. A dash means WALS
+has no value for that language. Family follows Glottolog, so Haitian Creole and Tok Pisin count as
+Indo-European.
 
 {\footnotesize\setlength{\tabcolsep}{4pt}
-\begin{longtable}{@{}p{2.3cm}p{2.1cm}p{1.9cm}p{3.1cm}p{2.0cm}p{2.6cm}@{}}
-\caption{The 50 languages (18 families; Indo-European capped at 15). Values are provisional and
-are re-coded from WALS and Grambank before training.}
+\begin{longtable}{@{}p{3.3cm}p{2.3cm}p{2.2cm}p{1.9cm}p{1.8cm}p{2.9cm}@{}}
+\caption{The 50 languages (18 Glottolog families; Indo-European capped at 15). Source: eBible
+\citep{akerman2023ebible} or C\&S \citep{christodoulopoulos2015massively}, with the translation's
+year. Style is the translation-style covariate. Word order is WALS feature 81A. $^\dagger$~flagged
+high risk in data selection; $^\ast$~replacement for a language with no usable open text.}
 \label{tab:languages}\\
 \toprule
-Language & Family & Word order & Morphology & Gender / noun classes & Script \\
+Language & Family & Source & Style & Word order & Script \\
 \midrule
 \endfirsthead
 \toprule
-Language & Family & Word order & Morphology & Gender / noun classes & Script \\
+Language & Family & Source & Style & Word order & Script \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-English & Indo-European & SVO & Analytic & None (pronouns only) & Latin \\
-German & Indo-European & No dominant (V2) & Fusional, 4 cases & 3 & Latin \\
-Spanish & Indo-European & SVO & Fusional & 2 & Latin \\
-Portuguese & Indo-European & SVO & Fusional & 2 & Latin \\
-French & Indo-European & SVO & Fusional & 2 & Latin \\
-Russian & Indo-European & SVO, free & Fusional, 6 cases & 3 & Cyrillic \\
-Polish & Indo-European & SVO, free & Fusional, 7 cases & 3 & Latin \\
-Greek & Indo-European & SVO, free & Fusional & 3 & Greek \\
-Armenian & Indo-European & SOV & Agglutinative & None & Armenian \\
-Welsh & Indo-European & VSO & Fusional, initial mutation & 2 & Latin \\
-Hindi & Indo-European & SOV & Fusional & 2 & Devanagari (abugida) \\
-Urdu & Indo-European & SOV & Fusional & 2 & Perso-Arabic (abjad) \\
-Bengali & Indo-European & SOV & Fusional & None & Bengali (abugida) \\
-Odia & Indo-European & SOV & Fusional & None & Odia (abugida) \\
-Persian & Indo-European & SOV & Mostly analytic & None & Perso-Arabic (abjad) \\
-Tamil & Dravidian & SOV & Agglutinative & Semantic & Tamil (abugida) \\
-Telugu & Dravidian & SOV & Agglutinative & Semantic & Telugu (abugida) \\
-Malayalam & Dravidian & SOV & Agglutinative & Semantic & Malayalam (abugida) \\
-Turkish & Turkic & SOV & Agglutinative & None & Latin \\
-Kazakh & Turkic & SOV & Agglutinative & None & Cyrillic \\
-Uyghur & Turkic & SOV & Agglutinative & None & Arabic-based alphabet \\
-Mongolian & Mongolic & SOV & Agglutinative & None & Cyrillic \\
-Finnish & Uralic & SVO & Agglutinative, about 15 cases & None & Latin \\
-Hungarian & Uralic & No dominant & Agglutinative, about 18 cases & None & Latin \\
-Basque & Isolate & SOV & Agglutinative, ergative & None & Latin \\
-Georgian & Kartvelian & SOV & Agglutinative, split-ergative & None & Georgian \\
-Japanese & Japonic & SOV & Agglutinative & None & Kanji and kana \\
-Korean & Koreanic & SOV & Agglutinative & None & Hangul \\
-Mandarin & Sino-Tibetan & SVO & Isolating & None & Han characters \\
-Burmese & Sino-Tibetan & SOV & Mostly isolating & None & Burmese (abugida) \\
-Thai & Kra-Dai & SVO & Isolating, tonal & None & Thai (abugida) \\
-Vietnamese & Austroasiatic & SVO & Isolating, tonal & None & Latin with diacritics \\
-Khmer & Austroasiatic & SVO & Isolating, non-tonal & None & Khmer (abugida) \\
-Indonesian & Austronesian & SVO & Mildly agglutinative & None & Latin \\
-Javanese & Austronesian & SVO & Mildly agglutinative & None & Latin \\
-Tagalog & Austronesian & Verb-initial & Agglutinative, voice system & None & Latin \\
-Malagasy & Austronesian & VOS & Agglutinative, voice system & None & Latin \\
-M\=aori & Austronesian & VSO & Isolating & None & Latin \\
-Arabic (Modern Standard) & Afro-Asiatic & VSO / SVO & Root-and-pattern & 2 & Arabic (abjad) \\
-Maltese & Afro-Asiatic & SVO & Root-and-pattern & 2 & Latin \\
-Hebrew & Afro-Asiatic & SVO & Root-and-pattern & 2 & Hebrew (abjad) \\
-Amharic & Afro-Asiatic & SOV & Root-and-pattern & 2 & Ge'ez (abugida) \\
-Somali & Afro-Asiatic & SOV & Agglutinative & 2 & Latin \\
-Hausa & Afro-Asiatic & SVO & Mostly analytic, tonal & 2 & Latin \\
-Swahili & Niger-Congo & SVO & Agglutinative & About 15 noun classes & Latin \\
-Zulu & Niger-Congo & SVO & Agglutinative & About 15 noun classes & Latin \\
-Yoruba & Niger-Congo & SVO & Isolating, tonal & None & Latin with diacritics \\
-Quechua (Southern) & Quechuan & SOV & Agglutinative & None & Latin \\
-Guarani & Tupian & SVO, flexible & Polysynthetic tendencies & None & Latin \\
-Haitian Creole & French-based creole & SVO & Isolating & None & Latin \\
+English & Indo-European & eBible 2018 & meaning-based & SVO & Latin (alphabet) \\
+German & Indo-European & eBible 1951 & formal & No dominant & Latin (alphabet) \\
+Spanish & Indo-European & eBible 2020 & meaning-based & SVO & Latin (alphabet) \\
+Portuguese & Indo-European & eBible 2018 & formal & SVO & Latin (alphabet) \\
+French & Indo-European & eBible 1910 & formal & SVO & Latin (alphabet) \\
+Russian & Indo-European & eBible 1876 & formal & SVO & Cyrillic (alphabet) \\
+Polish & Indo-European & eBible 2016 & meaning-based & SVO & Latin (alphabet) \\
+Greek (Modern)$^\dagger$ & Indo-European & C\&S 1850 & formal & No dominant & Greek (alphabet) \\
+Hindi & Indo-European & eBible 2019 & meaning-based & SOV & Devanagari (abugida) \\
+Urdu & Indo-European & eBible 2019 & meaning-based & SOV & Arabic (abjad) \\
+Bengali & Indo-European & eBible 2022 & meaning-based & SOV & Bengali (abugida) \\
+Odia & Indo-European & eBible 2021 & formal & SOV & Odia (abugida) \\
+Persian & Indo-European & eBible 2022 & meaning-based & SOV & Arabic (abjad) \\
+Tamil & Dravidian & eBible 2022 & meaning-based & SOV & Tamil (abugida) \\
+Telugu & Dravidian & eBible 2019 & formal & SOV & Telugu (abugida) \\
+Malayalam & Dravidian & eBible 2021 & meaning-based & SOV & Malayalam (abugida) \\
+Turkish & Turkic & eBible 2024 & literal & SOV & Latin (alphabet) \\
+Azerbaijani$^\ast$ & Turkic & eBible 2008 & meaning-based & SOV & Latin (alphabet) \\
+Uyghur & Turkic & eBible 2010 & meaning-based & SOV & Arabic (abjad) \\
+Finnish & Uralic & C\&S 1938 & formal & SVO & Latin (alphabet) \\
+Hungarian & Uralic & eBible 2021 & meaning-based & No dominant & Latin (alphabet) \\
+Japanese & Japonic & eBible 1965 & formal & SOV & Japanese (kanji, kana) (logography) \\
+Korean$^\dagger$ & Koreanic & C\&S 1961 & formal & SOV & Hangul (abugida) \\
+Mandarin & Sino-Tibetan & eBible 1919 & formal & SVO & Han (simplified) (logography) \\
+Burmese & Sino-Tibetan & eBible n.d. & meaning-based & SOV & Burmese (abugida) \\
+Thai & Kra-Dai & eBible 2003 & formal & SVO & Thai (abugida) \\
+Vietnamese & Austroasiatic & eBible 2015 & meaning-based & SVO & Latin (alphabet) \\
+Indonesian & Austronesian & eBible 2021 & meaning-based & SVO & Latin (alphabet) \\
+Javanese$^\dagger$ & Austronesian & eBible 2009 & meaning-based & -- & Latin (alphabet) \\
+Tagalog & Austronesian & eBible 2018 & literal & VSO & Latin (alphabet) \\
+Malagasy$^\dagger$ & Austronesian & C\&S 1865 & formal & VOS & Latin (alphabet) \\
+M\=aori$^\dagger$ & Austronesian & C\&S 1868 & formal & VSO & Latin (alphabet) \\
+Arabic (Modern Standard) & Afro-Asiatic & eBible 2012 & meaning-based & VSO & Arabic (abjad) \\
+Hebrew & Afro-Asiatic & eBible 2009 & meaning-based & SVO & Hebrew (abjad) \\
+Amharic & Afro-Asiatic & C\&S 1962 & formal & SOV & Ge'ez (abugida) \\
+Assyrian Neo-Aramaic$^\ast$ & Afro-Asiatic & eBible 2014 & meaning-based & \rr & \rr \\
+Somali & Afro-Asiatic & eBible 2008 & formal & SOV & Latin (alphabet) \\
+Hausa & Afro-Asiatic & eBible 2020 & meaning-based & SVO & Latin (alphabet) \\
+Swahili & Atlantic-Congo & eBible 2018 & meaning-based & SVO & Latin (alphabet) \\
+Zulu$^\dagger$ & Atlantic-Congo & C\&S n.d. & formal & SVO & Latin (alphabet) \\
+Yoruba & Atlantic-Congo & eBible 2017 & meaning-based & SVO & Latin (alphabet) \\
+Igbo$^\ast$ & Atlantic-Congo & eBible 2020 & meaning-based & SVO & Latin (alphabet) \\
+Quechua (South Bolivian) & Quechuan & eBible 2011 & meaning-based & -- & Latin (alphabet) \\
+Guarani (Eastern Bolivian)$^\dagger$ & Tupian & eBible 2012 & meaning-based & SVO & Latin (alphabet) \\
+Haitian Creole & Indo-European & eBible 2023 & meaning-based & -- & Latin (alphabet) \\
+Tok Pisin$^\ast$ & Indo-European & eBible 2008 & meaning-based & -- & Latin (alphabet) \\
+K'iche'$^\ast$ & Mayan & eBible 2011 & meaning-based & -- & Latin (alphabet) \\
+Dholuo$^\ast$ & Nilotic & eBible 2020 & meaning-based & SVO & Latin (alphabet) \\
+Iñupiaq$^\ast$ & Eskimo-Aleut & eBible 2010 & meaning-based & -- & Latin (alphabet) \\
+Esperanto$^\ast$ & Constructed & eBible 1910 & formal & -- & Latin (alphabet) \\
 \end{longtable}
 }
 
-\paragraph{Reserve list.} Dutch, Italian, Czech, Irish, Serbian, Uzbek, Kannada, Sinhala and Igbo,
-used in that order if a language lacks a permissively licensed translation or covers less than
-90\% of the verse intersection, keeping the Indo-European cap.
+\tbd{WALS and script codes for Assyrian Neo-Aramaic,, which the typology table does not yet cover
+(it still lists Central Kurdish)}.
 
+\paragraph{Text sources.} Several translations carry risks recorded in the selection metadata:
+Greek is the 1850 Vamvas text (unaccented, archaic register), Korean the 1961 Revised Version,
+Malagasy and M\=aori 19th-century texts, and the Zulu edition is unidentified. Javanese is the
+Caribbean (Suriname) variety and Guarani the Eastern Bolivian variety. The Thai text was translated
+from the English King James Version. Eleven translations are licensed CC BY-NC-ND and four have
+licenses still being verified; processed text is never redistributed.

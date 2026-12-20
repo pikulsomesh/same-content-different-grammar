@@ -3,7 +3,8 @@
 
 \paragraph{Translated text.}
 Every training corpus is a translation, and in the UN corpus most languages are translated from
-English. Translated text differs from text written natively in the same language, and Bible
+English. In choosing Bible texts we avoided translations made from an English Bible; the one exception is
+Thai. Translated text differs from text written natively in the same language, and Bible
 translations vary in how literal they are. We record translation style, measure translation noise
 directly on eight languages (G3), and use natively written Crossmodal-3600 captions as a secondary
 test, but the main results describe learning from translations.
@@ -37,6 +38,11 @@ persist even under controlled conditions \citep{arnett2025explaining}. Equal epo
 content give token-hungry languages more compute; the per-FLOP view is exploratory.
 
 \paragraph{Language coverage and data quality.}
-Seven languages (Guarani, M\=aori, Uyghur, Khmer, Southern Quechua, Odia and Burmese) carry the
-highest risk of poor or unrepresentative translations; a registered robustness check drops them.
-\tbd{note any language swaps and whether any translation predates modern orthography}.
+Eight languages of the planned sample had no usable open New Testament and were replaced before
+training (\cref{sec:data-languages}), which removed two controlled pairs and three families.
+Several texts are old or non-standard varieties: Greek (1850), Malagasy and M\=aori (19th century,
+M\=aori without macrons), Korean (1961), Caribbean Javanese and Eastern Bolivian Guarani; Thai was
+translated from an English Bible. A registered robustness check drops the highest-risk languages.
+\authornote{The pre-registration's robustness list (Guarani, M\=aori, Uyghur, Khmer, Quechua, Odia,
+Burmese) still names Khmer, which is no longer in the sample. Update it to the high-risk set in
+data/bible/selection.csv and log the change in DEVIATIONS.md.}
