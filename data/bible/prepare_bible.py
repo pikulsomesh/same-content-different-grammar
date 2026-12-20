@@ -1,0 +1,451 @@
+#!/usr/bin/env python3
+"""Build the content-identical Bible corpus for the 50-language Bible arm.
+
+Three steps, each a subcommand (``all`` runs them in order):
+
+``fetch``
+    Download the translations listed in ``selection.csv`` from two pinned sources and write each
+    as a verse-reference-aligned text file (one line per entry of eBible's ``vref.txt``, the
+    "original" versification) under ``data/raw/bible/aligned/<lang>.txt``.
+
+    * ``ebible``: the BibleNLP eBible corpus (https://github.com/BibleNLP/ebible). Files are
+      already vref-aligned. ``<range>`` marks a verse whose text was merged into the verse before.
+    * ``bible-corpus``: Christodoulopoulos & Steedman (2015), "A massively parallel corpus: the
+      Bible in 100 languages" (https://github.com/christos-c/bible-corpus), used only for
+      languages eBible lacks. XML is converted to the same layout, with the few English-style
+      (KJV) New Testament (NT) verse numbers remapped to the original versification.
+
+``align``
+    Build alignment units shared by every language. A unit is one verse, or several consecutive
+    verses when *any* language merges them (``<range>``) or when versification traditions split
+    the material differently. A unit is kept only if every language has text for every verse in
+    it (the verse intersection). Output: ``data/processed/bible/units.tsv`` and
+    ``data/processed/bible/aligned/<lang>.txt`` (line i = unit i in every language).
+
+``split``
+    Hold out whole books as the test set (``test_books.txt``) and the dev set (``dev_books.txt``)
+    and write ``data/processed/bible/<lang>/{train,dev,test}.txt`` plus matching ``*_ids.txt``.
+    Line i of a split file is the same unit in every language.
+
+Scope: if any selected translation lacks the Old Testament (OT), the whole corpus is NT only
+(``--scope auto``), so content stays identical. Deuterocanonical books are never used.
+
+Standard library only. Raw and processed data are git-ignored; only this script and the small
+metadata files beside it are committed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import re
+import sys
+import unicodedata
+import urllib.request
+import xml.etree.ElementTree as ET
+from collections import Counter
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+DEFAULT_SELECTION = HERE / "selection.csv"
+DEFAULT_TEST_BOOKS = HERE / "test_books.txt"
+DEFAULT_DEV_BOOKS = HERE / "dev_books.txt"
+DEFAULT_RAW = REPO / "data" / "raw" / "bible"
+DEFAULT_OUT = REPO / "data" / "processed" / "bible"
+
+# Pinned source revisions, so every run downloads byte-identical inputs.
+EBIBLE_SHA = "2bde52b4c2cfd7056cf4ed07c48969647df79744"
+BIBLE_CORPUS_SHA = "44e5fca1bfb369a5da2ee23ebc6f421c88489c5c"
+EBIBLE_RAW = f"https://raw.githubusercontent.com/BibleNLP/ebible/{EBIBLE_SHA}"
+BIBLE_CORPUS_RAW = f"https://raw.githubusercontent.com/christos-c/bible-corpus/{BIBLE_CORPUS_SHA}"
+
+RANGE = "<range>"
+
+OT_BOOKS = (
+    "GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA "
+    "JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL"
+).split()
+NT_BOOKS = (
+    "MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN "
+    "2JN 3JN JUD REV"
+).split()
+CANON = OT_BOOKS + NT_BOOKS
+
+# bible-corpus book ids that differ from the USFM codes eBible uses.
+BIBLE_CORPUS_BOOKS = {
+    "MAR": "MRK", "JOH": "JHN", "PHI": "PHP", "JAM": "JAS", "1JO": "1JN", "2JO": "2JN",
+    "3JO": "3JN", "EZE": "EZK", "JOE": "JOL", "NAH": "NAM", "SON": "SNG",
+}
+
+# Verses that versification traditions divide differently (original vs English/KJV numbering).
+# Each group always becomes one unit, so a language that numbers the material differently
+# still contributes identical content. Only NT groups matter for the Bible arm.
+VERSIFICATION_GROUPS = [
+    ("ACT 19:40", "ACT 19:41"),
+    ("2CO 13:12", "2CO 13:13"),
+    ("3JN 1:14", "3JN 1:15"),
+    ("REV 12:18", "REV 13:1"),
+]
+# Verses that modern critical editions omit; a translation lacking one has genuinely different
+# content, so such a gap is never treated as a merged verse.
+TEXTUAL_VARIANT_VERSES = frozenset(
+    "MAT 17:21|MAT 18:11|MAT 23:14|MRK 7:16|MRK 9:44|MRK 9:46|MRK 11:26|MRK 15:28|LUK 17:36|"
+    "LUK 23:17|JHN 5:4|ACT 8:37|ACT 15:34|ACT 24:7|ACT 28:29|ROM 16:24".split("|")
+    + [f"MRK 16:{v}" for v in range(9, 21)]  # longer ending of Mark
+    + ["JHN 7:53"] + [f"JHN 8:{v}" for v in range(1, 12)]  # pericope adulterae
+)
+# Longest run of missing verses that may be read as a merge in bible-corpus texts.
+MAX_IMPLICIT_MERGE = 4
+# KJV -> original versification for bible-corpus NT texts. Value None means "append to the
+# previous mapped verse" (its content is part of a merged group above).
+KJV_REMAP = {
+    "2CO 13:13": "2CO 13:12",  # KJV 13:12+13 = original 13:12
+    "2CO 13:14": "2CO 13:13",
+    "3JN 1:15": "3JN 1:14",
+}
+
+
+# --------------------------------------------------------------------------------------------
+# Text helpers
+# --------------------------------------------------------------------------------------------
+
+_WS = re.compile(r"\s+")
+_LEADING_HEADING = re.compile(r"^\s*\[[^\]]{1,200}\]\s*")
+
+
+def normalize(text: str) -> str:
+    """NFC-normalize and collapse whitespace (tabs and newlines included) to single spaces."""
+    return _WS.sub(" ", unicodedata.normalize("NFC", text)).strip()
+
+
+def book_of(ref: str) -> str:
+    return ref.split(" ", 1)[0]
+
+
+def read_vref(path: Path) -> list[str]:
+    return [line.strip() for line in path.read_text(encoding="utf-8").splitlines()]
+
+
+def read_selection(path: Path) -> list[dict]:
+    with open(path, newline="", encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    codes = [r["lang"] for r in rows]
+    dupes = [c for c, n in Counter(codes).items() if n > 1]
+    if dupes:
+        raise SystemExit(f"duplicate languages in selection: {dupes}")
+    return rows
+
+
+def sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+# --------------------------------------------------------------------------------------------
+# fetch
+# --------------------------------------------------------------------------------------------
+
+
+def download(url: str, dest: Path) -> Path:
+    if dest.exists() and dest.stat().st_size > 0:
+        return dest
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_suffix(dest.suffix + ".part")
+    with urllib.request.urlopen(url, timeout=120) as resp, open(tmp, "wb") as out:
+        while chunk := resp.read(1 << 20):
+            out.write(chunk)
+    tmp.replace(dest)
+    return dest
+
+
+def bible_corpus_to_vref(xml_text: str, vref: list[str], strip_headings: bool = True) -> list[str]:
+    """Convert a bible-corpus (CES XML) Bible to lines aligned with ``vref``.
+
+    bible-corpus has no merged-verse marker: a translation that combines verses (common in
+    Amharic, for example) puts the text under the first verse and omits the rest. So a verse that
+    is missing while the previous verse of the same chapter has text becomes ``<range>``, except
+    for known textual-variant verses, which stay empty. NT verse numbers in English (KJV) versification are
+    remapped to the original versification (see ``KJV_REMAP``); remapped text is appended to the
+    target verse.
+    """
+    index = {ref: i for i, ref in enumerate(vref)}
+    lines = [""] * len(vref)
+    root = ET.fromstring(xml_text)
+    for seg in root.iter("seg"):
+        seg_id = seg.get("id", "")
+        parts = seg_id.split(".")
+        if len(parts) != 4 or parts[0] != "b":
+            continue
+        book = BIBLE_CORPUS_BOOKS.get(parts[1], parts[1])
+        ref = f"{book} {parts[2]}:{parts[3]}"
+        ref = KJV_REMAP.get(ref, ref)
+        text = normalize("".join(seg.itertext()))
+        if strip_headings:
+            text = _LEADING_HEADING.sub("", text)
+        if not text or ref not in index:
+            continue
+        i = index[ref]
+        lines[i] = f"{lines[i]} {text}".strip()
+    i = 1
+    while i < len(lines):
+        if lines[i] or not lines[i - 1] or lines[i - 1] == RANGE:
+            i += 1
+            continue
+        chapter = vref[i - 1].split(":")[0]
+        j = i
+        while j < len(lines) and not lines[j] and vref[j].split(":")[0] == chapter:
+            j += 1
+        run = range(i, j)
+        if len(run) <= MAX_IMPLICIT_MERGE and not any(vref[k] in TEXTUAL_VARIANT_VERSES for k in run):
+            for k in run:
+                lines[k] = RANGE
+        i = max(j, i + 1)
+    return lines
+
+
+def cmd_fetch(args) -> None:
+    raw = Path(args.raw)
+    vref_path = download(f"{EBIBLE_RAW}/metadata/vref.txt", raw / "ebible" / "vref.txt")
+    vref = read_vref(vref_path)
+    aligned = raw / "aligned"
+    aligned.mkdir(parents=True, exist_ok=True)
+    for row in read_selection(Path(args.selection)):
+        lang, src, fname = row["lang"], row["source"], row["file"]
+        if src == "ebible":
+            path = download(f"{EBIBLE_RAW}/corpus/{fname}", raw / "ebible" / fname)
+            lines = path.read_text(encoding="utf-8").split("\n")
+            if lines and lines[-1] == "":
+                lines.pop()
+            if len(lines) != len(vref):
+                raise SystemExit(f"{fname}: {len(lines)} lines, expected {len(vref)}")
+            lines = [RANGE if ln.strip() == RANGE else normalize(ln) for ln in lines]
+        elif src == "bible-corpus":
+            path = download(f"{BIBLE_CORPUS_RAW}/bibles/{fname}", raw / "bible-corpus" / fname)
+            lines = bible_corpus_to_vref(path.read_text(encoding="utf-8"), vref)
+        else:
+            raise SystemExit(f"{lang}: unknown source {src!r}")
+        (aligned / f"{lang}.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        nt = sum(1 for r, t in zip(vref, lines) if book_of(r) in NT_BOOKS and t and t != RANGE)
+        print(f"{lang}: {src}/{fname} NT verses with text: {nt}", file=sys.stderr)
+
+
+# --------------------------------------------------------------------------------------------
+# align
+# --------------------------------------------------------------------------------------------
+
+
+def has_ot(lines: list[str], vref: list[str], min_fraction: float = 0.9) -> bool:
+    ot = [t for r, t in zip(vref, lines) if book_of(r) in OT_BOOKS]
+    filled = sum(1 for t in ot if t)
+    return bool(ot) and filled / len(ot) >= min_fraction
+
+
+def build_units(
+    texts: dict[str, list[str]], vref: list[str], books: list[str]
+) -> tuple[list[dict], dict]:
+    """Return kept units and a drop report.
+
+    ``texts`` maps language -> lines aligned with ``vref``. A unit is a run of consecutive verses
+    in one book. Verses are merged when any language marks a verse ``<range>`` (its text sits in
+    the previous verse) and for every ``VERSIFICATION_GROUPS`` pair. A unit is kept only if every
+    language has non-empty text for every verse of the unit (``<range>`` counts as present).
+    """
+    book_set = set(books)
+    idx = [i for i, r in enumerate(vref) if book_of(r) in book_set]
+    # join[k] = True means verse idx[k] is merged with verse idx[k-1].
+    join = [False] * len(idx)
+    for lines in texts.values():
+        for k, i in enumerate(idx):
+            if k and lines[i] == RANGE and book_of(vref[idx[k - 1]]) == book_of(vref[i]):
+                join[k] = True
+    ref_pos = {vref[i]: k for k, i in enumerate(idx)}
+    for group in VERSIFICATION_GROUPS:
+        ks = [ref_pos[r] for r in group if r in ref_pos]
+        for k in ks:
+            if k != min(ks):
+                for j in range(min(ks) + 1, k + 1):
+                    join[j] = True
+
+    groups: list[list[int]] = []
+    for k, i in enumerate(idx):
+        if join[k] and groups:
+            groups[-1].append(i)
+        else:
+            groups.append([i])
+
+    kept, dropped_by = [], Counter()
+    n_dropped = 0
+    for g in groups:
+        missing = [lang for lang, lines in texts.items() if any(not lines[i] for i in g)]
+        # A unit whose first verse is <range> in some language has no anchor text: drop it.
+        orphan = [lang for lang, lines in texts.items() if lines[g[0]] == RANGE]
+        bad = sorted(set(missing) | set(orphan))
+        if bad:
+            n_dropped += 1
+            dropped_by.update(bad)
+            continue
+        unit_text = {
+            lang: normalize(" ".join(lines[i] for i in g if lines[i] != RANGE))
+            for lang, lines in texts.items()
+        }
+        kept.append({"verses": [vref[i] for i in g], "text": unit_text})
+    report = {
+        "candidate_units": len(groups),
+        "kept_units": len(kept),
+        "dropped_units": n_dropped,
+        "merged_units": sum(1 for u in kept if len(u["verses"]) > 1),
+        "drops_involving_language": dict(dropped_by.most_common()),
+    }
+    return kept, report
+
+
+def unit_id(verses: list[str]) -> str:
+    first, last = verses[0], verses[-1]
+    if first == last:
+        return first
+    b, cv = last.split(" ", 1)
+    if b == book_of(first) and cv.split(":")[0] == first.split(" ", 1)[1].split(":")[0]:
+        return f"{first}-{cv.split(':')[1]}"
+    return f"{first}-{cv}"
+
+
+def cmd_align(args) -> None:
+    raw, out = Path(args.raw), Path(args.out)
+    vref = read_vref(raw / "ebible" / "vref.txt")
+    langs = [r["lang"] for r in read_selection(Path(args.selection))]
+    texts = {}
+    for lang in langs:
+        lines = (raw / "aligned" / f"{lang}.txt").read_text(encoding="utf-8").split("\n")
+        texts[lang] = lines[: len(vref)]
+        if len(texts[lang]) != len(vref):
+            raise SystemExit(f"{lang}: aligned file shorter than vref")
+    if args.scope == "auto":
+        nt_only = [lang for lang in langs if not has_ot(texts[lang], vref)]
+        scope = "nt" if nt_only else "full"
+    else:
+        nt_only, scope = [], args.scope
+    books = NT_BOOKS if scope == "nt" else CANON
+    units, report = build_units(texts, vref, books)
+    report.update({"scope": scope, "languages": len(langs), "nt_only_languages": nt_only})
+
+    (out / "aligned").mkdir(parents=True, exist_ok=True)
+    with open(out / "units.tsv", "w", encoding="utf-8") as fh:
+        fh.write("unit_id\tbook\tn_verses\tverses\n")
+        for u in units:
+            v = u["verses"]
+            fh.write(f"{unit_id(v)}\t{book_of(v[0])}\t{len(v)}\t{','.join(v)}\n")
+    stats = {}
+    for lang in langs:
+        lines = [u["text"][lang] for u in units]
+        (out / "aligned" / f"{lang}.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        body = "\n".join(lines)
+        stats[lang] = {
+            "chars": len(body),
+            "utf8_bytes": len(body.encode("utf-8")),
+            "whitespace_tokens": len(body.split()),
+        }
+    report["per_language"] = stats
+    (out / "align_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+    print(
+        f"scope={scope} kept {report['kept_units']}/{report['candidate_units']} units "
+        f"({report['merged_units']} merged); NT-only languages: {', '.join(nt_only) or 'none'}",
+        file=sys.stderr,
+    )
+
+
+# --------------------------------------------------------------------------------------------
+# split
+# --------------------------------------------------------------------------------------------
+
+
+def read_test_books(path: Path) -> list[str]:
+    books = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.split("#", 1)[0].strip()
+        if line:
+            books.append(line)
+    unknown = [b for b in books if b not in CANON]
+    if unknown:
+        raise SystemExit(f"unknown book codes in {path}: {unknown}")
+    return books
+
+
+SPLITS = ("train", "dev", "test")
+
+
+def assign_splits(books: list[str], test_books: set[str], dev_books: set[str]) -> list[str]:
+    overlap = test_books & dev_books
+    if overlap:
+        raise SystemExit(f"books in both test and dev: {sorted(overlap)}")
+    return ["test" if b in test_books else "dev" if b in dev_books else "train" for b in books]
+
+
+def cmd_split(args) -> None:
+    out = Path(args.out)
+    test_books = set(read_test_books(Path(args.test_books)))
+    dev_books = set(read_test_books(Path(args.dev_books))) if args.dev_books else set()
+    rows = (out / "units.tsv").read_text(encoding="utf-8").splitlines()[1:]
+    ids = [r.split("\t")[0] for r in rows]
+    which = assign_splits([r.split("\t")[1] for r in rows], test_books, dev_books)
+    split_ids = {s: [u for u, w in zip(ids, which) if w == s] for s in SPLITS}
+    for s in ("train", "test") + (("dev",) if dev_books else ()):
+        if not split_ids[s]:
+            raise SystemExit(f"{s} split is empty; check the book lists against the scope")
+    langs = sorted(p.stem for p in (out / "aligned").glob("*.txt"))
+    manifest = {
+        "test_books": sorted(test_books),
+        "dev_books": sorted(dev_books),
+        **{f"n_{s}": len(split_ids[s]) for s in SPLITS},
+        **{f"{s}_ids_sha256": hashlib.sha256("\n".join(split_ids[s]).encode()).hexdigest()
+           for s in SPLITS},
+        "languages": {},
+    }
+    for lang in langs:
+        lines = (out / "aligned" / f"{lang}.txt").read_text(encoding="utf-8").split("\n")[: len(ids)]
+        d = out / lang
+        d.mkdir(parents=True, exist_ok=True)
+        entry = {}
+        for s in SPLITS:
+            if s == "dev" and not dev_books:
+                continue
+            text = [ln for ln, w in zip(lines, which) if w == s]
+            (d / f"{s}.txt").write_text("\n".join(text) + "\n", encoding="utf-8")
+            (d / f"{s}_ids.txt").write_text("\n".join(split_ids[s]) + "\n", encoding="utf-8")
+            entry[f"{s}_sha256"] = sha256(d / f"{s}.txt")
+            entry[f"{s}_utf8_bytes"] = (d / f"{s}.txt").stat().st_size
+        manifest["languages"][lang] = entry
+    (out / "split_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    n = len(ids)
+    print(" ".join(f"{s} {len(split_ids[s])} units ({len(split_ids[s]) / n:.1%})" for s in SPLITS),
+          file=sys.stderr)
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    for name in ("fetch", "align", "split", "all"):
+        p = sub.add_parser(name)
+        p.add_argument("--selection", default=str(DEFAULT_SELECTION))
+        p.add_argument("--raw", default=str(DEFAULT_RAW))
+        p.add_argument("--out", default=str(DEFAULT_OUT))
+        p.add_argument("--scope", choices=["auto", "nt", "full"], default="auto")
+        p.add_argument("--test-books", default=str(DEFAULT_TEST_BOOKS))
+        p.add_argument("--dev-books", default=str(DEFAULT_DEV_BOOKS),
+                       help="book list for the dev split; pass an empty string for no dev split")
+    args = ap.parse_args(argv)
+    if args.cmd in ("fetch", "all"):
+        cmd_fetch(args)
+    if args.cmd in ("align", "all"):
+        cmd_align(args)
+    if args.cmd in ("split", "all"):
+        cmd_split(args)
+
+
+if __name__ == "__main__":
+    main()
