@@ -1,0 +1,13 @@
+# Tiny config for CI smoke runs only. Never used for reported results.
+model:
+  block_size: 256
+  n_layer: 2
+  n_head: 2
+  n_embd: 32
+train:
+  epochs: 2
+  batch_size: 8
+  eval_every_frac: 0.25
+  length_bucket: 32
+tokenizer:
+  vocab_size: 300
