@@ -85,17 +85,17 @@ Every value in this table is fixed before any held-out book is scored; cells mar
 
 - Source: [eBible corpus](https://github.com/BibleNLP/ebible), one translation per language, chosen by a written rule: permissive license first, then full Bible over New Testament (NT) only, then meaning-based over literal. The chosen translation IDs are listed in an appendix before training.
 - Identical content: keep only verses present in every chosen translation. If any language has NT only, all languages use NT only.
-- Test split: whole held-out books, identical across languages. **\[Proposed\]** NT case: Romans, 1 Corinthians and Hebrews (1,173 of 7,957 NT verses, about 15%); full-Bible case: add Isaiah. Verse ranges merged in some translations (e.g., “16–17”) are merged identically in all languages.
+- Test split: whole held-out books, identical across languages. **\[Proposed\]** The 50-language intersection is NT only: 6,853 alignment units. Test books: Galatians, Ephesians, Philippians, Colossians, 1–2 Thessalonians, James, 1 Peter (685 units, 10%). Dev books, used only for RQ4 selection: 1–2 Timothy, Titus, 2 Peter, Jude. All other books, including Romans, 1 Corinthians and Hebrews, are training data. The split is implemented in data/bible/prepare\_bible.py. Verse ranges merged in some translations (e.g., “16–17”) are merged identically in all languages.
 - Typological features coded from WALS and Grambank by a written codebook, before training, with the WALS chapter for each feature.
 
 | Setting | Bible arm value | Status |
 | --- | --- | --- |
 | Architecture | GPT-2 decoder: LayerNorm, GELU, learned absolute positions, tied embeddings | Fixed |
 | Size | One value between 1M and 3M parameters, same for all languages | FREEZE |
-| Context length | 256 tokens; each verse is scored alone, starting from a beginning-of-sequence token | **\[Proposed\]** |
+| Context length | 1,024 positions; each verse is its own sequence, starting from a beginning-of-sequence token, never truncated (the run log records truncated verses, which must be 0). Batches pad only to the longest verse, so the cap costs no compute | **\[Proposed\]** |
 | Tokenizer A (primary) | **\[Proposed\]** Byte-level BPE (byte fallback), 4,096 vocabulary, trained per language on that language’s training books only | Fixed once approved |
 | Tokenizer B (control) | Raw UTF-8 bytes, 256 symbols, all 50 languages | Fixed |
-| Optimizer and schedule | AdamW, cosine decay, warmup; learning rate, weight decay and batch size from a pooled sweep on English, Turkish and Mandarin | FREEZE |
+| Optimizer and schedule | AdamW, cosine decay, warmup; learning rate, weight decay and batch size from a pooled sweep on English, Turkish and Mandarin training books (NT; dev book Mark held out of pilot training). Selection rule, fixed before any run: lowest mean over the three languages of log₂(final dev bits per verse / best score in that language); ties within 0.002 go to the cheaper setting (scripts/sweep/aggregate.py) | FREEZE |
 | Batch | Fixed number of verses per batch, so steps per epoch are equal across languages | Fixed |
 | Epochs | One integer, same for all languages | FREEZE |
 | Seeds | 3 (0, 1, 2), seeding initialization and data order | Fixed |
@@ -174,7 +174,7 @@ Each hypothesis has one primary test, one decision rule and three possible verdi
 
 - **Data:** Bible counterfactual arm, tokenizer A. **\[Proposed\]** 5 seeds per variant instead of 3, since seed noise dominates learning-curve shape and Bible-scale runs take minutes.
 - **Control:** for each base language, an *identity* variant: parsed and relinearized in the original order with the same parser and code path.
-- **Confirmatory transforms (information-preserving):** clause reorder (SVO, SOV, VSO), head-direction flip, add or remove gender agreement, add case marking, lossless romanization of Hindi. **Exploratory (lossy):** pro-drop, IPA transcription.
+- **Confirmatory transforms (information-preserving):** clause reorder (SVO, SOV, VSO), head-direction flip, add gender agreement (English), add case marking, lossless romanization of Hindi. **Exploratory (lossy):** pro-drop, IPA transcription, removing gender agreement from Hindi (verb agreement is often the only marker of a subject’s gender, as with first-person or dropped subjects, so removing it deletes information).
 - **Step 1 (convergence):** for each transform, TOST on final log₂ *b* versus identity, bounds ±0.070.
 - **Step 2 (speed):** for each transform that passes step 1, test the difference in normalized AUC (§4) with an LMM: AUC \~ variant + (1 | verse) + (1 | seed). Holm correction across the transforms tested.
 - **Verdict:** supported if at least one transform passes both steps; refuted if every transform passes step 1 and none passes step 2; inconclusive otherwise (including if no transform converges).
@@ -191,7 +191,7 @@ The gate decides whether a synthetic corpus is generated; it is computed by a sc
 | --- | --- | --- | --- |
 | **G1a** Seed stability **\[Proposed split\]** | Spearman’s rho between rankings from each pair of seeds (3 pairs), separately for tokenizer A and B; take the minimum of the 6 values | min rho ≥ 0.90 | Bible arm too noisy: full 50-language synthetic corpus |
 | G1b Tokenizer agreement | Spearman’s rho between seed-averaged rankings under A and under B | Reported, not a gate | Finding about tokenization; feeds the BPE-versus-bytes decision |
-| **G2** Scale stability | Primary: Spearman’s rho between seed-averaged rankings at 5 MB and at S\_max on the OpenSubtitles multi-way set (10 languages). S\_max = the largest English-side size every language reaches, measured before training and written here. Also reported: UN 6 languages, 5 vs 500 MB | rho ≥ 0.80 | Scale changes the answer: synthetic corpus for about 20 languages |
+| **G2** Scale stability | Primary (gate): Spearman’s rho between seed-averaged UN rankings at 5 MB and 500 MB (6 languages, content-identical). Secondary (reported, not a gate): the same on the OpenSubtitles multi-way set (10 languages, looser content match), 5 MB vs S\_max, where S\_max is the largest English-side size every language reaches, measured before training. The two corpora are never pooled | rho ≥ 0.80 | Scale changes the answer: synthetic corpus for about 20 languages |
 | **G3** Translation noise **\[Proposed redesign\]** | For 8 languages with 2+ eBible translations, train each extra translation (3 seeds, tokenizer A). Share = between-translation variance / (between-translation + between-language variance), the language variance taken from the 50-language arm | Share < 0.20 | Translations too noisy: full 50-language synthetic corpus |
 
 **Outcomes (as in the brief):** all pass, no large-scale generation; only G2 fails, synthetic data for about 20 languages, prioritizing verb-final and agglutinative ones; G1a or G3 fails, the full 50-language synthetic corpus.
@@ -199,7 +199,7 @@ The gate decides whether a synthetic corpus is generated; it is computed by a sc
 **Known weaknesses, stated in advance**
 
 - **G1a may be too easy.** Total bits differ a lot between languages, so seed rankings may agree almost perfectly for reasons unrelated to grammar. G1a guards against noise, not against confounds; confounds are handled in §7.
-- **G2 has 6 data points.** Spearman’s rho on 6 items takes few values: two adjacent swaps give 0.89 and pass, but one swap of languages two ranks apart gives 0.77 and fails. The bootstrap distribution over seeds is reported beside it. **Decided: the scale arm adds an OpenSubtitles English-pivot multi-way set covering 10 languages (Arabic, Chinese, English, French, Russian, Spanish, Turkish, Persian, Hungarian, Finnish), at 5 MB and S\_max, 3 seeds. With 10 languages one distance-2 swap gives rho = 0.95, so G2 becomes informative. Caveat: subtitles are often adapted rather than translated line for line, so content matching is looser than in the Bible or UN data; the alignment filter is fixed before training.**
+- **G2 has 6 data points.** Spearman’s rho on 6 items takes few values: two adjacent swaps give 0.89 and pass, but one swap of languages two ranks apart gives 0.77 and fails. The bootstrap distribution over seeds is reported beside it. **Decided: the scale arm adds an OpenSubtitles English-pivot multi-way set covering 10 languages (Arabic, Chinese, English, French, Russian, Spanish, Turkish, Persian, Hungarian, Finnish), at 5 MB and S\_max, 3 seeds. The gate itself stays on the UN six because only they are content-identical; the 10-language OpenSubtitles rho (where one distance-2 swap gives 0.95) is reported beside it to show whether a UN failure reflects a real scale effect or the coarseness of n = 6. Caveat: subtitles are often adapted rather than translated line for line, so content matching is looser than in the Bible or UN data; the alignment filter is fixed before training.**
 - **Why G3 changed.** The brief measures translation style as a covariate with one translation per language, so style is confounded with language and may barely vary. The redesign measures translation noise directly at a cost of about 24–48 extra Bible-scale runs. The brief’s version (share of variance explained by the style covariate) is still reported.
 - **Extra translations change the verse intersection.** The verse set is computed once, over all chosen and extra translations, before training.
 
@@ -237,6 +237,8 @@ All confirmatory models are linear mixed-effects models (LMMs) on log₂ verse b
 4. Dropping the 7 highest-quality-risk languages (Guarani, Māori, Uyghur, Khmer, Quechua, Odia, Burmese).
 
 **Exploratory analyses (labelled as such):** learning-curve figures coloured by word order and by morphological type; mediation through tokens per verse; dominance analysis of the four blocks; individual WALS features; UN-arm scale trends; Llama-style and 30M-scale robustness; RQ4 engineered variant and the content-spec “language”; compute-normalized comparisons.
+
+**RQ4 (exploratory but fixed in advance):** the feature-selection rule, candidate transforms, fixed comparison variants and analysis in `counterfactual/RQ4.md` (repository PR 8) are part of this registration; the file’s commit hash is recorded at the `prereg-v1` tag. Selection uses only a **dev split** of held-out Bible books that is disjoint from the test books; every reported RQ4 number comes from the test books. The dev books are named in the data split before training and are never used for H1–H4. RQ4 results are labelled exploratory however they come out.
 
 ## 8. Exclusions, deviations and timestamping
 
