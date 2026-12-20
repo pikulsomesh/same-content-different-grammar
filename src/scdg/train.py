@@ -26,7 +26,7 @@ import numpy as np
 
 from . import __version__
 from .config import load_config
-from .data import EpochBatcher, encode_docs, eval_batches, load_split, make_batch
+from .data import EpochBatcher, encode_docs, eval_batches, eval_rows, load_split, make_batch, make_eval_batch
 from .tokenizers import build_tokenizer, load_tokenizer
 
 LN2 = math.log(2.0)
@@ -45,11 +45,14 @@ def make_trainer(cfg, seed: int, total_steps: int):
 
 
 def evaluate(trainer, docs, cfg) -> np.ndarray:
-    """Bits per document, in the original document order."""
+    """Bits per document, in the original document order. Every token of every document is scored,
+    including documents longer than the context (sliding window, see ``data.eval_rows``)."""
+    rows = eval_rows(docs, cfg.model.block_size)
     bits = np.zeros(len(docs), dtype=np.float64)
-    for idx, group in eval_batches(docs, cfg.train.eval_batch_size):
-        b = make_batch(group, cfg.model.block_size, cfg.train.length_bucket, pad_id=0)
-        bits[idx] = trainer.doc_nats(b) / LN2
+    for idx, _ in eval_batches([r.inputs for r in rows], cfg.train.eval_batch_size):
+        group = [rows[i] for i in idx]
+        b = make_eval_batch(group, cfg.model.block_size, cfg.train.length_bucket, pad_id=0)
+        np.add.at(bits, [r.doc for r in group], trainer.doc_nats(b) / LN2)
     return bits
 
 
@@ -71,7 +74,14 @@ def run(args) -> dict:
     workdir = Path(args.workdir) if args.workdir else out / "_work"
 
     train = load_split(args.data, "train")
-    test = load_split(args.data, "test")
+    # Pilots and debugging runs score a dev split carved from the training books: the prereg forbids
+    # scoring the held-out test books before it is frozen.
+    test = load_split(args.data, args.eval_split)
+    empty = [vid for vid, t in zip(test.ids, test.texts) if not t.strip()]
+    if empty:
+        # an empty line is a verse missing in this translation; scoring it as just a separator would
+        # make the language look easier. The data build must drop such verses in every language.
+        raise ValueError(f"{len(empty)} empty {args.eval_split} verses, e.g. {empty[:5]}")
     if args.limit_train:
         train.texts, train.ids = train.texts[: args.limit_train], train.ids[: args.limit_train]
 
@@ -99,6 +109,8 @@ def run(args) -> dict:
         "tokenizer": cfg.tokenizer.kind,
         "seed": args.seed,
         "backend": trainer.name,
+        "device": str(getattr(trainer, "device", trainer.name)),
+        "eval_split": args.eval_split,
         "params": trainer.num_params(),
         "vocab_size": tok.vocab_size,
         "train_verses": len(train_docs),
@@ -136,6 +148,10 @@ def run(args) -> dict:
         state = trainer.load(ckpt)
         start_step, elapsed_before = state["step"], state["elapsed"]
         print(f"resumed at step {start_step}/{total_steps}")
+        if curve_path.exists():
+            # drop evaluations logged after the checkpoint; they are re-logged as training replays
+            keep = [l for l in curve_path.read_text().splitlines() if l and json.loads(l)["step"] <= start_step]
+            curve_path.write_text("".join(l + "\n" for l in keep))
     else:
         curve_path.unlink(missing_ok=True)
     (out / "meta.json").write_text(json.dumps(meta, indent=1))
@@ -196,6 +212,11 @@ def main(argv=None):
     p.add_argument("--out", required=True, help="results directory for this run")
     p.add_argument("--workdir", default=None, help="tokenizer and checkpoints (default: <out>/_work)")
     p.add_argument("--lang", default=None)
+    p.add_argument(
+        "--eval-split",
+        default="test",
+        help="split scored during training (<name>.txt in --data); pilots must use a dev split, not test",
+    )
     p.add_argument("--backend", choices=["mlx", "torch"], default=None)
     p.add_argument("--max-steps", type=int, default=None, help="override total steps (smoke runs only)")
     p.add_argument("--limit-train", type=int, default=None, help="use the first N training verses")

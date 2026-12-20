@@ -13,9 +13,15 @@ trainer (see `bible/README.md`; the translation for each language is in `bible/s
 
 ```
 data/processed/bible/<lang>/train.txt   # one alignment unit (verse or merged verses) per line, canonical order
-data/processed/bible/<lang>/dev.txt     # dev books (RQ4 selection only)
+data/processed/bible/<lang>/dev.txt     # dev books (1TI 2TI TIT 2PE JUD), never in train.txt
 data/processed/bible/<lang>/test.txt    # held-out books; line i is the same unit in every language
 data/processed/bible/<lang>/{train,dev,test}_ids.txt
 ```
+
+The trainer scores `test.txt` unless given `--eval-split dev`. The pre-registration forbids scoring
+the held-out books before it is frozen, so hyperparameter pilots and debugging runs must pass
+`--eval-split dev`, with `dev` books removed from `train.txt` for those runs. A verse missing in any
+translation must be dropped from every language: the trainer refuses empty held-out lines.
+Held-out verses longer than the context are scored in full with a sliding window.
 
 `data/raw/` and `data/processed/` are git-ignored.
