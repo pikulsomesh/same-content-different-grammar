@@ -26,6 +26,8 @@ jobs:
     outputs:
       stage: ${{ steps.s.outputs.stage }}
       matrix: ${{ steps.s.outputs.matrix }}
+      un: ${{ steps.s.outputs.un }}
+      parallel: ${{ steps.s.outputs.parallel }}
     steps:
       - uses: actions/checkout@v4
       - id: s
@@ -35,15 +37,52 @@ jobs:
           [ -n "$stage" ] || stage="$(head -n1 configs/sweep/queue.txt | tr -d '[:space:]')"
           echo "stage=$stage" >> "$GITHUB_OUTPUT"
           echo "matrix=$(python scripts/sweep/grid.py matrix "$stage")" >> "$GITHUB_OUTPUT"
+          echo "parallel=$(python scripts/sweep/grid.py parallel "$stage")" >> "$GITHUB_OUTPUT"
+          echo "un=$(python scripts/sweep/grid.py scope "$stage" | grep -q '^un-' && echo true || echo false)" >> "$GITHUB_OUTPUT"
           echo "Stage $stage: $(python scripts/sweep/grid.py count "$stage") jobs"
 
-  run:
+  un-data:
+    # 10M-model pilot data: the UN six-way corpus sliced exactly as the scale arm slices it (default
+    # seed and held-out documents), so pilots train on arm training documents and score only the
+    # slicer's valid split, never its test documents.
     needs: plan
+    if: needs.plan.outputs.un == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Free disk (the corpus unpacks to ~15 GB)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h .
+      - name: Download UN six-way corpus
+        run: data/un/download_un6way.sh /mnt/un || data/un/download_un6way.sh "$RUNNER_TEMP/un"
+      - name: Slice (scale-arm defaults) and lay out the 5 MB arm
+        run: |
+          src=$(dirname "$(find /mnt/un "$RUNNER_TEMP/un" -name 'UNv1.0.6way.en' 2>/dev/null | head -n1)")
+          python data/un/prepare_un_slices.py --src "$src" --out "$RUNNER_TEMP/slices"
+          python data/nway/layout_arms.py --slices "$RUNNER_TEMP/slices" --out un-pilot --arm un-5mb=train_5MB --copy
+          for d in un-pilot/un-5mb/*/; do rm -f "$d/test.txt" "$d/test_ids.txt"; done   # pilots never see test
+          cp "$RUNNER_TEMP/slices/manifest.json" un-pilot/
+          du -sh un-pilot; ls un-pilot/un-5mb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: un-pilot-data-${{ github.run_id }}
+          path: un-pilot/
+          retention-days: 7
+
+  run:
+    needs: [plan, un-data]
+    if: always() && needs.plan.result == 'success' && (needs.un-data.result == 'success' || needs.un-data.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
     strategy:
       fail-fast: false
-      max-parallel: 12   # hosted-runner cap is 15 in total, shared with the Bible-arm runs
+      # hosted-runner cap is 15 in total, shared with the Bible-arm runs; stages may ask for fewer
+      max-parallel: ${{ fromJSON(needs.plan.outputs.parallel) }}
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     name: ${{ matrix.run }} ${{ matrix.lang }} ${{ matrix.tokenizer }} s${{ matrix.seed }}
     steps:
@@ -62,8 +101,18 @@ jobs:
         with:
           path: data/raw/ebible
           key: ebible-pilot-${{ hashFiles('scripts/sweep/prepare_pilot_data.py') }}
-      - name: Pilot data
+      - name: Pilot data (Bible)
+        if: ${{ !startsWith(matrix.scope, 'un-') }}
         run: python scripts/sweep/prepare_pilot_data.py --scope ${{ matrix.scope }} --out data/processed/pilot-${{ matrix.scope }}
+      - name: Pilot data (UN)
+        if: ${{ startsWith(matrix.scope, 'un-') }}
+        uses: actions/download-artifact@v4
+        with:
+          name: un-pilot-data-${{ github.run_id }}
+          path: un-pilot
+      - name: Link UN pilot data
+        if: ${{ startsWith(matrix.scope, 'un-') }}
+        run: mkdir -p data/processed && ln -s "$PWD/un-pilot/${{ matrix.scope }}" data/processed/pilot-${{ matrix.scope }}
       - name: Train
         env:
           OVERRIDE: ${{ matrix.override }}

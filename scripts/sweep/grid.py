@@ -102,7 +102,11 @@ if __name__ == "__main__":
     cmd, name = sys.argv[1], sys.argv[2]
     if cmd == "matrix":
         print(json.dumps(matrix(name)))
+    elif cmd == "parallel":
+        print(load_stage(name).get("parallel", 12))
+    elif cmd == "scope":
+        print(load_stage(name).get("scope", "nt"))
     elif cmd == "count":
         print(len(matrix(name)["include"]))
     else:
-        raise SystemExit("usage: grid.py {matrix,count} STAGE")
+        raise SystemExit("usage: grid.py {matrix,count,scope,parallel} STAGE")
