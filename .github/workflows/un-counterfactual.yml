@@ -31,7 +31,7 @@ on:
       mac_parallel:
         default: "4"
       extra_parse_run_ids:
-        description: "Space-separated earlier run ids whose un-en-parse-* artifacts are merged into the build"
+        description: "Space- or comma-separated earlier run ids whose un-en-parse-* artifacts are merged into the build"
         default: ""
       un_url_template:
         description: "Optional UN_6WAY_URL_TEMPLATE override for data/un/download_un6way.sh"
@@ -221,7 +221,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUNS: ${{ inputs.extra_parse_run_ids }}
         run: |
-          for r in $RUNS; do
+          for r in ${RUNS//,/ }; do
             gh run download "$r" --repo "${{ github.repository }}" --pattern 'un-en-parse-*' --dir "extra-$r"
             find "extra-$r" -type f -exec cp -n {} parsed/ \;
           done
