@@ -140,3 +140,27 @@ def test_decide_never_passes_an_incomplete_check():
     checks = [dict(gate="G1a", passed=True, status="incomplete: 3 of 50 registered languages"),
               dict(gate="G2", passed=True, status="ok"), dict(gate="G3", passed=True, status="ok")]
     assert gates.decide(checks)["outcome"] == "incomplete"
+
+
+def test_residualized_g1a_removes_space_separation():
+    """The registered writing block includes space separation: residualized G1a must remove its effect."""
+    rng = np.random.default_rng(0)
+    n = 24
+    langs = pd.DataFrame({"lang": [f"l{i}" for i in range(n)], "byte_premium": 1 + rng.uniform(0, 0.01, n),
+                          "script_type": ["alphabet", "abugida"] * (n // 2), "space_separated": [0, 0, 1, 1] * (n // 4)})
+    ss = langs.set_index("lang")["space_separated"]
+    vals = {l: [5.0 * ss[l] + e for e in rng.normal(0, 1, 3)] for l in langs["lang"]}  # seeds agree only via spacing
+    runs = pd.concat([_runs(vals), _runs(vals, tok="byte")]).assign(variant=None)
+    r = gates.residualized(runs, langs)
+    assert "space separation" in r["G1a"]["residualized_on"]
+    assert r["G1a"]["value"] < 0.5  # with spacing left in the residuals, every seed pair would agree (rho ~0.8)
+
+
+def test_residualized_g2_space_separation_only_without_singleton_levels():
+    langs = pd.DataFrame({"lang": [f"u{i}" for i in range(6)], "byte_premium": [1.0, 1.1, 1.2, 1.3, 1.4, 1.5],
+                          "script_type": "alphabet", "space_separated": [0, 1, 1, 1, 1, 1]})
+    un = pd.concat([_runs({f"u{i}": [i, i, i] for i in range(6)}, a) for a in gates.G2_PRIMARY]).assign(variant=None)
+    r = gates.residualized(un, langs)["G2"]
+    assert r["residualized_on"].startswith("log byte premium (space separation left out")
+    langs["space_separated"] = [0, 0, 1, 1, 1, 1]
+    assert gates.residualized(un, langs)["G2"]["residualized_on"] == "log byte premium + space separation"

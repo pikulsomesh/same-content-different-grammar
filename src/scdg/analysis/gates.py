@@ -235,9 +235,11 @@ def decide(checks: list[dict]) -> dict:
 
 
 def _writing_residuals(y: pd.Series, languages: pd.DataFrame, terms: str) -> pd.Series:
-    d = y.rename("y").reset_index().rename(columns={"index": "lang"}).merge(
-        languages.assign(log_bp=np.log(languages["byte_premium"].astype(float)))[["lang", "log_bp", "script_type"]],
-        on="lang").dropna()
+    cols = ["lang", "log_bp", "script_type"] + (["space_separated"] if "space_separated" in terms else [])
+    lt = languages.assign(log_bp=np.log(languages["byte_premium"].astype(float)))
+    if "space_separated" in lt:
+        lt["space_separated"] = pd.to_numeric(lt["space_separated"], errors="coerce").astype(float)
+    d = y.rename("y").reset_index().rename(columns={"index": "lang"}).merge(lt[cols], on="lang").dropna()
     if len(d) < 4:
         return pd.Series(dtype=float)
     return pd.Series(smf.ols(f"y ~ {terms}", d).fit().resid.to_numpy(), index=d["lang"].to_numpy())
@@ -247,31 +249,45 @@ def residualized(runs: pd.DataFrame, languages: pd.DataFrame, arm: str = "bible"
     """G1a and G2 on writing-residualized rankings (prereg PR 30; reported, not gating).
 
     Both gates are dominated by orthographic length, so each ranking is replaced by its residuals from the
-    writing-system model (log byte premium + script type; the UN six get log byte premium only, since script
-    type would leave Arabic and Chinese as singleton levels with zero residual).
+    writing-system model, the registered H3 writing block (log byte premium + script type + space separation,
+    prereg section 5 H3). The UN six get log byte premium only, since script type would leave Arabic and Chinese
+    as singleton levels with zero residual; space separation enters there only if each of its levels has at least
+    two of the compared languages (among the UN six only Chinese is unsegmented, so it is left out, and the
+    terms used are reported).
     """
     out = {}
     if "byte_premium" not in languages or "script_type" not in languages:
         return dict(status="no byte premium or script type in the language table")
     d = runs[(runs["arm"] == arm) & _natural(runs)]
     pairs = {}
+    has_space = "space_separated" in languages and languages["space_separated"].notna().any()
+    g1_terms = "log_bp + C(script_type)" + (" + space_separated" if has_space else "")
     for tok in (PRIMARY_TOK, CONTROL_TOK):
         w = d[d["tokenizer"] == tok].pivot_table(index="lang", columns=_seed_col(d), values=RANK_VALUE)
-        r = {k: _writing_residuals(w[k], languages, "log_bp + C(script_type)") for k in w.columns}
+        r = {k: _writing_residuals(w[k], languages, g1_terms) for k in w.columns}
         for a, b in combinations(sorted(w.columns), 2):
             pairs[f"{tok}: seed {a} vs {b}"] = _rho(r[a], r[b])
     vals = [v for v in pairs.values() if np.isfinite(v)]
     out["G1a"] = dict(value=min(vals) if vals else None, components=pairs, reported_only=True,
-                      residualized_on="log byte premium + script type")
+                      residualized_on="log byte premium + script type" + (" + space separation" if has_space else ""))
     nat = _natural(runs)
     ms = []
     for a in G2_PRIMARY:
         x = runs[(runs["arm"] == a) & (runs["tokenizer"] == PRIMARY_TOK) & nat]
         ms.append(x.groupby("lang")[RANK_VALUE].mean())
     if all(len(m) for m in ms):
-        r = [_writing_residuals(m, languages, "log_bp") for m in ms]
+        g2_terms, on = "log_bp", "log byte premium"
+        if has_space:
+            common = set(ms[0].index) & set(ms[1].index)
+            ss = pd.to_numeric(languages.set_index("lang")["space_separated"], errors="coerce").reindex(sorted(common))
+            counts = ss.dropna().value_counts()
+            if len(counts) > 1 and counts.min() >= 2:
+                g2_terms, on = "log_bp + space_separated", "log byte premium + space separation"
+            else:
+                on += " (space separation left out: a level with fewer than two languages)"
+        r = [_writing_residuals(m, languages, g2_terms) for m in ms]
         out["G2"] = dict(value=_rho(*r), pair=" vs ".join(G2_PRIMARY), n_langs=int(len(set(r[0].index) & set(r[1].index))),
-                         reported_only=True, residualized_on="log byte premium")
+                         reported_only=True, residualized_on=on)
     else:
         out["G2"] = dict(value=None, status="no UN runs")
     return out
