@@ -203,6 +203,9 @@ ARM_SOURCES = {
 }
 
 
+ARM_SOURCES["os"] = ARM_SOURCES["opensubs"]  # training workflows name OpenSubtitles arms os-*
+
+
 def run_license(arm: str, lang: str, bible_audit: dict[str, dict] | None = None) -> dict:
     """License decision for one run: class, release tier, weights license and attribution."""
     if arm.startswith("bible") or arm.startswith("counterfactual"):
