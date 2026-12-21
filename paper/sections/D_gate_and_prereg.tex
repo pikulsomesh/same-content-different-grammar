@@ -24,6 +24,14 @@ distinct values: with six languages, one swap of two languages two ranks apart g
 and fails. We therefore report the bootstrap distribution of $\rho$ over seeds beside the gate
 value, and add four OpenSubtitles languages as a separate, secondary scale comparison.
 
+\paragraph{Synthetic contingency.} If the gate fails, each document of a synthetic corpus is first
+written as a language-neutral content specification (participants, events, their order and the
+discourse point, with concepts identified by Concepticon IDs \citep{list2026concepticon} rather
+than English words), and one openly licensed model realizes each specification natively in every
+language. Realizations are filtered by a round-trip check that extracts the specification back from
+the text, by language identification with GlotLID \citep{kargaran2023glotlid}, and by script and
+length checks.
+
 \paragraph{Changes before the freeze.} The following changes were made to the working version
 before the tag, none after any result existed; each is logged with its reason in
 \texttt{prereg/DEVIATIONS.md}.

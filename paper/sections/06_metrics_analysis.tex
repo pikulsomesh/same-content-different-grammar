@@ -117,6 +117,22 @@ random intercepts, the models include a random intercept for each variant--seed 
 the thousands of test verses act as replicates of a single run; in simulation this made the
 step-one intervals about ten times too narrow.
 
+\subsection{Scale counterfactual (H1b)}
+\label{sec:h1b}
+
+H1b uses the nested UN English slices of 5, 50 and 500\,MB and their shared held-out documents. Each
+slice is parsed and relinearized three ways with the same pinned parser and code as the Bible arm:
+the identity control, the core SOV order, and, as a registered secondary, a consistently
+head-final variant (SOV with case marking, postpositions and prenominal relative clauses). Models
+have about 10 million parameters at every size, a BPE tokenizer trained per variant, and 3 seeds.
+At each size, TOST compares $\lb\bits$ of SOV with identity, with bounds $\pm0.070$ and the H4
+random structure (document, seed and run intercepts); we also report the slope of the SOV effect
+over $\lb$ of the data size with its 95\% CI. H1b is supported if all three sizes pass TOST and
+refuted if at any size the 95\% CI excludes 0 and the estimate lies outside the bounds. Parser
+quality at scale is reported as the share of sentences changed and a 100-sentence hand check per
+size. Natural Turkish and Persian from OpenSubtitles, against English, are a looser,
+non-counterfactual complement.
+
 \subsection{Decision gate}
 \label{sec:gate}
 

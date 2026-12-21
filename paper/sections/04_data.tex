@@ -103,18 +103,13 @@ languages against each other: the UN six form the primary scale comparison, and 
 OpenSubtitles languages (with English as the shared anchor) form a secondary one.
 \tbd{the largest slice reachable for the OpenSubtitles languages}.
 
-\subsection{Synthetic arm (conditional)}
+\subsection{Synthetic arm (pre-registered contingency)}
 \label{sec:data-synthetic}
 
-If the decision gate (\cref{sec:gate}) shows that the natural data are too small, too noisy or
-scale-dependent, we generate a content-identical corpus. Each document is first written as a
-language-neutral content specification (participants, events, their order and the discourse point,
-with concepts identified by Concepticon IDs \citep{list2026concepticon} rather than English words),
-and one openly licensed model realizes each specification natively in every language. Realizations
-are filtered by a round-trip check that extracts the specification back from the text, by language
-identification with GlotLID \citep{kargaran2023glotlid}, and by script and length checks.
-\result{gate outcome: whether this arm ran, for how many languages, and with which generator}.
-No output of the Claude models used for coding and evaluation help enters any training corpus.
+A pre-registered gate (\cref{sec:gate}) decides whether a synthetic, content-identical corpus,
+generated from language-neutral content specifications by one openly licensed model, is needed.
+\result{gate outcome}. The gate's design and the generation protocol are in \cref{app:prereg}. No
+output of the Claude models used for coding and evaluation help enters any training corpus.
 
 \subsection{Evaluation data}
 \label{sec:data-eval}
