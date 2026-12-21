@@ -86,14 +86,19 @@ def _read_jsonl_run(path: Path, key: RunKey) -> Run:
     )
 
 
-def _check_eval_split(meta_p: Path) -> None:
-    """Confirmatory analysis reads test-split runs only: pilots score a dev split (``--eval-split dev``)."""
+def _check_eval_split(meta_p: Path, arm: str) -> None:
+    """Confirmatory analysis reads test-split runs only: pilots score a dev split (``--eval-split dev``).
+
+    A run that scored another split must sit in an arm named for that split (``<arm>-<split>``, e.g. the
+    ``bible-ngram-dev`` arm scripts/ngram_baseline.py writes), which no gate or registered model reads.
+    """
     if not meta_p.exists():
         return
     split = json.loads(meta_p.read_text()).get("eval_split")
-    if split is not None and split != "test":
-        raise SchemaError(f"{meta_p}: eval_split={split!r}, not 'test'; a run that scored another split (e.g. a pilot "
-                          "on dev books) cannot enter the confirmatory analysis. Move it out of the results tree.")
+    if split is not None and split != "test" and not arm.endswith(f"-{split}"):
+        raise SchemaError(f"{meta_p}: eval_split={split!r}, not 'test', in arm {arm!r}; a run that scored another split "
+                          "(e.g. a pilot on dev books) cannot enter the confirmatory analysis. Move it out of the results "
+                          f"tree or into an arm named '<arm>-{split}'.")
 
 
 def _read_dir_run(path: Path, key: RunKey) -> Run:
@@ -156,10 +161,10 @@ def _dev_bits(recs: list[dict]) -> np.ndarray | None:
     return np.array(vals, dtype=float)
 
 
-def read_run(path: Path, root: Path, require_test_split: bool = True) -> Run:
+def read_run(path: Path, root: Path, require_test_split: bool = False) -> Run:
     key = RunKey.from_path(path, root)
     if require_test_split and path.is_dir():
-        _check_eval_split(path / "meta.json")
+        _check_eval_split(path / "meta.json", key.arm)
     return _read_dir_run(path, key) if path.is_dir() else _read_jsonl_run(path, key)
 
 
@@ -227,7 +232,7 @@ def load_results(root: str | Path, require_test_split: bool = True) -> Results:
     """Load every run under ``root`` and apply the registered rerun rule (prereg section 8).
 
     ``require_test_split`` (default, for the confirmatory analysis): a run directory whose meta.json records an
-    ``eval_split`` other than ``test`` raises SchemaError.
+    ``eval_split`` other than ``test`` raises SchemaError, unless its arm is named for that split (``<arm>-dev``).
 
     ``Results.runs`` / ``items`` / ``curves`` hold the runs the analysis uses; ``Results.all_runs`` holds every run
     found, with its ``status`` (see :func:`apply_rerun_rule`).

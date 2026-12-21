@@ -60,3 +60,8 @@ def write_run_dir(root, arm="bible", lang="eng", tok="bpe", seed=0, totals=(100.
         rows = "".join(f"v{j}\t{b}\t3\t9\n" for j, b in enumerate(final))
         (d / "verse_bits.tsv").write_text("verse_id\tbits\ttokens\tbytes\n" + rows)
     return d
+
+
+@pytest.fixture
+def write_run():
+    return write_run_dir
