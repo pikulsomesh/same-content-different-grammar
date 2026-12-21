@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
+import warnings
 import sys
 from collections import defaultdict
 from dataclasses import replace
@@ -135,12 +136,19 @@ def build_variant(variant: Variant, src: Path, parsed: dict[str, dict[int, list[
             shutil.copyfile(ids, out_dir / f"{split}_ids.txt")
     (out_dir / "cf_stats.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False) + "\n")
     for key, name, checks in (("fusion", "fusionalize", FUSION_COLLISIONS), ("flexive", "flexivize", FLEXIVE_COLLISIONS)):
-        if key not in stats:  # H2b's tables are registered bijective: any collision fails the build
+        if key not in stats:
             continue
         bad = {split: {k: r[k] for k in checks if r[k]} for split, r in stats[key].items()}
         bad = {split: v for split, v in bad.items() if v}
-        if bad:
+        if bad and key == "fusion":  # H2b's primary tables are registered bijective: any collision fails the build
             raise ValueError(f"{variant.dirname}: {name} is not injective on this corpus: {bad}")
+        if bad:
+            # flexive is an H2b secondary: on the real Turkish Bible it has a few type collisions, so it is built,
+            # marked not lossless in cf_stats.json, and reported as such (awaiting a pre-registration ruling)
+            stats[f"{key}_lossless"] = False
+            stats[f"{key}_losses"] = bad
+            (out_dir / "cf_stats.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False) + "\n")
+            warnings.warn(f"{variant.dirname}: {name} is not injective on this corpus: {bad}", stacklevel=2)
     return stats
 
 

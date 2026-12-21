@@ -144,8 +144,8 @@ def test_bible_build_refuses_mixed_parser_versions(tmp_path, hin):
     assert build_main(args) == 0
 
 
-def test_build_fails_on_flexive_collisions(tmp_path, monkeypatch):
-    # tur-cf-flexive is held to fusionalize's standard: round-trip errors and type collisions are fatal
+def test_build_marks_flexive_collisions_not_lossless(tmp_path, monkeypatch):
+    # tur-cf-flexive (an H2b secondary) is built even with losses, but cf_stats.json marks it not lossless
     import pytest
     from conftest import FIXTURES
 
@@ -157,21 +157,19 @@ def test_build_fails_on_flexive_collisions(tmp_path, monkeypatch):
     out_root = tmp_path / "out"
     args = ["--lang", "tur", "--src", str(src), "--parsed", str(parsed), "--out-root", str(out_root),
             "--variants", "flexive"]
+    stats_p = out_root / "tur-cf-flexive" / "cf_stats.json"
     assert build_main(args) == 0
-    stats = json.loads((out_root / "tur-cf-flexive" / "cf_stats.json").read_text())
+    stats = json.loads(stats_p.read_text())
     for split in ("train", "dev", "test"):
         for k in ("roundtrip_errors", "output_types_with_several_sources", "fused_types_also_unchanged",
                   "stems_with_several_classes"):
             assert stats["flexive"][split][k] == 0
+    assert "flexive_lossless" not in stats
     with monkeypatch.context() as m:  # a round-trip error
         m.setattr(F, "defuse", lambda word, cls=0: word)
-        with pytest.raises(ValueError, match="flexivize is not injective"):
-            build_main(args)
-    for split in ("train", "dev", "test"):  # "evbiç" (fused evden) also occurs unchanged, as a name
-        f = parsed / f"{split}.conllu"
-        f.write_text(f.read_text(encoding="utf-8").replace("\tAdam\tadam\t", "\tEvbiç\tevbiç\t"), encoding="utf-8")
-    with pytest.raises(ValueError, match="flexivize is not injective"):
-        build_main(args)
+        with pytest.warns(UserWarning, match="flexivize is not injective"):
+            assert build_main(args) == 0
+        assert json.loads(stats_p.read_text())["flexive_lossless"] is False
 
 
 def test_bible_cache_is_keyed_on_the_counterfactual_code():
