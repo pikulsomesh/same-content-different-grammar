@@ -31,7 +31,7 @@ on:
         default: "python data/bible/prepare_bible.py all --out data/processed/bible"
       data_key_files:
         description: "Glob(s) whose hash keys the data cache, one per line or comma separated"
-        default: "data/bible/**,counterfactual/**"
+        default: "data/bible/**,counterfactual/**,src/scdg/counterfactual/**,src/scdg/arabic_translit.py"
       runs_on:
         description: "ubuntu-latest or mac-mini"
         default: ubuntu-latest

@@ -144,3 +144,12 @@ def test_per_verse_learning_speed_varies_within_a_run(tmp_path):
     dryrun.write_neural_run(d, "bible-cf", "eng-cf-sov", "bpe", 0, True, SMALL)
     r = read_run(d, tmp_path / "results")
     assert np.std(normalized_auc(r.frac, r.item_curve)) > 1e-3
+
+
+def test_partial_real_tree_leaves_the_gate_incomplete(dry_build):
+    # 8 of the 50 registered languages: G1a must not be decided, so the gate outcome cannot be 'all_pass'
+    s, _ = dry_build
+    g1a = next(c for c in s["gates"]["checks"] if c["gate"] == "G1a")
+    assert g1a["status"].startswith("incomplete") and g1a["passed"] is None and g1a["n_langs_expected"] == 50
+    assert s["gates"]["decision"]["outcome"] in ("incomplete", "G1a_or_G3_fails")
+    assert s["gates"]["decision"]["outcome"] != "all_pass"

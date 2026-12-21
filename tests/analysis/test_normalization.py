@@ -116,7 +116,7 @@ def test_model_refits_use_registered_code(fake_tree, loaded, tmp_path):
     for norm in fits:
         assert fits[norm]["H1"]["verdict"] in {"supported", "refuted", "inconclusive"}
         assert fits[norm]["H2"]["term"] == "morphologyagglutinative"
-        assert "D" in fits[norm]["H3"]
+        assert "D" in fits[norm]["H3"] and "lower95_one_sided" in fits[norm]["H3"]
     # Fake bytes are English bytes x byte premium: the verse intercept and the log byte premium covariate absorb
     # them (up to byte rounding), so per byte reproduces the per-verse H1 estimate.
     assert fits["per_byte"]["H1"]["est"] == pytest.approx(fits["per_verse"]["H1"]["est"], abs=0.005)

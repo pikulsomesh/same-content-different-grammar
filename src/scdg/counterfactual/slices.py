@@ -26,6 +26,7 @@ import json
 import random
 import re
 import sys
+import warnings
 from collections.abc import Iterator
 from contextlib import ExitStack
 from pathlib import Path
@@ -34,9 +35,9 @@ from .build import render_variant
 from .registry import TRANSFORMS, Variant
 from .sentence import Sentence, read_conllu
 
-# H1b: SOV relinearization vs the parse-relinearize identity control (confirmatory), plus the RQ4
-# consistent_head_final stack (secondary), and the local-shuffle positive control (PR 30).
-# Names and stacks are fixed here so they cannot drift.
+# H1b: verb-final X-O-V relinearization vs the parse-relinearize identity control (confirmatory primary),
+# S-O-V-X and the consistent_head_final stack (secondary), the graded local-shuffle positive control
+# (p = 1, 0.25, 0.1) and the parse-noise control. Names and stacks are fixed here so they cannot drift.
 H1B_VARIANTS: dict[str, tuple[str, ...]] = {
     "identity": (),
     "xov": ("verb_final",),  # H1b primary (second review C1): verb-final X-O-V
@@ -67,12 +68,81 @@ def conllu_files(parsed_dir: Path, split: str) -> list[Path]:
     return shards
 
 
+PARSER_KEYS = ("stanza", "torch")  # must be equal in every shard's parse_meta
+
+
+def _shard_of(p: Path) -> str:
+    m = _SHARD.search(p.name)
+    return f"{m.group(1)}/{m.group(2)}" if m else "0/1"
+
+
+def check_parse_meta(parsed_dir: Path, splits: tuple[str, ...] | list[str], src: Path | None = None) -> dict:
+    """Refuse a parse whose shards were made by different parser versions or from different source text.
+
+    Every shard of every split needs its ``parse_meta[.k-of-n].json`` (written by
+    :mod:`scdg.counterfactual.parse`); the Stanza and torch versions must be the same in all of them,
+    and so must the sha256 of each split's source file, which must also equal ``src/<split>.txt``
+    when ``src`` is given. A parse with no parse_meta at all (hand-made fixtures) is allowed with a
+    warning. Returns a summary for cf_stats.json.
+    """
+    metas: dict[str, dict] = {}
+    for p in sorted(parsed_dir.glob("parse_meta*.json")):
+        m = json.loads(p.read_text(encoding="utf-8"))
+        metas[m.get("shard", "0/1")] = m
+    if not metas:
+        warnings.warn(f"no parse_meta*.json in {parsed_dir}: parser versions and source hashes not checked",
+                      stacklevel=2)
+        return {"checked": False}
+    needed = {_shard_of(f) for split in splits for f in conllu_files(parsed_dir, split)}
+    missing = sorted(needed - set(metas))
+    if missing:
+        raise ValueError(f"parse_meta missing for shards {missing} in {parsed_dir}")
+    used = [metas[k] for k in sorted(needed)]
+    summary: dict = {"checked": True}
+    for key in PARSER_KEYS:
+        # shards parsed before parse_meta recorded a field (e.g. the running #99 parse) carry None: they are
+        # compared on the fields they do record; the per-line text check in iter_parsed still guards alignment
+        vals = {m.get(key) for m in used if m.get(key) is not None}
+        if len(vals) > 1:
+            raise ValueError(f"parse shards in {parsed_dir} mix {key} versions: {sorted(map(str, vals))}")
+        summary[key] = vals.pop() if vals else None
+    summary["git_commits"] = sorted({m.get("git_commit") or "unknown" for m in used})
+    summary["src_sha256"] = {}
+    for split in splits:
+        shas = {f.get("src_sha256") for m in used for f in m.get("files", [])
+                if Path(f["src"]).name == f"{split}.txt" and f.get("src_sha256")}
+        if len(shas) > 1:
+            raise ValueError(f"parse shards of {split} were made from different source files: {sorted(map(str, shas))}")
+        sha = shas.pop() if shas else None
+        if sha is None:
+            warnings.warn(f"parse_meta in {parsed_dir} has no src_sha256 for {split} (older parse); "
+                          "relying on the per-line text check", stacklevel=2)
+        elif src is not None:
+            from .parse import file_sha256
+
+            if file_sha256(src / f"{split}.txt") != sha:
+                raise ValueError(f"{src / f'{split}.txt'} is not the file that was parsed (sha256 differs)")
+        summary["src_sha256"][split] = sha
+    for key in PARSER_KEYS:
+        if summary[key] is None:
+            warnings.warn(f"parse_meta in {parsed_dir} does not record the {key} version (older parse)", stacklevel=2)
+    return summary
+
+
 def iter_lines(files: list[Path]) -> Iterator[tuple[int, list[Sentence]]]:
-    """Stream (line, sentences) groups; sentences of one line are consecutive in the parse."""
-    cur, group = None, []
+    """Stream (line, sentences) groups; sentences of one line are consecutive in the parse.
+
+    A (line, sent) pair that occurs twice (e.g. two shards that both parsed a boundary line) fails:
+    the sentence would otherwise be written twice into its line.
+    """
+    cur, group, sents = None, [], set()
     for f in files:
         for s in read_conllu(f):
             li = int(s.meta["line"])
+            k = int(s.meta.get("sent", 0))
+            if (li, k) in sents:
+                raise ValueError(f"duplicate parse of line {li} sentence {k} in {f}")
+            sents.add((li, k))
             if li != cur:
                 if group:
                     yield cur, group
@@ -82,6 +152,18 @@ def iter_lines(files: list[Path]) -> Iterator[tuple[int, list[Sentence]]]:
             group.append(s)
     if group:
         yield cur, group
+
+
+def _squash(text: str) -> str:
+    return "".join(text.split())
+
+
+def check_parse_text(i: int, text: str, sents: list[Sentence], split: str) -> None:
+    """The parsed sentences of a line must cover exactly the source line (whitespace aside)."""
+    parsed = "".join(_squash(s.meta.get("text", "")) for s in sents)
+    if parsed != _squash(text):
+        raise ValueError(f"{split} line {i}: parsed sentence text does not match the source line "
+                         f"(parse {parsed[:80]!r}, source {_squash(text)[:80]!r})")
 
 
 def read_source_lines(ids_tsv: Path) -> list[int]:
@@ -101,6 +183,7 @@ def build(src: Path, ids_dir: Path, parsed: Path, out_root: Path, lang: str = "e
         unknown = [t for t in stack if t not in TRANSFORMS]
         if unknown:
             raise KeyError(f"unknown transforms {unknown}")
+    parser = check_parse_meta(parsed, (largest, *heldout), src)
     vobjs = {name: Variant(name, lang, "h1b", tree=stack) for name, stack in variants.items()}
     out_dirs = {name: out_root / f"{lang}-cf-{name}" for name in variants}
     for d in out_dirs.values():
@@ -119,7 +202,8 @@ def build(src: Path, ids_dir: Path, parsed: Path, out_root: Path, lang: str = "e
         members[s] = set(lines)
 
     stats = {name: {"variant": name, "lang": lang, "tree_transforms": list(stack),
-                    "parser_and_code": "scdg.counterfactual (same path as the Bible arm)", "splits": {}}
+                    "parser_and_code": "scdg.counterfactual (same path as the Bible arm)", "parser": parser,
+                    "splits": {}}
              for name, stack in variants.items()}
     all_splits = [largest, *smaller, *heldout]
     split_lines: dict[str, list[int]] = {largest: big_src, **{s: read_source_lines(ids_dir / f"{s}.tsv")
@@ -135,7 +219,7 @@ def build(src: Path, ids_dir: Path, parsed: Path, out_root: Path, lang: str = "e
             c = counts[t]
             c["lines"] += 1
             if rendered is None:
-                c["missing_parse"] += 1
+                c["missing_parse"] += 1  # empty source line (parse.py skips it); otherwise build fails above
             for name in variants:
                 writers[t][name].write((rendered or {}).get(name, "") + "\n")
                 if name != "identity" and rendered is not None and rendered[name] != rendered["identity"]:
@@ -154,8 +238,12 @@ def build(src: Path, ids_dir: Path, parsed: Path, out_root: Path, lang: str = "e
                 text = src_text.readline().rstrip("\n")
                 rendered = None
                 if nxt is not None and nxt[0] == i:
+                    check_parse_text(i, text, nxt[1], split)
                     rendered = {name: render_variant(nxt[1], v, TRANSFORMS) for name, v in vobjs.items()}
                     nxt = next(groups, None)
+                elif text.strip():  # only an empty source line may lack a parse (parse.py skips those)
+                    raise ValueError(f"{split} line {i} (source line {srcline}) has no parse; "
+                                     "a shard is missing lines")
                 targets = [split] + ([s for s in smaller if srcline in members[s]] if split == largest else [])
                 emit(targets, srcline, text, rendered, writers)
             if src_text.readline():

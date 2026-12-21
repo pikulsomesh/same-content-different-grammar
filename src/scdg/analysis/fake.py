@@ -118,7 +118,17 @@ CF_EFFECTS = {
     "hin-cf-ipa": (0.06, 1.10),
 }
 # UN-only variants: the local-shuffle positive control has a clear final cost (0.25 nats ~ 0.36 log2 bits).
-UN_CF_EFFECTS = {"eng-cf-localshuffle": (0.25, 1.40)}
+# The graded doses shuffle a share p of sentences; p = 0.25 lands inside the registered sensitivity window
+# (+0.070 to +0.140 log2 bits over identity: 0.083 - 0.01 = 0.073 nats = 0.105 log2 bits). Verb-final English has no
+# final cost; parse noise a small one.
+UN_CF_EFFECTS = {"eng-cf-localshuffle": (0.25, 1.40), "eng-cf-localshuffle_p25": (0.083, 1.10),
+                 "eng-cf-localshuffle_p10": (0.035, 1.04), "eng-cf-xov": (0.01, 1.30), "eng-cf-parsenoise": (0.02, 1.02)}
+UN_CF_LATE = ("eng-cf-xov", "eng-cf-localshuffle_p25", "eng-cf-localshuffle_p10", "eng-cf-parsenoise")
+# H2b secondary (tur-cf-flexive): converges like fusionalize.
+CF_LATE_EFFECTS = {"tur-cf-flexive": (0.025, 1.08)}
+# Which UN English variants run at which size (configs/expected_runs.yaml): p10 and parse noise at 5 and 50 MB only.
+UN_CF_SIZES = {"eng-cf-localshuffle_p10": ("un-5mb", "un-50mb"), "eng-cf-parsenoise": ("un-5mb", "un-50mb"),
+               "eng-cf-localshuffle_p25": ("un-5mb", "un-50mb")}
 PRE1950 = ["fra", "rus", "ell", "fin", "cmn", "plt", "mri"]
 GOLDFISH_BIBLE = ["urd", "ory", "tam", "tel", "swh", "yor", "zul", "hat", "tgl", "mya", "amh", "quy"]
 # n-gram compression baselines (one deterministic "seed"): log bits above the neural model's
@@ -302,6 +312,8 @@ def generate(
         train_tokens = int(tokens.sum() * 40)
         meta = dict(language=lang, tokenizer=tok, seed=s, backend="fake", params=n_params, total_steps=total_steps,
                     train_tokens=train_tokens, test_verses=n_items, fake=True)
+        if lang.endswith("-cf-flexive"):
+            meta["cf_lossless"] = {"flexive_lossless": True}  # the registered secondary (pre-registration PR 103)
         (out / "meta.json").write_text(json.dumps(meta))
         with (out / "curve.jsonl").open("w") as fh:
             for st in steps:
@@ -350,12 +362,28 @@ def generate(
                 for tok in (tokenizers if base == "tur" else ("bpe",)):
                     for s in range(cf_seeds):
                         write_run("bible-cf", variant, base, tok, s, d_final, tau_mult, 2_000_000)
+    # Written last so every quantity above keeps the value it had before these variants existed.
+    if scale and counterfactual and "eng" in present:
+        for arm in ("un-5mb", "un-50mb", "un-500mb"):
+            for variant in UN_CF_LATE:
+                if arm not in UN_CF_SIZES.get(variant, (arm,)):
+                    continue
+                d_final, tau_mult = UN_CF_EFFECTS[variant]
+                for s in range(seeds_500mb if (arm == "un-500mb" and seeds_500mb) else seeds):
+                    write_run(arm, variant, "eng", "bpe", s, SCALE_ARMS[arm][1] + d_final, tau_mult, 10_000_000)
+    if counterfactual:
+        for variant, (d_final, tau_mult) in CF_LATE_EFFECTS.items():
+            base = variant.split("-cf-")[0]
+            if base in present:
+                for tok in (tokenizers if base == "tur" else ("bpe",)):
+                    for s in range(cf_seeds):
+                        write_run("bible-cf", variant, base, tok, s, d_final, tau_mult, 2_000_000)
 
     out = root.parent
     table.to_csv(out / "languages.csv", index=False)
     unit_table(table, content, verse_ids, rng).to_csv(out / "units.csv", index=False)
     vt[["verse_id", "proper_noun_density"]].to_csv(out / "verse_meta.csv", index=False)
-    truth = dict(TRUTH, cf_effects=CF_EFFECTS, un_cf_effects=UN_CF_EFFECTS, scale_arms={k: v[1] for k, v in SCALE_ARMS.items()}, n_items=n_items,
+    truth = dict(TRUTH, cf_effects={**CF_EFFECTS, **CF_LATE_EFFECTS}, un_cf_effects=UN_CF_EFFECTS, scale_arms={k: v[1] for k, v in SCALE_ARMS.items()}, n_items=n_items,
                  seeds=seeds, cf_seeds=cf_seeds, n_checkpoints=n_checkpoints, tokenizers=list(tokenizers), seed=seed,
                  u_family={k: float(v) for k, v in u_fam.items()}, translation_shift=translation_shift,
                  verse_effects=VERSE_EFFECTS)

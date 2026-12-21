@@ -26,23 +26,45 @@ WRITING_SENSITIVITY = {
     "continuous_block": ["log_bp", "log2_grapheme_inventory", "space_separated"],
 }
 
-# Counterfactual transforms (prereg section 5, H4), named as in scdg.counterfactual.registry.VARIANTS.
-# Information-preserving single-feature transforms are confirmatory; lossy ones exploratory; anything
-# else (e.g. the sov_case / vso_case cells of the 2 x 2 design) is exploratory.
-CONFIRMATORY_TRANSFORMS = {"svo", "sov", "vso", "postpositions", "prepositions", "relcl_pre", "relcl_post",
-                           "head_final", "head_initial", "case_pron", "romanize", ("eng", "gender_add")}
+# Counterfactual transforms (prereg section 5, H4), named as in scdg.counterfactual.registry.VARIANTS, per base
+# language. The registered confirmatory list is clause reorder (SVO, SOV, VSO), head-direction flip, add gender
+# agreement (English), add case marking (case_pron) and lossless romanization of Hindi. The head-direction flip is one
+# transform per base, adpositions and relative clauses together (validity conditions, linguist review): eng
+# head_final, hin head_initial; its single-component variants (postpositions, relcl_pre, prepositions, relcl_post)
+# are exploratory. The 70% parser-agreement rule (DEVIATIONS 2026-12-21, PR 87/91) moves Hindi SVO and VSO, English
+# SOV + case_pron and consistent head-final English to exploratory.
+CONFIRMATORY_TRANSFORMS = {("eng", "sov"), ("eng", "vso"), ("eng", "head_final"), ("hin", "head_initial"),
+                           ("eng", "gender_add"), ("eng", "case_pron"), ("hin", "romanize")}
+# Below the 70% parser-agreement threshold on changed UD dev sentences (results/counterfactual/ud_parser_check.md).
+# Parser agreement on changed sentences below 70% (results/counterfactual/ud_parser_check.md as it stands at the tag;
+# eng sov_case_pron is at 70.1%, so it and signed prediction 3 stay confirmatory; pre-registration PR 102).
+PARSER_DEMOTED = {("hin", "svo"), ("hin", "vso"), ("eng", "consistent_head_final")}
+HEAD_DIRECTION_COMPONENTS = {("eng", "postpositions"), ("eng", "relcl_pre"), ("hin", "prepositions"),
+                             ("hin", "relcl_post")}
 # "case" (plain case marking) is exploratory; the confirmatory case transform is "case_pron" (prereg PR 30).
 LOSSY_TRANSFORMS = {"prodrop", "ipa", ("hin", "gender_remove")}
 IDENTITY = "identity"
-# UN English variants beside identity: sov (H1b), consistent_head_final (secondary), localshuffle (positive control).
-H1B_EXTRA = ["sov", "consistent_head_final", "localshuffle"]
-POSITIVE_CONTROL = "localshuffle"
-# H2b (prereg PR 30): Turkish fusionalized vs Turkish identity, a separate claim from H4.
+# H1b (prereg section 5; DEVIATIONS 2026-12-21, PR 91/94): verb-final English (xov) is the primary variant, S-O-V-X
+# (sov) secondary. The local-shuffle positive control is a graded dose (share p of sentences shuffled); the
+# parse-noise control bounds what parser errors alone could produce; consistent head-final English is secondary.
+H1B_PRIMARY = "xov"
+H1B_SECONDARY = ["sov"]
+POSITIVE_CONTROL_DOSES = {"localshuffle_p10": 0.10, "localshuffle_p25": 0.25, "localshuffle": 1.0}
+POSITIVE_CONTROL = "localshuffle"  # the p = 1.0 dose
+H1B_DOSE_AT_LARGEST = "localshuffle_p25"  # sensitivity at 500 MB is inferred from 5 and 50 MB unless this dose runs there
+PARSE_NOISE = "parsenoise"
+H1B_EXTRA = [H1B_PRIMARY, *H1B_SECONDARY, "consistent_head_final", *POSITIVE_CONTROL_DOSES, PARSE_NOISE]
+# H2b (prereg PR 30): Turkish fusionalized vs Turkish identity, a separate claim from H4; tur-cf-flexive is its
+# registered secondary variant (DEVIATIONS 2026-12-21, R1-2).
 H2B = ("tur", "fusionalize")
+H2B_SECONDARY = [("tur", "flexive")]
 # H4 signed predictions (prereg PR 30), on English.
 # The 2 x 2 uses the confirmatory case transform (case_pron, PR 39). consistent_head_final (case + head_final +
 # sov, the RQ4 fixed variant in configs/rq4.yaml) must be trained in the Bible counterfactual arm for prediction 2 to run.
 H4_SIGNED = dict(base="eng", sov="sov", harmonic="consistent_head_final", case="case_pron", sov_case="sov_case_pron")
+# Predictions 2 and 3 use variants below the 70% parser-agreement threshold, so they are reported as exploratory
+# (prereg section 5 H4, DEVIATIONS 2026-12-21); prediction 1 stays confirmatory.
+H4_SIGNED_EXPLORATORY = ["harmonic_no_slower_than_sov"]
 SPEED_SESOI_FRAC = 0.02
 # baseline column -> arm suffix (results/<arm>-ngram-char/...). y_ngram_char (character KN 5-gram) is the registered
 # refit; y_ngram (byte 5-gram) is reported but not script-neutral.
@@ -86,13 +108,31 @@ def coding_sensitivity(languages: pd.DataFrame) -> list[dict]:
 EXCLUDE_CONFIRMATORY = {"epo"}
 
 
-def transform_class(base: str, variant: str) -> str:
+def flexive_is_lossless(runs: pd.DataFrame) -> bool:
+    """Pre-registration PR 103: tur-cf-flexive stays the H2b secondary only if every run's build recorded
+    flexive_lossless = true (cf_stats.json, every split); otherwise, or when not recorded, it is exploratory."""
+    if "flexive_lossless" not in runs:
+        return False
+    f = runs.loc[(runs["base"] == "tur") & (runs["variant"] == "flexive"), "flexive_lossless"]
+    return len(f) > 0 and bool(f.map(lambda x: x is True or x == 1.0).all())
+
+
+def transform_class(base: str, variant: str, flexive_lossless: bool = True) -> str:
+    """H4 class of a counterfactual variant; only "confirmatory" enters the Holm family and the existence verdict."""
     if (base, variant) == H2B:
         return "H2b (separate registered claim)"
-    if variant in CONFIRMATORY_TRANSFORMS or (base, variant) in CONFIRMATORY_TRANSFORMS:
+    if (base, variant) in H2B_SECONDARY:
+        return "H2b secondary (registered)" if flexive_lossless else "exploratory (lossy: flexive build not injective)"
+    if (base, variant) in CONFIRMATORY_TRANSFORMS:
         return "confirmatory"
+    if (base, variant) == ("eng", "sov_case_pron"):
+        return "2x2 cell for H4 signed prediction 3 (not a Holm member)"
+    if (base, variant) in PARSER_DEMOTED:
+        return "exploratory (parser agreement below 70%)"
     if variant in LOSSY_TRANSFORMS or (base, variant) in LOSSY_TRANSFORMS:
         return "exploratory (lossy)"
+    if (base, variant) in HEAD_DIRECTION_COMPONENTS:
+        return "exploratory (one component of the head-direction flip)"
     return "exploratory (not a registered single-feature transform)"
 
 
@@ -177,15 +217,17 @@ def export(res, languages: pd.DataFrame, out: Path, arm: str = "bible", n_boot: 
         p = out / "counterfactual_runs.csv"
         runs[["tokenizer", "base", "variant", "seed", "mean_log2_bits", "auc_norm"]].to_csv(p, index=False)
         files["cf_runs"] = p.name
+        flex_ok = flexive_is_lossless(runs)
         for b, v in cf[["base", "variant"]].drop_duplicates().itertuples(index=False):
             if v != IDENTITY:
-                transforms[f"{b}/{v}"] = transform_class(b, v)
+                transforms[f"{b}/{v}"] = transform_class(b, v, flex_ok)
 
-    # H1b (prereg section 5): English SOV relinearization vs identity in the UN scale arm, per data size.
-    # Also the consistent head-final stack (secondary) and the local-shuffle positive control.
+    # H1b (prereg section 5): verb-final English (primary) and S-O-V-X (secondary) vs identity in the UN scale arm,
+    # per data size. Also consistent head-final (secondary), the graded local-shuffle positive control and the
+    # parse-noise control.
     un = items[items["arm"].str.match(r"^un-\d+mb$") & items["variant"].isin([IDENTITY, *H1B_EXTRA])
                & (items["base"] == "eng") & (items["tokenizer"] == "bpe")]
-    if not un.empty and {IDENTITY, "sov"} <= set(un["variant"]):
+    if not un.empty and IDENTITY in set(un["variant"]) and {H1B_PRIMARY, *H1B_SECONDARY} & set(un["variant"]):
         un = un.assign(size_mb=un["arm"].str.extract(r"^un-(\d+)mb$", expand=False).astype(int))
         un = un[["size_mb", "variant", "seed", "item", "log2_bits"]].rename(columns={"item": "document", "log2_bits": "y"})
         p = out / "un_counterfactual_documents.csv"
@@ -196,7 +238,11 @@ def export(res, languages: pd.DataFrame, out: Path, arm: str = "bible", n_boot: 
                          "lang"].tolist()
     spec = dict(
         baselines=sorted(baselines), sesoi=SESOI, speed_sesoi_frac=SPEED_SESOI_FRAC, positive_control=POSITIVE_CONTROL,
-        h2b=dict(base=H2B[0], variant=H2B[1]), h4_signed=H4_SIGNED, alpha=0.05, n_boot=n_boot, seed=seed, primary_tokenizer="bpe", control_tokenizer="byte",
+        h2b=dict(base=H2B[0], variant=H2B[1],
+                 secondary=[v for b, v in H2B_SECONDARY if b == H2B[0] and transforms.get(f"{b}/{v}", "").startswith("H2b")]),
+        h1b=dict(primary=H1B_PRIMARY, secondary=H1B_SECONDARY, doses=POSITIVE_CONTROL_DOSES,
+                 dose_at_largest=H1B_DOSE_AT_LARGEST, parse_noise=PARSE_NOISE),
+        h4_signed=H4_SIGNED, h4_signed_exploratory=H4_SIGNED_EXPLORATORY, alpha=0.05, n_boot=n_boot, seed=seed, primary_tokenizer="bpe", control_tokenizer="byte",
         blocks={b: [c for c in cols if c in kinds] for b, cols in BLOCKS.items()},
         writing_sensitivity={k: cols for k, cols in WRITING_SENSITIVITY.items() if all(c in kinds for c in cols)},
         kinds=kinds, controls=[c for c in CONTROLS if c in kinds], skipped_columns=sorted(set(skipped)),

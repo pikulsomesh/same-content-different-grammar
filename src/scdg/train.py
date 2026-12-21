@@ -166,7 +166,11 @@ def run(args) -> dict:
 
     trainer = make_trainer(cfg, args.seed, total_steps)
 
+    cf_stats_p = Path(args.data) / "cf_stats.json"
+    cf_lossless = ({k: v for k, v in json.loads(cf_stats_p.read_text()).items() if k.endswith("_lossless")}
+                   if cf_stats_p.exists() else None)
     meta = {
+        "cf_lossless": cf_lossless,  # counterfactual build flags (e.g. flexive_lossless; pre-registration PR 103)
         "language": args.lang or Path(args.data).name,
         "tokenizer": cfg.tokenizer.kind,
         "seed": args.seed,

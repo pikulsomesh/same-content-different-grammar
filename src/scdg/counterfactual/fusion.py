@@ -256,7 +256,10 @@ REALIZED: dict[str, Bundle] = {r: b for e, b in BUNDLE_OF.items() for r in _real
 # ----- flexive variant (second review R1-2): lexically conditioned inflection classes -----------------
 # Every noun and verb lemma belongs, by a hash of its lowercased lemma, to one of FLEXIVE_CLASSES inflection
 # classes. Class 0 uses the fusionalize table above; class k > 0 uses its own bijective table: a fixed
-# seeded permutation of all CVC endings, first len(bundles) taken. The same ending therefore means different
+# seeded permutation of the endings class 0 uses (the rare part of ENDING_ORDER), never the common
+# word-final trigrams the ranking left out (lAr, nIn, dIr, mIş, ...), so no class makes a form that looks
+# like real Turkish (all 560 endings gave e.g. class 1 gel + PROG2.COND.3pl -> "geller"). Three disjoint
+# tables would need 3 x 440 endings of the 560, so the classes share one ending set. The same ending therefore means different
 # bundles in different classes (as Latin -is is dative/ablative plural in one declension and genitive
 # singular in another), and decoding a word needs its lemma's class: information-preserving given the lemma.
 FLEXIVE_CLASSES = 3
@@ -268,7 +271,7 @@ def _class_endings(k: int) -> dict[Bundle, str]:
         return ENDINGS
     import random
 
-    order = list(ENDING_ORDER)
+    order = list(ENDING_ORDER[:len(NOUN_BUNDLES) + len(VERB_BUNDLES)])  # the rare part only
     random.Random(f"{FLEXIVE_SALT}-{k}").shuffle(order)
     return dict(zip(NOUN_BUNDLES + VERB_BUNDLES, order))
 
@@ -463,12 +466,16 @@ class FusionStats:
     roundtrip_errors: int = 0
     bundles: Counter = field(default_factory=Counter)
     uncovered: Counter = field(default_factory=Counter)
+    # flexive: inflection classes seen with each surface stem (the fused word minus its 3-letter ending)
+    stem_classes: dict[str, set[int]] = field(default_factory=dict)
 
     def add(self, other: FusionStats) -> None:
         for k in ("nouns_in_scope", "nouns_fused", "verbs_in_scope", "verbs_fused", "roundtrip_errors"):
             setattr(self, k, getattr(self, k) + getattr(other, k))
         self.bundles.update(other.bundles)
         self.uncovered.update(other.uncovered)
+        for stem, cls in other.stem_classes.items():
+            self.stem_classes.setdefault(stem, set()).update(cls)
 
     def as_dict(self, top: int = 30) -> dict:
         return {
@@ -552,6 +559,8 @@ def fusionalize(sent: Sentence, stats: FusionStats | None = None, flexive: bool 
                 form_orig = w.form
             if defuse(new, cls) != form_orig:
                 st.roundtrip_errors += 1
+            if flexive:
+                st.stem_classes.setdefault(tr_lower(stem), set()).add(cls)
             forms[w.id] = new
             st.bundles[b] += 1
             continue
@@ -559,6 +568,8 @@ def fusionalize(sent: Sentence, stats: FusionStats | None = None, flexive: bool 
             continue
         if defuse(new, cls) != w.form:
             st.roundtrip_errors += 1
+        if flexive:
+            st.stem_classes.setdefault(tr_lower(stem), set()).add(cls)
         forms[w.id] = new
         st.bundles[b] += 1
     if not forms:
@@ -626,6 +637,15 @@ def corpus_report(sents: Iterable[Sentence], flexive: bool = False) -> dict:
     both = sorted(set(sources) & unchanged)
     d["fused_types_also_unchanged"] = len(both)
     d["also_unchanged_examples"] = [[k, sorted(sources[k])] for k in both[:20]]
+    if flexive:
+        # The round-trip check is given the true class (from the lemma, which the text does not show).
+        # The class is recoverable from the surface iff every surface stem (fused word minus its ending,
+        # which always has 3 letters) carries one class in the whole corpus: then stem -> class, read off
+        # the text, plus the class table decodes every fused word.
+        several = sorted(k for k, v in st.stem_classes.items() if len(v) > 1)
+        d["surface_stems"] = len(st.stem_classes)
+        d["stems_with_several_classes"] = len(several)
+        d["several_class_examples"] = [[k, sorted(st.stem_classes[k])] for k in several[:20]]
     return d
 
 

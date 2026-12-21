@@ -70,11 +70,15 @@ class RunKey:
 
 
 
-def check_bits(bits, where: str) -> None:
+def check_bits(bits, where: str, allow_nonfinite: bool = False) -> None:
+    """Per-item bits: a non-empty list of non-negative numbers. With ``allow_nonfinite``, NaN and inf are
+    accepted: the loader marks such a run as failed (prereg section 8) instead of refusing the whole tree."""
     if not isinstance(bits, list) or not bits:
         raise SchemaError(f"{where}: per-item bits must be a non-empty list")
     for b in bits:
-        if not isinstance(b, (int, float)) or not math.isfinite(b) or b < 0:
+        if b is None and allow_nonfinite:
+            continue
+        if not isinstance(b, (int, float)) or b < 0 or (not math.isfinite(b) and not allow_nonfinite):
             raise SchemaError(f"{where}: per-item bits must be finite and non-negative")
 
 
@@ -88,7 +92,7 @@ def validate_jsonl_record(rec: dict, key: RunKey, where: str) -> None:
     frac = rec["frac"]
     if not (isinstance(frac, (int, float)) and -1e-9 <= frac <= 1.0 + 1e-9):
         raise SchemaError(f"{where}: frac must be in [0, 1], got {frac!r}")
-    check_bits(rec["item_bits"], where)
+    check_bits(rec["item_bits"], where, allow_nonfinite=True)
     for f in ("item_ids", "item_tokens"):
         if f in rec and len(rec[f]) != len(rec["item_bits"]):
             raise SchemaError(f"{where}: {f} has {len(rec[f])} entries, item_bits has {len(rec['item_bits'])}")

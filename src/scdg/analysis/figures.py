@@ -225,7 +225,8 @@ def counterfactual_forest(eff: pd.DataFrame, out: Path, tokenizer: str = "bpe",
 
 
 H1B_VARIANTS = (  # (variant, label, role); role decides the marker fill
-    ("sov", "SOV (core S/O/V order), H1b", "confirmatory"),
+    ("xov", "verb-final (X-O-V), H1b primary", "confirmatory"),
+    ("sov", "S-O-V-X (core S/O/V order), secondary", "secondary"),
     ("consistent_head_final", "consistently head-final, secondary", "secondary"),
     ("localshuffle", "local shuffle, positive control", "control"),
 )

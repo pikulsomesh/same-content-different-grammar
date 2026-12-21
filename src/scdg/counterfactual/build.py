@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
+import warnings
 import sys
 from collections import defaultdict
 from dataclasses import replace
@@ -34,6 +35,8 @@ from .sentence import Sentence, read_conllu, render
 SPLITS = ("train", "dev", "test")
 # fusion.corpus_report counts that must be 0 for the fused text to map back word by word
 FUSION_COLLISIONS = ("roundtrip_errors", "output_types_with_several_sources", "fused_types_also_unchanged")
+# flexivize also needs the inflection class to be readable from the surface stem
+FLEXIVE_COLLISIONS = (*FUSION_COLLISIONS, "stems_with_several_classes")
 
 
 def _count_lines(path: Path) -> int:
@@ -52,7 +55,10 @@ def load_parsed(parsed_dir: Path, split: str) -> dict[int, list[Sentence]]:
     by_line: dict[int, list[tuple[int, Sentence]]] = defaultdict(list)
     for f in files:
         for s in read_conllu(f):
-            by_line[int(s.meta["line"])].append((int(s.meta.get("sent", 0)), s))
+            li, k = int(s.meta["line"]), int(s.meta.get("sent", 0))
+            if any(k == j for j, _ in by_line[li]):  # e.g. two shards that both parsed a boundary line
+                raise ValueError(f"duplicate parse of line {li} sentence {k} in {f}")
+            by_line[li].append((k, s))
     return {li: [s for _, s in sorted(v, key=lambda x: x[0])] for li, v in by_line.items()}
 
 
@@ -129,11 +135,23 @@ def build_variant(variant: Variant, src: Path, parsed: dict[str, dict[int, list[
         if ids.exists():
             shutil.copyfile(ids, out_dir / f"{split}_ids.txt")
     (out_dir / "cf_stats.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False) + "\n")
-    if "fusion" in stats:  # H2b's table is registered bijective: any collision fails the build
-        bad = {split: {k: r[k] for k in FUSION_COLLISIONS if r[k]} for split, r in stats["fusion"].items()}
+    for key, name, checks in (("fusion", "fusionalize", FUSION_COLLISIONS), ("flexive", "flexivize", FLEXIVE_COLLISIONS)):
+        if key not in stats:
+            continue
+        bad = {split: {k: r[k] for k in checks if r[k]} for split, r in stats[key].items()}
         bad = {split: v for split, v in bad.items() if v}
+        if bad and key == "fusion":  # H2b's primary tables are registered bijective: any collision fails the build
+            raise ValueError(f"{variant.dirname}: {name} is not injective on this corpus: {bad}")
+        if key == "flexive":
+            stats["flexive_lossless"] = not bad
+            (out_dir / "cf_stats.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False) + "\n")
         if bad:
-            raise ValueError(f"{variant.dirname}: fusionalize is not injective on this corpus: {bad}")
+            # flexive is an H2b secondary: on the real Turkish Bible it has a few type collisions, so it is built,
+            # marked not lossless in cf_stats.json, and reported as such (awaiting a pre-registration ruling)
+            stats[f"{key}_lossless"] = False
+            stats[f"{key}_losses"] = bad
+            (out_dir / "cf_stats.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False) + "\n")
+            warnings.warn(f"{variant.dirname}: {name} is not injective on this corpus: {bad}", stacklevel=2)
     return stats
 
 
@@ -154,6 +172,9 @@ def main(argv: list[str] | None = None) -> int:
             ap.error(f"unknown variants for {args.lang}: {sorted(unknown)}")
         variants = [v for v in variants if v.name in wanted]
 
+    from .slices import check_parse_meta
+
+    check_parse_meta(args.parsed, SPLITS, args.src)  # one parser version and source text in every shard
     parsed = {split: load_parsed(args.parsed, split) for split in SPLITS}
     tree_fns = dict(TRANSFORMS)
     if any("gender_remove" in v.tree for v in variants):

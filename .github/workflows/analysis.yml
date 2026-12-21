@@ -62,6 +62,9 @@ jobs:
           cache-dependency-path: pyproject.toml
       - name: Install R with lme4 and lmerTest (Ubuntu 24.04 packages, versions recorded in the report)
         run: |
+          # The runner image's packages.microsoft.com source can return 403 (unsigned InRelease, Dec 21 2026); R comes
+          # from the Ubuntu archive, so drop third-party sources that would fail the update.
+          sudo rm -f /etc/apt/sources.list.d/*microsoft*
           sudo apt-get update -q
           sudo apt-get install -y -q --no-install-recommends r-base-core r-cran-lme4 r-cran-lmertest r-cran-jsonlite
           Rscript -e 'cat(R.version.string, "lme4", as.character(packageVersion("lme4")), "lmerTest", as.character(packageVersion("lmerTest")), "\n")'
