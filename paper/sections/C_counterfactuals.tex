@@ -13,14 +13,14 @@
     Transform & Feature changed & Bases & Status \\
     \midrule
     Identity & None (parse and relinearize in the original order) & English, Hindi & Control \\
-    Clause reorder & SVO $\leftrightarrow$ SOV $\leftrightarrow$ VSO & English, Hindi & Confirmatory \\
-    Head-direction flip & Prepositions $\leftrightarrow$ postpositions; relative clause before $\leftrightarrow$ after the noun & English, Hindi & Confirmatory \\
-    Gender agreement (add) & Agreement suffixes on adjectives and verbs added to English & English & Confirmatory \\
-    Gender agreement (remove) & Gender agreement removed from Hindi & Hindi & Exploratory \\
-    Case marking & Role suffixes on nouns & English & Confirmatory \\
+    Core S/O/V permutation & Order of subject, object and verb (SVO, SOV, VSO); other constituents keep their order & English, Hindi & Confirmatory \\
+    Partial head-direction flip & Prepositions $\leftrightarrow$ postpositions; relative clause before $\leftrightarrow$ after the noun; genitive, adjective order and Hindi correlatives unchanged & English, Hindi & Confirmatory \\
+    Artificial gender (add) & Arbitrary noun classes with agreement on verbs, auxiliaries, copulas and predicative adjectives & English & Confirmatory \\
+    Gender agreement (remove) & Feminine agreement neutralized in Hindi & Hindi & Exploratory \\
+    Case marking & Role marking on the whole noun phrase & English & Confirmatory \\
     Romanization & Hindi in Latin script, losslessly reversible & Hindi & Confirmatory \\
-    Pronoun dropping & Subject pronouns omitted where recoverable from agreement & English, Hindi & Exploratory \\
-    IPA transcription & Hindi in the International Phonetic Alphabet & Hindi & Exploratory \\
+    Extreme pronoun deletion & All personal subject pronouns removed (not discourse-conditioned pro-drop) & English, Hindi & Exploratory \\
+    Approximate IPA & Approximate phonemic IPA of Hindi with rule-based schwa deletion & Hindi & Exploratory \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -28,7 +28,9 @@
 \paragraph{Word order $\times$ case.} On English, clause order (SVO, SOV) is crossed with case
 marking (absent, present) in a $2\times2$ design.
 
-\tbd{for each transform: the rule as pseudo-code, the parser version, the code commit hash, the
+\paragraph{Validation.} A linguist reviewed every transform. Removing gender from Hindi is
+audited for residual feminine agreement on possessives, adjectives, participles, auxiliaries and
+ordinals before training. \tbd{for each transform: the rule as pseudo-code, the parser version, the code commit hash, the
 share of sentences the rule could apply to, and an example verse before and after. Report parser
 accuracy on a hand-checked sample of verses}.
 

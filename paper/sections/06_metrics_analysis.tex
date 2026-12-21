@@ -79,12 +79,26 @@ inflation factors (VIF) for every multi-predictor model.
 
 We parse the English and Hindi Bibles with Stanza \citep{qi2020stanza} at a pinned version and
 apply deterministic, unit-tested transforms that each change one feature (\cref{tab:transforms},
-\cref{app:counterfactuals}): clause order (SVO, SOV, VSO), head direction (adpositions and relative
-clauses), gender agreement (added to English; removed from Hindi, exploratory), case marking
-(added to English),
-pronoun dropping, and script (romanized and International Phonetic Alphabet (IPA) Hindi). Word
-order and case marking are crossed in a $2\times2$ design on English, which tests the typological
-observation that verb-final and free orders tend to rely on case.
+\cref{app:counterfactuals}). The transforms are narrow interventions, not conversions into a
+typologically coherent language of another type:
+\begin{itemize}
+  \item a \emph{core S/O/V permutation} that reorders subject, object and verb and leaves the order
+        of adverbials, obliques and adpositions unchanged;
+  \item a \emph{partial head-direction flip} of adpositions and relative-clause position, which
+        leaves genitive and adjective order, and Hindi correlative clauses, unchanged;
+  \item \emph{artificial grammatical gender} added to English, with arbitrary noun-class
+        assignment and agreement applied consistently on verbs, auxiliaries, copulas and
+        predicative adjectives; and removal of gender agreement from Hindi (exploratory);
+  \item case marking added to English, marked consistently on the whole noun phrase;
+  \item an \emph{extreme pronoun-deletion} intervention that removes subject pronouns, which is
+        not a model of discourse-conditioned pro-drop (exploratory);
+  \item script changes: losslessly romanized Hindi, and approximate phonemic IPA (International
+        Phonetic Alphabet) transcription of Hindi with rule-based schwa deletion (exploratory).
+\end{itemize}
+Word order and case marking are crossed in a $2\times2$ design on English, which tests the
+typological observation that verb-final and free orders tend to rely on case. Each transform's
+effect is the effect of that intervention on these two corpora; we do not read it as the effect of
+being an SOV, head-final or pro-drop language.
 
 Two design choices guard against artifacts. First, every transform is compared with an
 \emph{identity} variant that is parsed and relinearized in the original order through the same
