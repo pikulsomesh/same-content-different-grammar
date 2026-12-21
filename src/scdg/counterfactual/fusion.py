@@ -278,11 +278,16 @@ CLASS_REALIZED: list[dict[str, Bundle]] = [{r: b for b, e in t.items() for r in 
                                            for t in CLASS_ENDINGS]
 
 
-def inflection_class(lemma: str) -> int:
-    """Inflection class (0 .. FLEXIVE_CLASSES - 1) of a lemma: hash of its lowercased form."""
+def inflection_class(stem: str) -> int:
+    """Inflection class (0 .. FLEXIVE_CLASSES - 1) of a stem: hash of its lowercased form (apostrophe dropped).
+
+    Keyed on the written stem, not the parser's lemma, so one stem always takes one class (the Bible audit
+    found 144 stems whose parser lemmas differed) and the class can be read off the output word itself:
+    the stem is everything before the 3-letter ending, so :func:`defuse_flexive` needs no lemma.
+    """
     import hashlib
 
-    h = hashlib.sha256(f"{FLEXIVE_SALT}\x00{tr_lower(lemma)}".encode()).digest()
+    h = hashlib.sha256(f"{FLEXIVE_SALT}\x00{tr_lower(stem.rstrip(APOSTROPHES))}".encode()).digest()
     return int.from_bytes(h[:4], "big") % FLEXIVE_CLASSES
 
 
@@ -501,7 +506,7 @@ def _clitic_aux(sent: Sentence, i: int) -> int | None:
 def fusionalize(sent: Sentence, stats: FusionStats | None = None, flexive: bool = False) -> Sentence:
     """Fuse every regular noun and finite-verb suffix chain in ``sent`` (see module docstring).
 
-    With ``flexive`` the ending comes from the table of the lemma's inflection class (:func:`inflection_class`).
+    With ``flexive`` the ending comes from the table of the stem's inflection class (:func:`inflection_class`).
     """
     st = stats if stats is not None else FusionStats()
     forms: dict[int, str] = {}
@@ -516,7 +521,7 @@ def fusionalize(sent: Sentence, stats: FusionStats | None = None, flexive: bool 
                 st.uncovered[f"N {w.form}"] += 1
                 continue
             stem, b = res
-            cls = inflection_class(w.lemma if w.lemma not in ("", "_") else stem) if flexive else 0
+            cls = inflection_class(stem) if flexive else 0
             new = fuse_word(stem, b, upper=len(w.form) > 1 and w.form.isupper(), cls=cls)
             st.nouns_fused += 1
         elif w.upos == "VERB":
@@ -537,7 +542,7 @@ def fusionalize(sent: Sentence, stats: FusionStats | None = None, flexive: bool 
                 st.uncovered[f"V {form}"] += 1
                 continue
             stem, b = res
-            cls = inflection_class(w.lemma if w.lemma not in ("", "_") else stem) if flexive else 0
+            cls = inflection_class(stem) if flexive else 0
             new = fuse_word(stem, b, upper=len(form) > 1 and form.isupper(), cls=cls)
             st.verbs_fused += 1
             if j is not None:
@@ -568,6 +573,11 @@ def fusionalize(sent: Sentence, stats: FusionStats | None = None, flexive: bool 
                 out.word(wid + 1).space_before = out.word(wid).space_after
         out = out.without(drop)
     return out
+
+
+def defuse_flexive(word: str) -> str:
+    """Invert the flexive transform on one word: the class comes from the stem (all but the last 3 letters)."""
+    return defuse(word, inflection_class(word[:-3])) if len(word) > 3 else word
 
 
 def flexivize(sent: Sentence, stats: FusionStats | None = None) -> Sentence:
@@ -634,6 +644,7 @@ __all__ = [
     "analyze_verb",
     "corpus_report",
     "defuse",
+    "defuse_flexive",
     "flexivize",
     "fuse_word",
     "fusion_stats",

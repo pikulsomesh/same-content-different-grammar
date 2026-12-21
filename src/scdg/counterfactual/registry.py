@@ -99,7 +99,7 @@ VARIANTS: dict[str, Variant] = {v.dirname: v for v in [
     _v("tur", "fusionalize", "morphological type (agglutinative -> fusional)", ["fusionalize"],
        note="prereg H2b: noun number+possessor+case and verb TAM+copula+person chains -> one portmanteau ending per bundle"),
     _v("tur", "flexive", "morphological type (agglutinative -> flexive fusional)", ["flexivize"],
-       note="second review R1-2: fusionalize with 3 lexically conditioned inflection classes (lemma hash), each its own ending table"),
+       note="second review R1-2: fusionalize with 3 lexically conditioned inflection classes (stem hash), each its own ending table"),
     _v("hin", "identity", "control"),
     _v("hin", "svo", "core argument order (S/O/V)", ["svo"], note="permutes S, O and V blocks only; not a full verb-medial grammar"),
     _v("hin", "vso", "core argument order (S/O/V)", ["vso"], note="permutes S, O and V blocks only; not a full verb-initial grammar"),
