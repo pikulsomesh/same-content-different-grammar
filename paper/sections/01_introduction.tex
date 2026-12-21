@@ -36,14 +36,16 @@ how those effects change with data. The headline test (H1b) takes one corpus, th
 the United Nations (UN) Parallel Corpus \citep{ziemski2016united}, at 5\,MB, 50\,MB and 500\,MB, and
 trains GPT-2 (Generative Pre-trained Transformer 2) models \citep{radford2019language} of about 10
 million parameters on versions of it that differ only in order: an identity control that passes
-through the same parser and relinearizer without changing anything; a copy in which the object
-moves before the verb while obliques and adverbials stay after it (S-O-V-X, a rare subtype of SOV
-found mainly in West Africa \citep{dryer2013order}); and a consistently head-final copy with case
-marking, postpositions and prenominal relative clauses, closer to the verb-final languages behind
-the natural-language gap. A word-shuffled positive control shows whether the comparison can detect
-an order cost at all. If the SOV penalty that \citet{arzt2026left} observe across natural languages
+through the same parser and relinearizer without changing anything; a verb-final copy in which
+subject, objects, obliques and adverbials all precede the verb (X-O-V, the order type of Hindi,
+Turkish or Japanese, though with English prepositions and noun phrases); a consistently head-final
+copy that adds case marking, postpositions and prenominal relative clauses; and, as a secondary, a
+copy that moves only the object before the verb (S-O-V-X, a rare subtype of SOV found mainly in
+West Africa \citep{dryer2013order}). A word-shuffled positive control, applied to 10\%, 25\% or all
+sentences, shows how large an order cost the comparison can detect. If the SOV penalty that \citet{arzt2026left} observe across natural languages
 is a property of word order, it should appear, and grow with data, in this comparison. The
-500\,MB tier first runs one seed, so its result is provisional until three seeds are complete.
+500\,MB tier trains for 2 epochs instead of 10 and first runs one seed, so its result is
+provisional until three seeds are complete.
 
 Correlational comparisons across real languages cannot separate one typological feature from the
 features it travels with. Verb-final languages, for example, usually also have postpositions and
@@ -79,7 +81,7 @@ exploratory.
 
 \paragraph{Contributions.}
 \begin{enumerate}
-  \item A causal estimate of the cost of object-before-verb order at fixed content, model and
+  \item A causal estimate of the cost of verb-final order at fixed content, model and
         recipe, at 5, 50 and 500\,MB, tested for equivalence within 5\% at each size and for growth
         with data, with a positive control that calibrates what the design can detect (H1b).
         \result{the SOV effect at each size and its slope over data size}.

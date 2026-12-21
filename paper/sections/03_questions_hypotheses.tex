@@ -24,17 +24,18 @@ would be detected. Equivalence is tested with two one-sided tests (TOST) at $\al
   \item[H1] \emph{Word order.} With content identical and writing system adjusted for, dominant
             word order does not change final surprisal by 5\% or more. The confirmatory contrast is SOV versus SVO (WALS feature 81A);
             verb-initial orders have too few languages in the sample and are exploratory.
-  \item[H1b] \emph{Word order across scale.} On UN English at 5, 50 and 500\,MB, moving the
-            object before the verb changes final surprisal by less than 5\% at every size, relative
-            to the identity control. Because obliques and adverbials stay after the verb, the
-            variant is S-O-V-X, not a verb-final language. A consistently head-final variant and an
-            approximately 40M-parameter capacity arm at 500\,MB are registered secondaries. A
-            word-shuffled positive control (tokens shuffled within windows of three, a local
-            ``impossible language'' in the sense of \citet{kallini2024mission}) is trained on the
-            same slices; a supported H1b counts as evidence of no word-order cost only if the
-            positive control's cost at 500\,MB exceeds the 5\% margin, and is reported as
-            uninformative otherwise. The 500\,MB tier first runs one seed and its verdict is
-            provisional until three seeds are complete.
+  \item[H1b] \emph{Word order across scale.} On UN English at 5, 50 and 500\,MB, relinearizing
+            to verb-final order (subject, objects, obliques and adverbials before the verb;
+            prepositions and noun-phrase order unchanged) changes final surprisal by less than 5\%
+            at every size, relative to the identity control. The S-O-V-X variant (obliques after the
+            verb), a consistently head-final variant and an approximately 40M-parameter capacity
+            arm are registered secondaries. A positive control shuffles tokens within windows of
+            three, a local ``impossible language'' in the sense of \citet{kallini2024mission}, in a
+            graded dose of 10\%, 25\% or 100\% of sentences. A supported H1b counts as evidence of
+            no 5\% word-order cost only at sizes where some dose produces a cost between the margin
+            and twice the margin with an interval excluding zero; elsewhere it is reported as a
+            level result of unverified sensitivity. The 500\,MB tier trains for 2 epochs and first
+            runs one seed, so its verdict is provisional until three seeds are complete.
   \item[H2] \emph{Morphology.} With content-matched data and byte-level input, agglutinative and
             fusional languages differ in final surprisal by less than 5\%. A secondary test checks
             whether the gap is smaller under bytes than under subword tokens.
@@ -42,9 +43,12 @@ would be detected. Equivalence is tested with two one-sided tests (TOST) at $\al
             number, person with tense) into portmanteau forms through a fixed one-to-one table
             changes final surprisal by less than 5\% relative to a Turkish identity control. With
             case marking added to English, this gives a causal morphology contrast in both
-            directions.
-  \item[H3] \emph{Writing system.} A writing-system block (log byte premium and script type) adds
-            more explained variance than the syntax, morphology or pragmatics block.
+            directions. The BPE result gives the verdict and the byte-level result is reported
+            beside it; a secondary variant adds lemma-based inflection classes, the property that
+            makes fusional systems hard.
+  \item[H3] \emph{Writing system.} A writing-system block (log byte premium, script type and space
+            separation) adds more explained variance than each of the syntax, morphology and
+            pragmatics blocks.
   \item[H4] \emph{Speed versus endpoint.} At least one information-preserving counterfactual
             transform leaves final surprisal within 5\% of its identity control but changes
             learning speed. A speed effect counts only if its Holm-adjusted interval lies entirely
@@ -53,7 +57,8 @@ would be detected. Equivalence is tested with two one-sided tests (TOST) at $\al
             English, an inharmonic order with longer dependencies, learns more slowly than
             identity \citep{futrell2015large}; (2) consistently head-final English learns no more
             slowly than S-O-V-X English; (3) in the $2\times2$ word order $\times$ case design, case
-            marking reduces the speed cost of SOV.
+            marking reduces the speed cost of SOV. Prediction 3 is reported as exploratory, because
+            its SOV-plus-case cell fails the parser-agreement threshold (\cref{sec:counterfactual}).
 \end{description}
 
 H1 and H2 are stated as equivalence claims because a non-significant difference cannot by itself
@@ -66,9 +71,12 @@ probability that H1 is supported when the true effect is zero, at a residual bet
 standard deviation of 0.10 $\lb$ bits, and an H2 interval wider than the margin. We registered a
 rule in advance: if the realized residual standard deviation exceeds 0.07, H1 and H2 are labelled
 low-powered, an inconclusive verdict is reported as expected rather than as evidence, and the
-word-order and morphology claims rest on H1b, H2b and the Bible counterfactuals. H1b expects no
-endpoint cost for S-O-V-X English, while H4 prediction (1) expects it to learn more slowly; the two
-concern different quantities, so both can hold, and we report them side by side. H1--H3 use the 49 natural languages; Esperanto is trained
+word-order and morphology claims rest on H1b, H2b and the Bible counterfactuals. H1b and H4 prediction (1) are rival predictions. H1b states the claim that SOV order costs nothing
+once content is fixed; dependency-length minimization \citep{futrell2015large} predicts a cost for
+inharmonic orders (verb-final with prepositions, and S-O-V-X) and none for the consistently
+head-final variant. Each outcome is reported against both. H1b also has limited power: it can be
+supported only if the run-to-run standard deviation of $\lb$ bits is below about 0.03 with three
+seeds, and we report the realized value with the verdict. H1--H3 use the 49 natural languages; Esperanto is trained
 with the same recipe but, as a constructed language, enters only the exploratory RQ4 analysis.
 H3 is tested at the language level, where the sample is 49 languages in 17 families; we registered in advance that this test has low power and that an
 inconclusive verdict is a likely outcome. The exact models are given in \cref{sec:analysis} and the

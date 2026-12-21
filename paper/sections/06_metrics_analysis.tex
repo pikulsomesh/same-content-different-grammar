@@ -40,11 +40,11 @@ random intercept (some content is harder in every language), $w_{f(l)}$ a random
 family of language $l$, $a_l$ a language random intercept, and $c_{l,s}$ a seed-within-language
 intercept. Language-level predictors are therefore tested against between-language residual
 variance, with Satterthwaite degrees of freedom from lmerTest \citep{kuznetsova2017lmertest}, and the effective sample is 49 natural languages in
-17 families (Esperanto is excluded from H1--H3) rather than the many thousands of verse rows. Every interval is also checked with a
-two-stage cluster bootstrap (2,000 draws: resample families, then languages within each drawn
-family). With 17 families, 10 of them single languages, a percentile cluster bootstrap can
-under-cover, so we also report a language-level bootstrap. \authornote{Update if the
-pre-registration adopts a wild cluster bootstrap (internal review R3-4).}
+17 families (Esperanto is excluded from H1--H3) rather than the many thousands of verse rows. Because 17
+families, 9 of them single languages, are too few for a percentile cluster bootstrap, the H1 and
+H2 coefficients are also checked with a wild cluster bootstrap at the family level (Rademacher
+weights, 2,000 draws). If a fit is singular, it is refitted without the family term, the verdict
+comes from the refit, and both fits are reported.
 
 \paragraph{Controls.}
 The only confirmatory control in the Bible arm is translation style. Tokens per verse, vocabulary
@@ -85,9 +85,11 @@ Neo-Aramaic). The low-power rule for H1 and H2 is stated in \cref{sec:questions}
 \paragraph{Tests.}
 H1 and H2 use TOST on the SOV--SVO and agglutinative--fusional coefficients of \cref{eq:lmm},
 with the writing-system block among the predictors, and bounds $\pm0.070$. H3 averages $\lb \bits$ over verses and seeds for each language and compares the
-gain in adjusted marginal $R^2$ from each feature block over a controls-plus-family model; the test
-statistic is the writing-system gain minus the largest grammatical-block gain, with a bootstrap
-95\% CI. H4 is described in \cref{sec:counterfactual}. Collinearity is reported as variance
+gain in adjusted marginal $R^2$ \citep{nakagawa2013general} from each feature block over a
+controls-plus-family model. It is an intersection--union test: H3 is supported if the
+writing-system gain exceeds the gain of each grammatical block, with every one-sided 95\% lower
+bound from a language-level bootstrap (2,000 draws) above zero. The two-stage family bootstrap
+(families, then languages within them) is a sensitivity check. H4 is described in \cref{sec:counterfactual}. Collinearity is reported as variance
 inflation factors (VIF) for every multi-predictor model.
 
 \subsection{Counterfactual arm}
@@ -100,7 +102,8 @@ typologically coherent language of another type:
 \begin{itemize}
   \item a \emph{core S/O/V order} permutation that reorders subject, object and verb and leaves the
         order of adverbials, obliques and adpositions unchanged; for English SOV the result is
-        S-O-V-X, with obliques after the verb;
+        S-O-V-X, with obliques after the verb (on UN English, H1b also uses a verb-final variant
+        that moves obliques and adverbials before the verb);
   \item an \emph{adposition and relative-clause order} flip, which leaves genitive and adjective
         order unchanged and is therefore not a full head-direction change; Hindi correlative
         clauses are out of scope, which weakens this manipulation for Hindi;
@@ -121,6 +124,11 @@ typological observation that verb-final and free orders tend to rely on case. Ea
 effect is the effect of that intervention on these corpora; we do not read it as the effect of
 being an SOV, head-final or pro-drop language.
 
+A word-order or head-direction transform stays confirmatory only if at least 70\% of the Universal
+Dependencies development sentences it changes come out identical from the predicted and the gold
+parse. This moves Hindi SVO (62.3\%), Hindi VSO (66.9\%) and English SOV with case marking (69.5\%,
+the SOV-plus-case cell of the $2\times2$ design) to exploratory.
+
 Two design choices guard against artifacts. First, every transform is compared with an
 \emph{identity} variant that is parsed and relinearized in the original order through the same
 code path. Parser errors add irregularity only to transformed text, and irregularity alone raises
@@ -134,7 +142,9 @@ variant checks whether the endpoints converge within $\pm0.070$. For each transf
 an LMM on normalized AUC tests whether learning speed differs, with Holm correction across
 transforms; a speed effect counts only if its adjusted interval lies entirely beyond $\pm2\%$ of the
 identity control's normalized AUC. The three signed predictions (\cref{sec:questions}) are tested
-one-sided with the same margin. The main H4 result is the per-transform plot of endpoint and speed
+one-sided with the same margin. A registered sensitivity repeats step 2 with the area starting at
+the 20\% checkpoint, because the first checkpoints are dominated by unigram learning, whose cost
+scales with tokens per verse; tokens per verse are reported beside every effect. The main H4 result is the per-transform plot of endpoint and speed
 effects with their intervals; the existence verdict is secondary to it. Both steps treat the training run as the unit of replication: besides verse and seed
 random intercepts, the models include a random intercept for each variant--seed run. Without it,
 the thousands of test verses act as replicates of a single run; in simulation this made the
@@ -144,24 +154,34 @@ step-one intervals about ten times too narrow.
 \label{sec:h1b}
 
 H1b uses the nested UN English slices of 5, 50 and 500\,MB and their shared held-out documents. Each
-slice is parsed and relinearized three ways with the same pinned parser and code as the Bible arm:
-the identity control, S-O-V-X order (object before verb, obliques and adverbials after it), and,
-as a registered secondary, a consistently head-final variant (SOV with case marking,
-postpositions and prenominal relative clauses). The positive control shuffles tokens within fixed
-windows of three, with the same shuffle for every sentence. Models have about 10 million parameters
-at every size, a BPE tokenizer trained per variant, and 3 seeds; the 500\,MB tier first runs seed 0
-alone and borrows run-level variance from the smaller tiers in a joint model, so its verdict is
-provisional until seeds 1 and 2 finish. A capacity arm trains about 40M-parameter models at
-500\,MB (or 50\,MB if compute runs short).
-At each size, TOST compares $\lb\bits$ of SOV with identity, with bounds $\pm0.070$ and the H4
-random structure (document, seed and run intercepts); we also report the slope of the SOV effect
-over $\lb$ of the data size with its 95\% CI. H1b is supported if all three sizes pass TOST and
-refuted if at any size the 95\% CI excludes 0 and the estimate lies outside the bounds; a supported
-verdict counts as evidence of no word-order cost only if the positive control's cost at 500\,MB
-exceeds the margin (95\% CI above $+0.070$). Parser
-quality at scale is reported as the share of sentences changed and a 100-sentence hand check per
-size. Natural Turkish and Persian from OpenSubtitles, against English, are a looser,
-non-counterfactual complement.
+slice is parsed and relinearized with the same pinned parser and code as the Bible arm into the
+identity control and the verb-final variant (confirmatory), and into the S-O-V-X and consistently
+head-final variants (secondary). If the verb-final transform fails its unit tests or the 70\%
+parser-agreement threshold, S-O-V-X becomes primary and the switch is logged. Models have about 10
+million parameters at every size and a BPE tokenizer trained per variant; they train for 10 epochs
+at 5 and 50\,MB and for 2 epochs at 500\,MB, which still gives twice the tokens of the 50\,MB tier.
+Learning rate and batch size for all scale-arm models come from one variant-blind check on raw UN
+English at 50\,MB, scored on development documents only. Each variant has 3 seeds; the 500\,MB tier
+first runs seed 0 alone and borrows run-level variance from the smaller tiers in a joint model, so
+its verdict is provisional until seeds 1 and 2 finish.
+
+At each size, TOST compares $\lb\bits$ of the verb-final variant with identity, with bounds
+$\pm0.070$ and the H4 random structure (document, seed and run intercepts). H1b is supported if all
+three sizes pass. It is refuted if, after Holm correction across the three sizes, some size has an
+interval excluding zero and an estimate outside the bounds; a positive slope over $\lb$ of the data
+size then matches the pattern \citet{arzt2026left} report, while a flat or negative slope refutes
+H1b without supporting their scale claim. With three sizes the slope is descriptive.
+
+The positive control shuffles tokens within fixed windows of three in 10\%, 25\% or 100\% of
+sentences, chosen by a hash of the sentence identifier. All three doses run at 5 and 50\,MB, and
+the 25\% dose at 500\,MB if compute allows. Sensitivity at a size is shown if some dose has a point
+estimate between $+0.070$ and $+0.140$ and a 95\% interval excluding zero; a supported H1b counts as
+evidence of no 5\% cost only where sensitivity is shown. A parse-noise control swaps two
+constituents at random in the same share of identity sentences as the verb-final variant's parser
+error rate, which bounds how much of a verb-final effect parser noise alone could produce. A
+capacity arm trains about 40M-parameter models at 500\,MB (or 50\,MB if compute runs short). Natural
+Turkish and Persian from OpenSubtitles, against English, are a looser, non-counterfactual
+complement.
 
 \subsection{Decision gate}
 \label{sec:gate}
