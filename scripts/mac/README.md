@@ -43,6 +43,20 @@ gradient clipping (tested in `tests/test_bench.py`).
 Afterwards, `configs/*.yaml` `backend:` should be set to the winner for the Mac arms (one framework for all
 reported runs).
 
+**Repository trainer only, on realistic batches.** Training batches hold one sentence per row, padded to the
+batch's longest row, so full-length random rows overstate both trainers. Both trainers skip padded work
+(length-grouped micro-batches; `SCDG_GROUPED=0` turns it off), so compare them on padded sentence batches,
+where tokens/s counts scored tokens only:
+
+```bash
+bash scripts/bench/run.sh --sizes main,bible --batch 32 --repo-only --lengths sentences --parallel 2,3
+```
+
+`--parallel 2,3` times 2 and 3 single-seed processes at once (default 3). MLX trainer settings, read from the
+environment by every process: `SCDG_MLX_COMPILE=0` (eager instead of compiled), `SCDG_MLX_CACHE_GB=<GB>`
+(cap MLX's cache of freed buffers per process, which helps several processes share 16 GB), and
+`SCDG_GROUP_OVERHEAD=<cost>` (larger means fewer, more padded micro-batches; MLX default 1e6, torch 3e5).
+
 ## 2. Self-hosted runner
 
 **Security first.** This repository is public, and GitHub recommends self-hosted runners only for private
