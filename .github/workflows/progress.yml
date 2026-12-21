@@ -41,7 +41,7 @@ jobs:
           if git fetch -q --depth 1 origin progress; then
             git switch -q -C progress FETCH_HEAD
           else
-            git switch -q --orphan progress && git rm -rq --cached . && git clean -fdq
+            git switch -q --orphan progress && git clean -fdq   # orphan switch empties the index
           fi
           mkdir -p results
           cp "$RUNNER_TEMP/PROGRESS.md" results/PROGRESS.md
