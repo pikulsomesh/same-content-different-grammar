@@ -28,7 +28,7 @@ FEATURE_GROUPS: dict[str, tuple[str, ...]] = {
     "relative_clause": ("relcl_pre", "relcl_post"),
     "head_direction": ("head_initial", "head_final"),
     "gender": ("gender_add", "gender_remove"),
-    "case": ("case",),
+    "case": ("case", "case_pron"),
     "pro_drop": ("prodrop",),
     "regularity": ("regularize_en",),
 }
@@ -41,6 +41,7 @@ CANONICAL_ORDER: tuple[str, ...] = (
     "gender_add",
     "gender_remove",
     "case",
+    "case_pron",
     "prodrop",
     "prepositions",
     "postpositions",
