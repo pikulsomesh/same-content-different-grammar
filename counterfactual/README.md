@@ -188,8 +188,14 @@ fuses 96.7% of in-scope nouns and 98.8% of finite verbs; BOUN (979) 93.1% and 86
 lemmatizes derived verbs to their noun root and tags some nominal predicates VERB). Round-trip
 errors 0, ambiguous output types 0 on both. The surface-derived tense/aspect/mood agrees with the
 gold features for 99.6% (IMST) and 95.7% (BOUN) of fused verbs. Parse-and-render reproduces the
-treebank text for 99.9% / 99.2% of sentences. Stanza's accuracy on these sets and coverage on the
-parsed Bible come from the workflow (artifact `tur-fusion-report`).
+treebank text for 99.9% / 99.2% of sentences.
+
+Pinned Stanza (IMST models) on the same test sets, gold tokens given: UPOS accuracy on gold
+nouns/proper nouns/verbs 97.1% (IMST) / 86.9% (BOUN); `Case`, `Number`, `Person` and possessor
+features all correct 92.8% / 81.9%. On the Stanza-parsed Turkish Bible (workflow run 50708227261)
+the transform fuses 89.9% of in-scope nouns and 95.1% of finite verbs in train (90.0% / 93.3% in
+test), with 0 round-trip errors and 0 ambiguous output types; it changes 5,879 of 5,909 train
+verses. Full numbers: artifact `tur-fusion-report`, also printed in the job log.
 
 ## Coverage on gold UD trees (dev sets)
 
