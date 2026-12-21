@@ -11,21 +11,25 @@ differences can masquerade as an effect of grammar.
 
 Recent work shows how large these confounds are. \citet{cotterell2018are} trained LMs on 21
 European languages and concluded that rich inflectional morphology makes languages harder to
-model. With a larger sample of 69 languages on parallel Bible text, \citet{mielke2019what} did not
+model. With a larger sample of 62 languages on parallel Bible text, \citet{mielke2019what} did not
 reproduce that result: simple statistics of the text, not morphological type, predicted
-difficulty. \citet{arnett2025why} found that the gap between agglutinative and fusional languages
+difficulty. With 92 Bible languages, \citet{park2021morphology} found that morphology matters after
+all, at least for subword models. \citet{arnett2025why} found that the gap between agglutinative and fusional languages
 shrinks most when training sets are matched by their byte premium, the number of bytes a language
 needs to encode the same content \citep{arnett2024bit}. \citet{poelman2025confounding} then
 identified further confounds in each of the explanations that \citet{arnett2025why} tested.
 
-Word order has followed a similar path. \citet{arzt2026left} trained Goldfish monolingual models
+Word order has followed a similar path. \citet{arzt2026left} scored Goldfish monolingual models
 \citep{chang2026goldfish} on 68 natural languages at 5\,MB, 10\,MB, 100\,MB and 1\,GB of web text.
 At 5\,MB they found no difference between subject--object--verb (SOV) and subject--verb--object
 (SVO) languages; at 1\,GB, SVO languages had the lowest bits per English character, and SOV
-languages were about 10\% harder. They attribute the preference to resource scale rather than word
-order. Their natural-language training data, however, is not content-matched: the 1\,GB SVO
-languages are largely high-resource European languages with large, clean web corpora. Whether the
-SVO advantage survives when every language sees the same content is open.
+languages were about 10\% harder. They attribute the preference to data rather than word order,
+but a coarse resource-level covariate explained only about a fifth of its growth, and the
+interaction survived their other controls. Their training data is matched in size after
+byte-premium scaling but not in content: the 1\,GB SVO languages are largely high-resource European
+languages with large, clean web corpora. Whether the SVO advantage is a property of the languages
+or of their data is therefore open, and it can only be settled by training every language on the
+same content.
 
 We address this by holding content fixed by construction. We train small monolingual GPT-2
 (Generative Pre-trained Transformer 2) models \citep{radford2019language}, of about 1 to 10
