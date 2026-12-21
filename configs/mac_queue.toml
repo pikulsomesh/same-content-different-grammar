@@ -22,4 +22,4 @@ resume_flag = ""          # smoke.py has no --resume; it is short enough to reru
 # arm un-5mb | un-50mb | un-500mb and lang arb cmn eng fra rus spa or eng-cf-<variant>, e.g.
 # [[job]]
 # id  = "un-500mb-eng-cf-sov-bpe-s0"
-# cmd = "python -m scdg.train --config configs/scale.yaml --data {data}/processed/un/un-500mb/eng-cf-sov --lang eng-cf-sov --tokenizer bpe --seed 0 --out {runs}/un-500mb/eng-cf-sov/bpe/seed0"
+# cmd = "python -m scdg.train --config configs/scale-500mb.yaml --data {data}/processed/un/un-500mb/eng-cf-sov --lang eng-cf-sov --tokenizer bpe --seed 0 --out {runs}/un-500mb/eng-cf-sov/bpe/seed0"

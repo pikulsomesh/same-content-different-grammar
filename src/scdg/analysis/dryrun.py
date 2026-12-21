@@ -132,7 +132,7 @@ def write_neural_run(out: Path, arm: str, lang: str, tok: str, seed: int, has_de
     n_train = {"un-5mb": 33_000, "un-50mb": 330_000, "un-500mb": 3_300_000, "os-5mb": 140_000,
                "os-smax": 420_000}.get(arm, BIBLE_N_TRAIN)
     steps_per_epoch = math.ceil(n_train / BIBLE_BATCH)
-    epochs = 1 if arm == "un-500mb" else 10
+    epochs = 2 if arm == "un-500mb" else (10 if is_scale else 40)  # prereg §3 budgets
     total = steps_per_epoch * epochs
     sched = eval_steps(total)
     # Learning speed varies by verse (shared across seeds and variants of a language) and a little by run, so the

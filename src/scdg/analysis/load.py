@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 
 from . import provenance
+from . import recipe as recipe_mod
 from .schema import RunKey, SchemaError, check_bits, split_lang, validate_jsonl_record
 
 RUN_COLS = ["arm", "lang", "tokenizer", "seed"]
@@ -40,6 +41,7 @@ class Run:
     dev_bits: np.ndarray | None = None  # (C,) dev-book bits at each checkpoint, when the trainer logs them
     nonfinite_loss: bool = False  # a logged training loss is NaN or inf (prereg section 8: a failed run)
     cf_lossless: dict | None = None  # counterfactual build flags copied by the trainer from cf_stats.json
+    recipe: str = "{}"  # recorded training config, canonical JSON (recipe.recipe_key); "{}" when not recorded
 
 
 def _nonfinite(v) -> bool:
@@ -129,6 +131,9 @@ def _read_dir_run(path: Path, key: RunKey, tag: str | None = None, repo: Path | 
         # a pilot scored on dev must never be read as a test result (arms named <arm>-dev are allowed)
         raise SchemaError(f"{meta_p}: eval_split={split!r}, not 'test', in arm {key.arm!r}")
     _check_provenance(meta, meta_p, key, tag, repo)
+    problems = recipe_mod.check_run_meta(key.arm, meta)
+    if problems:
+        raise SchemaError(f"{meta_p}: " + "; ".join(problems))
     total = meta.get("total_steps")
     if not total:
         raise SchemaError(f"{meta_p}: total_steps missing")
@@ -167,6 +172,7 @@ def _read_dir_run(path: Path, key: RunKey, tag: str | None = None, repo: Path | 
         and np.isfinite([r["dev_bits_total"] for r in recs]).all() else None,
         nonfinite_loss=_loss_nonfinite(meta, recs),
         cf_lossless=meta.get("cf_lossless"),
+        recipe=recipe_mod.recipe_key(meta.get("config")),
     )
 
 
@@ -272,6 +278,7 @@ def load_results(root: str | Path, repo: str | Path | None = provenance.REPO) ->
             tokens_per_item=float(np.nanmean(r.item_tokens)) if np.isfinite(r.item_tokens).any() else np.nan,
             n_params=r.n_params, train_tokens=r.train_tokens, has_item_curves=r.item_curve is not None,
             flexive_lossless=(r.cf_lossless or {}).get("flexive_lossless"),
+            recipe=r.recipe,
             failed=failed,
         ))
         it = pd.DataFrame({**k, "base": base, "variant": variant, "item": r.item_ids, "bits": r.final_bits, "log2_bits": log2b,
@@ -333,6 +340,7 @@ def registered_runs(runs: pd.DataFrame) -> pd.DataFrame:
 
 
 def _check(res: Results) -> None:
+    _check_recipes(res.runs)
     for (arm, tok), g in res.runs.groupby(["arm", "tokenizer"]):
         if g["n_items"].nunique() > 1:
             warnings.warn(f"arm={arm} tokenizer={tok}: runs have different numbers of held-out items "
@@ -357,3 +365,22 @@ def load_languages(path: str | Path) -> pd.DataFrame:
     if df["lang"].duplicated().any():
         raise SchemaError(f"{path}: duplicate language codes {df.loc[df['lang'].duplicated(), 'lang'].tolist()}")
     return df
+
+
+def _check_recipes(runs: pd.DataFrame) -> None:
+    """prereg §3: one recipe per arm. Every run of an (arm, tokenizer) that recorded its config must have used the
+    same one, in every language and seed; pilot arms (``<arm>-dev``) vary settings on purpose and are skipped."""
+    if "recipe" not in runs:
+        return
+    for (arm, tok), g in runs.groupby(["arm", "tokenizer"]):
+        if arm.endswith("-dev"):
+            continue
+        g = g[g["recipe"] != "{}"]
+        if g["recipe"].nunique() > 1:
+            labels = {f"{r.lang}/seed{r.seed}": r.recipe for r in g.itertuples()}
+            by_recipe = g.groupby("recipe")[["lang", "seed"]].apply(
+                lambda d: [f"{a}/seed{b}" for a, b in zip(d["lang"], d["seed"])][:5]).tolist()
+            raise SchemaError(
+                f"arm={arm} tokenizer={tok}: runs used {g['recipe'].nunique()} different training recipes "
+                f"(differing settings: {recipe_mod.differing(labels)}; e.g. {by_recipe}); prereg §3 fixes one recipe "
+                "for every language and seed of an arm")
