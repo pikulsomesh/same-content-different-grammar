@@ -31,3 +31,9 @@ def test_parse_langs_glob(tmp_path: Path, monkeypatch):
         (tmp_path / "bible" / d).mkdir(parents=True)
     monkeypatch.chdir(tmp_path)
     assert parse_langs("@glob:bible/*-cf-*") == ["eng-cf-identity", "eng-cf-sov", "hin-cf-identity"]
+
+
+def test_fetch_results_module_imports():
+    import fetch_results
+
+    assert "verse_bits.tsv" in fetch_results.KEEP
