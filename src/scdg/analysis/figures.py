@@ -97,6 +97,8 @@ def ranking_forest(seed_sum: pd.DataFrame, languages: pd.DataFrame, out: Path, a
     _style()
     d = seed_sum[(seed_sum["arm"] == arm) & (seed_sum["metric"] == "mean_log2_bits")]
     toks = sorted(d["tokenizer"].unique(), key=lambda t: (t != "bpe", t))
+    if not toks:  # no runs of this arm yet (e.g. an interim build with only baselines)
+        return []
     names = languages.set_index("lang")["name"] if "name" in languages else pd.Series(dtype=str)
     first = d[d["tokenizer"] == toks[0]].sort_values("mean")
     order = list(first["lang"])

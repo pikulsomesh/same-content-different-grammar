@@ -16,7 +16,10 @@ Interim looks never change the registered plan: this script only selects runs an
 * it was not trained under the untagged-test override (``meta.json: untagged_test_override``);
 * the commit it was trained from (``meta.json: git_sha``) descends from the ``prereg-v1`` tag. Held-out
   test-book results exist only for runs after the tag (prereg section 3); a run from before the tag, or
-  whose commit cannot be found, is listed but left out.
+  whose commit cannot be found, is listed but left out. A run that records no commit (n-gram baselines
+  written before they logged one) counts when the commit that first added its ``verse_bits.tsv`` to the
+  repository descends from the tag: a result cannot be committed before it exists. Pilot arms, the one
+  known pre-tag test scoring, are excluded by name either way.
 
 Every other run under results/ is listed with the reason it was left out, so nothing is hidden.
 """
@@ -45,11 +48,12 @@ PREREG_TAG = provenance.PREREG_TAG
 SEED_RE = re.compile(r"^seed(\d+)(\.jsonl)?$")
 EXCLUDED_ARM_SUFFIXES = ("-dev", "-pilot")
 
-POST, PRE, UNKNOWN, NO_TAG, CHECK_ARM, UNFINISHED, OVERRIDE = (
-    "post-tag", "pre-tag", "commit not found", "tag missing", "check arm", "unfinished", "untagged test override")
+POST, POST_COMMITTED, PRE, UNKNOWN, NO_TAG, CHECK_ARM, UNFINISHED, OVERRIDE = (
+    "post-tag", "post-tag (committed)", "pre-tag", "commit not found", "tag missing", "check arm", "unfinished",
+    "untagged test override")
 REASON = {
     PRE: "trained from a commit before the prereg-v1 tag",
-    UNKNOWN: "training commit not recorded or not found in the repository",
+    UNKNOWN: "training commit not recorded (and not committed after the tag) or not found in the repository",
     NO_TAG: "the prereg-v1 tag does not exist yet",
     CHECK_ARM: "dev/pilot arm (checks only, never an outcome)",
     UNFINISHED: "run unfinished (no verse_bits.tsv)",
@@ -71,12 +75,22 @@ class RunInfo:
 
     @property
     def included(self) -> bool:
-        return self.status == POST
+        return self.status in (POST, POST_COMMITTED)
 
 
 # Tag and ancestry helpers live in the analysis package so the loader applies the same rule.
 _git, tag_commit, _have_commit, descends_from = provenance._git, provenance.tag_commit, provenance._have_commit, \
     provenance.descends_from
+
+
+def first_added(repo: Path, path: Path) -> str | None:
+    """The commit that first added ``path`` (a run's verse_bits.tsv or seed<k>.jsonl) to the repository."""
+    try:
+        rel = path.resolve().relative_to(repo.resolve())
+    except ValueError:
+        return None
+    shas = _git(repo, "log", "--diff-filter=A", "--format=%H", "--", str(rel)).stdout.split()
+    return shas[-1] if shas else None
 
 
 def scan(results: Path) -> list[RunInfo]:
@@ -110,7 +124,8 @@ def classify(runs: list[RunInfo], repo: Path, tag: str | None, fetch: bool = Tru
         elif tag is None:
             r.status = NO_TAG
         elif not r.git_sha:
-            r.status = UNKNOWN
+            added = first_added(repo, r.path / "verse_bits.tsv" if r.path.is_dir() else r.path)
+            r.status = POST_COMMITTED if added and descends_from(repo, added, tag, fetch=False) else UNKNOWN
         else:
             if r.git_sha not in cache:
                 cache[r.git_sha] = descends_from(repo, r.git_sha, tag, fetch=fetch)

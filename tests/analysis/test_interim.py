@@ -86,3 +86,17 @@ def test_untagged_test_override_run_is_left_out(repo, tmp_path):
     got = {x.lang: x.status for x in runs}
     assert got == {"tur": interim.POST, "eng": interim.OVERRIDE}
     assert interim.link_included(runs, tmp_path / "inc") == 1
+
+
+def test_no_sha_counts_when_committed_after_tag(repo):
+    r, (c0, c1, c2) = repo
+    _git(r, "tag", "prereg-v1", c1)
+    res = r / "results"
+    _run(res, "bible-ngram", "eng", None)
+    _git(r, "add", "results")
+    _git(r, "commit", "-qm", "results after the tag")
+    _run(res, "bible-ngram", "deu", None)        # not committed at all
+    runs = interim.scan(res)
+    interim.classify(runs, r, interim.tag_commit(r), fetch=False)
+    assert {x.lang: x.status for x in runs} == {"eng": interim.POST_COMMITTED, "deu": interim.UNKNOWN}
+    assert [x.lang for x in runs if x.included] == ["eng"]
