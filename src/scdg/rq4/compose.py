@@ -13,6 +13,7 @@ The single-feature transforms come from ``scdg.counterfactual.TRANSFORMS``; RQ4 
 """
 from __future__ import annotations
 
+import hashlib
 import math
 import random
 from dataclasses import dataclass
@@ -150,6 +151,11 @@ def _bootstrap_upper(deltas: Sequence[float], n_boot: int, alpha: float, rng: ra
     return means[min(n_boot - 1, math.ceil((1 - alpha) * n_boot) - 1)]
 
 
+def transform_seed(seed: int, name: str) -> int:
+    """Bootstrap seed for one transform: stable across runs and Python versions (no ``hash()``)."""
+    return int.from_bytes(hashlib.sha256(f"{seed}:{name}".encode()).digest()[:8], "big")
+
+
 def select_features(
     effects: Iterable[FeatureEffect],
     *,
@@ -161,19 +167,20 @@ def select_features(
     """Pre-registered rule for the engineered variant.
 
     A transform is *helpful* if the mean per-verse delta is below ``-min_gain`` and the one-sided
-    ``1 - alpha`` upper bootstrap bound (verses resampled, fixed seed) is below zero. From each feature group
+    ``1 - alpha`` upper bootstrap bound (verses resampled; one generator per transform, seeded from ``seed`` and a
+    stable hash of its name, so a transform's bound does not depend on which others are listed or their order) is
+    below zero. From each feature group
     the most helpful transform is kept; bundles (head_final/head_initial) are kept only if they beat the sum of
     their parts' best members. Ties break by canonical order. Returns the chosen pipeline plus a table for the
     paper's appendix.
     """
-    rng = random.Random(seed)
     rows = []
     for e in effects:
         if e.name in NOT_SELECTABLE:
             continue
         d = list(e.per_verse_delta)
         mean = sum(d) / len(d)
-        upper = _bootstrap_upper(d, n_boot, alpha, rng)
+        upper = _bootstrap_upper(d, n_boot, alpha, random.Random(transform_seed(seed, e.name)))
         rows.append({"name": e.name, "group": group_of(e.name), "mean_delta": mean, "upper": upper,
                      "helpful": mean < -min_gain and upper < 0})
     best: dict[str, dict] = {}

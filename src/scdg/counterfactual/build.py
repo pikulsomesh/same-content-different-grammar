@@ -32,6 +32,8 @@ from .registry import TEXT_INVERSES, TEXT_TRANSFORMS, TRANSFORMS, Variant, varia
 from .sentence import Sentence, read_conllu, render
 
 SPLITS = ("train", "dev", "test")
+# fusion.corpus_report counts that must be 0 for the fused text to map back word by word
+FUSION_COLLISIONS = ("roundtrip_errors", "output_types_with_several_sources", "fused_types_also_unchanged")
 
 
 def _count_lines(path: Path) -> int:
@@ -122,6 +124,11 @@ def build_variant(variant: Variant, src: Path, parsed: dict[str, dict[int, list[
         if ids.exists():
             shutil.copyfile(ids, out_dir / f"{split}_ids.txt")
     (out_dir / "cf_stats.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False) + "\n")
+    if "fusion" in stats:  # H2b's table is registered bijective: any collision fails the build
+        bad = {split: {k: r[k] for k in FUSION_COLLISIONS if r[k]} for split, r in stats["fusion"].items()}
+        bad = {split: v for split, v in bad.items() if v}
+        if bad:
+            raise ValueError(f"{variant.dirname}: fusionalize is not injective on this corpus: {bad}")
     return stats
 
 

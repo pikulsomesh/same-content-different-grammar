@@ -185,7 +185,8 @@ in a fusional language, and changes nothing else.
   exact letters, so `fusion.defuse` restores every fused word. The verb stem must be the lemma plus
   voice/ability/negation material; otherwise the word is left as it was and counted as uncovered.
   The build writes coverage, round-trip errors and two type-level injectivity counts (fused types
-  with several sources; fused types that also occur unchanged) to `cf_stats.json` under `fusion`.
+  with several sources; fused types that also occur unchanged) to `cf_stats.json` under `fusion`;
+  the build fails if any of the three is non-zero in any split.
 - *Known leaks*: stem allomorphs that the chain conditioned remain (`kitab-` before a vowel-initial
   suffix, `başl-` before `-Iyor`), so the stem still carries a little of what the ending encodes.
 

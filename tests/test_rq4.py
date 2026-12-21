@@ -260,3 +260,20 @@ def test_rq4_build_variant_writes_one_line_per_verse(tmp_path):
                    .replace("# line = 2\n", "# line = 4\n"), encoding="utf-8")
     assert rq4_build.main(["variant", "--conllu", str(gap), "--pipeline", "sov", "--out", str(out)]) == 0
     assert out.read_text(encoding="utf-8").split("\n") == [want[0], "", "", want[1], want[2], ""]
+
+
+def test_select_features_bootstrap_seeded_per_transform():
+    """A transform's bootstrap bound must not depend on which other transforms are listed, or in what order."""
+    import random
+
+    rng = random.Random(1)
+    deltas = {n: [rng.gauss(-0.01, 0.05) for _ in range(50)] for n in ("sov", "case", "postpositions")}
+
+    def upper(names):
+        sel = compose.select_features(compose.FeatureEffect(n, deltas[n]) for n in names)
+        return {r["name"]: r["upper"] for r in sel.table}
+
+    alone = upper(["case"])
+    assert upper(["sov", "case"])["case"] == alone["case"]
+    assert upper(["postpositions", "case", "sov"]) == upper(["sov", "postpositions", "case"])
+    assert compose.transform_seed(0, "case") == compose.transform_seed(0, "case") != compose.transform_seed(0, "sov")

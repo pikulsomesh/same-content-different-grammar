@@ -79,3 +79,26 @@ def test_build_fails_on_lines_that_do_not_round_trip(tmp_path, hin):
         f.write_text(f.read_text(encoding="utf-8").replace("\tघर\t", "\tघर्:अ\t"), encoding="utf-8")
     with pytest.raises(ValueError, match="do not round-trip"):
         build_main(args)
+
+
+def test_build_fails_on_fusion_collisions(tmp_path):
+    # tur-cf-fusionalize must be injective: a fused type that also occurs unchanged ("evbiç" as a name) fails.
+    import pytest
+
+    from conftest import FIXTURES
+
+    from scdg.counterfactual import read_conllu
+
+    tur = list(read_conllu(FIXTURES / "tur.conllu"))
+    src, parsed, _ = _make_corpus(tmp_path, "tur", tur)
+    out_root = tmp_path / "out"
+    args = ["--lang", "tur", "--src", str(src), "--parsed", str(parsed), "--out-root", str(out_root),
+            "--variants", "fusionalize"]
+    assert build_main(args) == 0
+    stats = json.loads((out_root / "tur-cf-fusionalize" / "cf_stats.json").read_text())
+    assert stats["fusion"]["dev"]["fused_types_also_unchanged"] == 0
+    for split in ("train", "dev", "test"):
+        f = parsed / f"{split}.conllu"
+        f.write_text(f.read_text(encoding="utf-8").replace("\tAdam\tadam\t", "\tEvbiç\tevbiç\t"), encoding="utf-8")
+    with pytest.raises(ValueError, match="not injective"):
+        build_main(args)
