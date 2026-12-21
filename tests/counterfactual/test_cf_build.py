@@ -174,3 +174,16 @@ def test_build_fails_on_flexive_collisions(tmp_path, monkeypatch):
         f.write_text(f.read_text(encoding="utf-8").replace("\tAdam\tadam\t", "\tEvbiç\tevbiç\t"), encoding="utf-8")
     with pytest.raises(ValueError, match="flexivize is not injective"):
         build_main(args)
+
+
+def test_bible_cache_is_keyed_on_the_counterfactual_code():
+    # the cached bible(-cf) corpus is built by this code: changing it must change the cache key
+    import yaml
+    from conftest import ROOT
+
+    wf = yaml.safe_load((ROOT / ".github" / "workflows" / "train-matrix.yml").read_text())
+    trigger = wf.get("on", wf.get(True))
+    keys = trigger["workflow_dispatch"]["inputs"]["data_key_files"]["default"].split(",")
+    assert {"data/bible/**", "src/scdg/counterfactual/**", "src/scdg/arabic_translit.py"} <= set(keys)
+    for k in keys:
+        assert list(ROOT.glob(k)), k
