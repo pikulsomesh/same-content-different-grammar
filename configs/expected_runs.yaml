@@ -18,6 +18,12 @@ groups:
     tokenizers: [bpe, byte]
     seeds: [0, 1, 2]
 
+  - name: Bible extra translations (G3)
+    arm: bible-xt
+    langs: "@data/bible/extra_translations.csv:lang"
+    tokenizers: [bpe]
+    seeds: [0, 1, 2]
+
   - name: Bible counterfactual, English (H4)
     arm: bible-cf
     langs: eng-cf-identity, eng-cf-sov, eng-cf-vso, eng-cf-postpositions, eng-cf-relcl_pre, eng-cf-head_final,

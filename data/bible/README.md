@@ -24,6 +24,7 @@ data/processed/bible/split_manifest.json                # SHA-256 of every split
 | `prepare_bible.py` | `fetch` / `align` / `split` / `all` |
 | `test_books.txt` | Test books (registered in `prereg/PREREGISTRATION.md`): GAL EPH PHP COL 1TH 2TH JAS 1PE |
 | `extras.csv` | Extra controlled variants outside the 50 (now: `uig-latn`, `arb-latn`), aligned to the same units and splits |
+| `extra_translations.csv` | Second translations of 8 sample languages for gate G3 (codes `<lang>__<translation id>`, arm `bible-xt`), aligned to the same units and splits |
 | `dev_books.txt` | Dev books for RQ4 feature selection only: 1TI 2TI TIT 2PE JUD |
 
 `lang` is the project's language code (it matches `typology/` and `data/eval/`). `text_iso639_3` is
@@ -99,6 +100,47 @@ publishers and should be checked by a speaker.
 - **Other same-text script controls (not built):** Urdu Geo Version exists in Perso-Arabic (chosen),
   Devanagari (`urdgvh`) and Latin; Uyghur Mukeddes Kalam in Arabic (chosen), Latin and Cyrillic.
   eBible's `urd-urd` is Urdu in Devanagari and must not be used as "Urdu".
+
+## Second translations for gate G3 (`extra_translations.csv`)
+
+G3 compares the variance between two translations of one language with the variance between
+languages (`prereg/PREREGISTRATION.md` §6). Eight sample languages get a second eBible translation.
+`prepare_bible.py all` builds them by default next to the main sample, into
+`data/processed/bible/<lang>__<translation id>/`, with the same unit ids and the same
+train/dev/test books as every other language.
+
+| Language | Main pick (style) | Second translation (style, year) | License |
+| --- | --- | --- | --- |
+| English | engfbv (meaning-based) | `engwebp` World English Bible (formal, 2000) | Public domain |
+| Spanish | spapddpt (meaning-based) | `spaRV1909` Reina–Valera 1909 (formal) | Public domain |
+| Hindi | hincv (meaning-based) | `hin2017` Indian Revised Version (formal, 2019) | CC BY-SA 4.0 |
+| Tamil | tamtcv (meaning-based) | `tam2017` Indian Revised Version (formal, 2019) | CC BY-SA 4.0 |
+| Vietnamese | vieovcb (meaning-based) | `vie1934` Kinh Thánh, Cadman (formal, 1934) | Public domain |
+| Swahili | swhonen (meaning-based) | `swhulb` Unlocked Literal Bible (literal, 2019) | CC BY-SA 4.0 |
+| Mandarin | cmn-cu89s (formal) | `cmnfeb` Free Easy-to-read Bible (meaning-based, 2022) | CC BY-SA 4.0 |
+| Indonesian | ind (meaning-based) | `indags` Alkitab Gratis untuk Semua (meaning-based, 2023) | CC BY-SA 4.0 |
+
+**Selection rule (fixed before any Bible-arm result).** Eligible: a different eBible translation of a
+sample language in the pinned snapshot, not a script or spelling variant of the main pick, under an
+open license (public domain, CC BY or CC BY-SA, so weights can be released), and filling **every** one
+of the 6,853 units. The last condition keeps the verse intersection identical with or without the
+extras, which is what the registration's "computed once, over all chosen and extra translations"
+requires; `prepare_bible.py` refuses an extra that misses a unit. Among eligible texts, the 8 spread
+families (6 of the sample's families; 3 Indo-European) and scripts (Latin, Devanagari, Tamil, Han),
+and most differ in style from the main pick, so the check is not made easy by near-duplicate texts.
+
+Excluded: Arabic Van Dyck (`arb-vd`, not in the corpus snapshot); Persian `pesOPV` (misses 5 units),
+French `francl` (4), Malayalam `mal2015` (1) and K'iche' `quctt` (1, in Jude); ND or NC texts.
+Eligible reserves, used only if a pick turns out invalid before training: `deu1912`, `hat`
+(Bib La), `myajvb` (Judson), `benirv`, `porbrbsl`, `hauulb`.
+
+Caveats: `cmnfeb` and `indags` are translated from the English Free Bible Version, which is also the
+English main pick, and `swhulb` from the English Unlocked Literal Bible; each is still an
+independent text in its language. `engwebp`'s year is the WEB's completion; eBible's file is a
+later update.
+
+Runs: arm `bible-xt`, langs `eng__engwebp,spa__spaRV1909,hin__hin2017,tam__tam2017,vie__vie1934,swh__swhulb,cmn__cmnfeb,ind__indags`
+(or `@data/bible/extra_translations.csv:lang`), tokenizer `bpe` (tokenizer A), seeds 0,1,2: 24 runs.
 
 ## Arabic romanization (`arb-latn`)
 

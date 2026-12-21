@@ -54,6 +54,8 @@ DEFAULT_SELECTION = HERE / "selection.csv"
 DEFAULT_TEST_BOOKS = HERE / "test_books.txt"
 DEFAULT_DEV_BOOKS = HERE / "dev_books.txt"
 DEFAULT_EXTRAS = HERE / "extras.csv"
+# Second translations of sample languages for gate G3 (code ``<lang>__<translation id>``).
+DEFAULT_EXTRA_TRANSLATIONS = HERE / "extra_translations.csv"
 DEFAULT_RAW = REPO / "data" / "raw" / "bible"
 DEFAULT_OUT = REPO / "data" / "processed" / "bible"
 
@@ -148,15 +150,26 @@ def read_selection(path: Path) -> list[dict]:
 
 
 def read_extras(args) -> list[dict]:
-    """Extra controlled variants (e.g. a same-text script control). They are aligned to the units
-    of the main sample and never change them; they are not part of the 50-language sample."""
-    if not getattr(args, "extras", "") or not Path(args.extras).exists():
-        return []
-    rows = read_selection(Path(args.extras))
+    """Extra controlled variants (e.g. a same-text script control, or a second translation for G3).
+    They are aligned to the units of the main sample and never change them; they are not part of the
+    50-language sample. ``--extras`` takes one or more CSV files, comma separated."""
+    paths = [Path(p) for p in (getattr(args, "extras", "") or "").split(",") if p.strip()]
+    rows = []
+    for path in paths:
+        if path.exists():
+            rows += read_selection(path)
+    codes = [r["lang"] for r in rows]
+    dupes = sorted(c for c, n in Counter(codes).items() if n > 1)
+    if dupes:
+        raise SystemExit(f"duplicate extra codes across {', '.join(map(str, paths))}: {dupes}")
     main = {r["lang"] for r in read_selection(Path(args.selection))}
-    clash = sorted(main & {r["lang"] for r in rows})
+    clash = sorted(main & set(codes))
     if clash:
         raise SystemExit(f"extras reuse main-sample language codes: {clash}")
+    for r in rows:
+        base, sep, tid = r["lang"].partition("__")
+        if sep and (base not in main or tid != r.get("translation_id")):
+            raise SystemExit(f"extra translation {r['lang']!r} must be <sample lang>__<translation_id>")
     return rows
 
 
@@ -532,8 +545,8 @@ def main(argv=None) -> None:
         p.add_argument("--raw", default=str(DEFAULT_RAW))
         p.add_argument("--out", default=str(DEFAULT_OUT))
         p.add_argument("--scope", choices=["auto", "nt", "full"], default="auto")
-        p.add_argument("--extras", default=str(DEFAULT_EXTRAS),
-                       help="extra controlled variants aligned to the main units; '' for none")
+        p.add_argument("--extras", default=f"{DEFAULT_EXTRAS},{DEFAULT_EXTRA_TRANSLATIONS}",
+                       help="comma-separated CSVs of extra variants aligned to the main units; '' for none")
         p.add_argument("--test-books", default=str(DEFAULT_TEST_BOOKS))
         p.add_argument("--dev-books", default=str(DEFAULT_DEV_BOOKS),
                        help="book list for the dev split; pass an empty string for no dev split")
