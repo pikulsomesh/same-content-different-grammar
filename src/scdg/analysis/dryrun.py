@@ -191,7 +191,7 @@ def write_ngram_run(out: Path, arm: str, lang: str, items: dict[str, int] | None
     meta = {"model": f"kneser-ney-{unit}-5gram", "smoothing": "interpolated modified Kneser-Ney", "order": 5,
             "lang": lang, "data": f"data/processed/bible/{lang}", "eval_split": "test", "unit": unit, "vocab": 257,
             "total_steps": 1, "params": 1_500_000, "train_tokens": 900_000, "train_verses": BIBLE_N_TRAIN,
-            "test_verses": len(ids), "test_bytes": int(nbytes.sum()), "discounts": {}}
+            "test_verses": len(ids), "test_bytes": int(nbytes.sum()), "discounts": {}, "git_sha": None}
     (out / "meta.json").write_text(json.dumps(meta, indent=1))
     with open(out / "curve.jsonl", "w") as f:
         for step, b in ((0, uniform), (1, bits)):

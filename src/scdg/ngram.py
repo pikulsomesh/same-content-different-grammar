@@ -30,11 +30,20 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import subprocess
 import time
 from collections import Counter, defaultdict
 from pathlib import Path
 
 from .data import load_split
+
+
+def _git_sha() -> str | None:
+    try:
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True, stderr=subprocess.DEVNULL,
+                                       cwd=Path(__file__).resolve().parent).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
 
 EOS = 256           # the trainer's byte-tokenizer EOS id; predicted at the end of every verse
 BOS = 257           # verse-opening EOS, used only as context
@@ -184,6 +193,7 @@ def run(data: Path, out: Path, order: int = DEFAULT_ORDER, eval_split: str = "te
         "test_verses": len(test.texts),
         "test_bytes": sum(nbytes),
         "discounts": {str(k): [round(x, 4) for x in model.disc[k]] for k in range(1, order + 1)},
+        "git_sha": _git_sha(),  # the interim analysis checks runs against the prereg-v1 tag
     }
     (out / "meta.json").write_text(json.dumps(meta, indent=1))
     with open(out / "curve.jsonl", "w") as f:
