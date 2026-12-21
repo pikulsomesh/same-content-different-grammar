@@ -37,7 +37,9 @@ EXTRA_CANDIDATES: dict[str, list[str]] = {
     "azj": ["azj_latn", "aze_latn"],
     "ory": ["ory_orya", "ori_orya"],
     "ipk": ["ipk_latn", "esk_latn"],
-    "aii": ["aii_syrc", "syr_syrc"],
+    # No "syr_syrc" fallback: that model is Classical Syriac, a different language from Assyrian
+    # Neo-Aramaic, so its score would measure language distance, not naturalness.
+    "aii": ["aii_syrc"],
     "luo": ["luo_latn"],
     "uig": ["uig_arab"],
     "jpn": ["jpn_jpan"],

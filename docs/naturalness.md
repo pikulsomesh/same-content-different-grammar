@@ -26,7 +26,8 @@ source is named, `possible` for Glot500 or NLLB data, whose low-resource parts i
 text, else `no`). A Goldfish model that saw Bible text will make Bible verses look natural, so the
 analysis runs a sensitivity check without the `possible` languages.
 
-Resolved Dec 20, 2026: 48 of 50 languages have a model (none for K'iche' `quc` or Inupiaq `esk`).
+Resolved Dec 21, 2026: 47 of 50 languages have a model. None exists for K'iche' (`quc`), Inupiaq
+(`ipk`) or Assyrian Neo-Aramaic (`aii`); the Classical Syriac model is deliberately not used for `aii`.
 Real-model check on the runner: natural sentences cost 1.04 (eng), 1.08 (deu), 1.31 (tur) bits per
 byte against 2.24, 2.44, 1.98 for the same words shuffled.
 
