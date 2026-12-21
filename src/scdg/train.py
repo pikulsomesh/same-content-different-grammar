@@ -14,6 +14,7 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -55,6 +56,14 @@ def evaluate(trainer, docs, cfg) -> np.ndarray:
         b = make_eval_batch(group, cfg.model.block_size, cfg.train.length_bucket, pad_id=0)
         np.add.at(bits, [r.doc for r in group], trainer.doc_nats(b) / LN2)
     return bits
+
+
+def split_sha256(split) -> str:
+    """Content hash of a loaded split (ids and texts, in order): runs that must share data can be checked."""
+    h = hashlib.sha256()
+    for vid, text in zip(split.ids, split.texts):
+        h.update(f"{vid}\t{text}\n".encode("utf-8"))
+    return h.hexdigest()
 
 
 def _git_sha() -> str:
@@ -171,6 +180,10 @@ def run(args) -> dict:
     cf_lossless = ({k: v for k, v in json.loads(cf_stats_p.read_text()).items() if k.endswith("_lossless")}
                    if cf_stats_p.exists() else None)
     meta = {
+        # sha256 of the exact data trained and scored (all seeds and tokenizers of a language must match;
+        # the analysis loader checks it, e.g. against counterfactual data rebuilt after a renderer fix)
+        "data_sha256": {"train": split_sha256(train), args.eval_split: split_sha256(test),
+                        **({"dev": split_sha256(dev)} if dev is not None and dev is not test else {})},
         "cf_lossless": cf_lossless,  # counterfactual build flags (e.g. flexive_lossless; pre-registration PR 103)
         "language": args.lang or Path(args.data).name,
         "tokenizer": cfg.tokenizer.kind,

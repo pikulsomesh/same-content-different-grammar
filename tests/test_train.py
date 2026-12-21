@@ -188,3 +188,17 @@ def test_test_split_guard_without_tag(monkeypatch):
     monkeypatch.setattr(tr, "prereg_tag_present", lambda tag=tr.PREREG_TAG: False)
     monkeypatch.setenv(tr.ALLOW_UNTAGGED_ENV, "1")
     assert tr.check_test_split_allowed("test") is True
+
+
+def test_meta_records_data_hashes_shared_by_tokenizers_and_seeds(tmp_path):
+    pytest.importorskip("torch")
+    d = write_toy_corpus(tmp_path / "data", n_train=64, n_test=8)["toy_svo"]
+    metas = []
+    for tok, seed in (("byte", 0), ("bpe", 1)):
+        out = tmp_path / f"{tok}{seed}"
+        main(["--data", str(d), "--tokenizer", tok, "--config", str(ROOT / "configs/smoke.yaml"), "--backend",
+              "torch", "--max-steps", "2", "--seed", str(seed), "--out", str(out), "--eval-split", "test",
+              "--allow-truncation"])
+        metas.append(json.loads((out / "meta.json").read_text()))
+    assert metas[0]["data_sha256"] == metas[1]["data_sha256"]
+    assert set(metas[0]["data_sha256"]) == {"train", "test"} and len(metas[0]["data_sha256"]["train"]) == 64

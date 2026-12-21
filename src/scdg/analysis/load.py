@@ -41,6 +41,7 @@ class Run:
     dev_bits: np.ndarray | None = None  # (C,) dev-book bits at each checkpoint, when the trainer logs them
     nonfinite_loss: bool = False  # a logged training loss is NaN or inf (prereg section 8: a failed run)
     cf_lossless: dict | None = None  # counterfactual build flags copied by the trainer from cf_stats.json
+    data_sha: str = ""  # recorded data hashes (meta data_sha256), canonical JSON; "" when not recorded
     recipe: str = "{}"  # recorded training config, canonical JSON (recipe.recipe_key); "{}" when not recorded
 
 
@@ -173,6 +174,7 @@ def _read_dir_run(path: Path, key: RunKey, tag: str | None = None, repo: Path | 
         nonfinite_loss=_loss_nonfinite(meta, recs),
         cf_lossless=meta.get("cf_lossless"),
         recipe=recipe_mod.recipe_key(meta.get("config")),
+        data_sha=json.dumps(meta["data_sha256"], sort_keys=True) if meta.get("data_sha256") else "",
     )
 
 
@@ -278,7 +280,7 @@ def load_results(root: str | Path, repo: str | Path | None = provenance.REPO) ->
             tokens_per_item=float(np.nanmean(r.item_tokens)) if np.isfinite(r.item_tokens).any() else np.nan,
             n_params=r.n_params, train_tokens=r.train_tokens, has_item_curves=r.item_curve is not None,
             flexive_lossless=(r.cf_lossless or {}).get("flexive_lossless"),
-            recipe=r.recipe,
+            recipe=r.recipe, data_sha=r.data_sha,
             failed=failed,
         ))
         it = pd.DataFrame({**k, "base": base, "variant": variant, "item": r.item_ids, "bits": r.final_bits, "log2_bits": log2b,
@@ -341,6 +343,7 @@ def registered_runs(runs: pd.DataFrame) -> pd.DataFrame:
 
 def _check(res: Results) -> None:
     _check_recipes(res.runs)
+    _check_data(res.runs)
     for (arm, tok), g in res.runs.groupby(["arm", "tokenizer"]):
         if g["n_items"].nunique() > 1:
             warnings.warn(f"arm={arm} tokenizer={tok}: runs have different numbers of held-out items "
@@ -384,3 +387,18 @@ def _check_recipes(runs: pd.DataFrame) -> None:
                 f"arm={arm} tokenizer={tok}: runs used {g['recipe'].nunique()} different training recipes "
                 f"(differing settings: {recipe_mod.differing(labels)}; e.g. {by_recipe}); prereg §3 fixes one recipe "
                 "for every language and seed of an arm")
+
+
+def _check_data(runs: pd.DataFrame) -> None:
+    """Every run of one arm and language (all seeds, reruns and both tokenizers) must have trained and been scored
+    on the same data. Runs record its sha256 (meta ``data_sha256``); a mismatch means part of a language was
+    trained on an older build (e.g. counterfactual text rendered before a renderer fix) and must be retrained."""
+    if "data_sha" not in runs:
+        return
+    for (arm, lang), g in runs.groupby(["arm", "lang"]):
+        g = g[g["data_sha"] != ""]
+        if g["data_sha"].nunique() > 1:
+            by = g.groupby("data_sha")[["tokenizer", "seed"]].apply(
+                lambda d: [f"{t}/seed{s}" for t, s in zip(d["tokenizer"], d["seed"])]).tolist()
+            raise SchemaError(f"arm={arm} lang={lang}: runs trained or scored on {len(by)} different data builds "
+                              f"(groups {by}); retrain the runs on the older build")
