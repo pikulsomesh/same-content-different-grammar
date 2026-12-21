@@ -109,7 +109,7 @@ Every value in this table is fixed before any held-out book is scored; cells mar
 
 **UN arm:** six-way aligned subcorpus, slices of 5, 50 and 500 MB per language taken as the same aligned lines in every language (content-matched, so byte sizes differ by language; slice size is set by the English side). About 10M parameters, 3 seeds. Test set: one fixed set of held-out documents, identical across languages.
 
-**OpenSubtitles scale set:** English-pivot multi-way alignment over 10 languages (data pipeline in repository PR 4). Slices at 5 MB and S\_max English-side bytes, nested, about 10M parameters, 3 seeds. S\_max = FREEZE (from the overlap measurement on the Mac Mini).
+**OpenSubtitles scale set:** English-pivot multi-way alignment over 10 languages (data pipeline in repository PR 4). Slices at 5 MB and S\_max English-side bytes, nested, about 10M parameters, 3 seeds. S\_max = 15 MB: the 10-language overlap is 19.7 MB of English (632,706 rows), about 16 MB after test and validation splits (measured on the Mac Mini, December 21, 2026). All 10 languages are kept. The 5-to-15 MB range is only a 3× span, far short of the UN arm’s 100×, so this set says little about scale and is reported as a secondary check.
 
 ## 4. Outcome metrics
 
@@ -211,7 +211,7 @@ The gate decides whether a synthetic corpus is generated; it is computed by a sc
 | --- | --- | --- | --- |
 | **G1a** Seed stability **\[Proposed split\]** | Spearman’s rho between rankings from each pair of seeds (3 pairs), separately for tokenizer A and B; take the minimum of the 6 values | min rho ≥ 0.90 | Bible arm too noisy: full 50-language synthetic corpus |
 | G1b Tokenizer agreement | Spearman’s rho between seed-averaged rankings under A and under B | Reported, not a gate | Finding about tokenization; feeds the BPE-versus-bytes decision |
-| **G2** Scale stability | Primary (gate): Spearman’s rho between seed-averaged UN rankings at 5 MB and 500 MB (6 languages, content-identical). Secondary (reported, not a gate): the same on the OpenSubtitles multi-way set (10 languages, looser content match), 5 MB vs S\_max, where S\_max is the largest English-side size every language reaches, measured before training. The two corpora are never pooled | rho ≥ 0.80 | Scale changes the answer: synthetic corpus for about 20 languages |
+| **G2** Scale stability | Primary (gate): Spearman’s rho between seed-averaged UN rankings at 5 MB and 500 MB (6 languages, content-identical). Secondary (reported, not a gate): the same on the OpenSubtitles multi-way set (10 languages, looser content match), 5 MB vs S\_max = 15 MB (the largest English-side size all 10 languages reach). The two corpora are never pooled | rho ≥ 0.80 | Scale changes the answer: synthetic corpus for about 20 languages |
 | **G3** Translation noise **\[Proposed redesign\]** | For 8 languages with 2+ eBible translations, train each extra translation (3 seeds, tokenizer A). Share = between-translation variance / (between-translation + between-language variance), the language variance taken from the 50-language arm | Share < 0.20 | Translations too noisy: full 50-language synthetic corpus |
 
 **Outcomes (as in the brief):** all pass, no large-scale generation; only G2 fails, synthetic data for about 20 languages, prioritizing verb-final and agglutinative ones; G1a or G3 fails, the full 50-language synthetic corpus.
