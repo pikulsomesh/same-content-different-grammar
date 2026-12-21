@@ -74,8 +74,9 @@ def g1(runs: pd.DataFrame, arm: str = "bible") -> list[dict]:
 
 
 def _scale_rho(runs, small, large, tok, n_boot, rng):
-    a = runs[(runs["arm"] == small) & (runs["tokenizer"] == tok)]
-    b = runs[(runs["arm"] == large) & (runs["tokenizer"] == tok)]
+    nat = _natural(runs)
+    a = runs[(runs["arm"] == small) & (runs["tokenizer"] == tok) & nat]
+    b = runs[(runs["arm"] == large) & (runs["tokenizer"] == tok) & nat]
     if a.empty or b.empty:
         return None
     ma, mb = a.groupby("lang")[RANK_VALUE].mean(), b.groupby("lang")[RANK_VALUE].mean()

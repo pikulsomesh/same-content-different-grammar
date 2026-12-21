@@ -23,6 +23,7 @@ data/processed/bible/split_manifest.json                # SHA-256 of every split
 | `selection.csv` | One translation per language: source, file, license, translation style (covariate), status, notes |
 | `prepare_bible.py` | `fetch` / `align` / `split` / `all` |
 | `test_books.txt` | Test books (registered in `prereg/PREREGISTRATION.md`): GAL EPH PHP COL 1TH 2TH JAS 1PE |
+| `extras.csv` | Extra controlled variants outside the 50 (now: `uig-latn`), aligned to the same units and splits |
 | `dev_books.txt` | Dev books for RQ4 feature selection only: 1TI 2TI TIT 2PE JUD |
 
 `lang` is the project's language code (it matches `typology/` and `data/eval/`). `text_iso639_3` is
@@ -84,7 +85,13 @@ publishers and should be checked by a speaker.
   edition is unidentified; Javanese is the Suriname variety; Guarani is Bolivian, not Paraguayan.
 - **Translated from English:** Thai (Thai KJV). Translations derived from the English Free Bible
   Version (Portuguese `porblt`, Mandarin `cmnfeb`) or WEB (French `frasbl`) were avoided.
-- **Same-text script controls (exploratory):** Urdu Geo Version exists in Perso-Arabic (chosen),
+- **Extra variant `uig-latn` (built by default):** the same Uyghur translation as `uig`, in
+  Latin script, written to `data/processed/bible/uig-latn/` with the same unit ids and splits.
+  It is a clean script-only pair standing in for the lost Arabic–Maltese pair. Extras never change
+  the units of the 50 and are listed under `extras` (not `languages`) in `split_manifest.json`
+  and `align_report.json`. Where the Latin file leaves a merge unmarked (one verse, PHP 2:3), the
+  Arabic twin's merge is used (`same_text_as`).
+- **Other same-text script controls (not built):** Urdu Geo Version exists in Perso-Arabic (chosen),
   Devanagari (`urdgvh`) and Latin; Uyghur Mukeddes Kalam in Arabic (chosen), Latin and Cyrillic.
   eBible's `urd-urd` is Urdu in Devanagari and must not be used as "Urdu".
 
@@ -95,3 +102,24 @@ Azerbaijani, Thai, Javanese, Assyrian, Somali, Quechua, Guarani, Tok Pisin, K'ic
 has an open alternative in eBible), and 4 to verify (Finnish 1933/38, Korean 1961, Amharic 1962,
 Zulu). Processed text is never committed or redistributed; only scripts and this metadata are.
 Whether model weights trained on ND/NC texts may be released is for the release audit to decide.
+
+## Corpus covariates
+
+`covariates.csv` holds per-language statistics of the processed corpus for the analysis:
+byte premium against English on our own aligned verses, bytes/characters per verse, tokens
+per verse under the byte tokenizer and under a BPE tokenizer trained as the trainer trains it,
+word vocabulary size, TTR and MATTR, character inventory, share of invisible format
+characters, and the translation style from `selection.csv`. Column definitions are in
+`src/scdg/corpus_stats.py`. Rebuild after any change to the data or the selection:
+
+```bash
+python data/bible/prepare_bible.py all --out data/processed/bible
+python scripts/corpus_stats.py --jobs 4      # ~20 s on 4 cores
+```
+
+Caveats: word columns are meaningless where `space_segmented` is 0 (Chinese, Japanese, Thai,
+Burmese). The CSV is built after PR 28, which strips U+200B/U+FEFF/U+200E/U+200F in
+normalization; before it, the Burmese edition's syllable-separating U+200B was 22% of its bytes
+(byte premium 4.63 instead of 3.62, 96 instead of 39 BPE tokens per verse). `format_byte_share`
+should now be non-zero only for ZWNJ/ZWJ (Persian, Assyrian Neo-Aramaic). Tok Pisin's BPE
+saturates (3,417 < 4,096) because its whole word vocabulary is ~1,300 types.

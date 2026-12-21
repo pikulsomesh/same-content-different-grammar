@@ -62,3 +62,11 @@ def test_matches_bible_selection():
         # eBible labels the Azerbaijani text azb, but it is North Azerbaijani (azj)
         if lang != "azj":
             assert r["text_iso639_3"] == bible[lang]["text_iso639_3"], lang
+
+
+def test_morph_type_and_presence_complete():
+    allowed = {"agglutinative", "fusional", "isolating", "root-and-pattern", "other"}
+    for r in read("data/features_coded.csv"):
+        assert r["morph_type_prereg"] in allowed, r["lang"]
+        assert r["gender_present"] in ("yes", "no"), r["lang"]
+        assert r["case_present"] in ("yes", "no"), r["lang"]

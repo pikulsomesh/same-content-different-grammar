@@ -60,7 +60,9 @@ def _map(v, table: dict, default=NOT_CODED):
     return default if pd.isna(v) else table.get(v, "other")
 
 
-def build(repo: str | Path = ".") -> pd.DataFrame:
+def build(repo: str | Path = ".", byte_premium: str = "published") -> pd.DataFrame:
+    """``byte_premium``: ``published`` (Arnett et al. 2024, via the typology table) or ``corpus`` (computed on
+    our own aligned NT verses, ``data/bible/covariates.csv``; Burmese is inflated by zero-width spaces)."""
     repo = Path(repo)
     coded = pd.read_csv(repo / "typology/data/features_coded.csv")
     wide = pd.read_csv(repo / "typology/data/features_wide.csv").set_index("lang")
@@ -71,6 +73,15 @@ def build(repo: str | Path = ".") -> pd.DataFrame:
     out["word_order"] = coded["word_order"].map(lambda v: _map(v, WORD_ORDER))
     out["script_type"] = coded["script_type"].map(lambda v: _map(v, SCRIPT))
     out["byte_premium"] = coded["byte_premium"].astype(float)
+    out["byte_premium_source"] = "published (Arnett et al. 2024)"
+    if byte_premium == "corpus":
+        cov = pd.read_csv(repo / "data/bible/covariates.csv").set_index("lang")["byte_premium"]
+        out["byte_premium"] = out["lang"].map(cov).astype(float)
+        out["byte_premium_source"] = "corpus (data/bible/covariates.csv)"
+        if out["byte_premium"].isna().any():
+            raise ValueError(f"no corpus byte premium for {sorted(out.loc[out['byte_premium'].isna(), 'lang'])}")
+    elif byte_premium != "published":
+        raise ValueError("byte_premium must be 'published' or 'corpus'")
     out["gender"] = coded["gender"].map(_presence)
     out["case"] = coded["case"].map(_presence)
     out["pro_drop"] = coded["pro_drop"].map(lambda v: NOT_CODED if pd.isna(v) else str(v))

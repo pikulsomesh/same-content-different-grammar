@@ -12,7 +12,7 @@ import torch.nn.functional as F
 
 from .config import RunConfig
 from .data import lr_at
-from .model_torch import GPT
+from .model_torch import build_model
 
 
 class TorchTrainer:
@@ -25,7 +25,7 @@ class TorchTrainer:
             device = "mps" if torch.backends.mps.is_available() else "cpu"
         self.device = torch.device(device)
         self.cfg = cfg
-        self.model = GPT(cfg.model).to(self.device)
+        self.model = build_model(cfg.model).to(self.device)
         t = cfg.train
         decay, no_decay = [], []
         for n, p in self.model.named_parameters():

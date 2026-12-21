@@ -122,6 +122,31 @@ From `scripts/cf_ud_check.py`; the share of sentences each variant changes.
 | case | 51% | n/a |
 | prodrop | 38% | 19% |
 
+## UN English scale counterfactual (prereg H1b)
+
+Same parser (Stanza pinned to 1.15.1 in `pyproject.toml`), same transforms and same rendering code
+as the Bible variants, applied to the nested UN English slices from `data/un/prepare_un_slices.py`.
+
+| Directory (under `data/processed/un/`) | Transforms | Role |
+| --- | --- | --- |
+| `eng-cf-identity` | none (parse + render) | control |
+| `eng-cf-sov` | `sov` | confirmatory H1b variant |
+| `eng-cf-consistent_head_final` | `case`, `head_final`, `sov` (RQ4's fixed stack) | secondary |
+
+Each directory holds `train_5MB.txt`, `train_50MB.txt`, `train_500MB.txt`, `valid.txt` and `test.txt`
+in the same line order as `data/processed/un/en/`, so `ids/<split>.tsv` still applies. Only the 500 MB
+slice and the held-out splits are parsed; the 5 and 50 MB files are picked out of the 500 MB stream by
+source line, so a sentence is rendered identically at every size. `cf_stats.json` gives the share of
+sentences changed per size; `eng-cf-handcheck/<split>.tsv` holds a seeded sample of 100 sentences per
+size (source, identity, each variant, empty `ok_*` columns) for the registered hand check.
+
+```bash
+# Mac Mini (4 parallel parse shards, resumable)
+scripts/launch/build_un_cf.sh data/processed/un 4
+# or hosted runners: Actions -> "UN counterfactual (H1b)" -> Run workflow (48 shards, 12 at a time);
+# artifacts: un-eng-cf-variants (tar.gz of the three directories) and un-eng-cf-report (stats, hand-check, manifest)
+```
+
 ## Known limitations
 
 - **Parser errors become transform errors.** Bible text is out of domain for EWT/HDTB models.

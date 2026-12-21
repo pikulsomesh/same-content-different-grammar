@@ -1,0 +1,13 @@
+lang,language,family,why
+eng,English,Indo-European,SVO; Latin script; pilot language
+rus,Russian,Indo-European,fusional; Cyrillic; free word order
+hin,Hindi,Indo-European,SOV; Devanagari abugida
+tur,Turkish,Turkic,agglutinative SOV; pilot language
+fin,Finnish,Uralic,agglutinative; rich case system
+jpn,Japanese,Japonic,SOV; mixed kana/kanji; no spaces
+cmn,Mandarin,Sino-Tibetan,isolating; Han characters; no spaces; pilot language
+tha,Thai,Kra-Dai,isolating; Thai abugida; no spaces
+tam,Tamil,Dravidian,agglutinative SOV; Tamil abugida
+arb,Arabic (Modern Standard),Afro-Asiatic,VSO; root-and-pattern morphology; abjad
+swh,Swahili,Niger-Congo,Bantu noun classes; agglutinative
+tgl,Tagalog,Austronesian,verb-initial; voice system

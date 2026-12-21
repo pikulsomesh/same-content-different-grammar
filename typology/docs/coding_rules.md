@@ -23,3 +23,25 @@ been checked by a linguist. Those marked `hand: unverified` (Iñupiaq, Bengali, 
 
 "present, count not coded" means Grambank says the feature exists but no source gives a count. These and empty cells
 are the hand-coding to-do list.
+
+## Morphological type
+
+WALS and Grambank have no single "morphological type" feature: WALS 20A (fusion), 21A (exponence), 22A (inflectional
+synthesis) and 26A (prefixing vs. suffixing) each cover one dimension, and only for about 27 of our 50 languages. So
+`morph_type` is the traditional classification, hand-coded in `config/morph_type.csv` with a confidence level
+(high / medium / low) and a note, and **cross-checked automatically against WALS**: `morph_type_wals_conflict` names
+every WALS value that points the other way.
+
+| Column | Values |
+| --- | --- |
+| `morph_type` | agglutinative, fusional, isolating, root-and-pattern, polysynthetic |
+| `morph_type_prereg` | the pre-registration's categories: polysynthetic becomes "other" (Iñupiaq, Eastern Bolivian Guarani) |
+| `morph_type_confidence` | high / medium / low. **Low:** Bengali, Odia, Persian, Burmese, Hausa, Igbo, Dholuo, Guarani. Run H2 with and without these as a robustness check |
+| `wals_20A`, `wals_21A`, `wals_22A`, `wals_26A` | the raw WALS values, for the reader |
+
+Known conflicts, all expected: Burmese (WALS counts postpositional particles as affixes), Indonesian (WALS 20A covers
+inflection only, and Indonesian morphology is mostly derivational), Tagalog and Malagasy (WALS 26A ignores infixes and
+voice affixes), Finnish (case and number partly cumulative), Hausa and Yoruba (WALS 22A counts particles).
+
+`gender_present` and `case_present` are yes/no versions of `gender` and `case` (any value other than "none" is yes).
+Counts marked `hand: standard grammar` come from standard reference descriptions and were not checked by a linguist.
