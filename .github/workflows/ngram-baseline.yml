@@ -22,7 +22,9 @@ on:
         default: "eng hin"
 
 permissions:
-  contents: read
+  contents: write       # test split: push results/bible-ngram* to a results/ngram-<run id> branch
+  actions: write        # dispatch CI on that branch (GITHUB_TOKEN pushes don't trigger it)
+  pull-requests: write
 
 jobs:
   ngram:
@@ -61,3 +63,23 @@ jobs:
           name: ngram-baseline-${{ inputs.split }}-${{ github.run_id }}
           path: results/bible-ngram*
           retention-days: 90
+      - name: Push results branch and open auto-merge PR (test split)
+        if: inputs.split == 'test'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          b="results/ngram-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$b"
+          git add results/bible-ngram*
+          git commit -qm "Results: n-gram compression baseline on the test books ($(git diff --cached --name-only | grep -c verse_bits.tsv) runs)"
+          git push -q origin "$b"
+          echo "Pushed $b" | tee -a "$GITHUB_STEP_SUMMARY"
+          # Needs "Allow GitHub Actions to create and approve pull requests"; otherwise open it by hand.
+          gh workflow run ci.yml --ref "$b" || echo "::warning::could not dispatch CI on $b"
+          url=$(gh pr create --base main --head "$b" --title "Results: n-gram compression baseline (test books)" \
+                --body "Byte and character KN 5-gram baselines scored by the N-gram baseline workflow run ${GITHUB_RUN_ID}, after tag prereg-v1." ) \
+            || { echo "::warning::could not open a PR for $b; open it by hand"; exit 0; }
+          echo "$url" | tee -a "$GITHUB_STEP_SUMMARY"
+          gh pr merge "$url" --auto --squash || echo "::warning::auto-merge not enabled for $url"
