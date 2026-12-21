@@ -60,17 +60,24 @@ def run(
     else:
         langs = load_languages(languages)
     langs.to_csv(tables / "languages_used.csv", index=False)
-    runs = res.runs
-    curves = metrics.mean_curves(res.curves)
-    seed_sum = pd.concat([metrics.seed_summary(runs, v)
+    # Natural-language runs of the primary arm whose language is not in the language table (the same-text script
+    # controls of data/bible/extras.csv, e.g. uig-latn) are not part of the sample: they enter no gate, ranking,
+    # figure or model, and are compared with their twin language in their own table.
+    is_extra = (res.runs["arm"] == arm) & res.runs["variant"].isna() & ~res.runs["lang"].isin(set(langs["lang"]))
+    extras = res.runs[is_extra]
+    runs = res.runs[~is_extra].reset_index(drop=True)
+    extra_keys = set(map(tuple, extras[["arm", "lang"]].to_numpy()))
+    curves = metrics.mean_curves(res.curves[[k not in extra_keys for k in zip(res.curves["arm"], res.curves["lang"])]])
+    seed_sum = pd.concat([metrics.seed_summary(res.runs, v)
                           for v in ("mean_log2_bits", "final_bits_per_item", "auc_norm")], ignore_index=True)
-    ranks = metrics.rankings(runs, n_boot=n_boot)
-    runs.to_csv(tables / "runs.csv", index=False)
+    # Rankings order languages: counterfactual variants (e.g. the UN English variants in un-*) are not languages.
+    ranks = metrics.rankings(runs[runs["variant"].isna()], n_boot=n_boot)
+    res.runs.to_csv(tables / "runs.csv", index=False)
     curves.to_csv(tables / "curves_seed_mean.csv", index=False)
     seed_sum.to_csv(tables / "seed_summary.csv", index=False)
     ranks.to_csv(tables / "rankings.csv", index=False)
 
-    gate = gates.run_gates(runs, langs, n_boot=n_boot)
+    gate = gates.run_gates(runs, langs, n_boot=n_boot, extras=extras)
     eff = counterfactual.effects(runs, arm)
     eff.to_csv(tables / "counterfactual_descriptive.csv", index=False)
 
@@ -96,12 +103,14 @@ def run(
         figures.set_note("SIMULATED RESULTS (fake data for pipeline testing)" if fake else None)
         figs += figures.h1b_scale(runs, figdir)
         figs += figures.learning_curves(curves, langs, figdir, arm, tokenizer)
-        figs += figures.ranking_forest(seed_sum, langs, figdir, arm)
+        figs += figures.ranking_forest(seed_sum[~seed_sum["lang"].isin(set(extras["lang"]))
+                                               | (seed_sum["arm"] != arm)], langs, figdir, arm)
         g1b = next(c for c in gate["checks"] if c["gate"] == "G1b")
         figs += figures.tokenizer_agreement(ranks, figdir, arm, rho=g1b.get("value"))
-        figs += figures.scale_slopes(runs, figdir, ("un-5mb", "un-50mb", "un-500mb"), "fig4a_scale_un",
+        nat = runs[runs["variant"].isna()]
+        figs += figures.scale_slopes(nat, figdir, ("un-5mb", "un-50mb", "un-500mb"), "fig4a_scale_un",
                                      "UN six: do rankings hold as data grows? (G2 gate: 5 MB vs 500 MB)")
-        figs += figures.scale_slopes(runs, figdir, ("os-5mb", "os-smax"), "fig4b_scale_opensubtitles",
+        figs += figures.scale_slopes(nat, figdir, ("os-5mb", "os-smax"), "fig4b_scale_opensubtitles",
                                      "OpenSubtitles ten (reported beside G2)")
         if not eff.empty:
             figs += figures.counterfactual_forest(eff, figdir, tokenizer)
@@ -112,7 +121,12 @@ def run(
     summary = _jsonable(dict(
         results=str(results), languages=str(languages), fake=fake,
         n_runs=int(len(runs)), arms=res.arms,
-        n_langs={a: int(runs.loc[runs["arm"] == a, "lang"].nunique()) for a in res.arms},
+        n_langs={a: int(runs.loc[(runs["arm"] == a) & runs["variant"].isna(), "lang"].nunique()) for a in res.arms},
+        n_variants={a: int(runs.loc[(runs["arm"] == a) & runs["lang"].str.contains("-cf-", regex=False), "lang"]
+                           .nunique()) for a in res.arms},
+        n_translations={a: int(runs.loc[(runs["arm"] == a) & runs["lang"].str.contains("__", regex=False), "lang"]
+                               .nunique()) for a in res.arms},
+        script_controls=sorted(extras["lang"].unique()),
         failed_runs=loaded.runs.loc[loaded.runs["failed"], ["arm", "lang", "tokenizer", "seed"]].to_dict("records"),
         replacement_runs=runs.loc[runs["rerun"], ["arm", "lang", "tokenizer", "seed"]].to_dict("records"),
         failed_runs_kept=runs.loc[runs["failed"], ["arm", "lang", "tokenizer", "seed"]].to_dict("records"),
