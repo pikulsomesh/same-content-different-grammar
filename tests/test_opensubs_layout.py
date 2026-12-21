@@ -165,3 +165,56 @@ def test_opensubtitles_weights_are_never_exported():
     for lang in ("eng", "fra", "cmn"):
         assert wa.allowed(lang, "os-5mb") is False
         assert wa.allowed(lang, "os-smax") is False
+
+
+def _with_variants(built, tmp_path):
+    """Copy the slices and add counterfactual variant dirs the way scdg.counterfactual.slices writes them."""
+    import shutil
+
+    sl_dir = tmp_path / "slices"
+    shutil.copytree(built / "slices", sl_dir)
+    for v in ("eng-cf-identity", "eng-cf-sov", "eng-cf-handcheck"):
+        (sl_dir / v).mkdir()
+        for split in ("test", "valid", "train_20KB", "train_60KB"):
+            rows = lines(sl_dir / "en" / f"{split}.txt")
+            if v == "eng-cf-sov":
+                rows = [" ".join(reversed(r.split())) for r in rows]
+            (sl_dir / v / f"{split}.txt").write_text("\n".join(rows) + "\n", encoding="utf-8")
+    return sl_dir
+
+
+def test_counterfactual_variants_are_laid_out_with_shared_ids(built, tmp_path):
+    sl_dir = _with_variants(built, tmp_path)
+    out = tmp_path / "arms"
+    lay.main(["--slices", str(sl_dir), "--out", str(out), "--arm", "un-5mb=train_20KB", "--arm", "un-50mb=train_60KB"])
+    names = sorted(p.name for p in (out / "un-5mb").iterdir())
+    assert names == ["cmn", "eng", "eng-cf-identity", "eng-cf-sov", "pes", "tur"]  # handcheck excluded
+    for arm, split in (("un-5mb", "train_20KB"), ("un-50mb", "train_60KB")):
+        v = out / arm / "eng-cf-sov"
+        assert lines(v / "test_ids.txt") == lines(out / arm / "eng" / "test_ids.txt")
+        assert lines(v / "train.txt") == lines(sl_dir / "eng-cf-sov" / f"{split}.txt")
+    layout = json.loads((out / "layout.json").read_text(encoding="utf-8"))
+    assert layout["variants"] == ["eng-cf-identity", "eng-cf-sov"]
+    assert set(layout["checks"]["heldout_leaks"]) >= {"eng-cf-sov", "eng-cf-identity"}
+
+
+def test_variant_with_missing_line_is_refused(built, tmp_path):
+    sl_dir = _with_variants(built, tmp_path)
+    rows = lines(sl_dir / "eng-cf-sov" / "train_60KB.txt")
+    (sl_dir / "eng-cf-sov" / "train_60KB.txt").write_text("\n".join(rows[1:]) + "\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="not parallel"):
+        lay.main(["--slices", str(sl_dir), "--out", str(tmp_path / "arms"), "--arm", "un-50mb=train_60KB"])
+
+
+def test_un_six_way_layout(tmp_path):
+    """The UN slicer's output (codes ar en es fr ru zh, pseudo-free real ids) lays out under ISO codes."""
+    tun = load("test_un_slices", "tests/test_un_slices.py")
+    src = tun.make_corpus(tmp_path)
+    out = tmp_path / "un"
+    tun.pus.main(["--src", str(src), "--out", str(out), "--sizes", "20KB", "50KB", "100KB",
+                  "--test-size", "5KB", "--valid-size", "3KB"])
+    lay.main(["--slices", str(out), "--out", str(out),
+              "--arm", "un-5mb=train_20KB", "--arm", "un-50mb=train_50KB", "--arm", "un-500mb=train_100KB"])
+    assert sorted(p.name for p in (out / "un-500mb").iterdir()) == ["arb", "cmn", "eng", "fra", "rus", "spa"]
+    ids = lines(out / "un-5mb" / "arb" / "test_ids.txt")
+    assert ids == lines(out / "un-500mb" / "cmn" / "test_ids.txt") and ids[0].startswith("doc/")

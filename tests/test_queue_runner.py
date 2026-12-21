@@ -163,3 +163,21 @@ def test_second_runner_refuses_while_first_holds_lock(tmp_path):
         assert r.returncode != 0 and "another queue runner" in (r.stderr + r.stdout)
     finally:
         p.wait(timeout=30)
+
+
+def test_data_placeholder_follows_scdg_data(tmp_path, monkeypatch):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("queue_runner", RUNNER)
+    qr = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(qr)
+    q = tmp_path / "q.toml"
+    q.write_text('[[job]]\nid = "a"\ncmd = "echo {data} {repo} {runs}"\n')
+    monkeypatch.setenv("SCDG_HOME", str(tmp_path / "home"))
+    monkeypatch.delenv("SCDG_DATA", raising=False)
+    assert qr.load_queue(q)[0]["cmd"].split()[1] == str(tmp_path / "home" / "data")
+    monkeypatch.setenv("SCDG_DATA", str(tmp_path / "checkout" / "data"))
+    cmd = qr.load_queue(q)[0]["cmd"].split()
+    assert cmd[1] == str(tmp_path / "checkout" / "data")
+    assert cmd[2] == str(RUNNER.resolve().parents[1])
+    assert cmd[3] == str(tmp_path / "home" / "runs")

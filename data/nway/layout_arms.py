@@ -16,6 +16,20 @@ script writes, for every arm ``NAME=train_<size>``::
 Languages are renamed from corpus codes (OPUS ``en``, ``zh_cn``) to the ISO 639-3 codes the analysis
 uses (``eng``, ``cmn``) so results land in ``results/<arm>/<lang>/...``.
 
+Counterfactual variants that ``python -m scdg.counterfactual.slices`` wrote next to the languages
+(``<slices>/eng-cf-<variant>/<split>.txt``, same line order as the source slice) are laid out the same
+way under their own names (``<out>/un-500mb/eng-cf-sov/``), with the same item ids. By default every
+``*-cf-*`` directory except ``*-cf-handcheck`` is included (``--variants``).
+
+Used for both scale corpora:
+
+    # OpenSubtitles (data/nway/build_opensubs.sh does this)
+    python data/nway/layout_arms.py --slices data/processed/opensubs/slices --out data/processed/opensubs \
+        --arm os-5mb=train_5MB --arm os-smax=train_15MB
+    # UN six-way, plus the H1b English variants
+    python data/nway/layout_arms.py --slices data/processed/un --out data/processed/un \
+        --arm un-5mb=train_5MB --arm un-50mb=train_50MB --arm un-500mb=train_500MB
+
 Before writing anything it checks, and refuses to continue if any check fails:
 
 * every split has the same number of lines in every language (content-parallel held-out sets);
@@ -66,11 +80,6 @@ def read_ids(path: Path) -> list[tuple[int, str]]:
     return rows
 
 
-def read_lines(path: Path) -> list[str]:
-    with open(path, encoding="utf-8", newline="\n") as f:
-        return [x[:-1] if x.endswith("\n") else x for x in f]
-
-
 def parse_arm(text: str) -> tuple[str, str]:
     name, sep, split = text.partition("=")
     if not sep or not name or not split.startswith("train_"):
@@ -88,20 +97,35 @@ def parse_map(text: str) -> dict[str, str]:
     return out
 
 
-def check(slices: Path, codes: list[str], arms: list[tuple[str, str]]) -> dict:
-    """Run every check; return a summary (raise SystemExit on the first failure)."""
+def count_lines(path: Path) -> int:
+    with open(path, "rb") as f:
+        return sum(1 for _ in f)
+
+
+def iter_text(path: Path):
+    with open(path, encoding="utf-8", newline="\n") as f:
+        for x in f:
+            yield x[:-1] if x.endswith("\n") else x
+
+
+def check(slices: Path, dirs: list[str], arms: list[tuple[str, str]]) -> dict:
+    """Run every check over the language and variant directories; return a summary
+    (raise SystemExit on the first failure)."""
     splits = list(HELDOUT) + sorted({s for _, s in arms}, key=lambda s: read_ids_len(slices, s))
     ids = {s: read_ids(slices / "ids" / f"{s}.tsv") for s in splits}
     summary: dict = {"lines": {}}
     for s in splits:
-        n = {c: sum(1 for _ in open(slices / c / f"{s}.txt", encoding="utf-8", newline="\n")) for c in codes}
+        for c in dirs:
+            if not (slices / c / f"{s}.txt").exists():
+                raise SystemExit(f"error: {c}/{s}.txt is missing")
+        n = {c: count_lines(slices / c / f"{s}.txt") for c in dirs}
         if len(set(n.values())) != 1 or next(iter(n.values())) != len(ids[s]):
             raise SystemExit(f"error: {s} is not parallel: lines per language {n}, ids {len(ids[s])}")
         summary["lines"][s] = len(ids[s])
 
     held_rows = {r for s in HELDOUT for r, _ in ids[s]}
     held_docs = {d for s in HELDOUT for _, d in ids[s]}
-    if len({r for r, _ in ids["test"]} & {r for r, _ in ids["valid"]}):
+    if {r for r, _ in ids["test"]} & {r for r, _ in ids["valid"]}:
         raise SystemExit("error: test and valid share source rows")
     train_splits = splits[len(HELDOUT):]
     for s in train_splits:
@@ -114,20 +138,20 @@ def check(slices: Path, codes: list[str], arms: list[tuple[str, str]]) -> dict:
     for small, large in zip(train_splits, train_splits[1:]):
         if not {r for r, _ in ids[small]} <= {r for r, _ in ids[large]}:
             raise SystemExit(f"error: {small} is not nested inside {large}")
+    del ids
 
     leaks = {}
     largest = train_splits[-1]
-    for c in codes:
+    for c in dirs:
         held_keys = set()
         for s in HELDOUT:
-            texts = read_lines(slices / c / f"{s}.txt")
-            empty = [i for i, t in enumerate(texts) if not t.strip()]
-            if empty:
-                raise SystemExit(f"error: {c}/{s}.txt has {len(empty)} empty lines, e.g. line {empty[0] + 1}")
-            held_keys.update(k for t in texts if (k := loose_key(t)) is not None)
+            for i, t in enumerate(iter_text(slices / c / f"{s}.txt")):
+                if not t.strip():
+                    raise SystemExit(f"error: {c}/{s}.txt has an empty line at line {i + 1}")
+                if (k := loose_key(t)) is not None:
+                    held_keys.add(k)
         # nested slices: checking the largest covers every smaller one
-        n_leak = sum(1 for t in read_lines(slices / c / f"{largest}.txt") if loose_key(t) in held_keys)
-        leaks[c] = n_leak
+        leaks[c] = sum(1 for t in iter_text(slices / c / f"{largest}.txt") if loose_key(t) in held_keys)
     if any(leaks.values()):
         raise SystemExit(f"error: training lines match held-out lines (case/punctuation-insensitive): {leaks}")
     summary["heldout_leaks"] = leaks
@@ -161,6 +185,9 @@ def main(argv=None):
                    help="NAME=train_<size>, repeatable (e.g. --arm os-5mb=train_5MB --arm os-smax=train_15MB)")
     p.add_argument("--langs", nargs="+", default=None, help="corpus codes to lay out (default: from manifest.json)")
     p.add_argument("--lang-map", type=parse_map, default={}, help="extra code=iso entries, comma separated")
+    p.add_argument("--variants", nargs="*", default=None,
+                   help="counterfactual variant directories under --slices to lay out too (default: every "
+                   "*-cf-* directory except *-cf-handcheck; pass --variants with no names for none)")
     p.add_argument("--copy", action="store_true", help="always copy instead of hard-linking")
     args = p.parse_args(argv)
 
@@ -176,18 +203,26 @@ def main(argv=None):
         if split not in manifest["splits"]:
             p.error(f"{split} not in {args.slices}/manifest.json (have {sorted(manifest['splits'])})")
 
-    summary = check(args.slices, codes, args.arm)
+    if args.variants is None:
+        variants = sorted(d.name for d in args.slices.glob("*-cf-*") if d.is_dir() and not d.name.endswith("-cf-handcheck"))
+    else:
+        variants = list(args.variants)
+    names = {c: lang_map[c] for c in codes} | {v: v for v in variants}
+    if len(set(names.values())) != len(names):
+        p.error("two directories map to the same output name")
+
+    summary = check(args.slices, codes + variants, args.arm)
     for s in HELDOUT:
         ids = read_ids(args.slices / "ids" / f"{s}.tsv")
         id_text = "".join(f"{doc}#{row}\n" for row, doc in ids)
         for name, _ in args.arm:
-            for c in codes:
-                d = args.out / name / lang_map[c]
+            for c in names:
+                d = args.out / name / names[c]
                 place(args.slices / c / f"{s}.txt", d / f"{HELDOUT[s]}.txt", not args.copy)
                 (d / f"{HELDOUT[s]}_ids.txt").write_text(id_text, encoding="utf-8")
     for name, split in args.arm:
-        for c in codes:
-            place(args.slices / c / f"{split}.txt", args.out / name / lang_map[c] / "train.txt", not args.copy)
+        for c in names:
+            place(args.slices / c / f"{split}.txt", args.out / name / names[c] / "train.txt", not args.copy)
 
     layout = {
         "slices": str(args.slices),
@@ -195,6 +230,7 @@ def main(argv=None):
         "acknowledgement": manifest.get("acknowledgement"),
         "arms": {name: split for name, split in args.arm},
         "languages": {c: lang_map[c] for c in codes},
+        "variants": variants,
         "files": "train.txt = arm slice; test.txt/test_ids.txt = slicer test; dev.txt/dev_ids.txt = slicer valid",
         "item_id": "<document id>#<source row of the N-way corpus>, identical in every language",
         "checks": summary,
@@ -203,7 +239,7 @@ def main(argv=None):
     args.out.mkdir(parents=True, exist_ok=True)
     with open(args.out / "layout.json", "w", encoding="utf-8") as f:
         json.dump(layout, f, indent=2, ensure_ascii=False)
-    print(f"wrote {len(args.arm)} arms x {len(codes)} languages under {args.out}; checks passed "
+    print(f"wrote {len(args.arm)} arms x ({len(codes)} languages + {len(variants)} variants) under {args.out}; checks passed "
           f"(test {summary['lines']['test']:,} lines, dev {summary['lines']['valid']:,})", file=sys.stderr)
 
 
