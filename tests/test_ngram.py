@@ -3,7 +3,6 @@ import math
 
 import pytest
 
-from scdg.analysis.load import read_run
 from scdg.ngram import CHAR_EOS, EOS, KneserNey, encode, run
 
 TRAIN = [
@@ -53,6 +52,11 @@ def test_run_writes_trainer_format(tmp_path):
     run(data, out, eval_split="dev")
     meta = json.loads((out / "meta.json").read_text())
     assert meta["total_steps"] == 1 and meta["eval_split"] == "dev"
+    curve = [json.loads(l) for l in (out / "curve.jsonl").read_text().splitlines()]
+    assert [r["step"] for r in curve] == [0, 1] and len(curve[-1]["verse_bits"]) == 2
+    pytest.importorskip("pandas")  # the analysis loader needs the [analysis] extras
+    from scdg.analysis.load import read_run
+
     r = read_run(out, root)
     assert r.item_ids == ["JHN 1:14", "X 1:1"]
     assert list(r.step) == [0, 1]
