@@ -95,3 +95,23 @@ Azerbaijani, Thai, Javanese, Assyrian, Somali, Quechua, Guarani, Tok Pisin, K'ic
 has an open alternative in eBible), and 4 to verify (Finnish 1933/38, Korean 1961, Amharic 1962,
 Zulu). Processed text is never committed or redistributed; only scripts and this metadata are.
 Whether model weights trained on ND/NC texts may be released is for the release audit to decide.
+
+## Corpus covariates
+
+`covariates.csv` holds per-language statistics of the processed corpus for the analysis:
+byte premium against English on our own aligned verses, bytes/characters per verse, tokens
+per verse under the byte tokenizer and under a BPE tokenizer trained as the trainer trains it,
+word vocabulary size, TTR and MATTR, character inventory, share of invisible format
+characters, and the translation style from `selection.csv`. Column definitions are in
+`src/scdg/corpus_stats.py`. Rebuild after any change to the data or the selection:
+
+```bash
+python data/bible/prepare_bible.py all --out data/processed/bible
+python scripts/corpus_stats.py --jobs 4      # ~20 s on 4 cores
+```
+
+Caveats: word columns are meaningless where `space_segmented` is 0 (Chinese, Japanese, Thai,
+Burmese). The Burmese edition puts U+200B (zero-width space) between syllables, 22% of its
+bytes; this inflates its byte premium (4.63) and makes BPE pre-tokens single syllables
+(96 BPE tokens per verse, vocabulary saturates at 3,624 < 4,096). Tok Pisin's BPE also
+saturates (3,417) because its whole word vocabulary is ~1,300 types.
