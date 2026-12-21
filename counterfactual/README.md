@@ -28,8 +28,8 @@ Parsing uses [Stanza](https://stanfordnlp.github.io/stanza/) (Qi et al. 2020; `p
 trained on the Universal Dependencies (UD) English EWT and Hindi HDTB treebanks. Models download
 from Hugging Face on first use. The transforms themselves are pure Python with no dependencies.
 
-Each variant lands in `data/processed/bible/<lang>-cf-<variant>/` with `train.txt`, `test.txt`,
-`test_ids.txt` (copied, so line *i* is still the same verse) and `cf_stats.json` (lines changed,
+Each variant lands in `data/processed/bible/<lang>-cf-<variant>/` with `train.txt`, `dev.txt`, `test.txt`,
+every `<split>_ids.txt` (copied, so line *i* is still the same verse) and `cf_stats.json` (lines changed,
 bytes, words). **The control for every variant is `<lang>-cf-identity`** (parsed and re-rendered,
 no change), not the raw source, so that any spacing or tokenization artifact of the pipeline is
 shared by both sides of the comparison.
@@ -47,6 +47,7 @@ shared by both sides of the comparison.
 | `eng-cf-case` | case marking (49A) | overt NP case on subject, object and indirect-object noun heads, added to English's existing pronoun case |
 | `eng-cf-case_pron` | case marking (**confirmatory for H4**) | as `case`, and pronouns take the role suffix too (one case system) |
 | `eng-cf-sov_case_pron` | core argument order × case | the 2 × 2 cell with the confirmatory case transform |
+| `eng-cf-consistent_head_final` | consistent head-final order | `case` + `head_final` + `sov` (the UN/RQ4 stack); H4 signed prediction 2 compares it with `eng-cf-sov` |
 | `eng-cf-sov_case`, `eng-cf-vso_case` | core argument order × case | 2 × 2 with identity, sov, case |
 | `eng-cf-prodrop` | maximal pro-drop (101A) | upper bound: every personal subject pronoun deleted (natural pro-drop is discourse-conditioned) |
 | `hin-cf-identity` | control | nothing |
@@ -56,7 +57,7 @@ shared by both sides of the comparison.
 | `hin-cf-head_initial` | adposition + relative clause order | prepositions + postnominal relative clauses (genitive and adjective order unchanged) |
 | `hin-cf-gender_remove` | gender | feminine agreement forms replaced by masculine ones |
 | `hin-cf-prodrop` | maximal pro-drop | upper bound: every remaining personal subject pronoun deleted |
-| `hin-cf-romanize` | writing system | Devanagari → Latin (ISO 15919 letters), spelling-faithful |
+| `hin-cf-romanize` | writing system | Devanagari → Latin (ISO 15919 letters), spelling-faithful and lossless (round-trip checked in the build) |
 | `vie-cf-notone` | written tone | tone marks stripped (no parse; control = `vie`) |
 | `hin-cf-ipa` | writing system | Devanagari → approximate broad phonemic IPA (rule-based schwa deletion) |
 | `tur-cf-identity` | control | nothing (parse + render) |
@@ -148,11 +149,16 @@ with; compound postpositions (की ओर) take के. Forms attested as masc
 case marker (उसने, उस ने). Expletives, relative, interrogative, indefinite and reflexive pronouns,
 and pronouns with other dependents ("he and I") stay.
 
-**Script (Hindi).** `romanize` is a one-to-one ISO 15919 transliteration that keeps the inherent
-vowel (परमेश्वर → paramēśvara). `ipa` is broad phonemic IPA with word-final and V C _ C V schwa
-deletion (Ohala 1983; Choudhury, Basu & Sarkar 2004), homorganic nasals for anusvara before stops
-and nasalized vowels otherwise (परमेश्वर → pərmeːʃʋər). Both turn । and ॥ into "." and Devanagari
-digits into ASCII.
+**Script (Hindi).** `romanize` is a lossless ISO 15919 transliteration that keeps the inherent
+vowel (परमेश्वर → paramēśvara). ISO 15919's diaeresis marks hiatus (कइ kaï vs कै kai, कउआ kaüā vs
+कौआ kauā) and its separator ":" splits a bare consonant from a following vowel or aspirating h (क्ह
+k:ha vs ख kha). । and ॥ become "|" and "‖" (the Bible also uses ASCII "."); Devanagari digits,
+ZWJ/ZWNJ and stray virama or nukta are kept. `script.deromanize` inverts it, and the build counts
+lines that do not round-trip (`lines_not_round_tripping` in `cf_stats.json`) and fails if any do
+(0 of 41,900 lines of the hincv source). `ipa` is broad phonemic IPA with word-final and V C _ C V
+schwa deletion (Ohala 1983; Choudhury, Basu & Sarkar 2004), homorganic nasals for anusvara before
+stops and nasalized vowels otherwise (परमेश्वर → pərmeːʃʋər); it turns । and ॥ into "." and
+Devanagari digits into ASCII.
 
 **Fusionalize (Turkish, prereg H2b).** Code: `fusion.py`; check: `scripts/tur_fusion_check.py`
 (workflow **Turkish fusion check (H2b)**). Turkish strings one suffix per meaning; the transform
@@ -179,7 +185,8 @@ in a fusional language, and changes nothing else.
   exact letters, so `fusion.defuse` restores every fused word. The verb stem must be the lemma plus
   voice/ability/negation material; otherwise the word is left as it was and counted as uncovered.
   The build writes coverage, round-trip errors and two type-level injectivity counts (fused types
-  with several sources; fused types that also occur unchanged) to `cf_stats.json` under `fusion`.
+  with several sources; fused types that also occur unchanged) to `cf_stats.json` under `fusion`;
+  the build fails if any of the three is non-zero in any split.
 - *Known leaks*: stem allomorphs that the chain conditioned remain (`kitab-` before a vowel-initial
   suffix, `başl-` before `-Iyor`), so the stem still carries a little of what the ending encodes.
 

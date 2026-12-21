@@ -287,3 +287,31 @@ def test_localshuffle_is_fixed_and_invertible(eng):
         assert sorted(w.form for w in out) == sorted(w.form for w in s)
         assert unshuffle([w.form for w in out]) == [w.form for w in s]
     assert run(eng, "localshuffle") != [s.meta["text"] for s in eng]
+
+
+def test_consistent_head_final_is_a_bible_variant(eng):
+    # H4 signed prediction 2 compares it with eng-cf-sov on the Bible arm: same stack as UN (H1b) and RQ4.
+    from scdg.counterfactual.slices import H1B_VARIANTS
+    from scdg.rq4.compose import FIXED_VARIANTS, build_pipeline
+
+    v = VARIANTS["eng-cf-consistent_head_final"]
+    assert v.tree == H1B_VARIANTS["consistent_head_final"]
+    assert list(v.tree) == build_pipeline(FIXED_VARIANTS["consistent_head_final"])
+    assert run(eng, *v.tree) != run(eng, "sov")
+
+
+def test_reorder_keeps_unchanged_subtrees_in_source_order():
+    # Non-projective tree: "on the issue" depends on "hearing" across "is scheduled". sov changes only the
+    # first clause; the second keeps its S-V order, so none of its words (including the crossing arc) move.
+    from conftest import FIXTURES
+
+    from scdg.counterfactual import read_conllu
+
+    (s,) = read_conllu(FIXTURES / "eng_nonproj.conllu")
+    assert render(apply(s, ["identity"])) == s.meta["text"]
+    assert render(apply(s, ["sov"])) == "He bread ate ; a hearing is scheduled on the issue today ."
+    # a block the rule moves travels whole (here the subject "a hearing on the issue")
+    assert render(apply(s, ["vso"])) == "Ate he bread ; is scheduled a hearing on the issue today ."
+    # "the issue on" is rearranged inside the slots its words held; "is scheduled" stays between them
+    assert render(apply(s, ["postpositions"])) == "He ate bread ; a hearing is scheduled the issue on today ."
+    assert apply(s, ["relcl_pre"]) is s  # a rule that does not fire leaves the sentence untouched

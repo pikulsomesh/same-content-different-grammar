@@ -27,7 +27,7 @@ from .sentence import Sentence, Word, format_conllu, mark_sentence_initial
 STANZA_LANG = {"eng": "en", "hin": "hi", "tur": "tr"}
 PROCESSORS = {"en": "tokenize,mwt,pos,lemma,depparse", "hi": "tokenize,pos,lemma,depparse",
               "tr": "tokenize,mwt,pos,lemma,depparse"}
-SPLITS = ("train", "test")
+SPLITS = ("train", "dev", "test")
 
 
 @contextlib.contextmanager
@@ -137,7 +137,7 @@ def parse_file(nlp, src: Path, out: Path, shard: tuple[int, int] = (0, 1)) -> di
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--lang", required=True, help="ISO 639-3 code (eng, hin) or a Stanza code")
-    ap.add_argument("--src", required=True, type=Path, help="directory with train.txt and test.txt")
+    ap.add_argument("--src", required=True, type=Path, help="directory with train.txt, dev.txt and test.txt")
     ap.add_argument("--out", required=True, type=Path, help="output directory for CoNLL-U files")
     ap.add_argument("--splits", default=",".join(SPLITS))
     ap.add_argument("--shard", default="0/1", help="k/n: parse the k-th of n contiguous line ranges")

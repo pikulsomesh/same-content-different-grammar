@@ -28,7 +28,8 @@ information-preserving.
    *speed* changes even when the endpoint does not, so it factors the endpoint out; the engineered variant is
    meant to be better overall, so raw bits over the whole curve (speed and endpoint together) is the target.
 2. A transform is *helpful* if the mean delta is negative and the one-sided 95% bootstrap upper bound (verses
-   resampled, 2,000 draws, seed 0) is below zero.
+   resampled, 2,000 draws, seed 0, one generator per transform seeded from 0 and a stable hash of its name) is
+   below zero.
 3. From each feature group (e.g. clause order: SVO/SOV/VSO) keep the single most helpful member.
 4. The head-direction bundles are kept only if they beat the sum of their best parts.
 5. Stack the kept transforms in one canonical order (`compose.CANONICAL_ORDER`): morphology first, while the

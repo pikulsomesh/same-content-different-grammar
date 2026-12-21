@@ -41,6 +41,8 @@ TEXT_TRANSFORMS: dict[str, TextTransform] = {
     "ipa": script.ipa,
     "vi_strip_tones": script.vi_strip_tones,
 }
+# Text transforms registered as lossless, with their inverse: the build checks every line round-trips.
+TEXT_INVERSES: dict[str, TextTransform] = {"romanize": script.deromanize}
 
 
 def apply(sent: Sentence, names: Iterable[str]) -> Sentence:
@@ -85,6 +87,9 @@ VARIANTS: dict[str, Variant] = {v.dirname: v for v in [
     _v("eng", "sov_case_pron", "core argument order x case marking", ["sov", "case_pron"], note="2 x 2 cell with the confirmatory case transform"),
     _v("eng", "sov_case", "core argument order x case marking", ["sov", "case"]),
     _v("eng", "vso_case", "core argument order x case marking", ["vso", "case"]),
+    _v("eng", "consistent_head_final", "consistent head-final order (SOV + postpositions + prenominal relatives + case)",
+       ["case", "head_final", "sov"],
+       note="H4 signed prediction 2 (harmonic head-final vs core SOV); same stack as slices.H1B_VARIANTS and RQ4"),
     _v("eng", "prodrop", "maximal pro-drop", ["prodrop"], note="upper bound: every personal subject pronoun deleted, not discourse-conditioned"),
     _v("tur", "identity", "control"),
     _v("tur", "fusionalize", "morphological type (agglutinative -> fusional)", ["fusionalize"],
@@ -97,7 +102,7 @@ VARIANTS: dict[str, Variant] = {v.dirname: v for v in [
     _v("hin", "head_initial", "adposition + relative clause order", ["head_initial"], note="prepositions + postnominal relative clauses"),
     _v("hin", "gender_remove", "gender", ["gender_remove"]),
     _v("hin", "prodrop", "maximal pro-drop", ["prodrop"], note="upper bound: every remaining personal subject pronoun deleted"),
-    _v("hin", "romanize", "script", text=["romanize"], note="ISO 15919 Latin transliteration"),
+    _v("hin", "romanize", "script", text=["romanize"], note="lossless ISO 15919 Latin transliteration (build checks deromanize round-trip on every line)"),
     _v("hin", "ipa", "script", text=["ipa"], note="approximate broad phonemic IPA (rule-based schwa deletion)"),
 ]}
 
