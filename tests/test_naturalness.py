@@ -153,3 +153,34 @@ def test_collect_writes_table(tmp_path):
     text = (tmp_path / "naturalness.csv").read_text()
     assert text.splitlines()[0].startswith("lang,model_id,bpb")
     assert "deu" in text and "0.2" in text
+
+
+def test_eval_text_normalized_like_training_text():
+    import importlib.util
+    from pathlib import Path
+
+    from scdg.evaldata.common import nfc
+
+    spec = importlib.util.spec_from_file_location(
+        "prepare_bible", Path(__file__).resolve().parents[1] / "data" / "bible" / "prepare_bible.py")
+    pb = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pb)
+    for s in ["မ\u200bင်\u200f", "\ufeffשלום\u200e  עולם ", "e\u0301 \t x", "क्\u200dष"]:
+        assert nfc(s) == pb.normalize(s), s
+
+
+def test_naturalness_refuses_test_books_before_freeze(tmp_path, monkeypatch):
+    import importlib.util
+    from pathlib import Path
+
+    p = Path(__file__).resolve().parents[1] / "scripts" / "naturalness" / "score_naturalness.py"
+    spec = importlib.util.spec_from_file_location("score_naturalness", p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    monkeypatch.setattr(mod, "tag_exists", lambda tag="prereg-v1": False)
+    d = tmp_path / "data" / "eng"
+    d.mkdir(parents=True)
+    (d / "test.txt").write_text("a\n")
+    rc = mod.main(["--lang", "eng", "--data-dir", str(tmp_path / "data"), "--out", str(tmp_path / "o"),
+                   "--model", "x", "--reference", "none"])
+    assert rc == 2
