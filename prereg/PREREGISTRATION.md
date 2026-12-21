@@ -79,6 +79,8 @@ The UN arm cannot test H1 or H2 on natural languages: it has no verb-final langu
 
 Hyperparameter pilots use only the training books of English, Turkish and Mandarin. No pilot or debugging run may score the held-out test books before this document is timestamped.
 
+**Disclosed breach of this rule:** a 3-job pipeline pilot at 23:48 UTC on December 20, 2026 (arm bible-pilot, byte tokenizer, seed 0, provisional config) ran before the trainer had its evaluation-split guard and scored the test books. Two final values reached the logs: Mandarin byte at 278 bits per verse (read) and English byte (present, not read); Hindi timed out. No cross-language comparison was made, the outputs are excluded from results/, and the provisional config differs from the frozen one. All later pilots use --eval-split dev. The event is logged in DEVIATIONS.md and reported in the paper.
+
 ## 3. Data, models and frozen recipe
 
 Every value in this table is fixed before any held-out book is scored; cells marked FREEZE are filled from the pilot and then locked in the timestamped version.
