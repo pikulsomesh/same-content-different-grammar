@@ -1,28 +1,29 @@
 # Run progress
 
-Generated 2026-12-21 01:17 UTC by `scripts/progress.py` from `configs/expected_runs.yaml` and `results/` on main. Running and failed states come from Train matrix jobs of the last 14 days.
+Generated 2026-12-21 07:21 UTC by `scripts/progress.py` from `configs/expected_runs.yaml` and `results/` on main. Running and failed states come from Train matrix jobs of the last 14 days.
 
 Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not committed yet · 🔄 running or queued · ❌ last job failed · ⚠️ partial results committed (job died) · `·` not started
 
-**Required runs: 0 of 694 done (0%)**, 0 finished awaiting commit, 0 running, 0 failed, 694 not started.
+**Required runs: 0 of 759 done (0%)**, 0 finished awaiting commit, 0 running, 0 failed, 759 not started.
 
 | Group | Arm | Tokenizers | Seeds | Expected | Done | Awaiting commit | Running | Failed | Missing | Done % |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Bible, 50 languages](#bible-50-languages) | bible | bpe, byte | 0,1,2 | 300 | 0 | 0 | 0 | 0 | 300 | 0% |
 | [Bible extras (script controls)](#bible-extras-script-controls) | bible | bpe, byte | 0,1,2 | 12 | 0 | 0 | 0 | 0 | 12 | 0% |
-| [Bible counterfactual, English (H4)](#bible-counterfactual-english-h4) | bible-cf | bpe | 0,1,2,3,4 | 70 | 0 | 0 | 0 | 0 | 70 | 0% |
+| [Bible extra translations (G3)](#bible-extra-translations-g3) | bible-xt | bpe | 0,1,2 | 24 | 0 | 0 | 0 | 0 | 24 | 0% |
+| [Bible counterfactual, English (H4)](#bible-counterfactual-english-h4) | bible-cf | bpe | 0,1,2,3,4 | 75 | 0 | 0 | 0 | 0 | 75 | 0% |
 | [Bible counterfactual, Hindi](#bible-counterfactual-hindi) | bible-cf | bpe | 0,1,2,3,4 | 50 | 0 | 0 | 0 | 0 | 50 | 0% |
-| [Bible counterfactual, Turkish fusion (H2b)](#bible-counterfactual-turkish-fusion-h2b) | bible-cf | bpe, byte | 0,1,2,3,4 | 20 | 0 | 0 | 0 | 0 | 20 | 0% |
+| [Bible counterfactual, Turkish fusion (H2b)](#bible-counterfactual-turkish-fusion-h2b) | bible-cf | bpe, byte | 0,1,2,3,4 | 30 | 0 | 0 | 0 | 0 | 30 | 0% |
 | [N-gram baseline, byte 5-gram](#n-gram-baseline-byte-5-gram) | bible-ngram | byte | 0 | 50 | 0 | 0 | 0 | 0 | 50 | 0% |
 | [N-gram baseline, char 5-gram (registered refit)](#n-gram-baseline-char-5-gram-registered-refit) | bible-ngram-char | byte | 0 | 50 | 0 | 0 | 0 | 0 | 50 | 0% |
 | [Llama-style robustness (12 languages)](#llama-style-robustness-12-languages) | bible-llama | bpe | 0 | 12 | 0 | 0 | 0 | 0 | 12 | 0% |
 | [UN 5 MB (G2)](#un-5-mb-g2) | un-5mb | bpe | 0,1,2 | 18 | 0 | 0 | 0 | 0 | 18 | 0% |
 | [UN 50 MB](#un-50-mb) | un-50mb | bpe | 0,1,2 | 18 | 0 | 0 | 0 | 0 | 18 | 0% |
 | [UN 500 MB (G2), seed 0](#un-500-mb-g2-seed-0) | un-500mb | bpe | 0 | 6 | 0 | 0 | 0 | 0 | 6 | 0% |
-| [UN H1b + positive control, 5/50 MB](#un-h1b--positive-control-550-mb) | un-5mb, un-50mb | bpe | 0,1,2 | 24 | 0 | 0 | 0 | 0 | 24 | 0% |
-| [UN H1b + positive control, 500 MB seed 0](#un-h1b--positive-control-500-mb-seed-0) | un-500mb | bpe | 0 | 4 | 0 | 0 | 0 | 0 | 4 | 0% |
+| [UN H1b + positive control, 5/50 MB](#un-h1b--positive-control-550-mb) | un-5mb, un-50mb | bpe | 0,1,2 | 48 | 0 | 0 | 0 | 0 | 48 | 0% |
+| [UN H1b + positive control, 500 MB seed 0](#un-h1b--positive-control-500-mb-seed-0) | un-500mb | bpe | 0 | 6 | 0 | 0 | 0 | 0 | 6 | 0% |
 | [OpenSubtitles 5 MB / S_max (G2 secondary)](#opensubtitles-5-mb--s_max-g2-secondary) | os-5mb, os-smax | bpe | 0,1,2 | 60 | 0 | 0 | 0 | 0 | 60 | 0% |
-| [UN 500 MB seeds 1-2 (later)](#un-500-mb-seeds-1-2-later) *(later)* | un-500mb | bpe | 1,2 | 20 | 0 | 0 | 0 | 0 | 20 | 0% |
+| [UN 500 MB seeds 1-2 (later)](#un-500-mb-seeds-1-2-later) *(later)* | un-500mb | bpe | 1,2 | 22 | 0 | 0 | 0 | 0 | 22 | 0% |
 
 ## Bible, 50 languages
 
@@ -86,6 +87,19 @@ Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not c
 | uig-latn | · | · | · | · | · | · | 0/6 |
 | arb-latn | · | · | · | · | · | · | 0/6 |
 
+## Bible extra translations (G3)
+
+| Language | bpe s0 | bpe s1 | bpe s2 | Done |
+| --- | :-: | :-: | :-: | ---: |
+| eng__engwebp | · | · | · | 0/3 |
+| spa__spaRV1909 | · | · | · | 0/3 |
+| hin__hin2017 | · | · | · | 0/3 |
+| tam__tam2017 | · | · | · | 0/3 |
+| vie__vie1934 | · | · | · | 0/3 |
+| swh__swhulb | · | · | · | 0/3 |
+| cmn__cmnfeb | · | · | · | 0/3 |
+| ind__indags | · | · | · | 0/3 |
+
 ## Bible counterfactual, English (H4)
 
 | Language | bpe s0 | bpe s1 | bpe s2 | bpe s3 | bpe s4 | Done |
@@ -104,6 +118,7 @@ Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not c
 | eng-cf-vso_case | · | · | · | · | · | 0/5 |
 | eng-cf-prodrop | · | · | · | · | · | 0/5 |
 | eng-cf-consistent_head_final | · | · | · | · | · | 0/5 |
+| eng-cf-xov | · | · | · | · | · | 0/5 |
 
 ## Bible counterfactual, Hindi
 
@@ -126,6 +141,7 @@ Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not c
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | ---: |
 | tur-cf-identity | · | · | · | · | · | · | · | · | · | · | 0/10 |
 | tur-cf-fusionalize | · | · | · | · | · | · | · | · | · | · | 0/10 |
+| tur-cf-flexive | · | · | · | · | · | · | · | · | · | · | 0/10 |
 
 ## N-gram baseline, byte 5-gram
 
@@ -292,18 +308,24 @@ Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not c
 | Language | un-5mb bpe s0 | un-5mb bpe s1 | un-5mb bpe s2 | un-50mb bpe s0 | un-50mb bpe s1 | un-50mb bpe s2 | Done |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | ---: |
 | eng-cf-identity | · | · | · | · | · | · | 0/6 |
+| eng-cf-xov | · | · | · | · | · | · | 0/6 |
 | eng-cf-sov | · | · | · | · | · | · | 0/6 |
 | eng-cf-consistent_head_final | · | · | · | · | · | · | 0/6 |
 | eng-cf-localshuffle | · | · | · | · | · | · | 0/6 |
+| eng-cf-localshuffle_p25 | · | · | · | · | · | · | 0/6 |
+| eng-cf-localshuffle_p10 | · | · | · | · | · | · | 0/6 |
+| eng-cf-parsenoise | · | · | · | · | · | · | 0/6 |
 
 ## UN H1b + positive control, 500 MB seed 0
 
 | Language | bpe s0 | Done |
 | --- | :-: | ---: |
 | eng-cf-identity | · | 0/1 |
+| eng-cf-xov | · | 0/1 |
 | eng-cf-sov | · | 0/1 |
 | eng-cf-consistent_head_final | · | 0/1 |
 | eng-cf-localshuffle | · | 0/1 |
+| eng-cf-localshuffle_p25 | · | 0/1 |
 
 ## OpenSubtitles 5 MB / S_max (G2 secondary)
 
@@ -331,6 +353,7 @@ Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not c
 | rus | · | · | 0/2 |
 | spa | · | · | 0/2 |
 | eng-cf-identity | · | · | 0/2 |
+| eng-cf-xov | · | · | 0/2 |
 | eng-cf-sov | · | · | 0/2 |
 | eng-cf-consistent_head_final | · | · | 0/2 |
 | eng-cf-localshuffle | · | · | 0/2 |
@@ -341,5 +364,8 @@ Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not c
 | --- | --- | --- | ---: | :-: |
 | bible-pilot | cmn | byte | 0 | 📦 |
 | bible-pilot | eng | byte | 0 | 📦 |
-| bible-pilot | hin | byte | 0 | 🔄 |
+| bible-pilot | hin | byte | 0 | ❌ |
+| bible-pilot | mal | byte | 0 | ❌ |
+| bible-pilot | mya | byte | 0 | ❌ |
+| un-pilot | eng | bpe | 0 | 📦 |
 
