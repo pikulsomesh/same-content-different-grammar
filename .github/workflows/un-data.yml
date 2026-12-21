@@ -1,0 +1,88 @@
+# Build the UN scale arms (un-5mb, un-50mb, un-500mb) once on a hosted runner and pre-fill the Actions
+# caches that train-matrix.yml restores, so no training dispatch downloads the corpus again.
+# Publishes only manifest.json / layout.json (sizes, sha256, leak checks). The cache keys are computed
+# exactly as train-matrix.yml computes them for:
+#   arm=<un-5mb|un-50mb|un-500mb>  data_root=data/processed/un/<arm>
+#   data_build="bash data/un/build_un_hosted.sh"            (six languages)
+#   data_build="bash data/un/build_un_hosted.sh <cf_run_id>" (six languages + H1b eng-cf-* variants)
+#   data_key_files="data/un/**,data/nway/layout_arms.py"
+name: UN data
+
+on:
+  workflow_dispatch:
+    inputs:
+      cf_run_id:
+        description: "Successful un-counterfactual.yml run whose H1b variants to include (empty: languages only)"
+        default: ""
+
+permissions:
+  contents: read
+  actions: read   # download the counterfactual run's artifacts
+
+env:
+  KEYFILES: data/un/**,data/nway/layout_arms.py
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - id: key
+        env:
+          CF: ${{ inputs.cf_run_id }}
+        run: |
+          BUILD="bash data/un/build_un_hosted.sh${CF:+ $CF}"
+          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
+          # same recipe as train-matrix.yml (plan job, step "key")
+          shopt -s globstar nullglob
+          h=$( { echo "$BUILD"; for g in ${KEYFILES//,/ }; do for f in $g; do [ -f "$f" ] && sha256sum "$f"; done; done; } | sha256sum | cut -c1-20)
+          echo "hash=$h" >> "$GITHUB_OUTPUT"
+          { echo "data_build: \`$BUILD\`"; echo; echo "cache keys: data-un-{5mb,50mb,500mb}-$h"; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download, slice, (variants), lay out
+        env:
+          BUILD: ${{ steps.key.outputs.build }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          start=$(date +%s)
+          bash -c "$BUILD"
+          echo "build took $(( ($(date +%s) - start) / 60 )) min" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Summary
+        run: |
+          python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json
+          m = json.load(open("data/processed/un/manifest.json"))
+          lay = json.load(open("data/processed/un/layout.json"))
+          print("filter counts:", m["filter_counts"])
+          print("\n| split | lines | en MB | bytes vs en (min-max) |\n|---|---|---|---|")
+          for s, d in m["splits"].items():
+              r = [v["bytes_vs_en"] for v in d.values()]
+              print(f"| {s} | {d['en']['lines']:,} | {d['en']['bytes']/1e6:.2f} | {min(r)}-{max(r)} |")
+          print("\nvariants:", lay["variants"], "\nleak checks:", lay["checks"]["heldout_leaks"])
+          PY
+      - name: Save un-5mb
+        uses: actions/cache/save@v4
+        with:
+          path: data/processed/un/un-5mb
+          key: data-un-5mb-${{ steps.key.outputs.hash }}
+      - name: Save un-50mb
+        uses: actions/cache/save@v4
+        with:
+          path: data/processed/un/un-50mb
+          key: data-un-50mb-${{ steps.key.outputs.hash }}
+      - name: Save un-500mb
+        uses: actions/cache/save@v4
+        with:
+          path: data/processed/un/un-500mb
+          key: data-un-500mb-${{ steps.key.outputs.hash }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: un-manifest-${{ github.run_id }}
+          path: |
+            data/processed/un/manifest.json
+            data/processed/un/layout.json
+            data/processed/un/UNv1.0.6way.parts.sha256
+          retention-days: 90
