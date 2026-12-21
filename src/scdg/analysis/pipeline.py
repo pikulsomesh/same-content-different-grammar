@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import counterfactual, export, figures, gates, metrics, report, rstats
+from . import counterfactual, export, figures, gates, metrics, report, rstats, verses
 from . import languages as languages_mod
 from .load import load_languages, load_results
 
@@ -43,6 +43,7 @@ def run(
     confirmatory: bool = True,
     repo: str | Path = ".",
     byte_premium: str = "published",
+    verse_meta: str | Path | None = None,
 ) -> dict:
     t0 = time.time()
     out = Path(out)
@@ -80,6 +81,15 @@ def run(
     eff = counterfactual.effects(runs, arm)
     eff.to_csv(tables / "counterfactual_descriptive.csv", index=False)
 
+    # Exploratory per-verse difficulty (not registered). Proper-noun density comes from verse_meta.csv: the fake
+    # tree writes one beside truth.json; for real results build it after the freeze (python -m scdg.analysis verse-meta).
+    if verse_meta is None:
+        cand = Path(results).parent / "verse_meta.csv" if fake else Path(repo) / "build" / "verse_meta.csv"
+        verse_meta = cand if cand.exists() else None
+    vd = verses.analyze(res, langs, results, tables, arm=arm, tokenizer=tokenizer,
+                        sections=Path(repo) / verses.SECTIONS_CSV, verse_meta=verse_meta)
+    vd_plot = vd.pop("_plot", None)
+
     spec = export.export(res, langs, model_dir, arm=arm, n_boot=n_boot)
     conf = rstats.run_confirmatory(model_dir, out / "confirmatory.json") if confirmatory else \
         dict(status="skipped", reason="--no-confirmatory")
@@ -101,6 +111,8 @@ def run(
         if not eff.empty:
             figs += figures.counterfactual_forest(eff, figdir, tokenizer)
         figs += figures.ngram_agreement(seed_sum, langs, figdir, arm, tokenizer)
+        if vd_plot is not None:
+            figs += figures.verse_difficulty(vd_plot, figdir, arm, tokenizer)
 
     summary = _jsonable(dict(
         results=str(results), languages=str(languages), fake=fake,
@@ -114,6 +126,7 @@ def run(
         gates=gate, confirmatory=conf, model_spec=spec, not_coded=languages_mod.coverage(langs),
         byte_premium_source=str(langs["byte_premium_source"].iloc[0]) if "byte_premium_source" in langs else None,
         morphology_source=str(langs["morphology_source"].iloc[0]) if "morphology_source" in langs else None,
+        verse_difficulty=vd,
         figures=[str(p.relative_to(out)) for p in figs],
         seconds=round(time.time() - t0, 1),
     ))

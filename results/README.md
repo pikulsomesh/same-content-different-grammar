@@ -3,6 +3,12 @@
 **Run progress:** [`results/PROGRESS.md` on the `progress` branch](https://github.com/pikulsomesh/same-content-different-grammar/blob/progress/results/PROGRESS.md),
 rebuilt hourly by the "Run progress" workflow from `configs/expected_runs.yaml` (`python scripts/progress.py` locally).
 
+**Interim analysis:** [`interim/INTERIM.md` on the `progress` branch](https://github.com/pikulsomesh/same-content-different-grammar/blob/progress/interim/INTERIM.md),
+rebuilt by the "Analysis" workflow on every push to `results/` on main (`python scripts/interim.py` locally). It runs
+the registered pipeline unchanged on the runs eligible so far: finished, not a `-dev`/`-pilot` arm, and trained from a
+commit at or after the `prereg-v1` tag (`meta.json: git_sha`). Everything on it is provisional until its arm is complete;
+runs left out are listed with the reason.
+
 One run per directory: `results/<arm>/<lang>/<tokenizer>/seed<k>/`, as written by
 `python -m scdg.train --out results/<arm>/<lang>/<tokenizer>/seed<k>`:
 

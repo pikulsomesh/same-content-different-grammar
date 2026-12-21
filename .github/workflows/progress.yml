@@ -45,7 +45,7 @@ jobs:
           fi
           mkdir -p results
           cp "$RUNNER_TEMP/PROGRESS.md" results/PROGRESS.md
-          printf '# progress\n\nBot-maintained branch: [results/PROGRESS.md](results/PROGRESS.md) is rebuilt hourly by the "Run progress" workflow on main.\n' > README.md
+          printf '# progress\n\nBot-maintained branch: [results/PROGRESS.md](results/PROGRESS.md) is rebuilt hourly by the "Run progress" workflow on main; [interim/INTERIM.md](interim/INTERIM.md) (provisional analysis of the runs so far) is rebuilt by the "Analysis" workflow on every push to results/.\n' > README.md
           git add results/PROGRESS.md README.md
           # skip the commit when only the timestamp line changed
           if git diff --cached --quiet -I '^Generated '; then echo "no change"; exit 0; fi

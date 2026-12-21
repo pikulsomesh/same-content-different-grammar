@@ -148,9 +148,9 @@ def cf_examples() -> Path:
     from scdg.counterfactual.registry import Variant
 
     # UN English variants for H1b (built by scdg.counterfactual.slices with the same transforms)
-    un = [Variant("consistent_head_final", "eng", "H1b secondary", ("case", "head_final", "sov")),
-          Variant("localshuffle", "eng", "H1b positive control", ("localshuffle",))]
-    un_cls = {"consistent_head_final": "H1b sec.", "localshuffle": "H1b pos.\\ ctrl."}
+    # (eng-cf-consistent_head_final is in VARIANTS: the same stack is the UN H1b secondary)
+    un = [Variant("localshuffle", "eng", "H1b positive control", ("localshuffle",))]
+    un_cls = {"localshuffle": "H1b pos.\\ ctrl."}
     rows = []
     for v in [*VARIANTS.values(), *un]:
         if v.name == "identity" or "ipa" in v.text:
