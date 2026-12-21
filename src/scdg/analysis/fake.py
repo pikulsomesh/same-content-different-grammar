@@ -1,0 +1,250 @@
+"""Synthetic ("fake") results with known effects, for testing the analysis before real runs exist.
+
+Nothing here is data. The language table below is a coarse, provisional coding of
+the brief's 50-language sample (section 6) used only to give the fake results a
+realistic structure; the real table comes from ``typology/`` after checking WALS and
+Grambank. Translation styles, byte premiums and pro-drop values are invented.
+
+Generative model (log bits per byte of content, final checkpoint)::
+
+    log bpb[l, v, s] = log(2.0) + b_bp * log(byte_premium[l]) + morph[l] + style[l]
+                       + u_family + u_lang + tok_effect + e_verse:lang + e_seed + e
+    bits[l, v, s, f] = content_bytes[v] * bpb * (1 + A * exp(-f / tau[l]))
+
+Word order has zero effect by construction (H1 true); agglutinative languages are 5%
+harder than fusional ones under both tokenizers (so H2's gap does not vanish); the
+counterfactual variants have the speed and final effects listed in ``CF_EFFECTS``.
+Runs are written in the trainer's run-directory format (``meta.json``, ``curve.jsonl``
+with per-verse bits at every checkpoint, ``verse_bits.tsv``). ``truth.json`` records
+every parameter so tests can check that the pipeline recovers them.
+"""
+
+from __future__ import annotations
+
+import io
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+# lang, name, family, word_order, morphology, script_type, gender, pro_drop
+_LANGS = """\
+eng,English,Indo-European,SVO,isolating,alphabet,0,0
+deu,German,Indo-European,no-dominant,fusional,alphabet,3,0
+spa,Spanish,Indo-European,SVO,fusional,alphabet,2,1
+por,Portuguese,Indo-European,SVO,fusional,alphabet,2,1
+fra,French,Indo-European,SVO,fusional,alphabet,2,0
+rus,Russian,Indo-European,SVO,fusional,alphabet,3,1
+pol,Polish,Indo-European,SVO,fusional,alphabet,3,1
+ell,Greek,Indo-European,SVO,fusional,alphabet,3,1
+hye,Armenian,Indo-European,SOV,agglutinative,alphabet,0,1
+cym,Welsh,Indo-European,VSO,fusional,alphabet,2,1
+hin,Hindi,Indo-European,SOV,fusional,abugida,2,1
+urd,Urdu,Indo-European,SOV,fusional,abjad,2,1
+ben,Bengali,Indo-European,SOV,fusional,abugida,0,1
+ory,Odia,Indo-European,SOV,fusional,abugida,0,1
+pes,Persian,Indo-European,SOV,isolating,abjad,0,1
+tam,Tamil,Dravidian,SOV,agglutinative,abugida,3,1
+tel,Telugu,Dravidian,SOV,agglutinative,abugida,3,1
+mal,Malayalam,Dravidian,SOV,agglutinative,abugida,3,1
+tur,Turkish,Turkic,SOV,agglutinative,alphabet,0,1
+kaz,Kazakh,Turkic,SOV,agglutinative,alphabet,0,1
+uig,Uyghur,Turkic,SOV,agglutinative,abjad,0,1
+khk,Mongolian,Mongolic,SOV,agglutinative,alphabet,0,1
+fin,Finnish,Uralic,SVO,agglutinative,alphabet,0,1
+hun,Hungarian,Uralic,no-dominant,agglutinative,alphabet,0,1
+eus,Basque,Basque (isolate),SOV,agglutinative,alphabet,0,1
+kat,Georgian,Kartvelian,SOV,agglutinative,alphabet,0,1
+jpn,Japanese,Japonic,SOV,agglutinative,logographic,0,1
+kor,Korean,Koreanic,SOV,agglutinative,alphabet,0,1
+cmn,Mandarin,Sino-Tibetan,SVO,isolating,logographic,0,1
+mya,Burmese,Sino-Tibetan,SOV,isolating,abugida,0,1
+tha,Thai,Kra-Dai,SVO,isolating,abugida,0,1
+vie,Vietnamese,Austroasiatic,SVO,isolating,alphabet,0,1
+khm,Khmer,Austroasiatic,SVO,isolating,abugida,0,1
+ind,Indonesian,Austronesian,SVO,agglutinative,alphabet,0,1
+jav,Javanese,Austronesian,SVO,agglutinative,alphabet,0,1
+tgl,Tagalog,Austronesian,VSO,agglutinative,alphabet,0,1
+mlg,Malagasy,Austronesian,VOS,agglutinative,alphabet,0,1
+mri,Māori,Austronesian,VSO,isolating,alphabet,0,1
+arb,Arabic,Afro-Asiatic,VSO,root-and-pattern,abjad,2,1
+mlt,Maltese,Afro-Asiatic,SVO,root-and-pattern,alphabet,2,1
+heb,Hebrew,Afro-Asiatic,SVO,root-and-pattern,abjad,2,1
+amh,Amharic,Afro-Asiatic,SOV,root-and-pattern,abugida,2,1
+som,Somali,Afro-Asiatic,SOV,agglutinative,alphabet,2,1
+hau,Hausa,Afro-Asiatic,SVO,isolating,alphabet,2,1
+swh,Swahili,Niger-Congo,SVO,agglutinative,alphabet,15,1
+zul,Zulu,Niger-Congo,SVO,agglutinative,alphabet,15,1
+yor,Yoruba,Niger-Congo,SVO,isolating,alphabet,0,1
+quy,Quechua,Quechuan,SOV,agglutinative,alphabet,0,1
+gug,Guarani,Tupian,SVO,polysynthetic,alphabet,0,1
+hat,Haitian Creole,French-based creole,SVO,isolating,alphabet,0,0
+epo,Esperanto,Artificial Language,SVO,agglutinative,alphabet,0,0
+"""
+
+# Invented byte premiums by script (bytes per unit of content relative to English).
+_BP = {"alphabet": 1.1, "abjad": 1.7, "abugida": 2.6, "logographic": 0.9}
+_NON_LATIN_ALPHABETS = {"rus": 1.9, "ell": 2.0, "hye": 1.9, "kaz": 1.9, "khk": 1.9, "kat": 2.4, "kor": 1.3}
+
+UN_LANGS = ["arb", "cmn", "eng", "fra", "rus", "spa"]
+OS_LANGS = ["arb", "cmn", "eng", "fra", "rus", "spa", "tur", "pes", "hun", "fin"]
+# scale arm -> shift in log bits per byte of content
+SCALE_ARMS = {"un-5mb": (UN_LANGS, 0.0), "un-50mb": (UN_LANGS, -0.3), "un-500mb": (UN_LANGS, -0.6),
+              "os-5mb": (OS_LANGS, 0.0), "os-smax": (OS_LANGS, -0.4)}
+XT_LANGS = ["eng", "deu", "spa", "fra", "por", "rus", "hin", "swh"]
+
+# variant (named as scdg.counterfactual.build names its directories) -> (effect on natural-log final
+# bits, multiplier on the learning-curve time constant), relative to the unmodified text. Every parsed
+# variant, identity included, carries +0.01 parser noise.
+CF_EFFECTS = {
+    "eng-cf-identity": (0.01, 1.00),
+    "eng-cf-sov": (0.01, 1.30),
+    "eng-cf-vso": (0.01, 1.20),
+    "eng-cf-postpositions": (0.01, 1.15),
+    "eng-cf-case": (0.04, 1.10),
+    "eng-cf-gender_add": (0.03, 1.00),
+    "eng-cf-sov_case": (0.04, 1.35),
+    "eng-cf-prodrop": (-0.04, 1.00),
+    "hin-cf-identity": (0.01, 1.00),
+    "hin-cf-svo": (0.01, 0.90),
+    "hin-cf-gender_remove": (-0.01, 1.00),
+    "hin-cf-romanize": (0.01, 1.00),
+    "hin-cf-ipa": (0.06, 1.10),
+}
+HIGH_RISK = ["ell", "kor", "mri", "zul", "gug"]
+
+TRUTH = dict(
+    base_log_bpb=float(np.log(2.0)),
+    b_byte_premium=0.30,
+    morphology={"agglutinative": 0.05, "fusional": 0.0, "isolating": -0.02, "root-and-pattern": 0.03, "polysynthetic": 0.08},
+    word_order=0.0,
+    style={"literal": -0.02, "formal": -0.01, "meaning": 0.0},
+    sd_family=0.04,
+    sd_lang=0.03,
+    sd_verse_lang=0.12,
+    sd_seed_run=0.008,
+    sd_seed_item=0.02,
+    sd_translation=0.02,
+    byte_tokenizer=0.06,
+    curve_A=3.0,
+    tau_base=0.10,
+    tau_byte=1.3,
+)
+
+
+def language_table(rng: np.random.Generator | int = 0) -> pd.DataFrame:
+    rng = np.random.default_rng(rng)
+    df = pd.read_csv(io.StringIO(_LANGS), header=None,
+                     names=["lang", "name", "family", "word_order", "morphology", "script_type", "gender", "pro_drop"])
+    bp = df["script_type"].map(_BP)
+    for k, v in _NON_LATIN_ALPHABETS.items():
+        bp[df["lang"] == k] = v
+    bp[df["lang"] == "eng"] = 1.0
+    jitter = np.exp(rng.normal(0, 0.08, len(df)))
+    jitter[df["lang"] == "eng"] = 1.0
+    df["byte_premium"] = (bp * jitter).round(3)
+    df["translation_style"] = rng.choice(["meaning", "formal", "literal"], size=len(df), p=[0.6, 0.3, 0.1])
+    df["gender"] = np.where(df["gender"] > 0, "present", "none")
+    df["case"] = np.where(df["morphology"].isin(["agglutinative", "fusional"]) & (df["lang"] != "eng"), "present", "none")
+    df["pro_drop"] = np.where(df["pro_drop"] == 1, "yes", "no")
+    df["high_risk"] = df["lang"].isin(HIGH_RISK)
+    return df
+
+
+def generate(
+    root: str | Path,
+    n_items: int = 300,
+    seeds: int = 3,
+    cf_seeds: int = 5,
+    n_checkpoints: int = 20,
+    tokenizers: tuple[str, ...] = ("bpe", "byte"),
+    langs: list[str] | None = None,
+    scale: bool = True,
+    counterfactual: bool = True,
+    extra_translations: bool = True,
+    seed: int = 0,
+) -> dict:
+    """Write a fake results tree under ``root`` plus ``languages.csv`` and ``truth.json`` beside it.
+
+    ``root`` receives ``<arm>/<lang>/<tokenizer>/seed<k>/``; the language table and ground truth
+    go to ``root.parent`` so they are not mistaken for runs.
+    """
+    root = Path(root)
+    rng = np.random.default_rng(seed)
+    table = language_table(rng)
+    if langs is not None:
+        table = table[table["lang"].isin(langs)].reset_index(drop=True)
+    present = set(table["lang"])
+    T = TRUTH
+    fams = table["family"].unique()
+    u_fam = dict(zip(fams, rng.normal(0, T["sd_family"], len(fams))))
+    u_lang = dict(zip(table["lang"], rng.normal(0, T["sd_lang"], len(table))))
+    tau_lang = dict(zip(table["lang"], np.exp(rng.normal(0, 0.1, len(table)))))
+    row = table.set_index("lang")
+
+    content = np.exp(rng.normal(np.log(130), 0.45, n_items))  # English bytes per verse
+    verse_ids = [f"ROM.{1 + i // 40}.{1 + i % 40}" for i in range(n_items)]
+    total_steps = 100 * n_checkpoints
+    steps = [0] + [total_steps * (i + 1) // n_checkpoints for i in range(n_checkpoints)]
+    verse_lang: dict[str, np.ndarray] = {}
+
+    def write_run(arm, lang, base, tok, s, shift, tau_mult, n_params):
+        if base not in verse_lang:
+            verse_lang[base] = rng.normal(0, T["sd_verse_lang"], n_items)
+        r = row.loc[base]
+        log_bpb = (T["base_log_bpb"] + T["b_byte_premium"] * np.log(r["byte_premium"]) + T["morphology"][r["morphology"]]
+                   + T["style"][r["translation_style"]] + u_fam[r["family"]] + u_lang[base]
+                   + (T["byte_tokenizer"] if tok == "byte" else 0.0) + shift + rng.normal(0, T["sd_seed_run"]))
+        final = content * np.exp(log_bpb + verse_lang[base] + rng.normal(0, T["sd_seed_item"], n_items))
+        nbytes = np.round(content * r["byte_premium"]).astype(int)
+        tokens = np.maximum(1, np.round(nbytes / (3.2 if tok == "bpe" else 1.0))).astype(int)
+        tau = T["tau_base"] * tau_lang[base] * (T["tau_byte"] if tok == "byte" else 1.0) * tau_mult
+        init = tokens * np.log2(4096 if tok == "bpe" else 256) * 1.05
+        out = root / arm / lang / tok / f"seed{s}"
+        out.mkdir(parents=True, exist_ok=True)
+        train_tokens = int(tokens.sum() * 40)
+        meta = dict(language=lang, tokenizer=tok, seed=s, backend="fake", params=n_params, total_steps=total_steps,
+                    train_tokens=train_tokens, test_verses=n_items, fake=True)
+        (out / "meta.json").write_text(json.dumps(meta))
+        with (out / "curve.jsonl").open("w") as fh:
+            for st in steps:
+                f = st / total_steps
+                bits = init if st == 0 else final * (1 + T["curve_A"] * np.exp(-f / tau))
+                rec = dict(step=st, epoch=f * 10, test_bits_total=float(bits.sum()),
+                           test_bits_per_verse=float(bits.mean()), verse_bits=[round(float(b), 2) for b in bits])
+                fh.write(json.dumps(rec) + "\n")
+        with (out / "verse_bits.tsv").open("w") as fh:
+            fh.write("verse_id\tbits\ttokens\tbytes\n")
+            for vid, b, t, nb in zip(verse_ids, final, tokens, nbytes):
+                fh.write(f"{vid}\t{round(float(b), 2):.2f}\t{t}\t{nb}\n")
+
+    for lang in table["lang"]:
+        for tok in tokenizers:
+            for s in range(seeds):
+                write_run("bible", lang, lang, tok, s, 0.0, 1.0, 2_000_000)
+    if scale:
+        for arm, (arm_langs, shift) in SCALE_ARMS.items():
+            for lang in [l for l in arm_langs if l in present]:
+                for s in range(seeds):
+                    write_run(arm, lang, lang, "bpe", s, shift, 1.0, 10_000_000)
+    translation_shift = {}
+    if extra_translations:
+        for lang in [l for l in XT_LANGS if l in present]:
+            translation_shift[lang] = float(rng.normal(0, T["sd_translation"]))
+            for s in range(seeds):
+                write_run("bible-xt", f"{lang}__t2", lang, "bpe", s, translation_shift[lang], 1.0, 2_000_000)
+    if counterfactual:
+        for variant, (d_final, tau_mult) in CF_EFFECTS.items():
+            base = variant.split("-cf-")[0]
+            if base in present:
+                for s in range(cf_seeds):
+                    write_run("bible-cf", variant, base, "bpe", s, d_final, tau_mult, 2_000_000)
+
+    out = root.parent
+    table.to_csv(out / "languages.csv", index=False)
+    truth = dict(TRUTH, cf_effects=CF_EFFECTS, scale_arms={k: v[1] for k, v in SCALE_ARMS.items()}, n_items=n_items,
+                 seeds=seeds, cf_seeds=cf_seeds, n_checkpoints=n_checkpoints, tokenizers=list(tokenizers), seed=seed,
+                 u_family={k: float(v) for k, v in u_fam.items()}, translation_shift=translation_shift)
+    (out / "truth.json").write_text(json.dumps(truth, indent=2))
+    return truth

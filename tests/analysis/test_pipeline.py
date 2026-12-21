@@ -1,0 +1,95 @@
+import json
+
+import pytest
+
+from scdg.analysis import counterfactual, export, pipeline, rstats
+
+
+def test_counterfactual_effects_use_identity_control(loaded):
+    res, _ = loaded
+    eff = counterfactual.effects(res.runs).set_index("variant")
+    assert (eff["control"] == "identity").all()
+    assert "identity" not in eff.index
+    # sov: same endpoint as identity, slower learning (fake truth)
+    assert -0.07 < eff.loc["sov", "d_mean_log2_bits_lo"] and eff.loc["sov", "d_mean_log2_bits_hi"] < 0.07
+    assert eff.loc["sov", "d_auc_norm_lo"] > 0
+    assert eff.loc["sov", "cls"] == "confirmatory" and eff.loc["ipa", "cls"] == "exploratory (lossy)"
+    assert eff.loc["gender_add", "cls"] == "confirmatory"
+    assert eff.loc["gender_remove", "cls"] == "exploratory (lossy)"  # Hindi: removing agreement loses information
+    assert eff.loc["sov_case", "cls"].startswith("exploratory")
+
+
+def test_export_writes_model_tables(loaded, tmp_path):
+    res, langs = loaded
+    spec = export.export(res, langs, tmp_path, n_boot=10)
+    assert spec["sesoi"] == pytest.approx(0.070)
+    assert spec["blocks"]["writing"] == ["log_bp", "script_type"]
+    assert "translation_style" in spec["controls"]
+    assert spec["transforms"]["eng/sov"] == "confirmatory"
+    assert spec["transforms"]["eng/prodrop"].startswith("exploratory")
+    assert spec["excluded_from_confirmatory"] == ["epo"]
+    assert set(spec["quality_risk_langs"]) == {"kor", "zul"}  # the high-risk ones in the small sample
+    for f in spec["files"].values():
+        assert (tmp_path / f).exists()
+    import pandas as pd
+
+    v = pd.read_csv(tmp_path / spec["files"]["verses_bpe"])
+    assert set(v["word_order3"]) <= {"SOV", "SVO", "other"}
+    assert "epo" not in set(v["lang"])
+    assert len(v) == 24 * 3 * 60  # 25 languages in the small sample, Esperanto left out
+
+
+def test_pipeline_without_r(fake_tree, tmp_path):
+    root, langs, _ = fake_tree
+    s = pipeline.run(root, langs, tmp_path, n_boot=50, confirmatory=False)
+    assert s["fake"] is True
+    assert s["gates"]["decision"]["outcome"] == "all_pass"
+    for name in ("fig1_learning_curves", "fig2_rankings", "fig3_tokenizer_agreement", "fig4a_scale_un",
+                 "fig4b_scale_opensubtitles", "fig5_counterfactual"):
+        assert (tmp_path / "figures" / f"{name}.png").exists()
+        assert (tmp_path / "figures" / f"{name}.pdf").exists()
+    report = (tmp_path / "report.md").read_text()
+    assert "Simulated results" in report and "Not run" in report
+    assert json.loads((tmp_path / "summary.json").read_text())["n_runs"] == s["n_runs"]
+
+
+@pytest.mark.skipif(not rstats.r_available(), reason="Rscript with lme4/lmerTest not installed")
+def test_registered_r_models_recover_fake_truth(fake_tree, tmp_path):
+    root, langs, truth = fake_tree
+    s = pipeline.run(root, langs, tmp_path, n_boot=30, make_figures=False)
+    c = s["confirmatory"]
+    assert c["status"] == "ok", c
+    # H1 adjusted for writing and morphology: word order truly has no effect in the fake
+    adj = c["H1"]["secondary"]["adjusted_for_morphology_and_writing"]
+    assert adj["ci95"][0] < 0 < adj["ci95"][1]
+    # H2: the agglutinative gap is real in the fake (0.05 nats = 0.072 log2 bits) under both tokenizers
+    gap = c["H2"]["secondary"]["tokenizer_A"]
+    assert gap["ci95"][0] < 0.05 / 0.6931 < gap["ci95"][1]
+    assert c["H2"]["secondary"]["interaction"]["gap_shrinks"] is False
+    # H3: writing (byte premium) dominates in the fake
+    assert c["H3"]["primary"]["D"] > 0
+    # H4: sov converges and is slower; nogender converges without a speed change
+    t = {(x["base"], x["variant"]): x for x in c["H4"]["transforms"]}
+    assert t[("eng", "sov")]["converges"] and t[("eng", "sov")]["speed_effect"]
+    assert t[("hin", "romanize")]["converges"] and not t[("hin", "romanize")]["speed_effect"]
+    assert t[("hin", "gender_remove")]["class"] == "exploratory (lossy)"
+    assert t[("eng", "prodrop")]["class"].startswith("exploratory")
+    assert c["H4"]["verdict"] == "supported"
+    assert "H1" in (tmp_path / "report.md").read_text()
+
+
+def test_language_table_from_repository():
+    from pathlib import Path
+
+    from scdg.analysis import languages
+
+    repo = Path(__file__).resolve().parents[2]
+    if not (repo / "typology/data/features_coded.csv").exists():
+        pytest.skip("typology tables not in this checkout")
+    t = languages.build(repo)
+    assert len(t) == 50 and t["lang"].is_unique
+    assert set(t["word_order"]) <= {"SOV", "SVO", "VSO", "VOS", "verb-initial", "no-dominant", "not coded"}
+    assert t.set_index("lang").loc["epo", "family"] == "Artificial Language"
+    assert t["high_risk"].sum() == 7
+    assert t["byte_premium"].notna().all()
+    assert {"meaning", "formal", "literal"} >= set(t["translation_style"])

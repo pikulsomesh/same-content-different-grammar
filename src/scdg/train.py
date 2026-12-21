@@ -171,6 +171,8 @@ def run(args) -> dict:
             "test_bits_per_verse": float(bits.mean()),
             "test_bits_per_byte": float(bits.sum() / max(1, meta["test_bytes"])),
             "elapsed_s": elapsed_before + time.time() - t0,
+            # bits per held-out verse, in verse_bits.tsv order: per-verse learning curves for H4 (prereg section 5)
+            "verse_bits": [round(float(b), 3) for b in bits],
         }
         with open(curve_path, "a") as f:
             f.write(json.dumps(rec) + "\n")
