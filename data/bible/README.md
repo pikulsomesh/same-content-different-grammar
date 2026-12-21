@@ -118,7 +118,8 @@ python scripts/corpus_stats.py --jobs 4      # ~20 s on 4 cores
 ```
 
 Caveats: word columns are meaningless where `space_segmented` is 0 (Chinese, Japanese, Thai,
-Burmese). The Burmese edition puts U+200B (zero-width space) between syllables, 22% of its
-bytes; this inflates its byte premium (4.63) and makes BPE pre-tokens single syllables
-(96 BPE tokens per verse, vocabulary saturates at 3,624 < 4,096). Tok Pisin's BPE also
-saturates (3,417) because its whole word vocabulary is ~1,300 types.
+Burmese). The CSV is built after PR 28, which strips U+200B/U+FEFF/U+200E/U+200F in
+normalization; before it, the Burmese edition's syllable-separating U+200B was 22% of its bytes
+(byte premium 4.63 instead of 3.62, 96 instead of 39 BPE tokens per verse). `format_byte_share`
+should now be non-zero only for ZWNJ/ZWJ (Persian, Assyrian Neo-Aramaic). Tok Pisin's BPE
+saturates (3,417 < 4,096) because its whole word vocabulary is ~1,300 types.
