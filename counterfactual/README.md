@@ -50,6 +50,7 @@ shared by both sides of the comparison.
 | `eng-cf-consistent_head_final` | consistent head-final order | `case` + `head_final` + `sov` (the UN/RQ4 stack); H4 signed prediction 2 compares it with `eng-cf-sov` |
 | `eng-cf-sov_case`, `eng-cf-vso_case` | core argument order × case | 2 × 2 with identity, sov, case |
 | `eng-cf-consistent_head_final` | harmonic head-final bundle (H4 prediction 2) | `case_pron` + postpositions + prenominal relatives + SOV; the same stack as RQ4's fixed variant and the UN H1b secondary |
+| `eng-cf-xov` | verb-final order (X-O-V; H1b primary, also built for the Bible arm) | in every clause, objects, obliques, adverbials and clausal complements precede a clause-final verb complex (S X O aux neg V); prepositions kept; conjuncts and punctuation stay after the verb |
 | `eng-cf-prodrop` | maximal pro-drop (101A) | upper bound: every personal subject pronoun deleted (natural pro-drop is discourse-conditioned) |
 | `hin-cf-identity` | control | nothing |
 | `hin-cf-svo`, `hin-cf-vso` | core argument order | as above |
@@ -63,6 +64,7 @@ shared by both sides of the comparison.
 | `hin-cf-ipa` | writing system | Devanagari → approximate broad phonemic IPA (rule-based schwa deletion) |
 | `tur-cf-identity` | control | nothing (parse + render) |
 | `tur-cf-fusionalize` | morphological type (H2b) | noun and finite-verb suffix chains → one portmanteau ending per feature bundle |
+| `tur-cf-flexive` | flexive fusional morphology (second review R1-2) | as `fusionalize`, but every noun and verb lemma belongs (by lemma hash) to one of 3 inflection classes, each with its own bijective ending table; the same ending means different bundles in different classes; information-preserving given the lemma (`fusion.defuse(word, inflection_class(lemma))`) |
 
 All transforms are also available individually and composably (`scdg.counterfactual.TRANSFORMS`,
 `apply(sent, ["sov", "case"])`), for the RQ4 engineered variant.
@@ -251,9 +253,12 @@ as the Bible variants, applied to the nested UN English slices from `data/un/pre
 | Directory (under `data/processed/un/`) | Transforms | Role |
 | --- | --- | --- |
 | `eng-cf-identity` | none (parse + render) | control |
-| `eng-cf-sov` | `sov` (core argument order) | confirmatory H1b variant |
+| `eng-cf-xov` | `verb_final` (X-O-V: everything but conjuncts and punctuation before a clause-final verb) | **confirmatory H1b variant** (second review C1); stays primary only if UD agreement on changed sentences ≥ 70%, else `sov` is primary |
+| `eng-cf-sov` | `sov` (core argument order, S-O-V-X: obliques stay after the verb) | secondary; H4 prediction 1 |
 | `eng-cf-consistent_head_final` | `case_pron`, `head_final`, `sov` (RQ4's fixed stack) | secondary |
-| `eng-cf-localshuffle` | `localshuffle`: words shuffled within fixed 3-word windows, one seed for every sentence (Kallini et al. 2024 style, word-level) | positive control (reviewer C4) |
+| `eng-cf-localshuffle` | `localshuffle`: words shuffled within fixed 3-word windows, one seed for every sentence (Kallini et al. 2024 style, word-level) | positive control (reviewer C4), dose p = 1 |
+| `eng-cf-localshuffle_p25`, `eng-cf-localshuffle_p10` | the same shuffle on a share p = 0.25 / 0.10 of sentences, chosen by a salted SHA-256 of the sentence's words (nested: every p10 sentence is also shuffled at p25) | graded positive control (second review C2): trained at 5 and 50 MB, p25 at 500 MB if compute allows |
+| `eng-cf-parsenoise` | identity text where a hash-chosen share of sentences gets one swap of two sibling constituents (head and pair from a hash-seeded RNG among heads with ≥ 2 non-punctuation dependents) | parse-noise control (second review C3): share set to the xov parser disagreement on UD EWT dev (`impossible.PARSE_NOISE_RATE`); trained at 5 and 50 MB |
 
 Each directory holds `train_5MB.txt`, `train_50MB.txt`, `train_500MB.txt`, `valid.txt` and `test.txt`
 in the same line order as `data/processed/un/en/`, so `ids/<split>.tsv` still applies. Only the 500 MB

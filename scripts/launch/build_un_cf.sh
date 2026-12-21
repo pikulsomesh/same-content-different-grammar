@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # H1b scale counterfactual on the Mac Mini (or any machine with Hugging Face access for Stanza models).
 # Parses the UN English 500 MB slice + valid + test in N parallel shards with the pinned parser, then
-# writes data/processed/un/eng-cf-{identity,sov,consistent_head_final,localshuffle}/{train_5MB,train_50MB,train_500MB,valid,test}.txt
+# writes data/processed/un/eng-cf-<variant>/{train_5MB,train_50MB,train_500MB,valid,test}.txt for every variant in
+# slices.H1B_VARIANTS
 # plus cf_stats.json and the 100-sentence hand-check sample (eng-cf-handcheck/). Same code path as the
 # Bible counterfactuals and as .github/workflows/un-counterfactual.yml.
 #

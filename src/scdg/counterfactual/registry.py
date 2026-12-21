@@ -21,7 +21,7 @@ TRANSFORMS: dict[str, TreeTransform] = {
     "identity": identity,
     # clause order
     "svo": reorder.svo, "sov": reorder.sov, "vso": reorder.vso,
-    "vos": reorder.vos, "osv": reorder.osv, "ovs": reorder.ovs,
+    "vos": reorder.vos, "osv": reorder.osv, "ovs": reorder.ovs, "verb_final": reorder.verb_final,
     # head direction
     "postpositions": reorder.postpositions, "prepositions": reorder.prepositions,
     "relcl_pre": reorder.relcl_pre, "relcl_post": reorder.relcl_post,
@@ -30,10 +30,13 @@ TRANSFORMS: dict[str, TreeTransform] = {
     "gender_add": morph.gender_add, "gender_remove": morph.gender_remove, "case": morph.case, "case_pron": morph.case_pron,
     # positive control (H1b)
     "localshuffle": impossible.localshuffle,
+    "localshuffle_p10": impossible.localshuffle_p10, "localshuffle_p25": impossible.localshuffle_p25,
+    "parsenoise": impossible.parsenoise,
     # pragmatics
     "prodrop": prodrop.prodrop,
     # morphological type (Turkish, prereg H2b)
     "fusionalize": fusion.fusionalize,
+    "flexivize": fusion.flexivize,
 }
 
 TEXT_TRANSFORMS: dict[str, TextTransform] = {
@@ -77,6 +80,8 @@ def _v(lang, name, feature, tree=(), text=(), note=""):
 VARIANTS: dict[str, Variant] = {v.dirname: v for v in [
     _v("eng", "identity", "control"),
     _v("eng", "sov", "core argument order (S/O/V)", ["sov"], note="permutes S, O and V blocks only; not a full verb-final grammar"),
+    _v("eng", "xov", "verb-final order (X-O-V)", ["verb_final"],
+       note="H1b primary: objects, obliques, adverbials and clausal complements before a clause-final verb; prepositions kept"),
     _v("eng", "vso", "core argument order (S/O/V)", ["vso"], note="permutes S, O and V blocks only; not a full verb-initial grammar"),
     _v("eng", "postpositions", "adposition order", ["postpositions"]),
     _v("eng", "relcl_pre", "relative clause order", ["relcl_pre"]),
@@ -93,6 +98,8 @@ VARIANTS: dict[str, Variant] = {v.dirname: v for v in [
     _v("tur", "identity", "control"),
     _v("tur", "fusionalize", "morphological type (agglutinative -> fusional)", ["fusionalize"],
        note="prereg H2b: noun number+possessor+case and verb TAM+copula+person chains -> one portmanteau ending per bundle"),
+    _v("tur", "flexive", "morphological type (agglutinative -> flexive fusional)", ["flexivize"],
+       note="second review R1-2: fusionalize with 3 lexically conditioned inflection classes (lemma hash), each its own ending table"),
     _v("hin", "identity", "control"),
     _v("hin", "svo", "core argument order (S/O/V)", ["svo"], note="permutes S, O and V blocks only; not a full verb-medial grammar"),
     _v("hin", "vso", "core argument order (S/O/V)", ["vso"], note="permutes S, O and V blocks only; not a full verb-initial grammar"),
