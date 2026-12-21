@@ -171,6 +171,10 @@ def language_table(rng: np.random.Generator | int = 0) -> pd.DataFrame:
     df["morphology_alt"] = [swap.get(l, m) for l, m in zip(df["lang"], df["morphology"])]
     df["flexivity"] = np.where(df["morphology"] == "fusional", 0.6, np.where(df["morphology"] == "agglutinative", 0.2, 0.3))
     df.loc[df["lang"].isin(["deu", "spa"]), "flexivity"] = np.nan
+    # Writing-system covariates (typology/data/writing_system.csv): no effect in the fake truth beyond byte premium.
+    df["space_separated"] = (~df["lang"].isin(["cmn", "jpn", "tha", "mya", "khm"])).astype(int)
+    inv = df["script_type"].map({"alphabet": 5.0, "abjad": 6.5, "abugida": 8.5, "logographic": 10.5}).fillna(10.0)
+    df["log2_grapheme_inventory"] = (inv + rng.normal(0, 0.2, len(df))).round(3)
     return df
 
 

@@ -24,7 +24,9 @@ def test_export_writes_model_tables(loaded, tmp_path):
     res, langs = loaded
     spec = export.export(res, langs, tmp_path, n_boot=10)
     assert spec["sesoi"] == pytest.approx(0.070)
-    assert spec["blocks"]["writing"] == ["log_bp", "script_type"]
+    assert spec["blocks"]["writing"] == ["log_bp", "script_type", "space_separated"]
+    assert spec["writing_sensitivity"]["continuous_block"] == ["log_bp", "log2_grapheme_inventory", "space_separated"]
+    assert "log2_grapheme_inventory" in spec["writing_sensitivity"]["plus_grapheme_inventory"]
     assert "translation_style" in spec["controls"]
     assert spec["transforms"]["eng/sov"] == "confirmatory"
     assert spec["transforms"]["eng/prodrop"].startswith("exploratory")
