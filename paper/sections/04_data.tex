@@ -4,16 +4,36 @@
 \subsection{Language sample}
 \label{sec:data-languages}
 
-We train on 50 languages from 18 families (\cref{tab:languages}, \cref{app:languages}). The sample
-caps Indo-European at 15 languages (30\%) and covers all major dominant word orders, morphological
-types from isolating to polysynthetic tendencies, and alphabets, abugidas, abjads and logographic
-scripts. It includes controlled pairs that differ mainly in one layer: Hindi and Urdu (one grammar,
-two scripts), Arabic and Maltese (Semitic grammar in an abjad and in Latin script), Turkish and
-Uyghur (Turkic grammar, Latin versus Arabic-based script), Vietnamese and Khmer (related
-Austroasiatic languages, tonal versus non-tonal), Spanish and Portuguese (closely related grammar),
-Hindi and Bengali (grammatical gender versus none), Japanese and Korean (similar grammar, different
-scripts) and Tagalog and Malagasy (related Austronesian languages with different word orders).
+We train on 50 languages from 18 families in the Glottolog classification (\cref{tab:languages},
+\cref{app:languages}). The sample caps Indo-European at 15 languages (30\%), counting Haitian Creole
+and Tok Pisin under their lexifiers as Glottolog does, and covers all major dominant word orders,
+morphology from isolating to polysynthetic (Iñupiaq), and alphabets, abugidas, abjads and
+logographic scripts. The cleanest script contrast is the same Uyghur translation written in two
+scripts; a secondary contrast compares the Arabic text with a deterministic romanization of the
+same text, which holds Semitic grammar fixed (both described below). The sample also contains pairs that are close in most layers but not
+identical, which we analyse as exploratory comparisons rather than controlled contrasts: Hindi and
+Urdu (one grammar, two scripts, different translations); Turkish and Uyghur (Turkic grammar, Latin
+versus Arabic-based script); Turkish and Azerbaijani (closely related, near-matched grammar in the same
+script, with Persian-influenced differences in syntax and phonology and different translations); Spanish and Portuguese; Japanese
+and Korean (similar grammar, different scripts); and Tagalog and Malagasy (related Austronesian
+languages with different word orders). Hindi and Bengali differ in grammatical gender, but also in
+script, case morphology, alignment (Hindi is split-ergative in the perfective, Bengali consistently
+nominative--accusative) and numeral classifiers (present in Bengali only), so the pair cannot
+isolate gender. Haitian Creole and Tok Pisin (French and English lexifiers) and the four Semitic
+languages in four scripts (Arabic, Hebrew, Assyrian Neo-Aramaic and Amharic) are descriptive
+comparisons only. The planned Vietnamese--Khmer tone pair was lost in the swaps; tone enters only as
+a language-level covariate. Esperanto,
+a constructed language with regular agglutinative morphology, is trained like every other language
+but excluded from the confirmatory tests of H1--H3, which use the 49 natural languages; it serves
+as a reference point for RQ4.
 Language family enters every model as a random effect.
+Two same-text script controls sit outside the 50 and hold the text fixed while changing only the
+writing system: the same Uyghur translation in its Latin-script edition (primary), and the Arabic
+text romanized losslessly, one Latin letter for each Arabic character including the vowel marks, so
+that it converts back to the Arabic exactly (secondary).
+\tbd{romanization scheme for Arabic is an open choice: we use DIN 31635 / ISO 233 letter values made
+strictly one-to-one (hamza seats, sukun and shadda each get their own letter); a conventional,
+lossy romanization would also change the information in the text}
 
 Typological features are coded before training from WALS \citep{dryer2013wals} and Grambank
 \citep{skirgard2023grambank} by a written codebook (\cref{app:languages}), grouped into four layers:
@@ -22,27 +42,50 @@ morphology (morphological type from 20A, 21A, 22A and 26A; number of genders, 30
 cases, 49A), writing system (script type; byte premium \citep{arnett2024bit}), and pragmatics
 (pronoun dropping, 101A; politeness distinctions in pronouns, 45A; evidentiality, 77A).
 
-\tbd{final language list after the eBible license and coverage check; any swaps from the reserve
-list (Dutch, Italian, Czech, Irish, Serbian, Uzbek, Kannada, Sinhala, Igbo), logged in the
-deviations file}
+Eight languages of the planned sample have no usable openly available New Testament: Welsh,
+Kazakh, Mongolian, Georgian, Khmer, Maltese, Basque (only a 1571 translation) and Armenian (Gospels
+only). They were replaced before any training by K'iche', Esperanto, Tok Pisin, Dholuo, Iñupiaq,
+Igbo, Assyrian Neo-Aramaic and Azerbaijani. The swaps remove the Arabic--Maltese and
+Vietnamese--Khmer pairs and the Kartvelian, Mongolic and Basque families, and add the Mayan,
+Nilotic, Eskimo--Aleut and constructed categories.
 
 \subsection{Bible arm}
 \label{sec:data-bible}
 
-We take one translation per language from the eBible corpus \citep{akerman2023ebible}, which
-contains 1,009 verse-aligned translations in 833 languages and was curated for permissive licenses.
-Translations are chosen by a fixed rule: permissive license first, then full Bible over New
-Testament only, then meaning-based over literal style. We keep only verses present in every chosen
-translation, so every language trains and is tested on the same content. Verses that some
-translations merge (for example, a single unit for verses 16--17) are merged identically in every
-language.
+We take one translation per language: 43 from the eBible corpus \citep{akerman2023ebible}, which
+contains 1,009 verse-aligned translations in 833 languages, and 7 (Greek, Finnish, Korean,
+Malagasy, M\=aori, Amharic and Zulu) from the Bible corpus of \citet{christodoulopoulos2015massively},
+for languages that eBible lacks. Translations are chosen in a fixed order of preference: modern,
+meaning-based, translated independently rather than from an English Bible, openly licensed, and
+with a complete New Testament. The resulting sample has 30 meaning-based, 18 formal and 2 literal
+translations. Thirteen chosen translations have no Old Testament, so, under the registered rule,
+the Bible arm uses the New Testament in every language.
+
+We keep only verses present in every chosen translation. A unit is one verse, or a run of
+consecutive verses that any translation combines (for example, verses 16--17 printed as one), which
+is then merged identically in every language. The intersection has 6,853 units covering 7,869 of
+the 7,957 New Testament verses; 813 units span two or more verses. Text is normalized to Unicode
+NFC, zero-width spaces are removed (the Burmese edition inserts one between syllables, 22\% of its
+bytes), and whitespace is collapsed; nothing else is changed.
 
 The test set is a set of whole held-out books, identical in every language, so that no test verse
-or its immediate context appears in training. \tbd{held-out books: Romans, 1 Corinthians and Hebrews
-if the intersection is New Testament only (1,173 of 7,957 New Testament verses, about 15\%), plus
-Isaiah if it is the full Bible; final verse counts and megabytes per language}.
+or its immediate context appears in training. The test books are Galatians, Ephesians,
+Philippians, Colossians, 1 and 2 Thessalonians, James and 1 Peter (685 units, 10.0\%). A
+development split of 1 and 2 Timothy, Titus, 2 Peter and Jude (259 units, 3.8\%) is used only for
+RQ4 feature selection and never for H1--H4. The remaining 5,909 units are training data, which
+amounts to between 0.66\,MB (Mandarin) and 3.7\,MB (Burmese) of UTF-8 text per language; the spread
+is the byte premium that H3 tests.
 
-Translation style (literal, meaning-based or mixed) is recorded for each chosen translation. To
+\paragraph{Script control.}
+Besides the 50 languages, we train on the same Uyghur translation written in Latin script instead
+of the Arabic-based script, aligned to the same units. The two versions are the same text (138,847
+and 138,824 whitespace-separated tokens), so their difference isolates the writing system. This
+pair replaces the Arabic--Maltese pair lost in the language swaps as the primary script contrast.
+As a secondary script contrast that keeps Semitic grammar, the Arabic text is also trained in a
+deterministic romanization. Neither variant is one of the 50, and both are reported as
+exploratory. \tbd{romanization scheme for Arabic and whether it is lossless}.
+
+Translation style (literal, formal or meaning-based) is recorded for each chosen translation. To
 measure how much a different translation of the same text changes the result, eight languages
 that have two or more eBible translations are also trained on each additional translation
 (\cref{sec:gate}).
@@ -65,20 +108,16 @@ test H1 or H2 on its own. We add Turkish and Persian (verb-final) and Hungarian 
 English. Because the two corpora do not share content, we never rank UN and OpenSubtitles
 languages against each other: the UN six form the primary scale comparison, and the
 OpenSubtitles languages (with English as the shared anchor) form a secondary one.
-\tbd{the largest slice reachable for the OpenSubtitles languages}.
+The ten-way OpenSubtitles overlap holds 19.7\,MB of English, so this set uses nested slices of
+5\,MB and $S_{\max} = 15$\,MB (\cref{app:data-opensubs}).
 
-\subsection{Synthetic arm (conditional)}
+\subsection{Synthetic arm (pre-registered contingency)}
 \label{sec:data-synthetic}
 
-If the decision gate (\cref{sec:gate}) shows that the natural data are too small, too noisy or
-scale-dependent, we generate a content-identical corpus. Each document is first written as a
-language-neutral content specification (participants, events, their order and the discourse point,
-with concepts identified by Concepticon IDs \citep{list2026concepticon} rather than English words),
-and one openly licensed model realizes each specification natively in every language. Realizations
-are filtered by a round-trip check that extracts the specification back from the text, by language
-identification with GlotLID \citep{kargaran2023glotlid}, and by script and length checks.
-\result{gate outcome: whether this arm ran, for how many languages, and with which generator}.
-No output of the Claude models used for coding and evaluation help enters any training corpus.
+A pre-registered gate (\cref{sec:gate}) decides whether a synthetic, content-identical corpus,
+generated from language-neutral content specifications by one openly licensed model, is needed.
+\result{gate outcome}. The gate's design and the generation protocol are in \cref{app:prereg}. No
+output of the Claude models used for coding and evaluation help enters any training corpus.
 
 \subsection{Evaluation data}
 \label{sec:data-eval}
@@ -89,5 +128,6 @@ FLORES-200 \citep{nllb2024scaling}, which contains the same human-translated sen
 200 languages, and the Crossmodal-3600 image captions \citep{thapliyal2022crossmodal}, written
 natively (not translated) for the same 3,600 images in 36 languages. Where covered, we report
 accuracy on MultiBLiMP \citep{jumelet2026multiblimp}, a benchmark of subject--verb agreement
-minimal pairs in 101 languages. \tbd{which secondary evaluations are run, and for how many of the
-50 languages each one covers}.
+minimal pairs in 101 languages. Belebele \citep{bandarkar2024belebele} and MASSIVE \citep{fitzgerald2023massive} add further
+human-written items; coverage ranges from 48 of the 50 languages (FLORES+) to 21 (MultiBLiMP), and
+Iñupiaq has no evaluation set (\cref{app:data-eval}). All of these evaluations are exploratory.

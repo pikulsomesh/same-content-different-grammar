@@ -69,8 +69,8 @@ has a database value.
 | Tok Pisin | Grambank only (21 features): verb-medial, no case, no gender | Glottolog family is Indo-European (D1). |
 | Dholuo | WALS 15 features, Grambank 21: SVO, no case, no gender | Tonal; consider adding a tone feature since the brief marks tone for other languages. |
 | Iñupiaq (project id ipk) | WALS has only North Alaskan Inupiatun (4 features, none of ours); no Grambank entry for Northwest Alaska Inupiatun (ISO esk, the Bible text) | Needs full hand coding. |
-| Igbo | WALS 20, Grambank 21: SVO, no case, no gender | WALS 98A says "nominative–accusative (marked nominative)", odd for a language without case morphology; probably tone-based. Check. |
-| Assyrian Neo-Aramaic | WALS 3 features (none of ours), no Grambank entry | Hand-coded (unverified): SVO, 2 genders, no case, pro-drop. Vocalized Syriac script, labelled abjad by Arnett et al.; byte premium is Bible-based (1.90). Needs the linguist. |
+| Igbo | WALS 20, Grambank 21: SVO, no case, no gender | WALS 98A says "nominative–accusative (marked nominative)"; Grambank GB070 = 0. Reviewers disagree (Q23); coded neutral for now. |
+| Assyrian Neo-Aramaic | WALS 3 features (none of ours), no Grambank entry | Hand-coded, then confirmed by both reviewers (Q13–Q15): SVO, 2 genders, no case, pro-drop. Alignment (Q16) and script type (Q20) are disputed and held. Byte premium is Bible-based (1.90). |
 | Azerbaijani | WALS 9 (WALS "aze" does not separate North and South), Grambank 21 | North Azerbaijani in Latin script assumed. |
 
 ## 4. What still needs a human

@@ -1,0 +1,82 @@
+# Turkish fusionalize transform (prereg H2b): measure the pinned Stanza Turkish parser and the
+# transform on gold UD Turkish test sets, then parse the Turkish Bible and build tur-cf-identity and
+# tur-cf-fusionalize. Only reports leave the runner: the Turkish Bible (turytc) is CC BY-ND, so the
+# transformed text is never uploaded; training jobs rebuild it (scripts/launch/build_cf.sh, CF_LANGS=tur).
+name: Turkish fusion check (H2b)
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - src/scdg/counterfactual/fusion.py
+      - src/scdg/counterfactual/_fusion_table.py
+      - scripts/tur_fusion_check.py
+      - .github/workflows/tur-fusion.yml
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install (CPU torch, pinned Stanza)
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[counterfactual]"
+      - uses: actions/cache@v4
+        with:
+          path: ~/stanza_resources
+          key: stanza-tr-${{ hashFiles('pyproject.toml') }}
+      - name: Rule coverage on gold UD trees and Stanza accuracy
+        run: |
+          mkdir -p report
+          python scripts/tur_fusion_check.py --stanza --json report/ud_check.json > /dev/null
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          r = json.load(open("report/ud_check.json"))
+          print("## H2b: Turkish fusionalize on UD Turkish test sets\n")
+          print("| treebank | noun coverage | verb coverage | round-trip errors | verb TAM agrees | Stanza UPOS | Stanza feats | fused tokens same as gold |")
+          print("| --- | --- | --- | --- | --- | --- | --- | --- |")
+          for tb, v in r.items():
+              g, s = v["gold"], v.get("stanza", {})
+              print(f"| {tb} | {g['noun_coverage']} | {g['verb_coverage']} | {g['roundtrip_errors']} | "
+                    f"{g['verb_tam_agrees_with_gold']} | {s.get('upos_accuracy_noun_propn_verb')} | "
+                    f"{s.get('case_number_person_psor_all_correct')} | {s.get('fused_tokens_identical')} |")
+          PY
+          tail -n 5 "$GITHUB_STEP_SUMMARY"   # also in the job log (artifacts need a browser login)
+      - name: Build the Turkish Bible and its parse
+        run: |
+          python data/bible/prepare_bible.py all --out data/processed/bible
+          python -m scdg.counterfactual.parse --lang tur --src data/processed/bible/tur \
+            --out data/processed/conllu/bible/tur
+      - name: Build tur-cf-identity and tur-cf-fusionalize
+        run: |
+          python -m scdg.counterfactual.build --lang tur --src data/processed/bible/tur \
+            --parsed data/processed/conllu/bible/tur --out-root data/processed/bible
+          for v in identity fusionalize; do cp "data/processed/bible/tur-cf-$v/cf_stats.json" "report/tur-cf-$v.json"; done
+          cp data/processed/conllu/bible/tur/parse_meta.json report/
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          f = json.load(open("report/tur-cf-fusionalize.json"))["fusion"]
+          print("\n## Turkish Bible (predicted parse)\n")
+          for split, d in f.items():
+              print(f"- {split}: nouns {d['nouns_fused']}/{d['nouns_in_scope']} ({d['noun_coverage']}), "
+                    f"verbs {d['verbs_fused']}/{d['verbs_in_scope']} ({d['verb_coverage']}), "
+                    f"round-trip errors {d['roundtrip_errors']}, ambiguous output types "
+                    f"{d['output_types_with_several_sources']} + {d['fused_types_also_unchanged']}")
+          PY
+          tail -n 3 "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tur-fusion-report
+          path: report
+          retention-days: 90

@@ -49,3 +49,11 @@ quc,ebible,qucNNT,Ru Loqꞌ Pixabꞌ Ri Dios (new spelling),2011,CC BY-NC-ND 4.0
 luo,ebible,luo,Biblica Dholuo Contemporary,2020,CC BY-SA 4.0,cc-by-sa,"Biblica, Inc.",agrees,weights+metrics
 ipk,ebible,eskNT,Agaayyutim Uqałhi Iñupiatun,2010,CC BY-NC-ND 4.0,cc-by-nc-nd,"Wycliffe Bible Translators, Inc.",agrees,metrics-only
 epo,ebible,epo,Londona Biblio,1910,Public domain,public-domain,Public Domain,agrees,weights+metrics
+eng__engwebp,ebible,engwebp,World English Bible,2000,Public domain,public-domain,Public Domain,agrees,weights+metrics
+spa__spaRV1909,ebible,spaRV1909,Santa Biblia — Reina Valera 1909,1909,Public domain,public-domain,Public Domain,agrees,weights+metrics
+hin__hin2017,ebible,hin2017,Indian Revised Version (IRV) Hindi,2019,CC BY-SA 4.0,cc-by-sa,Bridge Connectivity Solutions,agrees,weights+metrics
+tam__tam2017,ebible,tam2017,Indian Revised Version (IRV) Tamil,2019,CC BY-SA 4.0,cc-by-sa,Bridge Connectivity Solutions,agrees,weights+metrics
+vie__vie1934,ebible,vie1934,Kinh Thánh (Bản Truyền Thống),1934,Public domain,public-domain,Public Domain,agrees,weights+metrics
+swh__swhulb,ebible,swhulb,Biblia Takatifu (Unlocked Literal Bible),2019,CC BY-SA 4.0,cc-by-sa,Door43 World Missions Community,agrees,weights+metrics
+cmn__cmnfeb,ebible,cmnfeb,Free Easy-to-read Bible (免费的易读圣经),2022,CC BY-SA 4.0,cc-by-sa,"Free Bible Ministry, Inc.",agrees,weights+metrics
+ind__indags,ebible,indags,Alkitab Gratis untuk Semua,2023,CC BY-SA 4.0,cc-by-sa,,agrees,weights+metrics

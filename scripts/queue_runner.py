@@ -26,8 +26,9 @@ Queue file (TOML):
     id  = "un-eng-bpe-s0"      # unique, stable: state is keyed by it
     cmd = "python -m scdg.train --data {data}/un/eng --tokenizer bpe --seed 0 --out {runs}/un/eng/bpe/seed0"
 
-``{home}``, ``{runs}`` and ``{data}`` expand to $SCDG_HOME, $SCDG_HOME/runs and
-$SCDG_HOME/data. The queue file is re-read before every job, so jobs can be appended
+``{home}``, ``{runs}`` and ``{data}`` expand to $SCDG_HOME, $SCDG_HOME/runs and the data
+directory: $SCDG_DATA if set, else $SCDG_HOME/data. ``{repo}`` is the repository checkout this
+script lives in (its data/ holds corpora built in place, e.g. data/processed/un). The queue file is re-read before every job, so jobs can be appended
 (or the order changed) while the runner is busy.
 
 Commands:
@@ -83,7 +84,9 @@ def load_queue(path: Path) -> list[dict]:
     defaults = q.get("defaults", {})
     jobs, seen = [], set()
     home = scdg_home()
-    subst = {"home": str(home), "runs": str(home / "runs"), "data": str(home / "data")}
+    data = Path(os.environ["SCDG_DATA"]).expanduser() if os.environ.get("SCDG_DATA") else home / "data"
+    repo = Path(__file__).resolve().parents[1]
+    subst = {"home": str(home), "runs": str(home / "runs"), "data": str(data), "repo": str(repo)}
     for j in q.get("job", []):
         j = {**defaults, **j, "env": {**defaults.get("env", {}), **j.get("env", {})}}
         if "id" not in j or "cmd" not in j:

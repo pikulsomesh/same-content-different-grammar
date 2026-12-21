@@ -38,7 +38,19 @@ on:
       max_parallel:
         default: "12"
       job_timeout_minutes:
-        default: "90"
+        default: "350"   # hosted jobs stop at 360
+      train_timeout_minutes:
+        description: "Training step limit; keep ~25 min below job_timeout_minutes so the checkpoint can be uploaded"
+        default: "325"   # byte runs in long-verse scripts take 2h+; hosted jobs stop at 6h
+      backend:
+        description: "Override the config's backend: torch or mlx (Mac 10M runs use mlx); empty keeps the config"
+        default: ""
+      resume_from_run:
+        description: "Run id of an earlier dispatch whose timed-out jobs left ckpt-* artifacts to resume from"
+        default: ""
+      extra_args:
+        description: "Extra scdg.train flags, e.g. '--eval-split dev --max-steps 100' for pilots (pilot arms only)"
+        default: ""
       force:
         description: "Re-run even where committed results exist"
         type: boolean
@@ -50,7 +62,7 @@ permissions:
 jobs:
   plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 90   # the counterfactual build parses two Bibles with Stanza (cached afterwards)
+    timeout-minutes: 240  # counterfactual build parses two Bibles with Stanza; OpenSubtitles build downloads ~10 GB from OPUS (cached afterwards)
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       count: ${{ steps.plan.outputs.count }}
@@ -131,19 +143,46 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/venv" && . "$RUNNER_TEMP/venv/bin/activate"
           pip install -q torch -e ".[mlx]"
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
-      - name: Train
+      - name: Resume checkpoint from an earlier run
+        if: inputs.resume_from_run != ''
+        continue-on-error: true   # runs that finished or never started have no checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          name: ckpt-${{ env.ART }}
+          path: ${{ runner.temp }}/work
+          run-id: ${{ inputs.resume_from_run }}
+          github-token: ${{ github.token }}
+      - name: Restore the learning curve logged before the checkpoint
+        if: inputs.resume_from_run != ''
         run: |
-          python -m scdg.train --config "${{ inputs.config }}" \
-            --data "${{ inputs.data_root }}/${{ matrix.lang }}" --lang "${{ matrix.lang }}" \
+          if [ -f "$RUNNER_TEMP/work/curve.jsonl" ]; then
+            mkdir -p "${{ matrix.out }}" && mv "$RUNNER_TEMP/work/curve.jsonl" "${{ matrix.out }}/"
+            echo "resuming from $(cat "$RUNNER_TEMP/work/checkpoint/meta.json" 2>/dev/null)"
+          fi
+      - name: Train
+        # stop before the job limit so the checkpoint (saved every 30 min) can be uploaded for chaining
+        timeout-minutes: ${{ fromJSON(inputs.train_timeout_minutes) }}
+        env:
+          EXTRA: ${{ inputs.extra_args }}
+        run: |
+          if [ -n "$EXTRA" ] && [[ "${{ inputs.arm }}" != *pilot* ]]; then
+            echo "::error::extra_args is for pilot arms only (reported runs use the frozen recipe)"; exit 1
+          fi
+          # GNU time logs peak memory ("Maximum resident set size") for sizing runner concurrency
+          timer=(); [ -x /usr/bin/time ] && [ "$RUNNER_OS" = Linux ] && timer=(/usr/bin/time -v)
+          root="${{ inputs.data_root }}"; root="${root/#\~/$HOME}"   # allow ~/scdg/data/... on the Mac
+          backend=(); [ -n "${{ inputs.backend }}" ] && backend=(--backend "${{ inputs.backend }}")
+          "${timer[@]}" python -m scdg.train --config "${{ inputs.config }}" "${backend[@]}" \
+            --data "$root/${{ matrix.lang }}" --lang "${{ matrix.lang }}" \
             --tokenizer "${{ matrix.tokenizer }}" --seed "${{ matrix.seed }}" \
-            --out "${{ matrix.out }}" --workdir "$RUNNER_TEMP/work" --keep-checkpoint
+            --out "${{ matrix.out }}" --workdir "$RUNNER_TEMP/work" --keep-checkpoint $EXTRA
       - name: Export release weights (licence-gated)
         id: weights
         env:
           LANG_DIR: ${{ matrix.lang }}
         run: |
           base="${LANG_DIR%%-cf-*}"   # counterfactual variants inherit their base text's licence
-          ok=$(python scripts/launch/weights_allowed.py "$base")
+          ok=$(python scripts/launch/weights_allowed.py "$base" "${{ inputs.arm }}")
           echo "allowed=$ok" >> "$GITHUB_OUTPUT"
           if [ "$ok" = true ] && python -c "import scdg.release.export" 2>/dev/null; then
             python -m scdg.release.export --workdir "$RUNNER_TEMP/work" --out "$RUNNER_TEMP/weights"
@@ -157,6 +196,22 @@ jobs:
             [ -f "${{ matrix.out }}/$f" ] && cp "${{ matrix.out }}/$f" "$RUNNER_TEMP/art/" || true
           done
           echo "${{ matrix.out }}" > "$RUNNER_TEMP/art/out.txt"
+      - name: Stage checkpoint of an unfinished run
+        id: unfinished
+        if: always()
+        run: |
+          if [ ! -f "${{ matrix.out }}/verse_bits.tsv" ] && [ -f "$RUNNER_TEMP/work/checkpoint/meta.json" ]; then
+            cp "${{ matrix.out }}/curve.jsonl" "$RUNNER_TEMP/work/" 2>/dev/null || true
+            echo "keep=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Keep checkpoint of an unfinished run for chaining
+        if: always() && steps.unfinished.outputs.keep == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ckpt-${{ env.ART }}
+          path: ${{ runner.temp }}/work
+          retention-days: 7
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         if: always()
         with:

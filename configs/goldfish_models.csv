@@ -1,0 +1,51 @@
+lang,name,candidates,model_id,size,revision,train_sources,bible_in_training,ref_config
+eng,English,eng_latn,goldfish-models/eng_latn_1000mb,1000mb,1467d2805d90dc26ba8821ecbfb724ef818ebb57,oscar-corpus/OSCAR-2109,no,eng_Latn
+deu,German,deu_latn,goldfish-models/deu_latn_1000mb,1000mb,4b59e6daf1cb3267bbdd675868bed2dc82c9650c,oscar-corpus/OSCAR-2109,no,deu_Latn
+spa,Spanish,spa_latn,goldfish-models/spa_latn_1000mb,1000mb,e32463d7db07292905b07fc57830befc9ca43a6d,oscar-corpus/OSCAR-2109,no,spa_Latn
+por,Portuguese,por_latn,goldfish-models/por_latn_1000mb,1000mb,747dcf2828d6f25b5a76478935cf3883fc25fe4b,oscar-corpus/OSCAR-2109,no,por_Latn
+fra,French,fra_latn,goldfish-models/fra_latn_1000mb,1000mb,b25a1de1b99a31a569ba59b1d600db2e3e2e3cce,oscar-corpus/OSCAR-2109,no,fra_Latn
+rus,Russian,rus_cyrl,goldfish-models/rus_cyrl_1000mb,1000mb,5df16e53a74460edb2d23eb9204f3180128f77f4,oscar-corpus/OSCAR-2109,no,rus_Cyrl
+pol,Polish,pol_latn,goldfish-models/pol_latn_1000mb,1000mb,c577a7b3f7f4a105ca33137b8523caa8b25c82e3,oscar-corpus/OSCAR-2109,no,pol_Latn
+ell,Greek,ell_grek,goldfish-models/ell_grek_1000mb,1000mb,dae3da03c76cf79c697a7e71bf24d31e9ab06d81,oscar-corpus/OSCAR-2109,no,ell_Grek
+hin,Hindi,hin_deva,goldfish-models/hin_deva_1000mb,1000mb,9eb81c2de47865d1a377c8c3a2e217d4cbc6c717,oscar-corpus/OSCAR-2109,no,hin_Deva
+urd,Urdu,urd_arab,goldfish-models/urd_arab_1000mb,1000mb,e343a678e8c2f30e92f8837ffffa02dcb5cf1c42,allenai/nllb;oscar-corpus/OSCAR-2109;cis-lmu/Glot500,possible,urd_Arab
+ben,Bengali,ben_beng,goldfish-models/ben_beng_1000mb,1000mb,d533b4c06c9a89b3e66e9cf68a9c1d26ee09a9e3,oscar-corpus/OSCAR-2109,no,ben_Beng
+ory,Odia,ory_orya ori_orya,goldfish-models/ori_orya_100mb,100mb,2826f8259b4f2a8a2bd83e5c9c46dbdffcd6e221,cis-lmu/Glot500;allenai/nllb;allenai/MADLAD-400;oscar-corpus/OSCAR-2109,possible,ory_Orya
+pes,Persian,pes_arab fas_arab,goldfish-models/pes_arab_1000mb,1000mb,acba4967da6bd097941ab61cd06c9abb68631a24,oscar-corpus/OSCAR-2109,no,fas_Arab
+tam,Tamil,tam_taml,goldfish-models/tam_taml_1000mb,1000mb,84de3b4fed572b9b5726e8ead680b115810035e7,allenai/MADLAD-400;oscar-corpus/OSCAR-2109;allenai/nllb;cis-lmu/Glot500,possible,tam_Taml
+tel,Telugu,tel_telu,goldfish-models/tel_telu_1000mb,1000mb,c4929bac8cc06d71ecc5c5f9ac91c53c0eb0d136,cis-lmu/Glot500;oscar-corpus/OSCAR-2109,possible,tel_Telu
+mal,Malayalam,mal_mlym,goldfish-models/mal_mlym_1000mb,1000mb,be12a9d248e8a82561315db7649757a2b04e194a,cis-lmu/Glot500;oscar-corpus/OSCAR-2109,possible,mal_Mlym
+tur,Turkish,tur_latn,goldfish-models/tur_latn_1000mb,1000mb,a797178d4c04a8771cb59352170736cdfc6d156b,oscar-corpus/OSCAR-2109,no,tur_Latn
+uig,Uyghur,uig_arab,goldfish-models/uig_arab_100mb,100mb,e9cd0c44c23defa29ea1ea3a4e4f79454230fb4f,allenai/MADLAD-400;allenai/nllb;oscar-corpus/OSCAR-2109;cis-lmu/Glot500,possible,uig_Arab
+fin,Finnish,fin_latn,goldfish-models/fin_latn_1000mb,1000mb,00e8f619e41117e86a0d4892d31f257f1a059aac,oscar-corpus/OSCAR-2109,no,fin_Latn
+hun,Hungarian,hun_latn,goldfish-models/hun_latn_1000mb,1000mb,297d95b9f794121ec4b424b10437fc20fd0652f4,oscar-corpus/OSCAR-2109,no,hun_Latn
+jpn,Japanese,jpn_jpan,goldfish-models/jpn_jpan_1000mb,1000mb,bbda9a8aa6ab7c6b0967b2f8382fe089e948360e,oscar-corpus/OSCAR-2109,no,jpn_Jpan
+kor,Korean,kor_hang,goldfish-models/kor_hang_1000mb,1000mb,839ac88c610816a1f8d6fe2c4440ae46bdb528ea,oscar-corpus/OSCAR-2109,no,kor_Hang
+cmn,Mandarin,zho_hans cmn_hans cmn_hani,goldfish-models/zho_hans_1000mb,1000mb,dc509e0890b0cc3b6794452457fcd4fb9f195940,oscar-corpus/OSCAR-2109,no,cmn_Hani
+mya,Burmese,mya_mymr,goldfish-models/mya_mymr_100mb,100mb,bfd9fc9ca9b1f1540e2f0b00b9cac6a185c4ec28,allenai/MADLAD-400;allenai/nllb;oscar-corpus/OSCAR-2109;cis-lmu/Glot500,possible,mya_Mymr
+tha,Thai,tha_thai,goldfish-models/tha_thai_1000mb,1000mb,99162f3639ba373349352b8c4db6e5f55d28f759,oscar-corpus/OSCAR-2109,no,tha_Thai
+vie,Vietnamese,vie_latn,goldfish-models/vie_latn_1000mb,1000mb,61a711dc45a1c58ca9c6b0ae51e16db41c0add4c,oscar-corpus/OSCAR-2109,no,vie_Latn
+ind,Indonesian,ind_latn,goldfish-models/ind_latn_1000mb,1000mb,6a1d572ce5c7fb7b92aadcc6f03ff8594e4a1ccd,oscar-corpus/OSCAR-2109,no,ind_Latn
+jav,Javanese,jvn_latn jav_latn,goldfish-models/jav_latn_100mb,100mb,ec7e872fb89062ec79f864268d9b3cf3a5af9056,allenai/MADLAD-400;allenai/nllb;cis-lmu/Glot500;oscar-corpus/OSCAR-2109,possible,jav_Latn
+tgl,Tagalog,tgl_latn,goldfish-models/tgl_latn_1000mb,1000mb,84df7bbb4870395a7d172641f986c5b09e8eadb1,cis-lmu/Glot500;allenai/nllb;oscar-corpus/OSCAR-2109,possible,fil_Latn
+plt,Malagasy,plt_latn mlg_latn,goldfish-models/plt_latn_100mb,100mb,264852337da73c409264d3c40cadbab88e700ffc,allenai/nllb;cis-lmu/Glot500,possible,plt_Latn
+mri,Maori,mri_latn,goldfish-models/mri_latn_100mb,100mb,c73772c54a3fd84475f4a46a5c752cfa00c5c420,cis-lmu/Glot500;allenai/c4;legacy-datasets/wikipedia;allenai/MADLAD-400;allenai/nllb,possible,mri_Latn
+arb,Arabic (Modern Standard),arb_arab ara_arab,goldfish-models/arb_arab_1000mb,1000mb,95acc8903e0501ed8602879455530b28a83062c3,oscar-corpus/OSCAR-2109,no,arb_Arab
+heb,Hebrew,heb_hebr,goldfish-models/heb_hebr_1000mb,1000mb,425eee09d1b9ff32ffa21d6cfb300a74302a0799,oscar-corpus/OSCAR-2109,no,heb_Hebr
+amh,Amharic,amh_ethi,goldfish-models/amh_ethi_1000mb,1000mb,58a5399909e5ec9628bac1f689d04a425ae5d0f6,cis-lmu/Glot500;castorini/afriberta-corpus;allenai/MADLAD-400;allenai/nllb;oscar-corpus/OSCAR-2109,possible,amh_Ethi
+som,Somali,som_latn,goldfish-models/som_latn_1000mb,1000mb,fab200fa941545823b934fc5470a8a35929abff9,allenai/MADLAD-400;allenai/nllb;cis-lmu/Glot500;castorini/afriberta-corpus,possible,som_Latn
+hau,Hausa,hau_latn,goldfish-models/hau_latn_1000mb,1000mb,e21464fa8896f3dc83aaa28de926657746ad766b,allenai/MADLAD-400;allenai/nllb;cis-lmu/Glot500;castorini/afriberta-corpus,possible,hau_Latn
+swh,Swahili,swh_latn swa_latn,goldfish-models/swa_latn_1000mb,1000mb,ea3618afd718a8c4d6ea5883e59107da5e9599f7,allenai/MADLAD-400;cis-lmu/Glot500;castorini/afriberta-corpus;oscar-corpus/OSCAR-2109,possible,swh_Latn
+zul,Zulu,zul_latn,goldfish-models/zul_latn_100mb,100mb,5fb2f6c6d86008c0d3490df25d244bff1ff5d8db,cis-lmu/Glot500;allenai/c4;legacy-datasets/wikipedia;allenai/nllb;allenai/MADLAD-400,possible,zul_Latn
+yor,Yoruba,yor_latn,goldfish-models/yor_latn_100mb,100mb,b7d7d417ab3b710ea5abc8cafdb8fb010d0e967d,allenai/nllb;allenai/MADLAD-400;cis-lmu/Glot500;castorini/afriberta-corpus;allenai/c4;legacy-datasets/wikipedia;csebuetnlp/xlsum;oscar-corpus/OSCAR-2109,possible,yor_Latn
+quy,Quechua (Southern),quy_latn que_latn quh_latn,goldfish-models/quy_latn_100mb,100mb,b75b22418123b780980bd4d16e4cb586c5b32618,allenai/nllb,possible,quy_Latn
+gug,Guarani,gug_latn grn_latn gui_latn,goldfish-models/grn_latn_10mb,10mb,5f949e38c956a5c67f208ec71f3ad3a249a7d423,allenai/nllb;allenai/MADLAD-400;cis-lmu/Glot500;statmt/cc100;legacy-datasets/wikipedia;oscar-corpus/OSCAR-2109,possible,gug_Latn
+hat,Haitian Creole,hat_latn,goldfish-models/hat_latn_100mb,100mb,d04e71af83ce5c483ee318f9d4f8eed0b6d70097,cis-lmu/Glot500;allenai/c4;legacy-datasets/wikipedia;allenai/MADLAD-400;allenai/nllb,possible,hat_Latn
+quc,K'iche',quc_latn,,,,,,quc_Latn
+epo,Esperanto,epo_latn,goldfish-models/epo_latn_1000mb,1000mb,510f1bc457e5d89366602dc24ac39b5e1bee97f7,cis-lmu/Glot500;allenai/nllb;oscar-corpus/OSCAR-2109,possible,epo_Latn
+tpi,Tok Pisin,tpi_latn,goldfish-models/tpi_latn_10mb,10mb,cf68d75e1d76b708f78e8186c5e520352ef6b02c,allenai/nllb;cis-lmu/Glot500;sil-ai/bloom-lm;legacy-datasets/wikipedia,possible,tpi_Latn
+luo,Dholuo,luo_latn,goldfish-models/luo_latn_10mb,10mb,133adcf9b48b7205e0fb2944fddbd8894cf4bc60,allenai/nllb,possible,luo_Latn
+ipk,Inupiaq,ipk_latn esk_latn,,,,,,esk_Latn
+ibo,Igbo,ibo_latn,goldfish-models/ibo_latn_100mb,100mb,7e705804ee897d5af642e8f7f9c7c7c136bea1cf,cis-lmu/Glot500;castorini/afriberta-corpus;allenai/c4;legacy-datasets/wikipedia;csebuetnlp/xlsum;allenai/MADLAD-400;allenai/nllb,possible,ibo_Latn
+aii,Assyrian Neo-Aramaic,aii_syrc,,,,,,aii_Syrc
+azj,Azerbaijani,azj_latn aze_latn,goldfish-models/azj_latn_100mb,100mb,58fa2f3d089b1b0933a972ba75c1a7027de1586c,cis-lmu/Glot500,possible,azj_Latn

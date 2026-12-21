@@ -1,0 +1,6 @@
+{
+  "_note": "Hugging Face commits used for every reported evaluation. Resolved by the Eval data check run of Dec 21, 2026 (all sets validated). Change only in a PR that says why.",
+  "belebele": "c8e56b6fb6e58e7000e648ffb8828375ac7c059b",
+  "flores_plus": "678db6d442be1fba659c835c24dffb50e079ce38",
+  "multiblimp": "de923efa8d2483d6b13364ee68e65308e990a991"
+}

@@ -4,11 +4,11 @@
 # variant with <lang>-cf-identity (parsed and re-rendered), never with the raw <lang> directory.
 set -euo pipefail
 ROOT=${1:-data/processed/bible}
-LANGS=${CF_LANGS:-"eng hin"}
+LANGS=${CF_LANGS:-"eng hin tur"}
 pip install -q torch --index-url https://download.pytorch.org/whl/cpu  # keep Stanza off the CUDA wheel
 pip install -q -e ".[counterfactual]"
 [ -d "$ROOT/eng" ] || python data/bible/prepare_bible.py all --out "$ROOT"
-export SCDG_THREADS=2 OMP_NUM_THREADS=2   # two parses side by side on a 4-core runner
+export SCDG_THREADS=2 OMP_NUM_THREADS=2   # parses run side by side on a 4-core runner
 pids=()
 for l in $LANGS; do
   (

@@ -73,6 +73,6 @@ text exactly like a training verse (`[EOS] text [EOS]`), and a unit test checks 
 trainer's own test bits.
 
 `fetch_eval_data.py` records the source URL, resolved Hugging Face revision and SHA-256 of each raw file
-in `data/processed/eval/manifest.json`. Copy the revisions into the pre-registration so every run uses
-the same frozen data. `scdg.evaldata.baselines:from_file` (a byte unigram model) is a stand-in scorer for
+in `data/processed/eval/manifest.json`. Downloads default to the commits pinned in
+[`pinned_revisions.json`](pinned_revisions.json) (validated on a runner on Dec 21, 2026), so every run uses the same frozen data. `scdg.evaldata.baselines:from_file` (a byte unigram model) is a stand-in scorer for
 smoke tests.

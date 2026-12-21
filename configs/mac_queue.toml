@@ -15,7 +15,11 @@ id = "smoke-mlx-v1"
 cmd = "python scripts/smoke.py --backend mlx --out {runs}/smoke/mlx"
 resume_flag = ""          # smoke.py has no --resume; it is short enough to rerun
 
-# UN-arm jobs go here once configs/un.yaml is frozen, e.g.
+# Scale-arm jobs go here once configs/scale.yaml (= bible.yaml + ~10M model) is frozen.
+# {data} is $SCDG_DATA (repo variable SCDG_DATA, see mac-queue.yml) or ~/scdg/data; point it at the
+# data/ folder of the checkout where data/un/prepare_un_slices.py + data/nway/layout_arms.py ran
+# (or symlink ~/scdg/data to it). Trainer dirs are <data>/processed/un/<arm>/<lang>/ for
+# arm un-5mb | un-50mb | un-500mb and lang arb cmn eng fra rus spa or eng-cf-<variant>, e.g.
 # [[job]]
-# id  = "un-eng-bpe-seed0"
-# cmd = "python -m scdg.train --config configs/un.yaml --data {data}/processed/un/eng --tokenizer bpe --seed 0 --lang eng --out {runs}/un/eng/bpe/seed0"
+# id  = "un-500mb-eng-cf-sov-bpe-s0"
+# cmd = "python -m scdg.train --config configs/scale.yaml --data {data}/processed/un/un-500mb/eng-cf-sov --lang eng-cf-sov --tokenizer bpe --seed 0 --out {runs}/un-500mb/eng-cf-sov/bpe/seed0"

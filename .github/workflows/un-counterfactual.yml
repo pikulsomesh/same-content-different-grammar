@@ -1,0 +1,169 @@
+# UN English scale counterfactual (prereg H1b): parse the 500 MB English slice and the held-out
+# splits with the pinned Stanza parser across chained hosted runners, then build eng-cf-identity,
+# eng-cf-sov, eng-cf-consistent_head_final and the eng-cf-localshuffle positive control at 5 / 50 / 500 MB.
+# Set parse_run_id to rebuild the variants from an earlier run's parse artifacts without re-parsing.
+#
+# GitHub-terms guardrails (brief §13): at most max_parallel parse jobs at once (project cap: 15 hosted
+# jobs across workflows), each shard sized to finish in a few hours, only text artifacts leave the
+# runners. The Mac Mini route (scripts/launch/build_un_cf.sh) produces the same files.
+name: UN counterfactual (H1b)
+
+on:
+  workflow_dispatch:
+    inputs:
+      shards:
+        description: "Parse shards per split (more shards = shorter jobs)"
+        default: "48"
+      max_parallel:
+        default: "12"
+      shard_timeout_minutes:
+        default: "330"
+      parse_run_id:
+        description: "Reuse the parse artifacts of this earlier run (skips download and parsing)"
+        default: ""
+      un_url_template:
+        description: "Optional UN_6WAY_URL_TEMPLATE override for data/un/download_un6way.sh"
+        default: ""
+
+permissions:
+  contents: read
+  actions: read   # download parse artifacts of an earlier run (parse_run_id)
+
+# Stanza 1.15.x loads models with torch.load(weights_only=True); with torch 2.16 that failed on Stanza's
+# checkpoints ("not in the zipfile format", run 50703793599), so torch is pinned for the parse jobs.
+env:
+  STANZA_TORCH: "torch==2.9.1"
+  HF_TOKEN: ${{ secrets.HF_TOKEN }}
+  PARSE_SPLITS: train_500MB,valid,test
+
+jobs:
+  slices:
+    if: inputs.parse_run_id == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: data/processed/un-en
+          key: un-en-slices-${{ hashFiles('data/un/prepare_un_slices.py', 'data/un/download_un6way.sh') }}
+      - name: Free disk space (the six-way corpus unpacks to about 15 GB)
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h .
+      - name: Download and slice the UN six-way corpus
+        if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          UN_6WAY_URL_TEMPLATE: ${{ inputs.un_url_template }}
+        run: |
+          [ -n "$UN_6WAY_URL_TEMPLATE" ] || unset UN_6WAY_URL_TEMPLATE
+          data/un/download_un6way.sh /tmp/un-raw
+          python data/un/prepare_un_slices.py --src /tmp/un-raw --out /tmp/un-processed
+          # keep only what H1b needs: English text, line ids, manifest (sha256 per file for cross-checks)
+          mkdir -p data/processed/un-en
+          cp -r /tmp/un-processed/en /tmp/un-processed/ids /tmp/un-processed/manifest.json data/processed/un-en/
+          cp /tmp/un-raw/UNv1.0.6way.parts.sha256 data/processed/un-en/
+          rm -rf /tmp/un-raw /tmp/un-processed
+      - uses: actions/upload-artifact@v4
+        with:
+          name: un-en-slices
+          path: data/processed/un-en
+          retention-days: 30
+      - id: plan
+        run: python -c "import json; print('shards=' + json.dumps(list(range(int('${{ inputs.shards }}')))))" >> "$GITHUB_OUTPUT"
+
+  parse:
+    needs: slices
+    if: inputs.parse_run_id == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ fromJSON(inputs.shard_timeout_minutes) }}
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(inputs.max_parallel) }}
+      matrix:
+        shard: ${{ fromJSON(needs.slices.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install (CPU torch, pinned Stanza)
+        run: |
+          python -m pip install --upgrade pip
+          pip install "$STANZA_TORCH" --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[counterfactual]"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/stanza
+          key: stanza-v2-en-${{ hashFiles('pyproject.toml') }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: un-en-slices
+          path: data/processed/un-en
+      - name: Parse shard ${{ matrix.shard }} of ${{ inputs.shards }}
+        run: |
+          python -m scdg.counterfactual.parse --lang eng --src data/processed/un-en/en \
+            --out parsed --splits "$PARSE_SPLITS" --shard "${{ matrix.shard }}/${{ inputs.shards }}"
+          gzip -9 parsed/*.conllu
+      - uses: actions/upload-artifact@v4
+        with:
+          name: un-en-parse-${{ matrix.shard }}
+          path: parsed
+          retention-days: 30
+
+  build:
+    needs: [slices, parse]
+    if: always() && (inputs.parse_run_id != '' || needs.parse.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+      - uses: actions/download-artifact@v4
+        with:
+          name: un-en-slices
+          path: data/processed/un-en
+          run-id: ${{ inputs.parse_run_id || github.run_id }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: un-en-parse-*
+          path: parsed
+          merge-multiple: true
+          run-id: ${{ inputs.parse_run_id || github.run_id }}
+          github-token: ${{ github.token }}
+      - name: Build eng-cf-{identity,sov,consistent_head_final,localshuffle} at 5/50/500 MB
+        run: |
+          gunzip parsed/*.conllu.gz
+          python -m scdg.counterfactual.slices --src data/processed/un-en/en --ids data/processed/un-en/ids \
+            --parsed parsed --out-root out 2> build.log
+          cat build.log
+          { echo "## H1b: share of sentences changed"; echo; cat build.log; } >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p report
+          for v in identity sov consistent_head_final localshuffle; do cp "out/eng-cf-$v/cf_stats.json" "report/eng-cf-$v.json"; done
+          cp -r out/eng-cf-handcheck report/handcheck
+          cp data/processed/un-en/manifest.json report/un_manifest.json
+          cp data/processed/un-en/UNv1.0.6way.parts.sha256 report/
+          tar -C out -czf un-eng-cf.tar.gz eng-cf-identity eng-cf-sov eng-cf-consistent_head_final eng-cf-localshuffle
+      - uses: actions/upload-artifact@v4
+        with:
+          name: un-eng-cf-report
+          path: report
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        with:
+          name: un-eng-cf-variants
+          path: un-eng-cf.tar.gz
+          retention-days: 30
+          compression-level: 0

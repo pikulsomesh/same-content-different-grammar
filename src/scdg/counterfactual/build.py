@@ -25,7 +25,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from .morph import GenderRemover
+from .morph import GenderRemover, audit_gender_remove
 from .registry import TEXT_TRANSFORMS, TRANSFORMS, Variant, variants_for
 from .sentence import Sentence, read_conllu, render
 
@@ -42,11 +42,9 @@ def _count_lines(path: Path) -> int:
 
 def load_parsed(parsed_dir: Path, split: str) -> dict[int, list[Sentence]]:
     """Sentences grouped by 0-based line, from ``<split>.conllu`` or its shards."""
-    files = [parsed_dir / f"{split}.conllu"]
-    if not files[0].exists():
-        files = sorted(parsed_dir.glob(f"{split}.*-of-*.conllu"))
-    if not files:
-        raise FileNotFoundError(f"no parse for split {split!r} in {parsed_dir}")
+    from .slices import conllu_files  # numeric shard order and a completeness check
+
+    files = conllu_files(parsed_dir, split)
     by_line: dict[int, list[tuple[int, Sentence]]] = defaultdict(list)
     for f in files:
         for s in read_conllu(f):
@@ -96,6 +94,11 @@ def build_variant(variant: Variant, src: Path, parsed: dict[str, dict[int, list[
         stats["splits"][split] = {"lines": n, "lines_changed_vs_identity": changed,
                                   "lines_missing_parse": missing, "utf8_bytes": n_bytes,
                                   "whitespace_words": n_words}
+    if "fusionalize" in variant.tree:  # prereg H2b: rule coverage and the injectivity check
+        from .fusion import corpus_report
+
+        stats["fusion"] = {split: corpus_report(s for ss in parsed[split].values() for s in ss)
+                           for split in SPLITS}
     ids = src / "test_ids.txt"
     if ids.exists():
         shutil.copyfile(ids, out_dir / "test_ids.txt")
@@ -127,6 +130,14 @@ def main(argv: list[str] | None = None) -> int:
         tree_fns["gender_remove"] = GenderRemover().fit(s for ss in parsed["train"].values() for s in ss)
     for v in variants:
         stats = build_variant(v, args.src, parsed, args.out_root, tree_fns)
+        if "gender_remove" in v.tree:
+            audit = {split: audit_gender_remove((s for ss in parsed[split].values() for s in ss),
+                                                tree_fns["gender_remove"]) for split in SPLITS}
+            stats["gender_remove_audit"] = audit
+            path = args.out_root / v.dirname / "cf_stats.json"
+            path.write_text(json.dumps(stats, indent=2, ensure_ascii=False) + "\n")
+            print(f"{v.dirname}: residual feminine forms {audit['train']['residual_feminine']}/"
+                  f"{audit['train']['agreement_targets']} train agreement targets", file=sys.stderr)
         tr = stats["splits"]["train"]
         print(f"{v.dirname}: {tr['lines_changed_vs_identity']}/{tr['lines']} train lines changed",
               file=sys.stderr)

@@ -1,0 +1,53 @@
+lang,iso15924,script,script_type,script_type_components,script_type_source,n_chars,bytes_per_char,bytes_per_letter,bytes_per_grapheme,space_rate,grapheme_inventory,grapheme_inventory_90,letter_inventory,letter_inventory_nfd,mark_rate,space_separated,log2_grapheme_inventory,vowel_pointing,notes
+eng,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,790080,1.01334,1,1,0.22009,26,16,26,26,0,1,4.70044,,
+deu,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,834145,1.01339,1.01589,1.01589,0.19756,30,16,29,27,0,1,4.90689,,
+spa,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,717930,1.02685,1.03113,1.03113,0.209074,32,16,32,28,0,1,5,,
+por,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,755387,1.02733,1.03196,1.03196,0.21232,35,15,35,28,0,1,5.12928,,
+fra,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,818048,1.04681,1.03463,1.03463,0.206591,39,15,39,31,0,1,5.2854,,
+rus,Cyrl,Cyrillic,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,647190,1.79765,1.99998,1.99998,0.193012,32,19,32,32,0,1,5,,
+pol,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,755597,1.08375,1.08701,1.08701,0.170271,32,21,32,27,0,1,5,,
+ell,Grek,Greek,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,785166,1.81565,2,2,0.192536,24,15,24,24,0,1,4.58496,,
+hin,Deva,Devanagari,abugida,abugida,Arnett et al. 2024; Daniels & Bright 1996,822235,2.56041,3,4.91119,0.245156,480,128,58,58,0.637065,1,8.90689,,
+urd,Arab,Arabic,abjad,abjad,Arnett et al. 2024; Daniels & Bright 1996,805950,1.7844,2,2.05417,0.281584,95,21,49,47,0.0270864,1,6.56986,0,Perso-Arabic abjad (Nastaliq style); short vowels usually unwritten
+ben,Beng,Bengali,abugida,abugida,Arnett et al. 2024; Daniels & Bright 1996,796908,2.64586,3,4.80319,0.189074,347,101,59,58,0.601063,1,8.43879,,
+ory,Orya,Odia,abugida,abugida,Arnett et al. 2024; Daniels & Bright 1996,817224,2.66895,2.99966,4.87868,0.170141,351,105,62,61,0.626411,1,8.45533,,
+pes,Arab,Arabic,abjad,abjad,Arnett et al. 2024; Daniels & Bright 1996,780451,1.79985,2,2.00858,0.246757,112,18,46,44,0.00429189,1,6.80735,0,Perso-Arabic abjad; short vowels usually unwritten
+tam,Taml,Tamil,abugida,abugida,Arnett et al. 2024; Daniels & Bright 1996,1031340,2.76386,3,5.10981,0.103495,201,81,43,41,0.703269,1,7.65105,,
+tel,Telu,Telugu,abugida,abugida,Arnett et al. 2024; Daniels & Bright 1996,751970,2.69787,3,5.29599,0.145074,422,143,58,58,0.765329,1,8.7211,,
+mal,Mlym,Malayalam,abugida,abugida,Arnett et al. 2024; Daniels & Bright 1996,895576,2.78482,3,5.10569,0.0965024,413,124,67,65,0.701898,1,8.69,,
+tur,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,710783,1.12839,1.1214,1.1214,0.144788,32,19,32,29,0,1,5,,
+uig,Arab,Arabic,alphabet,alphabet,"rule: script type by orthography (2 reviewers, Q19); Daniels & Bright 1996",908739,1.86212,2,2,0.141427,33,22,33,33,0,1,5.04439,,Uyghur Arabic script writes all vowels with letters: alphabet by orthography (reviewers Q19); Arnett et al. 2024 default for Arab is abjad
+fin,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,814991,1.05207,1.06257,1.06257,0.153571,23,14,23,22,0,1,4.52356,,
+hun,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,750628,1.09519,1.10527,1.10527,0.168505,33,19,33,27,0,1,5.04439,,
+jpn,Jpan,Japanese (Han + Hiragana + Katakana),mixed,logographic+syllabary,"rule: script type by orthography (2 reviewers, Q19); Daniels & Bright 1996",385583,2.99368,3,3,0.00316886,1132,187,1132,1092,0,0,10.1447,,"Logographic (kanji) + syllabaries (hiragana, katakana) in one text; logographic and syllabary components both apply"
+kor,Hang,Hangul,alphabet,alphabet,"rule: script type by orthography (2 reviewers, Q19); Daniels & Bright 1996",352410,2.50566,3,3,0.326665,736,195,736,63,0,1,9.52356,,Featural alphabet written in syllable blocks; one Hangul syllable is one code point (NFC). Alphabet by orthography (Q19)
+cmn,Hans,Han (Simplified),logographic,logographic,Arnett et al. 2024; Daniels & Bright 1996,217998,2.97751,3,3,0.0112913,1500,513,1500,1500,0,0,10.5507,,Morphosyllabic (logographic) Han characters
+mya,Mymr,Myanmar,abugida,abugida,Arnett et al. 2024; Daniels & Bright 1996,984950,2.89764,3,6.73386,0.0397994,654,160,53,52,1.24462,0,9.35315,,Abugida; no spaces between words (U+200B syllable separators stripped by prepare_bible.py)
+tha,Thai,Thai,abugida,abugida,Arnett et al. 2024; Daniels & Bright 1996,761463,2.95578,3,3.86173,0.0223738,416,70,62,62,0.287243,0,8.70044,,Abugida with inherent vowels and pre-posed vowel signs; no spaces between words
+vie,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,728202,1.32938,1.42598,1.42598,0.266709,89,39,89,31,0,1,6.47573,,Latin alphabet with stacked diacritics for vowel quality and tone
+ind,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,1204145,1.00879,1,1,0.161088,24,15,24,24,0,1,4.58496,,
+jav,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,1075655,1.05759,1.06021,1.06021,0.176276,24,16,24,24,0,1,4.58496,,
+tgl,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,976538,1.00735,1,1,0.195021,26,13,26,26,0,1,4.70044,,
+plt,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,914772,1.00131,1.00162,1.00162,0.17531,28,13,28,25,0,1,4.80735,,
+mri,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,874691,1,1,1,0.278678,14,10,14,14,0,1,3.80735,,
+arb,Arab,Arabic,abjad,abjad,Arnett et al. 2024; Daniels & Bright 1996,885737,1.88417,2,3.63259,0.117518,302,83,44,42,0.816294,1,8.2384,1,Abjad; this Bible edition is fully vocalized (harakat on most letters)
+heb,Hebr,Hebrew,abjad,abjad,Arnett et al. 2024; Daniels & Bright 1996,588477,1.80067,2,2.00089,0.213197,34,16,35,35,0.000446161,1,5.08746,0,Abjad; this Bible edition is unpointed apart from occasional niqqud
+amh,Ethi,Ethiopic (Ge'ez),abugida,abugida,Arnett et al. 2024; Daniels & Bright 1996,425115,2.62744,2.99999,2.99999,0.225348,208,73,208,208,0,1,7.70044,,Abugida (Daniels 1990); sometimes described as a syllabary since each consonant-vowel symbol is one code point
+som,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,845677,1,1,1,0.173162,23,16,23,23,0,1,4.52356,,
+hau,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,783492,1.03206,1.01651,1.01651,0.232266,28,16,28,27,0,1,4.80735,,
+swh,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,796490,1.01231,1.00019,1.00019,0.16607,25,15,25,25,0,1,4.64386,,
+zul,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,714961,1.01285,1,1,0.11867,26,15,26,26,0,1,4.70044,,
+yor,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,788950,1.41293,1.53871,1.63263,0.277085,40,30,38,24,0.061035,1,5.32193,,Latin alphabet with tone diacritics and underdots
+quy,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,1030981,1.01604,1.00817,1.00817,0.107725,32,15,32,28,0,1,5,,
+gug,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,987851,1.05475,1.05115,1.05117,0.191935,34,16,34,29,2.00646e-05,1,5.08746,,
+hat,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,742765,1.0425,1.03938,1.03938,0.275221,33,17,33,29,0,1,5.04439,,
+quc,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,1172671,1.02362,1.02212,1.02212,0.22978,32,17,32,28,0,1,5,,
+epo,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,728948,1.01998,1.02529,1.02529,0.21515,28,15,28,24,0,1,4.80735,,
+tpi,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,1184434,1.00872,1,1,0.248139,22,13,22,22,0,1,4.45943,,
+luo,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,761191,1.02125,1.01096,1.01096,0.195952,25,15,25,25,0,1,4.64386,,
+ipk,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,927897,1.08909,1.08907,1.0905,0.0819859,32,15,32,31,0.00131043,1,5,,
+ibo,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,817775,1.23229,1.28892,1.28892,0.239076,33,19,33,29,0,1,5.04439,,
+aii,Syrc,Syriac,abjad,abjad,"Arnett et al. 2024 (2 reviewers split, Q20); Daniels & Bright 1996",812535,1.87839,2,2.9936,0.147464,185,64,37,37,0.4968,1,7.53138,1,Syriac (East Syriac) abjad; reviewers split on alphabet because the text marks vowels (Q20; script_type_alt=alphabet)
+azj,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,722134,1.1756,1.20216,1.20216,0.158597,33,21,33,31,0,1,5.04439,,
+uig-latn,Latn,Latin,alphabet,alphabet,Uyghur Latin script (ULY); Daniels & Bright 1996,922767,1.04417,1.03934,1.03934,0.138944,28,18,28,27,0,1,4.80735,,"Same translation as uig, Latin orthography: same-text script control"
+arb-latn,Latn,Latin (one-to-one transliteration),alphabet,alphabet,scdg.arabic_translit (lossless letter-for-letter mapping of arb),885737,1.35836,1.40797,1.40797,0.117518,44,22,44,34,0,1,5.45943,,"Same text as arb; every Arabic code point maps to one Latin letter, so the vocalized text's short vowels become letters in the line: alphabet in form. The arb vs arb-latn contrast changes glyph set, bytes per character and inventory while the information is identical"

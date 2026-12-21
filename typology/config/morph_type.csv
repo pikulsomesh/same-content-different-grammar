@@ -1,0 +1,51 @@
+lang,morph_type,confidence,note
+eng,fusional,medium,Low synthesis; often called analytic. Inflection is fusional where present
+deu,fusional,high,Case+number cumulative (WALS 21A)
+spa,fusional,high,
+por,fusional,high,
+fra,fusional,high,
+rus,fusional,high,Case+number cumulative (WALS 21A)
+pol,fusional,high,
+ell,fusional,high,Case+number cumulative (WALS 21A)
+hin,fusional,medium,Case postpositions are agglutinative-like (WALS 21A monoexponential); verb and noun inflection fusional
+urd,fusional,medium,Same grammar as Hindi
+ben,fusional,low,Reviewers split (Q37): verb endings fuse TAM/person/honorific (Thompson 2010) vs largely segmentable suffixes; sensitivity: agglutinative
+ory,fusional,low,Reviewers split (Q38): finite verb endings fuse TAM/person/honorificity (Neukom & Patnaik 2003) vs segmentable nominal suffixes; sensitivity: agglutinative
+pes,agglutinative,low,"Reviewers split (Q39): monoexponential suffixes (WALS 21A), strongly analytic clause level vs fusional verb stems; sensitivity: fusional"
+tam,agglutinative,high,
+tel,agglutinative,high,
+mal,agglutinative,high,
+tur,agglutinative,high,
+uig,agglutinative,high,
+azj,agglutinative,high,
+fin,agglutinative,medium,Case+number partly cumulative (WALS 21A); stem alternations
+hun,agglutinative,high,
+jpn,agglutinative,high,
+kor,agglutinative,high,
+cmn,isolating,high,
+mya,isolating,low,"Both reviewers (Q40): particles are clitics, not stem affixes (Jenny & Hnin Tun 2016); WALS 20A/49A disagree"
+tha,isolating,high,
+vie,isolating,high,
+ind,agglutinative,medium,Mildly agglutinative (derivational affixes; WALS 20A exclusively isolating for inflection)
+jav,agglutinative,medium,Caribbean Javanese; mildly agglutinative like Indonesian
+tgl,agglutinative,high,Voice affixes and infixes (WALS 26A ignores infixes)
+plt,agglutinative,high,Voice affixes
+mri,isolating,high,
+arb,root-and-pattern,high,Nonconcatenative templatic morphology plus fusional affixes
+heb,root-and-pattern,high,WALS 20A ablaut/concatenative
+amh,root-and-pattern,high,
+aii,root-and-pattern,medium,Neo-Aramaic verbs keep root-and-pattern; much periphrasis
+som,agglutinative,medium,
+hau,isolating,low,Reviewers split (Q41): verb grades and broken plurals (Newman 2000) argue fusional; sensitivity: fusional
+swh,agglutinative,high,
+zul,agglutinative,high,
+yor,isolating,high,
+ibo,agglutinative,low,"Both reviewers (Q42): productive, largely one-to-one verbal affixes; nouns near-isolating"
+luo,fusional,low,Reviewers split (Q43): stem-internal and tonal alternations (Tucker 1994) vs predominantly isolating; sensitivity: isolating
+quy,agglutinative,high,South Bolivian Quechua
+gug,agglutinative,low,"Both reviewers (Q44): segmentable verbal slot morphology, polysynthetic tendencies only; WALS 22A 4-5 categories (Paraguayan); was polysynthetic"
+quc,agglutinative,medium,Mayan: ergative/absolutive prefixes on verb
+ipk,polysynthetic,high,Eskimo-Aleut
+epo,agglutinative,high,Invariant morphemes by design
+hat,isolating,high,
+tpi,isolating,high,

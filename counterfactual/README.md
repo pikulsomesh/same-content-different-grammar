@@ -39,26 +39,73 @@ shared by both sides of the comparison.
 | Directory | Feature | What changes |
 | --- | --- | --- |
 | `eng-cf-identity` | control | nothing (parse + render) |
-| `eng-cf-sov`, `eng-cf-vso` | clause order (WALS 81A) | subject, object and verb blocks of every clause reordered |
+| `eng-cf-sov`, `eng-cf-vso` | core argument order (WALS 81A) | subject, object and verb blocks of every clause permuted; everything else keeps English order |
 | `eng-cf-postpositions` | adposition order (85A) | prepositions move to the end of their phrase |
 | `eng-cf-relcl_pre` | relative clause order (90A) | relative clauses move before the noun |
-| `eng-cf-head_final` | head direction | postpositions + prenominal relative clauses |
-| `eng-cf-gender_add` | gender (30A, 31A) | agreement suffixes on adjectives and verbs |
-| `eng-cf-case` | case marking (49A) | role suffixes on subject, object and indirect-object nouns |
-| `eng-cf-sov_case`, `eng-cf-vso_case` | order × case | 2 × 2 with identity, sov, case |
-| `eng-cf-prodrop` | pro-drop (101A) | personal subject pronouns dropped |
+| `eng-cf-head_final` | adposition + relative clause order | postpositions + prenominal relative clauses (genitive and adjective order unchanged) |
+| `eng-cf-gender_add` | artificial grammatical gender (30A, 31A) | hash-assigned noun classes; agreement suffixes on adjectives and verbs |
+| `eng-cf-case` | case marking (49A) | overt NP case on subject, object and indirect-object noun heads, added to English's existing pronoun case |
+| `eng-cf-case_pron` | case marking (**confirmatory for H4**) | as `case`, and pronouns take the role suffix too (one case system) |
+| `eng-cf-sov_case_pron` | core argument order × case | the 2 × 2 cell with the confirmatory case transform |
+| `eng-cf-sov_case`, `eng-cf-vso_case` | core argument order × case | 2 × 2 with identity, sov, case |
+| `eng-cf-prodrop` | maximal pro-drop (101A) | upper bound: every personal subject pronoun deleted (natural pro-drop is discourse-conditioned) |
 | `hin-cf-identity` | control | nothing |
-| `hin-cf-svo`, `hin-cf-vso` | clause order | as above |
+| `hin-cf-svo`, `hin-cf-vso` | core argument order | as above |
 | `hin-cf-prepositions` | adposition order | postpositions move to the start of their phrase |
-| `hin-cf-relcl_post` | relative clause order | prenominal relative clauses move after the noun |
-| `hin-cf-head_initial` | head direction | prepositions + postnominal relative clauses |
+| `hin-cf-relcl_post` | relative clause order | prenominal relative clauses move after the noun (weak: ~2% of sentences) |
+| `hin-cf-head_initial` | adposition + relative clause order | prepositions + postnominal relative clauses (genitive and adjective order unchanged) |
 | `hin-cf-gender_remove` | gender | feminine agreement forms replaced by masculine ones |
-| `hin-cf-prodrop` | pro-drop | remaining personal subject pronouns dropped |
+| `hin-cf-prodrop` | maximal pro-drop | upper bound: every remaining personal subject pronoun deleted |
 | `hin-cf-romanize` | writing system | Devanagari → Latin (ISO 15919 letters), spelling-faithful |
-| `hin-cf-ipa` | writing system | Devanagari → broad IPA with rule-based schwa deletion |
+| `vie-cf-notone` | written tone | tone marks stripped (no parse; control = `vie`) |
+| `hin-cf-ipa` | writing system | Devanagari → approximate broad phonemic IPA (rule-based schwa deletion) |
+| `tur-cf-identity` | control | nothing (parse + render) |
+| `tur-cf-fusionalize` | morphological type (H2b) | noun and finite-verb suffix chains → one portmanteau ending per feature bundle |
 
 All transforms are also available individually and composably (`scdg.counterfactual.TRANSFORMS`,
 `apply(sent, ["sov", "case"])`), for the RQ4 engineered variant.
+
+## What the labels claim (after linguist review, Dec 21)
+
+Two linguists reviewed these transforms (packet questions Q24–Q31). Where they agreed, the labels
+above were narrowed so the paper never claims more than the rewrite does:
+
+- **Core argument order, not "SOV English".** `sov`, `vso` and `svo` permute only the S, O and V
+  blocks; adpositions, modifiers and adverbials keep the base order. Relinearized English is a
+  harmonically mismatched language, not a natural verb-final one.
+- **Adposition + relative clause order, not full head direction.** `head_final` / `head_initial`
+  do not move genitives or adjectives, which also pattern with head direction.
+- **Case marking adds overt noun-phrase case to English's existing pronoun case**, so English
+  `case` is a mixed system (suffixed noun heads, suppletive pronouns).
+- **Gender added to English is artificial grammatical gender** (hash-assigned classes).
+- **Maximal pro-drop.** `prodrop` deletes every personal subject pronoun. It is an upper bound,
+  not natural, discourse-conditioned pro-drop.
+- **Approximate broad phonemic IPA.** Schwa deletion is rule-based and misses some Sanskrit
+  loans, compounds and morpheme boundaries.
+- **Hindi relative clauses are a weak manipulation** (about 2% of sentences; correlatives are
+  out of scope), with correspondingly low power.
+
+Changes made from the reconciled review:
+
+- **Q27:** `case` stays head-noun only ("overt NP case added to existing pronoun case") and is
+  exploratory. `eng-cf-case_pron` is the confirmatory H4 case transform (prereg/DEVIATIONS.md): it
+  puts pronouns in the same system: object pronouns are reset to
+  the nominative stem and take the role suffix (him → he-ri, them → they-ri).
+- **Q28:** agreement now covers **every** auxiliary and copula, the main verb and predicative
+  adjectives of each clause with a recoverable subject (its own; the first conjunct's, for
+  coordinated verbs; the modified noun, for relative clauses with a relative-pronoun subject).
+  A unit test checks every finite verbal element of the fixtures.
+- **Q29:** Hindi gender removal is audited on every build (`gender_remove_audit` in
+  `cf_stats.json`): residual feminine-looking agreement forms by lemma, forms kept as invariant,
+  and के produced for a singular direct noun. The invariance exception now needs at least two
+  masculine tags (single tags were tagging errors), and a corpus answer that still looks feminine
+  is trusted only if the form is genuinely invariant. On the HDTB dev set: 1,981 agreement
+  targets, 3 residual (all दिखाई in the invariant light verb दिखाई देना), 0 के from singular direct.
+- **Q34:** `vie-cf-notone` (the five tone marks stripped, vowel-quality marks kept) is built
+  without a parse by `python -m scdg.counterfactual.textvariants`; its control is `vie`.
+- **Q33:** romanized Arabic is built losslessly (round-trip tested) as `arb-latn` by
+  `src/scdg/arabic_translit.py`, not here.
+- Not done (optional per review): a recoverable-subjects-only pro-drop variant.
 
 ## Exact rules
 
@@ -107,6 +154,43 @@ deletion (Ohala 1983; Choudhury, Basu & Sarkar 2004), homorganic nasals for anus
 and nasalized vowels otherwise (परमेश्वर → pərmeːʃʋər). Both turn । and ॥ into "." and Devanagari
 digits into ASCII.
 
+**Fusionalize (Turkish, prereg H2b).** Code: `fusion.py`; check: `scripts/tur_fusion_check.py`
+(workflow **Turkish fusion check (H2b)**). Turkish strings one suffix per meaning; the transform
+replaces each inflectional chain with one invented ending chosen by the whole feature bundle, as
+in a fusional language, and changes nothing else.
+
+- *Nouns* (NOUN, PROPN; bundle from the parser's `Number`, `Person[psor]`/`Number[psor]`, `Case`):
+  number + possessor + case, 111 bundles (`ev-ler-imiz-de` → `ev` + ending(Plur, 1pl, Loc)). The
+  zero-marked singular nominative stays unmarked. Proper-name suffixes after an apostrophe are fused
+  after it (`İsa'nın` → `İsa'` + ending).
+- *Finite verbs* (VERB with `Person`; participles, converbs and verbal nouns are out of scope):
+  tense/aspect/mood + copula (past, evidential, conditional, `-DIr`) + person/number, 329 bundles
+  (`gel-iyor-du-m` → `gel` + ending). Voice, ability and negation stay in the stem; the negative
+  aorist `-mAz` is its own cell, and the aorist's lexical `-Ar`/`-Ir`/`-r` classes are separate
+  cells, like conjugation classes. A past copula that the treebank splits off as an AUX word
+  (`geliyor` + `du`) is merged into the verb.
+- *The table* is fixed and bijective: every bundle gets its own CVC ending whose vowel is an
+  archiphoneme (`A` = a/e, `I` = ı/i/u/ü) that harmonizes with the stem, so vowel harmony, a
+  separate feature, is untouched. All endings have three letters (a suffix code) and none is a
+  Turkish suffix; the order of endings (`_fusion_table.py`) was frozen once, rarest word-final
+  trigram first over UD Turkish and the Turkish Bible.
+- *Information preserving*: a chain is fused only if regenerating it from stem + bundle with
+  Turkish morphophonology (harmony, d/t and c/ç assimilation, y/n/s buffers, k → ğ) gives back the
+  exact letters, so `fusion.defuse` restores every fused word. The verb stem must be the lemma plus
+  voice/ability/negation material; otherwise the word is left as it was and counted as uncovered.
+  The build writes coverage, round-trip errors and two type-level injectivity counts (fused types
+  with several sources; fused types that also occur unchanged) to `cf_stats.json` under `fusion`.
+- *Known leaks*: stem allomorphs that the chain conditioned remain (`kitab-` before a vowel-initial
+  suffix, `başl-` before `-Iyor`), so the stem still carries a little of what the ending encodes.
+
+On gold UD Turkish test trees (`python scripts/tur_fusion_check.py`): IMST (1,100 sentences)
+fuses 96.7% of in-scope nouns and 98.8% of finite verbs; BOUN (979) 93.1% and 86.2% (BOUN
+lemmatizes derived verbs to their noun root and tags some nominal predicates VERB). Round-trip
+errors 0, ambiguous output types 0 on both. The surface-derived tense/aspect/mood agrees with the
+gold features for 99.6% (IMST) and 95.7% (BOUN) of fused verbs. Parse-and-render reproduces the
+treebank text for 99.9% / 99.2% of sentences. Stanza's accuracy on these sets and coverage on the
+parsed Bible come from the workflow (artifact `tur-fusion-report`).
+
 ## Coverage on gold UD trees (dev sets)
 
 From `scripts/cf_ud_check.py`; the share of sentences each variant changes.
@@ -122,6 +206,42 @@ From `scripts/cf_ud_check.py`; the share of sentences each variant changes.
 | case | 51% | n/a |
 | prodrop | 38% | 19% |
 
+## Parser accuracy and gold-vs-parsed agreement
+
+Gold trees isolate transform behaviour; the corpora are built from Stanza parses. `python -m
+scdg.counterfactual.parser_check` (workflow **Counterfactual parser check**, dispatch only, one job) re-parses the
+UD dev sets with the pinned Stanza on gold tokens and reports UPOS/UAS/LAS and, per variant, coverage on gold and
+on parsed trees plus *agreement*: the share of sentences whose output from the parsed tree equals the output from
+the gold tree (also restricted to sentences the variant changes). Gold tokenization makes these upper bounds.
+Results: artifact `cf-parser-check` (`report.md`).
+
+## UN English scale counterfactual (prereg H1b)
+
+Same parser (Stanza pinned to 1.15.1 in `pyproject.toml`), same transforms and same rendering code
+as the Bible variants, applied to the nested UN English slices from `data/un/prepare_un_slices.py`.
+
+| Directory (under `data/processed/un/`) | Transforms | Role |
+| --- | --- | --- |
+| `eng-cf-identity` | none (parse + render) | control |
+| `eng-cf-sov` | `sov` (core argument order) | confirmatory H1b variant |
+| `eng-cf-consistent_head_final` | `case`, `head_final`, `sov` (RQ4's fixed stack) | secondary |
+| `eng-cf-localshuffle` | `localshuffle`: words shuffled within fixed 3-word windows, one seed for every sentence (Kallini et al. 2024 style, word-level) | positive control (reviewer C4) |
+
+Each directory holds `train_5MB.txt`, `train_50MB.txt`, `train_500MB.txt`, `valid.txt` and `test.txt`
+in the same line order as `data/processed/un/en/`, so `ids/<split>.tsv` still applies. Only the 500 MB
+slice and the held-out splits are parsed; the 5 and 50 MB files are picked out of the 500 MB stream by
+source line, so a sentence is rendered identically at every size. `cf_stats.json` gives the share of
+sentences changed per size; `eng-cf-handcheck/<split>.tsv` holds a seeded sample of 100 sentences per
+size (source, identity, each variant, empty `ok_*` columns) for the registered hand check.
+
+```bash
+# Mac Mini (4 parallel parse shards, resumable)
+scripts/launch/build_un_cf.sh data/processed/un 4
+# or hosted runners: Actions -> "UN counterfactual (H1b)" -> Run workflow (48 shards, 12 at a time);
+# rebuild without re-parsing: same workflow with parse_run_id=<earlier run id>
+# artifacts: un-eng-cf-variants (tar.gz of the three directories) and un-eng-cf-report (stats, hand-check, manifest)
+```
+
 ## Known limitations
 
 - **Parser errors become transform errors.** Bible text is out of domain for EWT/HDTB models.
@@ -131,7 +251,8 @@ From `scripts/cf_ud_check.py`; the share of sentences each variant changes.
 - **Hindi pro-drop "off"** (inserting dropped subjects) was tried and dropped: on HDTB most
   subject-less clauses are existential, passive, dative-subject or light-verb clauses where no
   pronoun is missing, so insertion was usually wrong. Hindi gets "more pro-drop" instead.
-- **Schwa deletion** is rule-based and gets some compounds and loanwords wrong.
+- **Schwa deletion** is rule-based and gets some compounds and loanwords wrong; the IPA variant is
+  approximate broad phonemic transcription.
 - **English gender** is assigned per lemma, so it is consistent but semantically arbitrary for
   most nouns, which matches many real gender systems but not all.
 - Clause reordering leaves sentence-level adverbials and trailing obliques in place; it changes the

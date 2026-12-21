@@ -21,9 +21,13 @@ would be detected. Equivalence is tested with two one-sided tests (TOST) at $\al
 90\% confidence intervals (CIs).
 
 \begin{description}[leftmargin=1.2cm,style=nextline]
-  \item[H1] \emph{Word order.} With content identical, dominant word order does not change final
-            surprisal by 5\% or more. The confirmatory contrast is SOV versus SVO (WALS feature 81A);
+  \item[H1] \emph{Word order.} With content identical and writing system adjusted for, dominant
+            word order does not change final surprisal by 5\% or more. The confirmatory contrast is SOV versus SVO (WALS feature 81A);
             verb-initial orders have too few languages in the sample and are exploratory.
+  \item[H1b] \emph{Word order across scale.} On UN English at 5, 50 and 500\,MB, relinearizing
+            the core clause order to SOV changes final surprisal by less than 5\% at every size,
+            relative to the identity control. A consistently head-final variant is a registered
+            secondary.
   \item[H2] \emph{Morphology.} With content-matched data and byte-level input, agglutinative and
             fusional languages differ in final surprisal by less than 5\%. A secondary test checks
             whether the gap is smaller under bytes than under subword tokens.
@@ -35,7 +39,8 @@ would be detected. Equivalence is tested with two one-sided tests (TOST) at $\al
 \end{description}
 
 H1 and H2 are stated as equivalence claims because a non-significant difference cannot by itself
-support the absence of an effect. H3 is tested at the language level, where the sample is 50
-languages in 18 families; we registered in advance that this test has low power and that an
+support the absence of an effect. H1--H3 use the 49 natural languages; Esperanto is trained
+with the same recipe but, as a constructed language, enters only the exploratory RQ4 analysis.
+H3 is tested at the language level, where the sample is 49 languages in 17 families; we registered in advance that this test has low power and that an
 inconclusive verdict is a likely outcome. The exact models are given in \cref{sec:analysis} and the
 full registration, including the decision rules, in \cref{app:prereg}.

@@ -1,0 +1,241 @@
+"""Read a results tree and the language table into tidy pandas tables."""
+
+from __future__ import annotations
+
+import csv
+import json
+import warnings
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from .schema import RunKey, SchemaError, check_bits, split_lang, validate_jsonl_record
+
+RUN_COLS = ["arm", "lang", "tokenizer", "seed"]
+CF_ARMS_SUFFIX = "-cf"
+
+# Columns the language table must have, and optional ones the analysis uses when present.
+LANG_REQUIRED = ["lang", "family", "word_order", "morphology", "script_type"]
+LANG_OPTIONAL = [
+    "name", "script", "byte_premium", "translation_style", "adposition_order", "relclause_order",
+    "gender", "case_count", "pro_drop", "politeness_pronouns", "evidentiality", "quality_risk",
+]
+
+
+@dataclass
+class Run:
+    key: RunKey
+    frac: np.ndarray          # (C,) fraction of training at each evaluation, ascending
+    step: np.ndarray          # (C,)
+    total_bits: np.ndarray    # (C,) bits over the whole held-out set
+    item_ids: list[str]       # (V,)
+    final_bits: np.ndarray    # (V,) bits per item at the final checkpoint
+    item_tokens: np.ndarray   # (V,) or NaN
+    item_curve: np.ndarray | None  # (C, V) bits per item at every checkpoint, when logged
+    n_params: float = np.nan
+    train_tokens: float = np.nan
+    dev_bits: np.ndarray | None = None  # (C,) dev-book bits at each checkpoint, when the trainer logs them
+
+
+def _read_jsonl_run(path: Path, key: RunKey) -> Run:
+    recs = []
+    with path.open() as fh:
+        for i, line in enumerate(fh, 1):
+            if line.strip():
+                try:
+                    rec = json.loads(line)
+                except json.JSONDecodeError as e:
+                    raise SchemaError(f"{path}:{i}: invalid JSON ({e})") from e
+                validate_jsonl_record(rec, key, f"{path}:{i}")
+                recs.append(rec)
+    if not recs:
+        raise SchemaError(f"{path}: no records")
+    recs.sort(key=lambda r: r["frac"])
+    if len({r["frac"] for r in recs}) != len(recs):
+        raise SchemaError(f"{path}: duplicate checkpoints (same frac)")
+    n = len(recs[-1]["item_bits"])
+    if any(len(r["item_bits"]) != n for r in recs):
+        raise SchemaError(f"{path}: item count changes between checkpoints")
+    curve = np.array([r["item_bits"] for r in recs], dtype=float)
+    last = recs[-1]
+    return Run(
+        key=key,
+        frac=np.array([r["frac"] for r in recs], dtype=float),
+        step=np.array([r["step"] for r in recs]),
+        total_bits=curve.sum(axis=1),
+        item_ids=[str(x) for x in last.get("item_ids", range(n))],
+        final_bits=curve[-1],
+        item_tokens=np.asarray(last["item_tokens"], float) if "item_tokens" in last else np.full(n, np.nan),
+        item_curve=curve,
+        n_params=float(last.get("n_params", np.nan)),
+        train_tokens=float(last.get("tokens_seen", np.nan)),
+    )
+
+
+def _read_dir_run(path: Path, key: RunKey) -> Run:
+    meta_p, curve_p, verse_p = path / "meta.json", path / "curve.jsonl", path / "verse_bits.tsv"
+    for p in (meta_p, curve_p, verse_p):
+        if not p.exists():
+            raise SchemaError(f"{path}: missing {p.name} (run unfinished?)")
+    meta = json.loads(meta_p.read_text())
+    total = meta.get("total_steps")
+    if not total:
+        raise SchemaError(f"{meta_p}: total_steps missing")
+    recs = [json.loads(l) for l in curve_p.read_text().splitlines() if l.strip()]
+    recs.sort(key=lambda r: r["step"])
+    if not recs or recs[-1]["step"] != total:
+        raise SchemaError(f"{curve_p}: last evaluation is not at total_steps={total} (run unfinished?)")
+    with verse_p.open() as fh:
+        rows = list(csv.DictReader(fh, delimiter="\t"))
+    ids = [r["verse_id"] for r in rows]
+    final = np.array([float(r["bits"]) for r in rows])
+    tokens = np.array([float(r["tokens"]) for r in rows]) if rows and "tokens" in rows[0] else np.full(len(rows), np.nan)
+    curve = None
+    if all("verse_bits" in r for r in recs):
+        for r in recs:
+            check_bits(r["verse_bits"], f"{curve_p}: step {r['step']}")
+        curve = np.array([r["verse_bits"] for r in recs], dtype=float)
+        if curve.shape[1] != len(ids):
+            raise SchemaError(f"{curve_p}: verse_bits length {curve.shape[1]} != {len(ids)} verses in {verse_p.name}")
+    return Run(
+        key=key,
+        frac=np.array([r["step"] / total for r in recs], dtype=float),
+        step=np.array([r["step"] for r in recs]),
+        total_bits=np.array([r["test_bits_total"] for r in recs], dtype=float),
+        item_ids=ids,
+        final_bits=final,
+        item_tokens=tokens,
+        item_curve=curve,
+        n_params=float(meta.get("params", np.nan)),
+        train_tokens=float(meta.get("train_tokens", np.nan)),
+        dev_bits=np.array([r["dev_bits_total"] for r in recs], dtype=float)
+        if all("dev_bits_total" in r for r in recs) else None,
+    )
+
+
+def read_run(path: Path, root: Path) -> Run:
+    key = RunKey.from_path(path, root)
+    return _read_dir_run(path, key) if path.is_dir() else _read_jsonl_run(path, key)
+
+
+def find_runs(root: Path) -> list[Path]:
+    runs = [p for p in root.glob("*/*/*/seed*") if p.is_dir() or p.suffix == ".jsonl"]
+    return sorted(p for p in runs if not p.name.startswith("."))
+
+
+def normalized_auc(frac: np.ndarray, y: np.ndarray) -> np.ndarray:
+    """Learning-curve area divided by the final value (prereg section 4).
+
+    Trapezoid rule over the checkpoints after the untrained one (frac > 0), divided by the
+    value at the last checkpoint. ``y`` may be (C,) or (C, V); the result is () or (V,).
+    It isolates curve *shape*: two runs with equal endpoints differ only if one learned faster.
+    """
+    keep = frac > 0
+    x, yy = frac[keep], y[keep]
+    if len(x) < 2:
+        return np.full(y.shape[1:], np.nan) if y.ndim > 1 else np.nan
+    fn = getattr(np, "trapezoid", None) or np.trapz
+    return fn(yy, x, axis=0) / yy[-1]
+
+
+@dataclass
+class Results:
+    """Tidy views of a results tree.
+
+    curves: one row per run and checkpoint (whole held-out set).
+    runs:   one row per run (final surprisal, learning-curve area, size covariates).
+    items:  one row per run and held-out item at the final checkpoint (log2 bits; per-item
+            normalized area when per-checkpoint verse bits were logged).
+    """
+
+    curves: pd.DataFrame
+    runs: pd.DataFrame
+    items: pd.DataFrame
+
+    @property
+    def arms(self) -> list[str]:
+        return sorted(self.runs["arm"].unique())
+
+    def natural(self) -> pd.DataFrame:
+        """Runs on unmodified text (no counterfactual variant, no extra translation)."""
+        return self.runs[self.runs["variant"].isna()]
+
+    def counterfactual(self, arm: str = "bible") -> pd.DataFrame:
+        """Counterfactual runs of ``arm`` (stored in ``arm`` or ``arm-cf``)."""
+        r = self.runs
+        return r[r["variant"].notna() & r["arm"].isin([arm, arm + CF_ARMS_SUFFIX])]
+
+
+def load_results(root: str | Path) -> Results:
+    root = Path(root)
+    paths = find_runs(root)
+    if not paths:
+        raise FileNotFoundError(f"no runs under {root}/<arm>/<lang>/<tokenizer>/seed<k>[.jsonl]")
+    curves, runs, items = [], [], []
+    for p in paths:
+        r = read_run(p, root)
+        k = dict(zip(RUN_COLS, (r.key.arm, r.key.lang, r.key.tokenizer, r.key.seed)))
+        base, variant = split_lang(r.key.lang)
+        n = len(r.item_ids)
+        mean_bits = r.total_bits / n
+        curves.append(pd.DataFrame({**k, "step": r.step, "frac": r.frac, "total_bits": r.total_bits,
+                                    "mean_item_bits": mean_bits}))
+        log2b = np.log2(np.clip(r.final_bits, 1e-12, None))
+        failed = bool(len(r.total_bits) > 1 and r.frac[0] == 0 and r.total_bits[-1] > r.total_bits[0])
+        runs.append(dict(
+            **k, base=base, variant=variant, n_items=n, n_checkpoints=int((r.frac > 0).sum()),
+            final_bits=float(r.total_bits[-1]), final_bits_per_item=float(mean_bits[-1]),
+            mean_log2_bits=float(log2b.mean()), auc_norm=float(normalized_auc(r.frac, mean_bits)),
+            tokens_per_item=float(np.nanmean(r.item_tokens)) if np.isfinite(r.item_tokens).any() else np.nan,
+            n_params=r.n_params, train_tokens=r.train_tokens, has_item_curves=r.item_curve is not None,
+            failed=failed,
+        ))
+        it = pd.DataFrame({**k, "base": base, "variant": variant, "item": r.item_ids, "bits": r.final_bits, "log2_bits": log2b,
+                           "tokens": r.item_tokens})
+        it["auc_norm"] = normalized_auc(r.frac, r.item_curve) if r.item_curve is not None else np.nan
+        # Dev-best checkpoint (prereg PR 30 secondary): test bits at the checkpoint with the lowest dev-book bits,
+        # among trained checkpoints, when the trainer logs dev bits beside the test bits.
+        if r.dev_bits is not None and r.item_curve is not None and (r.frac > 0).any():
+            trained = np.where(r.frac > 0)[0]
+            best = trained[np.argmin(r.dev_bits[trained])]
+            it["log2_bits_devbest"] = np.log2(np.clip(r.item_curve[best], 1e-12, None))
+            runs[-1]["devbest_frac"] = float(r.frac[best])
+        else:
+            it["log2_bits_devbest"] = np.nan
+        items.append(it)
+    res = Results(
+        curves=pd.concat(curves, ignore_index=True),
+        runs=pd.DataFrame(runs),
+        items=pd.concat(items, ignore_index=True),
+    )
+    _check(res)
+    return res
+
+
+def _check(res: Results) -> None:
+    for (arm, tok), g in res.runs.groupby(["arm", "tokenizer"]):
+        if g["n_items"].nunique() > 1:
+            warnings.warn(f"arm={arm} tokenizer={tok}: runs have different numbers of held-out items "
+                          f"{sorted(g['n_items'].unique())}; verse-level models use the shared items", stacklevel=3)
+    bad = res.runs[res.runs["failed"]]
+    if len(bad):
+        warnings.warn("runs whose final test surprisal is above their first checkpoint (prereg section 8: "
+                      f"rerun once with the next seed): {bad[RUN_COLS].to_dict('records')}", stacklevel=3)
+
+
+def load_languages(path: str | Path) -> pd.DataFrame:
+    path = Path(path)
+    if not path.exists():
+        raise FileNotFoundError(
+            f"language table {path} not found. It needs columns {LANG_REQUIRED} (optional: {LANG_OPTIONAL}). "
+            "For fake data use the languages.csv written next to the fake results."
+        )
+    df = pd.read_csv(path, dtype={"lang": str})
+    missing = [c for c in LANG_REQUIRED if c not in df.columns]
+    if missing:
+        raise SchemaError(f"{path}: language table is missing columns {missing}")
+    if df["lang"].duplicated().any():
+        raise SchemaError(f"{path}: duplicate language codes {df.loc[df['lang'].duplicated(), 'lang'].tolist()}")
+    return df

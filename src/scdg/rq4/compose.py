@@ -28,10 +28,16 @@ FEATURE_GROUPS: dict[str, tuple[str, ...]] = {
     "relative_clause": ("relcl_pre", "relcl_post"),
     "head_direction": ("head_initial", "head_final"),
     "gender": ("gender_add", "gender_remove"),
-    "case": ("case",),
+    "case": ("case", "case_pron"),
     "pro_drop": ("prodrop",),
     "regularity": ("regularize_en",),
+    "positive_control": ("localshuffle",),  # H1b only; never part of an engineered variant
+    "morphological_type": ("fusionalize",),  # Turkish only (H2b); RQ4 builds on English
 }
+
+# Transforms that ``select_features`` must skip: controls, not grammar features. ``build_pipeline`` still accepts
+# them for explicit stacks.
+NOT_SELECTABLE: frozenset[str] = frozenset({"localshuffle", "fusionalize"})
 
 # Canonical stacking order. Morphology is added while the tree is still in base order (agreement and case
 # marking read grammatical relations, not positions); pronoun dropping comes next because it removes words;
@@ -41,6 +47,8 @@ CANONICAL_ORDER: tuple[str, ...] = (
     "gender_add",
     "gender_remove",
     "case",
+    "case_pron",
+    "fusionalize",
     "prodrop",
     "prepositions",
     "postpositions",
@@ -54,6 +62,7 @@ CANONICAL_ORDER: tuple[str, ...] = (
     "vos",
     "osv",
     "ovs",
+    "localshuffle",
 )
 
 # head_final/head_initial are bundles of adposition + relative-clause order; they cannot be stacked with them.
@@ -160,6 +169,8 @@ def select_features(
     rng = random.Random(seed)
     rows = []
     for e in effects:
+        if e.name in NOT_SELECTABLE:
+            continue
         d = list(e.per_verse_delta)
         mean = sum(d) / len(d)
         upper = _bootstrap_upper(d, n_boot, alpha, rng)
