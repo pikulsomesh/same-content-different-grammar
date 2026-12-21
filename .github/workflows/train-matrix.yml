@@ -69,6 +69,13 @@ jobs:
       data_key: ${{ steps.key.outputs.key }}
     steps:
       - uses: actions/checkout@v4
+      - name: Pre-registration guard
+        # reported runs score the held-out test books, which the pre-registration forbids before its tag
+        if: ${{ !contains(inputs.arm, 'pilot') }}
+        run: |
+          if ! git ls-remote --exit-code --tags origin prereg-v1 >/dev/null; then
+            echo "::error::tag prereg-v1 does not exist yet: only *pilot* arms (scoring dev) may run"; exit 1
+          fi
       - id: key
         env:
           BUILD: ${{ inputs.data_build }}
