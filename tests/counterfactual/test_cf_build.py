@@ -84,7 +84,6 @@ def test_build_fails_on_lines_that_do_not_round_trip(tmp_path, hin):
 def test_build_fails_on_fusion_collisions(tmp_path):
     # tur-cf-fusionalize must be injective: a fused type that also occurs unchanged ("evbiç" as a name) fails.
     import pytest
-
     from conftest import FIXTURES
 
     from scdg.counterfactual import read_conllu
@@ -148,7 +147,6 @@ def test_bible_build_refuses_mixed_parser_versions(tmp_path, hin):
 def test_build_fails_on_flexive_collisions(tmp_path, monkeypatch):
     # tur-cf-flexive is held to fusionalize's standard: round-trip errors and type collisions are fatal
     import pytest
-
     from conftest import FIXTURES
 
     from scdg.counterfactual import fusion as F
