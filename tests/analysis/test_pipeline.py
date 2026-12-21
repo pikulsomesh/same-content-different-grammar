@@ -88,6 +88,21 @@ def test_registered_r_models_recover_fake_truth(fake_tree, tmp_path):
     assert "Coding sensitivity" in (tmp_path / "report.md").read_text()
 
 
+@pytest.mark.skipif(not rstats.r_available(), reason="Rscript with lme4/lmerTest not installed")
+def test_h1b_provisional_with_one_seed_at_500mb(tmp_path):
+    from scdg.analysis import fake
+
+    fake.generate(tmp_path / "results", n_items=40, seeds=3, n_checkpoints=5, seeds_500mb=1, seed=2,
+                  langs=["eng", "hin", "fra", "spa", "rus", "arb", "cmn", "tur", "jpn", "fin", "swh", "tam"])
+    s = pipeline.run(tmp_path / "results", tmp_path / "languages.csv", tmp_path / "out", n_boot=10, make_figures=False)
+    h = s["confirmatory"]["H1b"]
+    assert h["provisional"] is True
+    by = {r["size_mb"]: r for r in h["per_size"]}
+    assert by[500]["provisional"] is True and by[5]["provisional"] is False
+    assert abs(by[500]["est"]) < 0.07
+    assert s["gates"]["checks"][2]["provisional"] is True
+
+
 def test_language_table_from_repository():
     from pathlib import Path
 

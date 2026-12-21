@@ -24,7 +24,8 @@ CONTROLS = ["translation_style"]
 # Information-preserving single-feature transforms are confirmatory; lossy ones exploratory; anything
 # else (e.g. the sov_case / vso_case cells of the 2 x 2 design) is exploratory.
 CONFIRMATORY_TRANSFORMS = {"svo", "sov", "vso", "postpositions", "prepositions", "relcl_pre", "relcl_post",
-                           "head_final", "head_initial", "case", "romanize", ("eng", "gender_add")}
+                           "head_final", "head_initial", "case_pron", "romanize", ("eng", "gender_add")}
+# "case" (plain case marking) is exploratory; the confirmatory case transform is "case_pron" (prereg PR 30).
 LOSSY_TRANSFORMS = {"prodrop", "ipa", ("hin", "gender_remove")}
 IDENTITY = "identity"
 

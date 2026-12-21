@@ -86,11 +86,11 @@ def hypotheses_section(conf: dict) -> list[str]:
     L.append(f"\n### H1b: {h.get('claim', 'word order across UN data sizes')}\n")
     if "per_size" in h:
         for r in h["per_size"]:
-            L.append(_tost_line(f"{r['size_mb']} MB (SOV − identity)", r))
+            L.append(_tost_line(f"{r['size_mb']} MB (SOV − identity)" + (" — provisional, one seed, joint model" if r.get("provisional") else ""), r))
         s = h.get("slope_per_doubling") or {}
         if "est" in s:
             L.append(f"- Change in the SOV penalty per doubling of data: {_f(s['est'], 4)} log2 bits, 95% CI {_f(s['ci95'], 4)}.")
-        L.append(f"- Verdict: **{h['verdict']}**.")
+        L.append(f"- Verdict: **{h['verdict']}**" + (" (provisional until every size has 3 seeds)." if h.get("provisional") else "."))
     else:
         L.append(f"Not run: {h.get('reason')}")
 
@@ -189,7 +189,10 @@ def write(out: Path, summary: dict, ranks: pd.DataFrame, eff: pd.DataFrame, arm:
         if c["gate"] == "G2":
             for lab, k in (("primary", "primary"), ("OpenSubtitles (reported, not the gate)", "secondary_opensubtitles")):
                 p = c.get(k)
-                if p:
+                if p and p.get("provisional"):
+                    L.append(f"\nG2 {lab}, {p['pair']}: rho {_f(p['rho'])} over {p['n_langs']} languages, **provisional**: "
+                             f"{p['note']}; one adjacent swap gives {_f(p['one_adjacent_swap'], 2)}.")
+                elif p:
                     L.append(f"\nG2 {lab}, {p['pair']}: rho {_f(p['rho'])} over {p['n_langs']} languages; seed bootstrap "
                              f"median {_f(p['boot_median'])}, 95% interval {_f(p['boot_ci'])}, share of draws passing "
                              f"{_f(p['boot_p_pass'])}; one adjacent swap gives {_f(p['one_adjacent_swap'], 2)}.")

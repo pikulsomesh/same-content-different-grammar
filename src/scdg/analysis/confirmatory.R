@@ -388,13 +388,28 @@ if (!is.null(un)) {
   un$is_v <- as.numeric(un$variant == "sov")
   un$run <- paste(un$variant, un$seed, un$size_mb)
   sizes <- sort(unique(un$size_mb))
-  per <- lapply(sizes, function(sz) {
-    d <- un[un$size_mb == sz, ]
-    m <- fit_lmm("y ~ is_v", c(document = "(1|document)", seed = "(1|seed)", run = "(1|run)"), d)
-    c(list(size_mb = sz), tost(coef_row(m$fit, "is_v")), model_info(m))
-  })
   un$l2size <- log2(un$size_mb)
   un$seed_size <- paste(un$seed, un$size_mb)
+  seeds_per_size <- tapply(un$seed, un$size_mb, function(s) length(unique(s)))
+  # Sizes with a single seed (UN 500 MB for now, prereg PR 30) get their contrast from one joint model
+  # across sizes, so the run-level variance comes from the multi-seed tiers (assumes it is equal).
+  joint <- NULL
+  if (any(seeds_per_size < 2)) {
+    un$size_f <- factor(un$size_mb)
+    joint <- fit_lmm("y ~ 0 + size_f + size_f:is_v", c(document = "(1|document)", seed = "(1|seed_size)", run = "(1|run)"), un)
+  }
+  per <- lapply(sizes, function(sz) {
+    if (seeds_per_size[[as.character(sz)]] >= 2) {
+      d <- un[un$size_mb == sz, ]
+      m <- fit_lmm("y ~ is_v", c(document = "(1|document)", seed = "(1|seed)", run = "(1|run)"), d)
+      c(list(size_mb = sz, provisional = FALSE), tost(coef_row(m$fit, "is_v")), model_info(m))
+    } else {
+      term <- paste0("size_f", sz, ":is_v")
+      c(list(size_mb = sz, provisional = TRUE,
+             note = "one seed at this size: contrast from the joint model across sizes"),
+        tost(coef_row(joint$fit, term)), model_info(joint))
+    }
+  })
   ms <- fit_lmm("y ~ is_v * l2size", c(document = "(1|document)", seed = "(1|seed_size)", run = "(1|run)"), un)
   slope <- coef_row(ms$fit, "is_v:l2size")
   if (!is.null(slope)) slope$ci95 <- slope$est + c(-1, 1) * qt(0.975, slope$df) * slope$se
@@ -403,6 +418,7 @@ if (!is.null(un)) {
   res$H1b <- list(claim = "English SOV relinearization costs less than 5% at every UN data size",
                   data = "UN arm, English, SOV vs identity, tokenizer A", per_size = per,
                   slope_per_doubling = c(slope, model_info(ms)),
+                  provisional = any(seeds_per_size < 2),
                   verdict = if (all_pass) "supported" else if (any_ref) "refuted" else "inconclusive")
 } else res$H1b <- list(verdict = "not run", reason = "no UN English identity/sov runs")
 

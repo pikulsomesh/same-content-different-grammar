@@ -50,6 +50,15 @@ def test_g1_ignores_counterfactual_runs_in_the_bible_arm():
     assert gates.g1(runs)[0]["value"] == pytest.approx(1.0)
 
 
+def test_g2_provisional_with_seed_zero_only_at_500mb():
+    small = {f"l{i}": [i, i + 3, i - 3] for i in range(6)}  # seeds 1 and 2 would scramble the ranking
+    big = {f"l{i}": [i] for i in range(6)}
+    g = gates.g2(pd.concat([_runs(small, "un-5mb"), _runs(big, "un-500mb")]), n_boot=20)
+    assert g["provisional"] is True and "provisional" in g["status"]
+    assert g["value"] == pytest.approx(1.0)  # seed-0 rankings only
+    assert g["primary"]["boot_ci"] is None
+
+
 def test_g3_translation_share():
     base = _runs({"a": [0.0] * 3, "b": [1.0] * 3, "c": [2.0] * 3})
     xt = _runs({"a__t2": [0.2] * 3, "b__t2": [1.0] * 3}, arm="bible-xt")
