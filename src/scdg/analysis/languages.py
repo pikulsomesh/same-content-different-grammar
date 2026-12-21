@@ -118,6 +118,11 @@ def build(repo: str | Path = ".", byte_premium: str = "published") -> pd.DataFra
     if gf.exists():
         g = pd.read_csv(gf).set_index("lang")["bible_in_training"].astype(str).str.strip()
         out["goldfish_bible_risk"] = L.map(g).fillna("no").ne("no")
+    # Naturalness covariate (exploratory, not a registered control): Goldfish bits per byte on Bible text minus
+    # the same model on length-matched FineWeb-2 web text (results/naturalness/bible/naturalness.csv).
+    nat = repo / "results/naturalness/bible/naturalness.csv"
+    if nat.exists():
+        out["naturalness_gap"] = L.map(pd.read_csv(nat).set_index("lang")["gap_bpb"])
     missing = sorted(set(L) - set(sel.index))
     if missing:
         raise ValueError(f"languages in the typology table but not in data/bible/selection.csv: {missing}")

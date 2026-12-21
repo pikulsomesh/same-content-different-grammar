@@ -199,6 +199,9 @@ def test_registered_r_models_recover_fake_truth(fake_tree, tmp_path):
     br = c["baseline_relative"]["y_ngram_char"]
     assert abs(br["H1"]["est"]) < 0.02 and br["H1"]["verdict"] == "supported" and "lower95_one_sided" in br["H3"]
     assert c["dev_best_checkpoint"]["H1"]["verdict"] in ("supported", "inconclusive") and "D" in c["dev_best_checkpoint"]["H3"]
+    nat = c["exploratory_naturalness"]
+    assert nat["with_exposure_interaction"]["H1"]["verdict"] != "not estimable"
+    assert nat["without_exposed"]["n_langs"] < nat["with_exposure_interaction"]["n_langs"]
     g = s["gates"]
     assert g["residualized"]["G1a"]["value"] is not None and g["residualized"]["G2"]["value"] is not None
     assert g["baseline_agreement"]["bpe vs bible-ngram-char"]["rho"] > 0.9

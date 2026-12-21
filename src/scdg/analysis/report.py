@@ -212,6 +212,24 @@ def hypotheses_section(conf: dict) -> list[str]:
     else:
         L.append(f"Not run: {h.get('reason')}")
 
+    nat = conf.get("exploratory_naturalness") or {}
+    if nat:
+        L.append("\n### Exploratory (not registered): naturalness adjustment\n")
+        g = nat.get("gap_by_exposure") or {}
+        L.append("Goldfish naturalness gap (bits per byte on Bible text minus web text) added as a control. Mean gap "
+                 + ", ".join(f"{'possible Bible exposure' if str(k) == '1' else 'no exposure'} {_f(v)}" for k, v in g.items())
+                 + ".")
+        for key, lab in (("with_exposure_interaction", "gap + exposure indicator + interaction"),
+                         ("without_exposed", "gap only, without the languages whose Goldfish data may include Bible text")):
+            o = nat.get(key) or {}
+            L.append(f"- {lab} ({o.get('n_langs')} languages):")
+            if o.get("H1"):
+                L.append("  " + _tost_line("H1 SOV − SVO", o["H1"]))
+            if o.get("H2"):
+                L.append("  " + _tost_line("H2 agglutinative − fusional", o["H2"]))
+            if o.get("H3") and o["H3"].get("D"):
+                L.append(f"  - H3: {_h3_short(o['H3'])}")
+
     h = conf.get("H4", {})
     L.append(f"\n### H4: {h.get('claim', 'counterfactual speed')}\n")
     if "transforms" in h:
