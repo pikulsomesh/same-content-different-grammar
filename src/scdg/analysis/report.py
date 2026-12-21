@@ -116,6 +116,10 @@ def hypotheses_section(conf: dict) -> list[str]:
         sec = h.get("secondary") or {}
         if sec.get("tokenizer_A"):
             L.append(_tost_line("Secondary, tokenizer A", sec["tokenizer_A"]))
+        if sec.get("flexivity") and "est" in sec["flexivity"]:
+            fx = sec["flexivity"]
+            L.append(f"- Secondary, Grambank flexivity ({fx['n_langs']} languages with ≥10 coded features): "
+                     f"{_f(fx['est'])} {fx['unit']}, 95% CI {_f(fx['ci95'])}.")
         if sec.get("interaction"):
             i = sec["interaction"]
             L.append(f"- Secondary, morphology × tokenizer: gap under BPE {_f(i['gap_tokenizer_A']['est'])}, change under "

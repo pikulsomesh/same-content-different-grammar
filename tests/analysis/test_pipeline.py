@@ -1,5 +1,6 @@
 import json
 
+import pandas as pd
 import pytest
 
 from scdg.analysis import counterfactual, export, pipeline, rstats
@@ -56,6 +57,7 @@ def test_pipeline_without_r(fake_tree, tmp_path):
 @pytest.mark.skipif(not rstats.r_available(), reason="Rscript with lme4/lmerTest not installed")
 def test_registered_r_models_recover_fake_truth(fake_tree, tmp_path):
     root, langs, truth = fake_tree
+    langs_df = pd.read_csv(langs)
     s = pipeline.run(root, langs, tmp_path, n_boot=30, make_figures=False)
     c = s["confirmatory"]
     assert c["status"] == "ok", c
@@ -103,9 +105,9 @@ def test_registered_r_models_recover_fake_truth(fake_tree, tmp_path):
     assert c["H1b"]["verdict"] in ("supported", "inconclusive")
     assert all(abs(r["est"]) < 0.07 for r in c["H1b"]["per_size"])
     cs = {x["name"]: x for x in c["coding_sensitivity"]}
-    assert set(cs["Burmese case none"]["verdicts"]) == {"H1", "H2", "H3"}
-    assert "Igbo alignment nominative-accusative" not in cs  # Igbo is not in the small sample
-    assert set(cs["creoles as their own family"]["verdicts"]) == {"H1", "H2", "H3"}
+    assert set(cs["family: alternative coding (hat)"]["verdicts"]) == {"H1", "H2", "H3"}
+    assert set(cs["morphology: alternative coding (ben, pes)"]["verdicts"]) == {"H1", "H2", "H3"}
+    assert c["H2"]["secondary"]["flexivity"]["n_langs"] == len(langs_df) - 3  # deu, spa uncoded; epo excluded
     assert "Coding sensitivity" in (tmp_path / "report.md").read_text()
 
 

@@ -164,6 +164,13 @@ def language_table(rng: np.random.Generator | int = 0) -> pd.DataFrame:
     df["edition_year"] = np.where(df["lang"].isin(PRE1950), 1910, 2010)
     df["pre1950"] = df["lang"].isin(PRE1950)
     df["goldfish_bible_risk"] = df["lang"].isin(GOLDFISH_BIBLE)
+    # linguist-review alternatives, as in features_coded.csv *_alt
+    df["family_alt"] = np.where(df["lang"].isin(["hat", "tpi"]), "Creole", df["family"])
+    df["case_alt"] = np.where(df["lang"] == "mya", "none", df["case"])
+    swap = {"ben": "agglutinative", "pes": "fusional", "ory": "agglutinative"}
+    df["morphology_alt"] = [swap.get(l, m) for l, m in zip(df["lang"], df["morphology"])]
+    df["flexivity"] = np.where(df["morphology"] == "fusional", 0.6, np.where(df["morphology"] == "agglutinative", 0.2, 0.3))
+    df.loc[df["lang"].isin(["deu", "spa"]), "flexivity"] = np.nan
     return df
 
 

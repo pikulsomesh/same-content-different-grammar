@@ -231,6 +231,16 @@ if (!is.null(vy) && all(c("agglutinative", "fusional") %in% vy$morphology)) {
              primary = h2_test(vy))
   h2$verdict <- h2$primary$verdict
   h2$secondary <- list()
+  if ("flexivity" %in% names(vy) && sum(!is.na(vy$flexivity)) > 0) {
+    # Continuous secondary (prereg PR 30): Grambank flexivity in place of morphological type, languages with
+    # at least 10 coded Grambank features only.
+    fx <- droplevels(vy[!is.na(vy$flexivity), ])
+    mf <- fit_lmm(paste("y ~", rhs(c("flexivity", writing))), RE_VERSE, fx)
+    r <- coef_row(mf$fit, "flexivity")
+    if (!is.null(r)) r$ci95 <- r$est + c(-1, 1) * qt(0.975, r$df) * r$se
+    h2$secondary$flexivity <- c(r, model_info(mf), list(n_langs = length(unique(fx$lang)),
+                                                        unit = "log2 bits per unit flexivity (0-1)"))
+  }
   if (!is.null(vb)) {
     h2$secondary$tokenizer_A <- h2_test(vb)
     both <- rbind(vb[, intersect(names(vb), names(vy))], vy[, intersect(names(vb), names(vy))])
@@ -484,7 +494,14 @@ if (!is.null(cf_all)) {
 recode <- function(d, cs) {
   if (is.null(d)) return(NULL)
   hit <- d$lang %in% cs$langs
-  if (cs$column == "family") {
+  if (!is.null(cs$values)) {
+    # per-language alternative codings (linguist reviews, features_coded.csv *_alt columns)
+    vals <- unlist(cs$values)
+    vals <- vals[!is.na(vals)]
+    v <- as.character(d[[cs$column]])
+    v[hit] <- vals[as.character(d$lang[hit])]
+    d[[cs$column]] <- v
+  } else if (cs$column == "family") {
     d$family <- as.character(d$family)
     d$family[hit] <- paste0("own:", d$lang[hit])
   } else {

@@ -51,6 +51,29 @@ CODING_SENSITIVITY = [
          value="nominative-accusative"),
 ]
 
+ALT_COLUMNS = {"family": "family_alt", "script_type": "script_type_alt", "case": "case_alt",
+               "morphology": "morphology_alt"}
+
+
+def coding_sensitivity(languages: pd.DataFrame) -> list[dict]:
+    """One refit per column whose linguist-review alternative differs for some language (``<col>_alt``).
+
+    Falls back to the fixed list when the table has no alternative columns (older tables, fake data without them).
+    """
+    out = []
+    for col, alt in ALT_COLUMNS.items():
+        if col not in languages or alt not in languages:
+            continue
+        diff = languages[languages[alt].notna() & (languages[alt].astype(str) != languages[col].astype(str))]
+        if diff.empty:
+            continue
+        out.append(dict(name=f"{col}: alternative coding ({', '.join(diff['lang'])})", langs=diff["lang"].tolist(),
+                        column=col, value="per language", values=dict(zip(diff["lang"], diff[alt].astype(str)))))
+    if not out:
+        out = [c for c in CODING_SENSITIVITY if set(c["langs"]) & set(languages["lang"])]
+    return out
+
+
 # Languages left out of the confirmatory H1-H3 models (prereg section 2): Esperanto is constructed.
 EXCLUDE_CONFIRMATORY = {"epo"}
 
@@ -97,6 +120,8 @@ def export(res, languages: pd.DataFrame, out: Path, arm: str = "bible", n_boot: 
     keep_cols = ["lang", "family", "word_order3", *[c for c in kinds if c not in ("family", "word_order3")]]
     if "name" in lt:
         keep_cols.append("name")
+    if "flexivity" in lt:
+        keep_cols.append("flexivity")
     lt = lt[list(dict.fromkeys(keep_cols))]
     files = {}
 
@@ -168,7 +193,7 @@ def export(res, languages: pd.DataFrame, out: Path, arm: str = "bible", n_boot: 
                                     .fillna(False).astype(bool), "lang"].tolist(),
         morph_low_confidence_langs=languages.loc[languages.get("morph_low_confidence", pd.Series(False, index=languages.index))
                                                  .fillna(False).astype(bool), "lang"].tolist(),
-        coding_sensitivity=[c for c in CODING_SENSITIVITY if set(c["langs"]) & set(languages["lang"])],
+        coding_sensitivity=coding_sensitivity(languages[~languages["lang"].isin(EXCLUDE_CONFIRMATORY)]),
         excluded_from_confirmatory=sorted(EXCLUDE_CONFIRMATORY & set(languages["lang"])),
     )
     (out / "spec.json").write_text(json.dumps(spec, indent=2))
