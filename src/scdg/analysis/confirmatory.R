@@ -77,6 +77,13 @@ fit_lmm <- function(fixed, re, data, REML = TRUE) {
                          error = function(e) FALSE)
   if (!isTRUE(m$singular) || !"family" %in% names(re) || !has_family)
     return(m)
+  # Only a boundary estimate of the family variance is what dropping (1|family) addresses; a fit that is singular
+  # because another term (e.g. seed within language) sits at zero keeps its family term and is reported as is.
+  fam_sd <- tryCatch(attr(lme4::VarCorr(m$fit)[["family"]], "stddev")[[1]], error = function(e) NA_real_)
+  if (is.finite(fam_sd) && fam_sd > 1e-4) {
+    m$singular_rule <- "singular fit, but not in the family term (family SD > 0); kept as fitted"
+    return(m)
+  }
   m2 <- tryCatch(fit_lmm_chain(fixed, re[names(re) != "family"], data, REML), error = function(e) NULL)
   if (is.null(m2)) {
     m$singular_rule <- "singular fit; refit without the family term failed, verdict from the singular fit"
@@ -592,7 +599,7 @@ if (!is.null(cf_all)) {
     }
   }
   conf <- which(sapply(rows, function(r) r$class == "confirmatory"))
-  tested <- conf[sapply(rows[conf], function(r) r$converges && !is.null(r$step2$est))]
+  tested <- conf[vapply(rows[conf], function(r) isTRUE(r$converges) && !is.null(r$step2$est), logical(1))]
   if (length(tested)) {
     ps <- sapply(rows[tested], function(r) r$step2$p)
     adj <- p.adjust(ps, method = "holm")
@@ -617,8 +624,8 @@ if (!is.null(cf_all)) {
     rows[[k]]$speed_effect <- !is.null(st$p_holm) && st$p_holm < 0.05 && beyond
   }
   n_conf <- length(conf)
-  pass_both <- sum(sapply(rows[conf], function(r) isTRUE(r$speed_effect)))
-  all_conv <- n_conf > 0 && all(sapply(rows[conf], function(r) r$converges))
+  pass_both <- sum(vapply(rows[conf], function(r) isTRUE(r$speed_effect), logical(1)))
+  all_conv <- n_conf > 0 && all(vapply(rows[conf], function(r) isTRUE(r$converges), logical(1)))
   verdict <- if (pass_both > 0) "supported" else if (all_conv) "refuted" else "inconclusive"
 
   # Signed predictions (registered, one-sided, same speed SESOI; prereg PR 30).
