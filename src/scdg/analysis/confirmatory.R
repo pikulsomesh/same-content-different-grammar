@@ -598,16 +598,40 @@ if (!is.null(un)) {
   # Positive control (registered): local shuffle vs identity at the largest size. H1b counts as evidence of no
   # word-order cost only if the shuffle's cost there has a 95% CI above +SESOI; otherwise H1b is uninformative.
   un_vs <- function(v, sz) {
-    d <- un_all[un_all$variant %in% c(spec$identity, v) & un_all$size_mb == sz, ]
+    dv <- un_all[un_all$variant %in% c(spec$identity, v), ]
+    d <- dv[dv$size_mb == sz, ]
     if (!all(c(spec$identity, v) %in% d$variant)) return(NULL)
     d$document <- factor(d$document)
     d$seed <- factor(d$seed)
     d$is_v <- as.numeric(d$variant == v)
     d$run <- paste(d$variant, d$seed)
-    re <- if (length(unique(d$seed)) >= 2) c(document = "(1|document)", seed = "(1|seed)", run = "(1|run)") else
-      c(document = "(1|document)")
-    m <- fit_lmm("y ~ is_v", re, d)
-    c(list(size_mb = sz, n_seeds = length(unique(d$seed))), tost(coef_row(m$fit, "is_v")), model_info(m))
+    n_seeds <- length(unique(d$seed))
+    if (n_seeds >= 2) {
+      m <- fit_lmm("y ~ is_v", c(document = "(1|document)", seed = "(1|seed)", run = "(1|run)"), d)
+      return(c(list(size_mb = sz, n_seeds = n_seeds, provisional = FALSE), tost(coef_row(m$fit, "is_v")), model_info(m)))
+    }
+    # One seed at this size (UN 500 MB for now): a single run per variant cannot estimate run-to-run variance, so,
+    # as for the SOV contrast, take the contrast from a joint model across sizes that borrows the run-level
+    # variance from the multi-seed tiers (prereg H1b, single seed at 500 MB). Without other tiers the CI is
+    # document-level only and understates uncertainty.
+    multi <- tapply(dv$seed, dv$size_mb, function(s) length(unique(s)))
+    if (any(multi >= 2) && length(unique(dv$size_mb)) > 1) {
+      dv$document <- factor(dv$document)
+      dv$seed <- factor(dv$seed)
+      dv$is_v <- as.numeric(dv$variant == v)
+      dv$size_f <- factor(dv$size_mb)
+      dv$run <- paste(dv$variant, dv$seed, dv$size_mb)
+      dv$seed_size <- paste(dv$seed, dv$size_mb)
+      m <- fit_lmm("y ~ 0 + size_f + size_f:is_v",
+                   c(document = "(1|document)", seed = "(1|seed_size)", run = "(1|run)"), dv)
+      return(c(list(size_mb = sz, n_seeds = 1L, provisional = TRUE,
+                    note = "one seed at this size: contrast from the joint model across sizes"),
+               tost(coef_row(m$fit, paste0("size_f", sz, ":is_v"))), model_info(m)))
+    }
+    m <- fit_lmm("y ~ is_v", c(document = "(1|document)"), d)
+    c(list(size_mb = sz, n_seeds = 1L, provisional = TRUE,
+           note = "one seed and no multi-seed tier: document-level CI only, no seed or run variance"),
+      tost(coef_row(m$fit, "is_v")), model_info(m))
   }
   pc_name <- if (is.null(spec$positive_control)) "localshuffle" else spec$positive_control
   pc <- un_vs(pc_name, max(sizes))
@@ -617,7 +641,6 @@ if (!is.null(un)) {
   } else {
     pc$variant <- pc_name
     pc$pass <- pc$ci95[1] > S
-    if (pc$n_seeds < 2) pc$note <- "one seed: document-level CI only, no seed or run variance"
     res$H1b$positive_control <- pc
     res$H1b$informative <- pc$pass
     if (!pc$pass && identical(res$H1b$verdict, "supported")) res$H1b$verdict <- "uninformative"

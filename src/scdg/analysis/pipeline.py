@@ -50,7 +50,9 @@ def run(
     tables.mkdir(parents=True, exist_ok=True)
     fake = is_fake(Path(results))
 
-    res = load_results(results)
+    loaded = load_results(results)
+    # Failed-run rule (prereg section 8): a replacement seed takes a failed run's place; see registered_runs.
+    res = loaded.registered()
     if str(languages) == "auto":
         langs = languages_mod.build(repo, byte_premium=byte_premium)
         languages = "built from typology/data/features_coded.csv + data/bible/selection.csv"
@@ -95,7 +97,9 @@ def run(
         results=str(results), languages=str(languages), fake=fake,
         n_runs=int(len(runs)), arms=res.arms,
         n_langs={a: int(runs.loc[runs["arm"] == a, "lang"].nunique()) for a in res.arms},
-        failed_runs=runs.loc[runs["failed"], ["arm", "lang", "tokenizer", "seed"]].to_dict("records"),
+        failed_runs=loaded.runs.loc[loaded.runs["failed"], ["arm", "lang", "tokenizer", "seed"]].to_dict("records"),
+        replacement_runs=runs.loc[runs["rerun"], ["arm", "lang", "tokenizer", "seed"]].to_dict("records"),
+        failed_runs_kept=runs.loc[runs["failed"], ["arm", "lang", "tokenizer", "seed"]].to_dict("records"),
         gates=gate, confirmatory=conf, model_spec=spec, not_coded=languages_mod.coverage(langs),
         byte_premium_source=str(langs["byte_premium_source"].iloc[0]) if "byte_premium_source" in langs else None,
         morphology_source=str(langs["morphology_source"].iloc[0]) if "morphology_source" in langs else None,
