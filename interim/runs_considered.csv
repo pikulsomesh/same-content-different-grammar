@@ -1,177 +1,177 @@
 arm,lang,tokenizer,seed,git_sha,eval_split,status,included
-bible-ngram,aii,byte,0,,test,commit not found,0
-bible-ngram,amh,byte,0,,test,commit not found,0
-bible-ngram,arb,byte,0,,test,commit not found,0
-bible-ngram,arb-latn,byte,0,,test,commit not found,0
-bible-ngram,azj,byte,0,,test,commit not found,0
-bible-ngram,ben,byte,0,,test,commit not found,0
-bible-ngram,cmn,byte,0,,test,commit not found,0
-bible-ngram,cmn__cmnfeb,byte,0,,test,commit not found,0
-bible-ngram,deu,byte,0,,test,commit not found,0
-bible-ngram,ell,byte,0,,test,commit not found,0
-bible-ngram,eng,byte,0,,test,commit not found,0
-bible-ngram,eng-cf-case,byte,0,,test,commit not found,0
-bible-ngram,eng-cf-case_pron,byte,0,,test,commit not found,0
-bible-ngram,eng-cf-consistent_head_final,byte,0,,test,commit not found,0
-bible-ngram,eng-cf-gender_add,byte,0,,test,commit not found,0
-bible-ngram,eng-cf-head_final,byte,0,,test,commit not found,0
-bible-ngram,eng-cf-identity,byte,0,,test,commit not found,0
-bible-ngram,eng-cf-postpositions,byte,0,,test,commit not found,0
-bible-ngram,eng-cf-prodrop,byte,0,,test,commit not found,0
-bible-ngram,eng-cf-relcl_pre,byte,0,,test,commit not found,0
-bible-ngram,eng-cf-sov,byte,0,,test,commit not found,0
-bible-ngram,eng-cf-sov_case,byte,0,,test,commit not found,0
-bible-ngram,eng-cf-sov_case_pron,byte,0,,test,commit not found,0
-bible-ngram,eng-cf-vso,byte,0,,test,commit not found,0
-bible-ngram,eng-cf-vso_case,byte,0,,test,commit not found,0
-bible-ngram,eng-cf-xov,byte,0,,test,commit not found,0
-bible-ngram,eng__engwebp,byte,0,,test,commit not found,0
-bible-ngram,epo,byte,0,,test,commit not found,0
-bible-ngram,fin,byte,0,,test,commit not found,0
-bible-ngram,fra,byte,0,,test,commit not found,0
-bible-ngram,gug,byte,0,,test,commit not found,0
-bible-ngram,hat,byte,0,,test,commit not found,0
-bible-ngram,hau,byte,0,,test,commit not found,0
-bible-ngram,heb,byte,0,,test,commit not found,0
-bible-ngram,hin,byte,0,,test,commit not found,0
-bible-ngram,hin-cf-gender_remove,byte,0,,test,commit not found,0
-bible-ngram,hin-cf-head_initial,byte,0,,test,commit not found,0
-bible-ngram,hin-cf-identity,byte,0,,test,commit not found,0
-bible-ngram,hin-cf-ipa,byte,0,,test,commit not found,0
-bible-ngram,hin-cf-prepositions,byte,0,,test,commit not found,0
-bible-ngram,hin-cf-prodrop,byte,0,,test,commit not found,0
-bible-ngram,hin-cf-relcl_post,byte,0,,test,commit not found,0
-bible-ngram,hin-cf-romanize,byte,0,,test,commit not found,0
-bible-ngram,hin-cf-svo,byte,0,,test,commit not found,0
-bible-ngram,hin-cf-vso,byte,0,,test,commit not found,0
-bible-ngram,hin__hin2017,byte,0,,test,commit not found,0
-bible-ngram,hun,byte,0,,test,commit not found,0
-bible-ngram,ibo,byte,0,,test,commit not found,0
-bible-ngram,ind,byte,0,,test,commit not found,0
-bible-ngram,ind__indags,byte,0,,test,commit not found,0
-bible-ngram,ipk,byte,0,,test,commit not found,0
-bible-ngram,jav,byte,0,,test,commit not found,0
-bible-ngram,jpn,byte,0,,test,commit not found,0
-bible-ngram,kor,byte,0,,test,commit not found,0
-bible-ngram,luo,byte,0,,test,commit not found,0
-bible-ngram,mal,byte,0,,test,commit not found,0
-bible-ngram,mri,byte,0,,test,commit not found,0
-bible-ngram,mya,byte,0,,test,commit not found,0
-bible-ngram,ory,byte,0,,test,commit not found,0
-bible-ngram,pes,byte,0,,test,commit not found,0
-bible-ngram,plt,byte,0,,test,commit not found,0
-bible-ngram,pol,byte,0,,test,commit not found,0
-bible-ngram,por,byte,0,,test,commit not found,0
-bible-ngram,quc,byte,0,,test,commit not found,0
-bible-ngram,quy,byte,0,,test,commit not found,0
-bible-ngram,rus,byte,0,,test,commit not found,0
-bible-ngram,som,byte,0,,test,commit not found,0
-bible-ngram,spa,byte,0,,test,commit not found,0
-bible-ngram,spa__spaRV1909,byte,0,,test,commit not found,0
-bible-ngram,swh,byte,0,,test,commit not found,0
-bible-ngram,swh__swhulb,byte,0,,test,commit not found,0
-bible-ngram,tam,byte,0,,test,commit not found,0
-bible-ngram,tam__tam2017,byte,0,,test,commit not found,0
-bible-ngram,tel,byte,0,,test,commit not found,0
-bible-ngram,tgl,byte,0,,test,commit not found,0
-bible-ngram,tha,byte,0,,test,commit not found,0
-bible-ngram,tpi,byte,0,,test,commit not found,0
-bible-ngram,tur,byte,0,,test,commit not found,0
-bible-ngram,tur-cf-flexive,byte,0,,test,commit not found,0
-bible-ngram,tur-cf-fusionalize,byte,0,,test,commit not found,0
-bible-ngram,tur-cf-identity,byte,0,,test,commit not found,0
-bible-ngram,uig,byte,0,,test,commit not found,0
-bible-ngram,uig-latn,byte,0,,test,commit not found,0
-bible-ngram,urd,byte,0,,test,commit not found,0
-bible-ngram,vie,byte,0,,test,commit not found,0
-bible-ngram,vie__vie1934,byte,0,,test,commit not found,0
-bible-ngram,yor,byte,0,,test,commit not found,0
-bible-ngram,zul,byte,0,,test,commit not found,0
-bible-ngram-char,aii,byte,0,,test,commit not found,0
-bible-ngram-char,amh,byte,0,,test,commit not found,0
-bible-ngram-char,arb,byte,0,,test,commit not found,0
-bible-ngram-char,arb-latn,byte,0,,test,commit not found,0
-bible-ngram-char,azj,byte,0,,test,commit not found,0
-bible-ngram-char,ben,byte,0,,test,commit not found,0
-bible-ngram-char,cmn,byte,0,,test,commit not found,0
-bible-ngram-char,cmn__cmnfeb,byte,0,,test,commit not found,0
-bible-ngram-char,deu,byte,0,,test,commit not found,0
-bible-ngram-char,ell,byte,0,,test,commit not found,0
-bible-ngram-char,eng,byte,0,,test,commit not found,0
-bible-ngram-char,eng-cf-case,byte,0,,test,commit not found,0
-bible-ngram-char,eng-cf-case_pron,byte,0,,test,commit not found,0
-bible-ngram-char,eng-cf-consistent_head_final,byte,0,,test,commit not found,0
-bible-ngram-char,eng-cf-gender_add,byte,0,,test,commit not found,0
-bible-ngram-char,eng-cf-head_final,byte,0,,test,commit not found,0
-bible-ngram-char,eng-cf-identity,byte,0,,test,commit not found,0
-bible-ngram-char,eng-cf-postpositions,byte,0,,test,commit not found,0
-bible-ngram-char,eng-cf-prodrop,byte,0,,test,commit not found,0
-bible-ngram-char,eng-cf-relcl_pre,byte,0,,test,commit not found,0
-bible-ngram-char,eng-cf-sov,byte,0,,test,commit not found,0
-bible-ngram-char,eng-cf-sov_case,byte,0,,test,commit not found,0
-bible-ngram-char,eng-cf-sov_case_pron,byte,0,,test,commit not found,0
-bible-ngram-char,eng-cf-vso,byte,0,,test,commit not found,0
-bible-ngram-char,eng-cf-vso_case,byte,0,,test,commit not found,0
-bible-ngram-char,eng-cf-xov,byte,0,,test,commit not found,0
-bible-ngram-char,eng__engwebp,byte,0,,test,commit not found,0
-bible-ngram-char,epo,byte,0,,test,commit not found,0
-bible-ngram-char,fin,byte,0,,test,commit not found,0
-bible-ngram-char,fra,byte,0,,test,commit not found,0
-bible-ngram-char,gug,byte,0,,test,commit not found,0
-bible-ngram-char,hat,byte,0,,test,commit not found,0
-bible-ngram-char,hau,byte,0,,test,commit not found,0
-bible-ngram-char,heb,byte,0,,test,commit not found,0
-bible-ngram-char,hin,byte,0,,test,commit not found,0
-bible-ngram-char,hin-cf-gender_remove,byte,0,,test,commit not found,0
-bible-ngram-char,hin-cf-head_initial,byte,0,,test,commit not found,0
-bible-ngram-char,hin-cf-identity,byte,0,,test,commit not found,0
-bible-ngram-char,hin-cf-ipa,byte,0,,test,commit not found,0
-bible-ngram-char,hin-cf-prepositions,byte,0,,test,commit not found,0
-bible-ngram-char,hin-cf-prodrop,byte,0,,test,commit not found,0
-bible-ngram-char,hin-cf-relcl_post,byte,0,,test,commit not found,0
-bible-ngram-char,hin-cf-romanize,byte,0,,test,commit not found,0
-bible-ngram-char,hin-cf-svo,byte,0,,test,commit not found,0
-bible-ngram-char,hin-cf-vso,byte,0,,test,commit not found,0
-bible-ngram-char,hin__hin2017,byte,0,,test,commit not found,0
-bible-ngram-char,hun,byte,0,,test,commit not found,0
-bible-ngram-char,ibo,byte,0,,test,commit not found,0
-bible-ngram-char,ind,byte,0,,test,commit not found,0
-bible-ngram-char,ind__indags,byte,0,,test,commit not found,0
-bible-ngram-char,ipk,byte,0,,test,commit not found,0
-bible-ngram-char,jav,byte,0,,test,commit not found,0
-bible-ngram-char,jpn,byte,0,,test,commit not found,0
-bible-ngram-char,kor,byte,0,,test,commit not found,0
-bible-ngram-char,luo,byte,0,,test,commit not found,0
-bible-ngram-char,mal,byte,0,,test,commit not found,0
-bible-ngram-char,mri,byte,0,,test,commit not found,0
-bible-ngram-char,mya,byte,0,,test,commit not found,0
-bible-ngram-char,ory,byte,0,,test,commit not found,0
-bible-ngram-char,pes,byte,0,,test,commit not found,0
-bible-ngram-char,plt,byte,0,,test,commit not found,0
-bible-ngram-char,pol,byte,0,,test,commit not found,0
-bible-ngram-char,por,byte,0,,test,commit not found,0
-bible-ngram-char,quc,byte,0,,test,commit not found,0
-bible-ngram-char,quy,byte,0,,test,commit not found,0
-bible-ngram-char,rus,byte,0,,test,commit not found,0
-bible-ngram-char,som,byte,0,,test,commit not found,0
-bible-ngram-char,spa,byte,0,,test,commit not found,0
-bible-ngram-char,spa__spaRV1909,byte,0,,test,commit not found,0
-bible-ngram-char,swh,byte,0,,test,commit not found,0
-bible-ngram-char,swh__swhulb,byte,0,,test,commit not found,0
-bible-ngram-char,tam,byte,0,,test,commit not found,0
-bible-ngram-char,tam__tam2017,byte,0,,test,commit not found,0
-bible-ngram-char,tel,byte,0,,test,commit not found,0
-bible-ngram-char,tgl,byte,0,,test,commit not found,0
-bible-ngram-char,tha,byte,0,,test,commit not found,0
-bible-ngram-char,tpi,byte,0,,test,commit not found,0
-bible-ngram-char,tur,byte,0,,test,commit not found,0
-bible-ngram-char,tur-cf-flexive,byte,0,,test,commit not found,0
-bible-ngram-char,tur-cf-fusionalize,byte,0,,test,commit not found,0
-bible-ngram-char,tur-cf-identity,byte,0,,test,commit not found,0
-bible-ngram-char,uig,byte,0,,test,commit not found,0
-bible-ngram-char,uig-latn,byte,0,,test,commit not found,0
-bible-ngram-char,urd,byte,0,,test,commit not found,0
-bible-ngram-char,vie,byte,0,,test,commit not found,0
-bible-ngram-char,vie__vie1934,byte,0,,test,commit not found,0
-bible-ngram-char,yor,byte,0,,test,commit not found,0
-bible-ngram-char,zul,byte,0,,test,commit not found,0
+bible-ngram,aii,byte,0,,test,post-tag (committed),1
+bible-ngram,amh,byte,0,,test,post-tag (committed),1
+bible-ngram,arb,byte,0,,test,post-tag (committed),1
+bible-ngram,arb-latn,byte,0,,test,post-tag (committed),1
+bible-ngram,azj,byte,0,,test,post-tag (committed),1
+bible-ngram,ben,byte,0,,test,post-tag (committed),1
+bible-ngram,cmn,byte,0,,test,post-tag (committed),1
+bible-ngram,cmn__cmnfeb,byte,0,,test,post-tag (committed),1
+bible-ngram,deu,byte,0,,test,post-tag (committed),1
+bible-ngram,ell,byte,0,,test,post-tag (committed),1
+bible-ngram,eng,byte,0,,test,post-tag (committed),1
+bible-ngram,eng-cf-case,byte,0,,test,post-tag (committed),1
+bible-ngram,eng-cf-case_pron,byte,0,,test,post-tag (committed),1
+bible-ngram,eng-cf-consistent_head_final,byte,0,,test,post-tag (committed),1
+bible-ngram,eng-cf-gender_add,byte,0,,test,post-tag (committed),1
+bible-ngram,eng-cf-head_final,byte,0,,test,post-tag (committed),1
+bible-ngram,eng-cf-identity,byte,0,,test,post-tag (committed),1
+bible-ngram,eng-cf-postpositions,byte,0,,test,post-tag (committed),1
+bible-ngram,eng-cf-prodrop,byte,0,,test,post-tag (committed),1
+bible-ngram,eng-cf-relcl_pre,byte,0,,test,post-tag (committed),1
+bible-ngram,eng-cf-sov,byte,0,,test,post-tag (committed),1
+bible-ngram,eng-cf-sov_case,byte,0,,test,post-tag (committed),1
+bible-ngram,eng-cf-sov_case_pron,byte,0,,test,post-tag (committed),1
+bible-ngram,eng-cf-vso,byte,0,,test,post-tag (committed),1
+bible-ngram,eng-cf-vso_case,byte,0,,test,post-tag (committed),1
+bible-ngram,eng-cf-xov,byte,0,,test,post-tag (committed),1
+bible-ngram,eng__engwebp,byte,0,,test,post-tag (committed),1
+bible-ngram,epo,byte,0,,test,post-tag (committed),1
+bible-ngram,fin,byte,0,,test,post-tag (committed),1
+bible-ngram,fra,byte,0,,test,post-tag (committed),1
+bible-ngram,gug,byte,0,,test,post-tag (committed),1
+bible-ngram,hat,byte,0,,test,post-tag (committed),1
+bible-ngram,hau,byte,0,,test,post-tag (committed),1
+bible-ngram,heb,byte,0,,test,post-tag (committed),1
+bible-ngram,hin,byte,0,,test,post-tag (committed),1
+bible-ngram,hin-cf-gender_remove,byte,0,,test,post-tag (committed),1
+bible-ngram,hin-cf-head_initial,byte,0,,test,post-tag (committed),1
+bible-ngram,hin-cf-identity,byte,0,,test,post-tag (committed),1
+bible-ngram,hin-cf-ipa,byte,0,,test,post-tag (committed),1
+bible-ngram,hin-cf-prepositions,byte,0,,test,post-tag (committed),1
+bible-ngram,hin-cf-prodrop,byte,0,,test,post-tag (committed),1
+bible-ngram,hin-cf-relcl_post,byte,0,,test,post-tag (committed),1
+bible-ngram,hin-cf-romanize,byte,0,,test,post-tag (committed),1
+bible-ngram,hin-cf-svo,byte,0,,test,post-tag (committed),1
+bible-ngram,hin-cf-vso,byte,0,,test,post-tag (committed),1
+bible-ngram,hin__hin2017,byte,0,,test,post-tag (committed),1
+bible-ngram,hun,byte,0,,test,post-tag (committed),1
+bible-ngram,ibo,byte,0,,test,post-tag (committed),1
+bible-ngram,ind,byte,0,,test,post-tag (committed),1
+bible-ngram,ind__indags,byte,0,,test,post-tag (committed),1
+bible-ngram,ipk,byte,0,,test,post-tag (committed),1
+bible-ngram,jav,byte,0,,test,post-tag (committed),1
+bible-ngram,jpn,byte,0,,test,post-tag (committed),1
+bible-ngram,kor,byte,0,,test,post-tag (committed),1
+bible-ngram,luo,byte,0,,test,post-tag (committed),1
+bible-ngram,mal,byte,0,,test,post-tag (committed),1
+bible-ngram,mri,byte,0,,test,post-tag (committed),1
+bible-ngram,mya,byte,0,,test,post-tag (committed),1
+bible-ngram,ory,byte,0,,test,post-tag (committed),1
+bible-ngram,pes,byte,0,,test,post-tag (committed),1
+bible-ngram,plt,byte,0,,test,post-tag (committed),1
+bible-ngram,pol,byte,0,,test,post-tag (committed),1
+bible-ngram,por,byte,0,,test,post-tag (committed),1
+bible-ngram,quc,byte,0,,test,post-tag (committed),1
+bible-ngram,quy,byte,0,,test,post-tag (committed),1
+bible-ngram,rus,byte,0,,test,post-tag (committed),1
+bible-ngram,som,byte,0,,test,post-tag (committed),1
+bible-ngram,spa,byte,0,,test,post-tag (committed),1
+bible-ngram,spa__spaRV1909,byte,0,,test,post-tag (committed),1
+bible-ngram,swh,byte,0,,test,post-tag (committed),1
+bible-ngram,swh__swhulb,byte,0,,test,post-tag (committed),1
+bible-ngram,tam,byte,0,,test,post-tag (committed),1
+bible-ngram,tam__tam2017,byte,0,,test,post-tag (committed),1
+bible-ngram,tel,byte,0,,test,post-tag (committed),1
+bible-ngram,tgl,byte,0,,test,post-tag (committed),1
+bible-ngram,tha,byte,0,,test,post-tag (committed),1
+bible-ngram,tpi,byte,0,,test,post-tag (committed),1
+bible-ngram,tur,byte,0,,test,post-tag (committed),1
+bible-ngram,tur-cf-flexive,byte,0,,test,post-tag (committed),1
+bible-ngram,tur-cf-fusionalize,byte,0,,test,post-tag (committed),1
+bible-ngram,tur-cf-identity,byte,0,,test,post-tag (committed),1
+bible-ngram,uig,byte,0,,test,post-tag (committed),1
+bible-ngram,uig-latn,byte,0,,test,post-tag (committed),1
+bible-ngram,urd,byte,0,,test,post-tag (committed),1
+bible-ngram,vie,byte,0,,test,post-tag (committed),1
+bible-ngram,vie__vie1934,byte,0,,test,post-tag (committed),1
+bible-ngram,yor,byte,0,,test,post-tag (committed),1
+bible-ngram,zul,byte,0,,test,post-tag (committed),1
+bible-ngram-char,aii,byte,0,,test,post-tag (committed),1
+bible-ngram-char,amh,byte,0,,test,post-tag (committed),1
+bible-ngram-char,arb,byte,0,,test,post-tag (committed),1
+bible-ngram-char,arb-latn,byte,0,,test,post-tag (committed),1
+bible-ngram-char,azj,byte,0,,test,post-tag (committed),1
+bible-ngram-char,ben,byte,0,,test,post-tag (committed),1
+bible-ngram-char,cmn,byte,0,,test,post-tag (committed),1
+bible-ngram-char,cmn__cmnfeb,byte,0,,test,post-tag (committed),1
+bible-ngram-char,deu,byte,0,,test,post-tag (committed),1
+bible-ngram-char,ell,byte,0,,test,post-tag (committed),1
+bible-ngram-char,eng,byte,0,,test,post-tag (committed),1
+bible-ngram-char,eng-cf-case,byte,0,,test,post-tag (committed),1
+bible-ngram-char,eng-cf-case_pron,byte,0,,test,post-tag (committed),1
+bible-ngram-char,eng-cf-consistent_head_final,byte,0,,test,post-tag (committed),1
+bible-ngram-char,eng-cf-gender_add,byte,0,,test,post-tag (committed),1
+bible-ngram-char,eng-cf-head_final,byte,0,,test,post-tag (committed),1
+bible-ngram-char,eng-cf-identity,byte,0,,test,post-tag (committed),1
+bible-ngram-char,eng-cf-postpositions,byte,0,,test,post-tag (committed),1
+bible-ngram-char,eng-cf-prodrop,byte,0,,test,post-tag (committed),1
+bible-ngram-char,eng-cf-relcl_pre,byte,0,,test,post-tag (committed),1
+bible-ngram-char,eng-cf-sov,byte,0,,test,post-tag (committed),1
+bible-ngram-char,eng-cf-sov_case,byte,0,,test,post-tag (committed),1
+bible-ngram-char,eng-cf-sov_case_pron,byte,0,,test,post-tag (committed),1
+bible-ngram-char,eng-cf-vso,byte,0,,test,post-tag (committed),1
+bible-ngram-char,eng-cf-vso_case,byte,0,,test,post-tag (committed),1
+bible-ngram-char,eng-cf-xov,byte,0,,test,post-tag (committed),1
+bible-ngram-char,eng__engwebp,byte,0,,test,post-tag (committed),1
+bible-ngram-char,epo,byte,0,,test,post-tag (committed),1
+bible-ngram-char,fin,byte,0,,test,post-tag (committed),1
+bible-ngram-char,fra,byte,0,,test,post-tag (committed),1
+bible-ngram-char,gug,byte,0,,test,post-tag (committed),1
+bible-ngram-char,hat,byte,0,,test,post-tag (committed),1
+bible-ngram-char,hau,byte,0,,test,post-tag (committed),1
+bible-ngram-char,heb,byte,0,,test,post-tag (committed),1
+bible-ngram-char,hin,byte,0,,test,post-tag (committed),1
+bible-ngram-char,hin-cf-gender_remove,byte,0,,test,post-tag (committed),1
+bible-ngram-char,hin-cf-head_initial,byte,0,,test,post-tag (committed),1
+bible-ngram-char,hin-cf-identity,byte,0,,test,post-tag (committed),1
+bible-ngram-char,hin-cf-ipa,byte,0,,test,post-tag (committed),1
+bible-ngram-char,hin-cf-prepositions,byte,0,,test,post-tag (committed),1
+bible-ngram-char,hin-cf-prodrop,byte,0,,test,post-tag (committed),1
+bible-ngram-char,hin-cf-relcl_post,byte,0,,test,post-tag (committed),1
+bible-ngram-char,hin-cf-romanize,byte,0,,test,post-tag (committed),1
+bible-ngram-char,hin-cf-svo,byte,0,,test,post-tag (committed),1
+bible-ngram-char,hin-cf-vso,byte,0,,test,post-tag (committed),1
+bible-ngram-char,hin__hin2017,byte,0,,test,post-tag (committed),1
+bible-ngram-char,hun,byte,0,,test,post-tag (committed),1
+bible-ngram-char,ibo,byte,0,,test,post-tag (committed),1
+bible-ngram-char,ind,byte,0,,test,post-tag (committed),1
+bible-ngram-char,ind__indags,byte,0,,test,post-tag (committed),1
+bible-ngram-char,ipk,byte,0,,test,post-tag (committed),1
+bible-ngram-char,jav,byte,0,,test,post-tag (committed),1
+bible-ngram-char,jpn,byte,0,,test,post-tag (committed),1
+bible-ngram-char,kor,byte,0,,test,post-tag (committed),1
+bible-ngram-char,luo,byte,0,,test,post-tag (committed),1
+bible-ngram-char,mal,byte,0,,test,post-tag (committed),1
+bible-ngram-char,mri,byte,0,,test,post-tag (committed),1
+bible-ngram-char,mya,byte,0,,test,post-tag (committed),1
+bible-ngram-char,ory,byte,0,,test,post-tag (committed),1
+bible-ngram-char,pes,byte,0,,test,post-tag (committed),1
+bible-ngram-char,plt,byte,0,,test,post-tag (committed),1
+bible-ngram-char,pol,byte,0,,test,post-tag (committed),1
+bible-ngram-char,por,byte,0,,test,post-tag (committed),1
+bible-ngram-char,quc,byte,0,,test,post-tag (committed),1
+bible-ngram-char,quy,byte,0,,test,post-tag (committed),1
+bible-ngram-char,rus,byte,0,,test,post-tag (committed),1
+bible-ngram-char,som,byte,0,,test,post-tag (committed),1
+bible-ngram-char,spa,byte,0,,test,post-tag (committed),1
+bible-ngram-char,spa__spaRV1909,byte,0,,test,post-tag (committed),1
+bible-ngram-char,swh,byte,0,,test,post-tag (committed),1
+bible-ngram-char,swh__swhulb,byte,0,,test,post-tag (committed),1
+bible-ngram-char,tam,byte,0,,test,post-tag (committed),1
+bible-ngram-char,tam__tam2017,byte,0,,test,post-tag (committed),1
+bible-ngram-char,tel,byte,0,,test,post-tag (committed),1
+bible-ngram-char,tgl,byte,0,,test,post-tag (committed),1
+bible-ngram-char,tha,byte,0,,test,post-tag (committed),1
+bible-ngram-char,tpi,byte,0,,test,post-tag (committed),1
+bible-ngram-char,tur,byte,0,,test,post-tag (committed),1
+bible-ngram-char,tur-cf-flexive,byte,0,,test,post-tag (committed),1
+bible-ngram-char,tur-cf-fusionalize,byte,0,,test,post-tag (committed),1
+bible-ngram-char,tur-cf-identity,byte,0,,test,post-tag (committed),1
+bible-ngram-char,uig,byte,0,,test,post-tag (committed),1
+bible-ngram-char,uig-latn,byte,0,,test,post-tag (committed),1
+bible-ngram-char,urd,byte,0,,test,post-tag (committed),1
+bible-ngram-char,vie,byte,0,,test,post-tag (committed),1
+bible-ngram-char,vie__vie1934,byte,0,,test,post-tag (committed),1
+bible-ngram-char,yor,byte,0,,test,post-tag (committed),1
+bible-ngram-char,zul,byte,0,,test,post-tag (committed),1
