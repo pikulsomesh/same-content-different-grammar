@@ -46,7 +46,7 @@ def test_pipeline_without_r(fake_tree, tmp_path):
     assert s["fake"] is True
     assert s["gates"]["decision"]["outcome"] == "all_pass"
     for name in ("fig1_learning_curves", "fig2_rankings", "fig3_tokenizer_agreement", "fig4a_scale_un",
-                 "fig4b_scale_opensubtitles", "fig5_counterfactual"):
+                 "fig4b_scale_opensubtitles", "fig5_counterfactual", "fig0_h1b_scale", "fig6_ngram_baseline"):
         assert (tmp_path / "figures" / f"{name}.png").exists()
         assert (tmp_path / "figures" / f"{name}.pdf").exists()
     report = (tmp_path / "report.md").read_text()

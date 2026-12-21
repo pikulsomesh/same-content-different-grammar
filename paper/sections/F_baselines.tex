@@ -1,0 +1,43 @@
+\section{Compression baseline}
+\label{app:ngram}
+
+A language could need more bits simply because its text is longer or more repetitive in ways any
+compressor would see, with nothing learned that is specific to neural models. The registered
+secondary outcome therefore scores the same held-out verses with a non-neural compressor: an
+interpolated modified Kneser--Ney (KN) 5-gram model \citep{chen1999empirical}, trained per language on
+the same training books (\path{src/scdg/ngram.py}).
+
+\paragraph{Model.} Each verse is coded as the byte-level neural model sees it: an opening EOS, the
+verse's UTF-8 bytes and a closing EOS. The model predicts every byte and the closing EOS (257
+symbols); the opening EOS is context only. Near the start of a verse, where the history is shorter
+than four symbols, the model of the shorter order is used. Smoothing follows
+\citet{chen1999empirical}: three discounts per order estimated from counts of counts, continuation
+counts for every order below the highest, and interpolation down to a uniform distribution. Nothing is
+tuned, so nothing is selected on held-out text. The output has the same format as a neural run, with
+one ``checkpoint'' (the trained model) after the uniform model.
+
+\paragraph{Byte and character versions.} A byte 5-gram sees about five characters of context in a
+1-byte script but fewer than two in a 3-byte script (Devanagari, Thai, Burmese), so its ranking
+carries a writing-system penalty of its own. On the development books, the same Uyghur text costs the
+byte model 517 bits per verse in Arabic script and 365 in Latin script, while a character 5-gram gives
+350 and 359; across languages, byte and character baselines rank languages with Spearman
+$\rho = 0.53$. Before the freeze we therefore registered both: the character 5-gram, which codes each
+Unicode character (unseen characters as an escape symbol plus 8 bits per UTF-8 byte), is the one used
+in the neural-minus-baseline refit, and the byte 5-gram is reported but described as not
+script-neutral.
+
+\paragraph{Analyses.} (i) The Spearman correlation between the baseline's ranking and the neural
+ranking under each tokenizer (\cref{fig:ngram}); (ii) H1--H3 refitted with $\lb$ neural bits minus
+$\lb$ baseline bits per verse as the outcome, which asks whether a grammatical feature predicts what
+the neural model learns beyond what a 5-gram compressor captures. Both are secondary; the primary
+verdicts use neural bits alone. The scorer refuses to score the test books unless the pre-registration
+tag exists in the checkout.
+
+\begin{figure}[!htbp]
+  \centering
+  \simfig[0.5\linewidth]{fig6_ngram_baseline}
+  \caption{\result{Spearman $\rho$ between neural and n-gram rankings}. Final neural surprisal (BPE,
+  seed mean) against the character KN 5-gram, mean $\lb$ bits per held-out verse, one point per
+  language; the six languages furthest from the linear fit are labelled.}
+  \label{fig:ngram}
+\end{figure}

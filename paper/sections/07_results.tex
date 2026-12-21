@@ -5,27 +5,62 @@
 and table scripts; report each pre-registered test with its verdict even when inconclusive, and
 label everything else exploratory.}
 
-\subsection{Decision gate}
-\label{sec:results-gate}
+\subsection{Word order across scale at fixed content (H1b)}
+\label{sec:results-h1b}
 
-\result{G1a minimum Spearman $\rho$ (BPE and bytes); G1b $\rho$; G2 $\rho$ with its bootstrap
-distribution over seeds, for all scale-arm languages and for the UN six only; G3 variance share;
-the resulting gate outcome and whether the synthetic arm ran}.
+\begin{figure}[t]
+  \centering
+  \simfig[0.72\linewidth]{fig0_h1b_scale}
+  \caption{\result{state the headline result, e.g.\ whether the SOV cost at fixed content stays inside
+  $\pm5\%$ while the natural-language gap grows}. Difference in mean $\lb$ bits per held-out UN
+  document between each English variant and its parse-and-relinearize identity control, at 5, 50 and
+  500\,MB of training text (about 10M-parameter models; right axis in percent). Filled markers: the
+  confirmatory SOV variant; hollow: the consistently head-final secondary and the local-shuffle
+  positive control. Grey band: the $\pm0.070$ equivalence bounds. Error bars: 95\% confidence intervals
+  (CIs) over seeds, descriptive; the registered test is the mixed model in \cref{sec:h1b}.
+  \authornote{overlay the SOV/SVO ratio of \citet{arzt2026left} at matching sizes once the real
+  results replace the placeholder}.}
+  \label{fig:h1b}
+\end{figure}
 
-\subsection{RQ1: Languages differ even with identical content}
+\result{H1b: TOST at each size, the slope over $\lb$ size with CI, and the consistently head-final
+secondary; parser share-changed and hand-check accuracy per size; comparison with the Arzt et al.\
+gap at matching sizes; OpenSubtitles Turkish and Persian against English as the looser
+complement}.
+
+\subsection{Single-feature edits on the Bible (H4)}
+\label{sec:results-rq3}
+
+\begin{figure}[t]
+  \centering
+  \simfig{fig5_counterfactual}
+  \caption{\result{state the main causal result in the caption}. Per-transform difference from
+  the identity control: left, final $\lb$ bits per verse, with the $\pm0.070$ equivalence band;
+  right, normalized learning-curve AUC. English, Hindi and Turkish bases; filled markers are
+  confirmatory transforms, hollow ones exploratory; error bars are 95\% CIs over 5 seeds.}
+  \label{fig:counterfactual}
+\end{figure}
+
+\result{H4: which transforms converge at the endpoint, which change speed, effect sizes with
+Holm-adjusted intervals; the $2\times2$ word order $\times$ case interaction; exploratory lossy
+transforms (pronoun dropping, IPA)}.
+
+\subsection{RQ1: Languages differ on content-parallel text}
 \label{sec:results-rq1}
 
 \begin{figure}[t]
   \centering
-  \placeholderfig{5cm}{(a) Mean test-set bits per English character against fraction of training
-  content seen, one curve per language (50), coloured by dominant word order; (b) the same curves
-  coloured by morphological type. Shaded bands: range over 3 seeds.}
+  \simfig{fig1_learning_curves}
   \caption{\result{state the result in the caption, e.g.\ ``Final bits differ by X\% between the
-  easiest and hardest language, and curves of SOV and SVO languages overlap.''} Bible arm, BPE
-  tokenizer; bands show the range over 3 seeds.}
+  easiest and hardest language, and curves of SOV and SVO languages overlap.''} Held-out
+  surprisal per verse against the share of training completed, one line per language (seed mean),
+  coloured by dominant word order (left) and morphological type (right). Bible arm, BPE tokenizer.
+  Per-language intervals are in \cref{fig:rankings}.}
   \label{fig:curves}
 \end{figure}
 
+Per-language final values with seed intervals are in \cref{fig:rankings}, and the agreement of
+rankings under the two tokenizers in \cref{fig:tokenizers} (\cref{app:figures}).
 \result{spread of final bits per verse across the 50 languages with seed CIs; which languages are
 easiest and hardest; how much of the between-language variance the verse, family and language
 random effects absorb; agreement of rankings under BPE and bytes}.
@@ -43,8 +78,10 @@ random effects absorb; agreement of rankings under BPE and bytes}.
     \toprule
     Hypothesis & Contrast or statistic & Estimate & Interval & Verdict \\
     \midrule
+    H1b & SOV $-$ identity, UN English, each size & \rr & 90\% CI \rr & \rr \\
     H1 & SOV $-$ SVO (BPE) & \rr & 90\% CI \rr & \rr \\
     H2 & Agglutinative $-$ fusional (bytes) & \rr & 90\% CI \rr & \rr \\
+    H2b & Turkish fusionalized $-$ identity (BPE, bytes) & \rr & 90\% CI \rr & \rr \\
     H3 & $\Delta R^2_{\text{writing}} - \max \Delta R^2_{\text{grammar}}$ & \rr & 95\% CI \rr & \rr \\
     H4 & Transforms passing both steps & \rr & Holm-adjusted & \rr \\
     \bottomrule
@@ -60,30 +97,26 @@ switching to bytes changes it. Direct comparison with the 10\% SOV penalty repor
 \result{H3: block-wise $\Delta R^2$ for writing system, syntax, morphology and pragmatics with
 bootstrap CIs; VIFs; leave-one-family-out stability}.
 
-\result{Controlled pairs (exploratory): Hindi--Urdu, Arabic--Maltese, Turkish--Uyghur and the other
+\result{Script contrasts: Uyghur in Arabic versus Latin script (same translation; primary) and
+Arabic versus romanized Arabic (secondary). Near-matched pairs
+(exploratory): Hindi--Urdu, Turkish--Uyghur, Turkish--Azerbaijani and the other
 pairs in \cref{sec:data-languages}}.
 
-\subsection{RQ3: Causal effects of single grammatical features}
-\label{sec:results-rq3}
-
-\begin{figure}[t]
-  \centering
-  \placeholderfig{4.5cm}{Per-transform difference from the identity control: left, final
-  $\lb$ bits (with the $\pm0.070$ equivalence band); right, normalized learning-curve AUC. English
-  and Hindi bases; error bars are 95\% CIs over 5 seeds.}
-  \caption{\result{state the main causal result in the caption}.}
-  \label{fig:counterfactual}
-\end{figure}
-
-\result{H4: which transforms converge at the endpoint, which change speed, effect sizes with
-Holm-adjusted intervals; the $2\times2$ word order $\times$ case interaction; exploratory lossy
-transforms (pronoun dropping, IPA)}.
-
-\subsection{Scale}
+\subsection{Language rankings across scale}
 \label{sec:results-scale}
 
+\Cref{fig:scale} (\cref{app:figures}) shows the rankings at each size.
 \result{UN and OpenSubtitles arm: rankings at 5, 50 and 500\,MB; whether the gap between languages
 grows or shrinks with data; comparison with the trend in \citet{arzt2026left}}.
+
+\subsection{Decision gate}
+\label{sec:results-gate}
+
+The data behind G2 and G3 are described in \cref{app:data-un,app:data-opensubs,app:data-g3}, and
+the n-gram baseline comparison in \cref{app:ngram}.
+\result{G1a minimum Spearman $\rho$ (BPE and bytes); G1b $\rho$; G2 $\rho$ with its bootstrap
+distribution over seeds, for all scale-arm languages and for the UN six only; G3 variance share;
+the resulting gate outcome and whether the synthetic arm ran}.
 
 \subsection{RQ4: Is a machine-friendly language worth designing? (Exploratory)}
 \label{sec:results-rq4}
@@ -95,4 +128,5 @@ grows or shrinks with data; comparison with the trend in \citet{arzt2026left}}.
 \label{sec:results-robust}
 
 \result{Llama-style architecture on 12 languages; byte-level control; 3M and 30M scale check;
-dropping the seven highest-risk languages; secondary evaluation on FLORES-200 and Crossmodal-3600}.
+dropping the seven highest-risk texts (Greek, Korean, Javanese, Malagasy, M\=aori, Zulu,
+Guarani); secondary evaluation on FLORES-200 and Crossmodal-3600}.
