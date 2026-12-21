@@ -15,11 +15,12 @@ mlx = ["mlx>=0.29"]
 mlx-cpu = ["mlx[cpu]>=0.29"]
 torch = ["torch>=2.3"]
 naturalness = ["transformers>=4.44", "huggingface_hub>=0.24", "datasets>=2.20", "scikit-learn>=1.4", "scipy>=1.11"]
-dev = ["pytest>=8", "safetensors>=0.4"]
+dev = ["pytest>=8", "safetensors>=0.4", "jsonschema>=4.18"]
 release = ["huggingface_hub>=0.27", "safetensors>=0.4"]
 # analysis pipeline (scdg.analysis); the registered models also need R with lme4, lmerTest and jsonlite
 analysis = ["pandas>=2.2", "scipy>=1.12", "statsmodels>=0.14", "matplotlib>=3.8"]
 counterfactual = ["stanza==1.15.1"]  # pinned: one parser for the Bible and UN counterfactuals (prereg H1b)
+synth = ["jsonschema>=4.18"]  # content specs and generation client; GlotLID also needs fasttext
 
 [tool.setuptools.packages.find]
 where = ["src"]

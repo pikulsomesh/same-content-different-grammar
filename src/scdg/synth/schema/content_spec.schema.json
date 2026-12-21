@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pikulsomesh/same-content-different-grammar/src/scdg/synth/schema/content_spec.schema.json",
+  "title": "Content specification",
+  "description": "A language-neutral description of one document: who, what, where, in what order. Meaning only: no word order, inflection, idioms or tense morphology. Concepts are Concepticon IDs (integers) from data/synth/concept_pool.tsv. Cross-references (entity and event IDs) and concept kinds are checked by scdg.synth.spec, not by this schema. Version 1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "spec_version", "genre", "register", "length", "setting", "entities", "events", "relations", "discourse", "tasks"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^doc_[0-9]{6}$"},
+    "spec_version": {"const": 1},
+    "seed_id": {"type": "string", "pattern": "^seed_[0-9]{6}$"},
+    "topic": {"type": "string", "pattern": "^[a-z_]+$", "maxLength": 40},
+    "genre": {"enum": ["narrative", "explanation", "dialogue", "description", "procedure"]},
+    "register": {"enum": ["neutral", "informal", "formal"]},
+    "length": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sentences"],
+      "properties": {"sentences": {"type": "integer", "minimum": 3, "maximum": 20}}
+    },
+    "setting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["place", "time"],
+      "properties": {
+        "place": {"$ref": "#/$defs/concept_or_null"},
+        "time": {"enum": ["morning", "afternoon", "evening", "night", "unspecified"]},
+        "season": {"enum": ["dry", "rainy", "cold", "hot", "unspecified"]}
+      }
+    },
+    "entities": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {"$ref": "#/$defs/entity"}
+    },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {"$ref": "#/$defs/event"}
+    },
+    "relations": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "from", "to"],
+        "properties": {
+          "type": {"enum": ["cause", "purpose", "contrast", "condition", "concession", "sequence", "simultaneous"]},
+          "from": {"$ref": "#/$defs/event_id"},
+          "to": {"$ref": "#/$defs/event_id"}
+        }
+      }
+    },
+    "discourse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event_order"],
+      "properties": {
+        "event_order": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/event_id"}},
+        "perspective": {"enum": ["third_person", "first_person"]},
+        "narrator": {"$ref": "#/$defs/entity_id"},
+        "point": {
+          "description": "Optional short gist in concept IDs, not prose, to avoid English leakage.",
+          "type": "array",
+          "maxItems": 4,
+          "items": {"$ref": "#/$defs/concept_id"}
+        }
+      }
+    },
+    "tasks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["summary_sentences", "questions"],
+      "properties": {
+        "summary_sentences": {"type": "integer", "minimum": 1, "maximum": 3},
+        "questions": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "target"],
+            "properties": {
+              "type": {"enum": ["who", "what", "why", "where", "when", "how_many", "how"]},
+              "target": {"oneOf": [{"$ref": "#/$defs/entity_id"}, {"$ref": "#/$defs/event_id"}]}
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "concept_id": {"type": "integer", "minimum": 1},
+    "concept_or_null": {"oneOf": [{"$ref": "#/$defs/concept_id"}, {"type": "null"}]},
+    "entity_id": {"type": "string", "pattern": "^E[0-9]{1,2}$"},
+    "event_id": {"type": "string", "pattern": "^V[0-9]{1,2}$"},
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type"],
+      "properties": {
+        "id": {"$ref": "#/$defs/entity_id"},
+        "type": {"enum": ["person", "group", "animal", "object", "substance", "place"]},
+        "concept": {"$ref": "#/$defs/concept_id"},
+        "role": {"$ref": "#/$defs/concept_id"},
+        "sex": {"enum": ["female", "male", "unspecified"]},
+        "name": {"type": "string", "pattern": "^NAME_[0-9]{1,2}$"},
+        "count": {"type": "integer", "minimum": 1, "maximum": 1000},
+        "definite": {"type": "boolean"},
+        "properties": {"type": "array", "maxItems": 3, "items": {"$ref": "#/$defs/concept_id"}},
+        "part_of": {"$ref": "#/$defs/entity_id"},
+        "possessor": {"$ref": "#/$defs/entity_id"}
+      },
+      "allOf": [
+        {"if": {"properties": {"type": {"const": "person"}}},
+         "then": {"required": ["sex"]},
+         "else": {"required": ["concept"], "not": {"required": ["name"]}}}
+      ]
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "predicate", "time"],
+      "properties": {
+        "id": {"$ref": "#/$defs/event_id"},
+        "predicate": {"$ref": "#/$defs/concept_id"},
+        "agent": {"$ref": "#/$defs/entity_id"},
+        "theme": {"$ref": "#/$defs/entity_id"},
+        "recipient": {"$ref": "#/$defs/entity_id"},
+        "instrument": {"$ref": "#/$defs/entity_id"},
+        "source": {"$ref": "#/$defs/entity_id"},
+        "goal": {"$ref": "#/$defs/entity_id"},
+        "location": {"$ref": "#/$defs/entity_id"},
+        "time": {"enum": ["past", "present", "future"]},
+        "polarity": {"enum": ["affirmative", "negative"]},
+        "modality": {"enum": ["none", "ability", "obligation", "possibility", "desire"]},
+        "manner": {"$ref": "#/$defs/concept_id"},
+        "speaker": {"$ref": "#/$defs/entity_id", "description": "Dialogue genre: who utters this event."},
+        "addressee": {"$ref": "#/$defs/entity_id"},
+        "speech_act": {"enum": ["statement", "question", "request", "greeting", "thanks"]}
+      }
+    }
+  }
+}
