@@ -224,19 +224,31 @@ class Sentence:
 
 
 # ----- rendering --------------------------------------------------------------------------------
-def _default_space(left: Word, right: Word) -> bool:
+def _is_punct(w: Word | None) -> bool:
+    return w is not None and (w.upos == "PUNCT" or w.form in _NO_SPACE_BEFORE or w.form in _NO_SPACE_AFTER)
+
+
+def _default_space(left: Word, right: Word, by_orig: dict[int, Word] | None = None) -> bool:
     """Spacing between two words that were not adjacent in the source.
 
     Punctuation keeps its own source attachment (a danda written "word ।" stays spaced, a comma
-    written "word," stays attached); otherwise a small rule applies.
+    written "word," stays attached); otherwise a small rule applies. A source attachment only
+    counts when it was to a word: a ")" or "." that was unspaced only because more punctuation
+    or the end of the sentence followed it (``meetings).``) is spaced before a moved word, so a
+    reordering never glues two words together (``meetings)this``).
     """
+    by_orig = by_orig or {}
     if right.upos == "PUNCT" or right.form in _NO_SPACE_BEFORE:
         if right.orig_id is not None:
-            return right.space_before
+            src_left = by_orig.get(right.orig_id - 1)
+            if right.space_before or src_left is not None and not _is_punct(src_left):
+                return right.space_before
         return right.form not in _NO_SPACE_BEFORE
     if left.upos == "PUNCT" or left.form in _NO_SPACE_AFTER:
         if left.orig_id is not None:
-            return left.space_after
+            src_right = by_orig.get(left.orig_id + 1)
+            if left.space_after or src_right is not None and not _is_punct(src_right):
+                return left.space_after
         return left.form not in _NO_SPACE_AFTER
     return True
 
@@ -256,6 +268,7 @@ def render(sent: Sentence) -> str:
     if not words:
         return ""
     _recase(words, sent.init_cap)
+    by_orig = {w.orig_id: w for w in words if w.orig_id is not None}
     parts = []
     for k, w in enumerate(words):
         parts.append(w.form)
@@ -264,7 +277,7 @@ def render(sent: Sentence) -> str:
             if w.orig_id is not None and nxt.orig_id == w.orig_id + 1:
                 space = w.space_after
             else:
-                space = _default_space(w, nxt)
+                space = _default_space(w, nxt, by_orig)
             if space:
                 parts.append(" ")
     return "".join(parts)

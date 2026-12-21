@@ -53,3 +53,24 @@ def test_transforms_do_not_mutate_input(eng):
         for s in eng:
             fn(s)
     assert [format_conllu(s) for s in eng] == before
+
+
+_PAREN = """# text = They met (twice).
+1	They	they	PRON	PRP	_	2	nsubj	_	_
+2	met	meet	VERB	VBD	_	0	root	_	_
+3	(	(	PUNCT	-LRB-	_	4	punct	_	SpaceAfter=No
+4	twice	twice	ADV	RB	_	2	advmod	_	SpaceAfter=No
+5	)	)	PUNCT	-RRB-	_	4	punct	_	SpaceAfter=No
+6	.	.	PUNCT	.	_	2	punct	_	SpaceAfter=No
+
+"""
+
+
+def test_moved_word_is_not_glued_to_punctuation_unspaced_only_before_punctuation():
+    s = parse_conllu_string(_PAREN)[0]
+    assert render(s) == "They met (twice)."
+    # ")" and "." were unspaced only because punctuation or the line end followed them
+    assert render(s.reordered([1, 3, 4, 5, 2, 6])) == "They (twice) met."
+    assert render(s.reordered([3, 4, 5, 6, 1, 2])) == "(Twice). they met"
+    # attachment to a word is kept: "(" stays on the word it opened, "," / ")" on the word before
+    assert render(s.reordered([3, 4, 1, 2, 5, 6])) == "(Twice they met)."
