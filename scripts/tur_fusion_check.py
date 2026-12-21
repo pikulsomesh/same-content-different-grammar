@@ -144,11 +144,13 @@ def stanza_report(sents, path: Path, tb: str) -> dict:
     """Parse the gold tokens with the pinned Stanza Turkish pipeline and compare with the gold trees."""
     import stanza
 
-    from scdg.counterfactual.parse import PROCESSORS, stanza_sentence_to_sentence
+    from scdg.counterfactual.parse import (
+        PROCESSORS,
+        make_pipeline,
+        stanza_sentence_to_sentence,
+    )
 
-    stanza.download("tr", processors=PROCESSORS["tr"], verbose=False)
-    nlp = stanza.Pipeline("tr", processors=PROCESSORS["tr"], tokenize_pretokenized=True,
-                          verbose=False, download_method=None)
+    nlp = make_pipeline("tur", tokenize_pretokenized=True)
     toks = ud_tokens(path)
     assert len(toks) == len(sents), "token reader and sentence reader disagree"
     doc = nlp([[t for t, _ in ts] for ts in toks])

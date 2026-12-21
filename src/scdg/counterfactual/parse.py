@@ -15,7 +15,9 @@ Hindi HDTB by default. Model files download from Hugging Face on first use.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
+import pickle
 import sys
 import time
 from pathlib import Path
@@ -28,15 +30,43 @@ PROCESSORS = {"en": "tokenize,mwt,pos,lemma,depparse", "hi": "tokenize,pos,lemma
 SPLITS = ("train", "test")
 
 
-def make_pipeline(lang: str, use_gpu: bool = False):
+@contextlib.contextmanager
+def legacy_stanza_checkpoints():
+    """Let ``torch.load`` read Stanza's own pre-zip checkpoints (e.g. the Turkish IMST MWT model).
+
+    torch >= 2.6 loads with ``weights_only=True``, which refuses the old pickle format. Only files
+    inside the Stanza resources directory (downloaded by Stanza itself) get the fallback.
+    """
+    import torch
+
+    orig = torch.load
+
+    def load(f, *args, **kwargs):
+        try:
+            return orig(f, *args, **kwargs)
+        except pickle.UnpicklingError:
+            if "stanza" not in str(f):
+                raise
+            kwargs["weights_only"] = False
+            return orig(f, *args, **kwargs)
+
+    torch.load = load
+    try:
+        yield
+    finally:
+        torch.load = orig
+
+
+def make_pipeline(lang: str, use_gpu: bool = False, **kwargs):
     import stanza  # imported lazily: the transforms themselves do not need it
 
     code = STANZA_LANG.get(lang, lang)
     stanza.download(code, processors=PROCESSORS.get(code, "tokenize,pos,lemma,depparse"), verbose=False)
-    return stanza.Pipeline(
-        code, processors=PROCESSORS.get(code, "tokenize,pos,lemma,depparse"),
-        use_gpu=use_gpu, verbose=False, download_method=None,
-    )
+    with legacy_stanza_checkpoints():
+        return stanza.Pipeline(
+            code, processors=PROCESSORS.get(code, "tokenize,pos,lemma,depparse"),
+            use_gpu=use_gpu, verbose=False, download_method=None, **kwargs,
+        )
 
 
 def _misc_dict(misc: str | None) -> dict[str, str]:
