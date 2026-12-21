@@ -38,3 +38,36 @@ def test_script_transforms_are_deterministic_and_total():
     assert romanize(text) == romanize(text)
     for out in (romanize(text), ipa(text)):
         assert not any("\u0900" <= c <= "\u097f" for c in out)
+
+
+def test_vi_strip_tones_keeps_vowel_quality():
+    from scdg.counterfactual.script import vi_strip_tones
+
+    assert vi_strip_tones("Ban đầu Đức Chúa Trời dựng nên trời đất.") == "Ban đâu Đưc Chua Trơi dưng nên trơi đât."
+    assert vi_strip_tones("ă â ê ô ơ ư đ") == "ă â ê ô ơ ư đ"
+
+
+@pytest.mark.parametrize("arabic,latin", [
+    ("مُحَمَّد", "muḥammad"),                # shadda doubles before the vowel
+    ("السَّمَاوَاتِ", "ālssamaāwaāti"),     # letter by letter: fatha + alif -> "aā"
+    ("في البدء", "fy ālbdʾ"),               # unvowelled text stays consonantal
+    ("مدينة، ١٢؟", "mdynẗ, 12?"),           # ta marbuta, Arabic punctuation and digits
+])
+def test_ar_romanize(arabic, latin):
+    from scdg.counterfactual.script import ar_romanize
+
+    assert ar_romanize(arabic) == latin
+
+
+def test_text_only_variants_build(tmp_path):
+    from scdg.counterfactual.textvariants import build
+
+    src = tmp_path / "vie"
+    src.mkdir()
+    (src / "train.txt").write_text("Ban đầu\nĐức Chúa Trời\n", encoding="utf-8")
+    (src / "test.txt").write_text("dựng nên\n", encoding="utf-8")
+    (src / "test_ids.txt").write_text("GEN 1:1\n")
+    stats = build("vie", src, tmp_path)
+    assert (tmp_path / "vie-cf-notone" / "train.txt").read_text(encoding="utf-8") == "Ban đâu\nĐưc Chua Trơi\n"
+    assert stats["notone"]["splits"]["train"]["lines_changed"] == 2
+    assert (tmp_path / "vie-cf-notone" / "test_ids.txt").read_text() == "GEN 1:1\n"

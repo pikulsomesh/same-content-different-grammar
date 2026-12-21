@@ -91,10 +91,62 @@ def test_case_english(eng):
     ]
 
 
+# "She saw him and blessed them." with an object pronoun and a subjectless second conjunct
+SAW_HIM = """# text = She saw him and blessed them.
+1\tShe\tshe\tPRON\t_\tCase=Nom|Gender=Fem|Number=Sing|Person=3|PronType=Prs\t2\tnsubj\t_\t_
+2\tsaw\tsee\tVERB\t_\tMood=Ind|Tense=Past|VerbForm=Fin\t0\troot\t_\t_
+3\thim\the\tPRON\t_\tCase=Acc|Gender=Masc|Number=Sing|Person=3|PronType=Prs\t2\tobj\t_\t_
+4\tand\tand\tCCONJ\t_\t_\t5\tcc\t_\t_
+5\tblessed\tbless\tVERB\t_\tMood=Ind|Tense=Past|VerbForm=Fin\t2\tconj\t_\t_
+6\tthem\tthey\tPRON\t_\tCase=Acc|Number=Plur|Person=3|PronType=Prs\t5\tobj\t_\tSpaceAfter=No
+7\t.\t.\tPUNCT\t_\t_\t2\tpunct\t_\t_
+"""
+
+
+def test_case_leaves_pronouns_with_english_case():
+    from scdg.counterfactual import parse_conllu_string
+
+    s = parse_conllu_string(SAW_HIM)[0]
+    assert render(apply(s, ["case"])) == "She saw him and blessed them."
+
+
+def test_case_pron_is_one_system_on_np_heads_including_pronouns(eng):
+    # linguist Q27 ablation: case on every core-argument NP head, pronouns included, suppletive
+    # object pronouns reset to the nominative stem
+    from scdg.counterfactual import parse_conllu_string
+
+    assert run(eng, "case_pron")[1] == "Sheka did not see the womanri whoka came."
+    s = parse_conllu_string(SAW_HIM)[0]
+    assert render(apply(s, ["case_pron"])) == "Sheka saw heri and blessed theyri."
+    out = apply(s, ["case_pron"])
+    for w in out:
+        if w.base_rel in ("nsubj", "obj", "iobj") and w.upos in ("NOUN", "PROPN", "PRON"):
+            assert w.form.endswith(("ka", "ri", "mu")), w.form
+        if w.upos == "DET":
+            assert w.form == s.word(w.id).form  # one marker per NP: determiners never take case
+
+
+def test_gender_agrees_on_every_aux_copula_verb_and_predicative_adjective(eng):
+    # registered validity condition (prereg H4, linguist Q28)
+    from scdg.counterfactual import parse_conllu_string
+
+    out = run(eng, "gender_add")
+    assert out[1] == "She dida not seea the woman who camea."  # aux + verb; relative clause -> woman
+    assert out[2] == "He waso goodo."  # copula + predicative adjective
+    s = parse_conllu_string(SAW_HIM)[0]
+    assert render(apply(s, ["gender_add"])) == "She sawa him and blesseda them."  # shared subject
+    for sent in eng:
+        g = apply(sent, ["gender_add"])
+        for w, orig in zip(g, sent):
+            if orig.upos in ("AUX", "VERB") and orig.feats.get("VerbForm") not in ("Inf", "Ger") \
+                    or orig.base_rel in ("aux", "cop"):
+                assert w.form != orig.form, f"{orig.form} did not agree"
+
+
 def test_gender_add_english(eng):
     assert run(eng, "gender_add") == [
         "The king gaveo the oldo man a house in the city.",
-        "She dida not see the woman who cameo.",
+        "She dida not seea the woman who camea.",
         "He waso goodo.",
         "Then Moses and Aaron builto an altar, and they prayedo.",
     ]
@@ -150,9 +202,31 @@ def test_gender_remover_uses_corpus_and_keeps_invariant_forms(hin):
              "head": 0, "deprel": "root"},
         ])
 
-    remover = GenderRemover().fit([sent("पापी", "Masc"), sent("पापी", "Fem")])
+    remover = GenderRemover().fit([sent("पापी", "Masc"), sent("पापी", "Masc"), sent("पापी", "Fem")])
     assert render(remover(sent("पापी", "Fem"))) == "पापी आदमी"  # invariant adjective untouched
     assert render(remover(sent("अच्छी", "Fem", lemma="अच्छा"))) == "अच्छा आदमी"
+
+
+def test_single_masculine_tag_is_not_enough_for_invariance():
+    from scdg.counterfactual import Sentence
+
+    def sent(gender):
+        return Sentence.from_rows([
+            {"id": 1, "form": "देती", "lemma": "दे", "upos": "VERB",
+             "feats": {"Gender": gender, "Number": "Sing", "Aspect": "Imp"}, "head": 0, "deprel": "root"},
+        ])
+
+    remover = GenderRemover().fit([sent("Masc"), sent("Fem")])  # one tagging error
+    assert render(remover(sent("Fem"))) == "देता"
+
+
+def test_gender_remove_audit(hin):
+    from scdg.counterfactual.morph import audit_gender_remove
+
+    a = audit_gender_remove(hin, GenderRemover().fit(hin))
+    assert a["agreement_targets"] == 6  # अच्छी, गई, की, की, रही, थीं
+    assert a["residual_feminine"] == 0
+    assert a["ke_from_singular_direct"] == 0
 
 
 # ----- pro-drop ----------------------------------------------------------------------------------
@@ -182,6 +256,7 @@ def test_composition_is_order_independent_for_case_and_order(eng):
 
 def test_composed_2x2(eng):
     assert run(eng, "sov", "case")[0] == "The kingka the old manmu a houseri in the city gave."
+    assert run(eng, "sov", "case")[1] == "She the womanri who came did not see."
 
 
 def test_every_variant_resolves(eng, hin):

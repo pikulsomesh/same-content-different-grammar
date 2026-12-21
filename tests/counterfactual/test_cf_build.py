@@ -36,6 +36,8 @@ def test_build_writes_contract(tmp_path, eng, hin):
             assert (d / "test_ids.txt").read_text() == (src / "test_ids.txt").read_text()
             stats = json.loads((d / "cf_stats.json").read_text())
             assert stats["splits"]["train"]["lines"] == n
+            if d.name == "hin-cf-gender_remove":
+                assert stats["gender_remove_audit"]["train"]["residual_feminine"] == 0
             if d.name.endswith("-identity"):
                 assert stats["splits"]["train"]["lines_changed_vs_identity"] == 0
 

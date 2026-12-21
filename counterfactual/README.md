@@ -39,26 +39,70 @@ shared by both sides of the comparison.
 | Directory | Feature | What changes |
 | --- | --- | --- |
 | `eng-cf-identity` | control | nothing (parse + render) |
-| `eng-cf-sov`, `eng-cf-vso` | clause order (WALS 81A) | subject, object and verb blocks of every clause reordered |
+| `eng-cf-sov`, `eng-cf-vso` | core argument order (WALS 81A) | subject, object and verb blocks of every clause permuted; everything else keeps English order |
 | `eng-cf-postpositions` | adposition order (85A) | prepositions move to the end of their phrase |
 | `eng-cf-relcl_pre` | relative clause order (90A) | relative clauses move before the noun |
-| `eng-cf-head_final` | head direction | postpositions + prenominal relative clauses |
-| `eng-cf-gender_add` | gender (30A, 31A) | agreement suffixes on adjectives and verbs |
-| `eng-cf-case` | case marking (49A) | role suffixes on subject, object and indirect-object nouns |
-| `eng-cf-sov_case`, `eng-cf-vso_case` | order × case | 2 × 2 with identity, sov, case |
-| `eng-cf-prodrop` | pro-drop (101A) | personal subject pronouns dropped |
+| `eng-cf-head_final` | adposition + relative clause order | postpositions + prenominal relative clauses (genitive and adjective order unchanged) |
+| `eng-cf-gender_add` | artificial grammatical gender (30A, 31A) | hash-assigned noun classes; agreement suffixes on adjectives and verbs |
+| `eng-cf-case` | case marking (49A) | overt NP case on subject, object and indirect-object noun heads, added to English's existing pronoun case |
+| `eng-cf-case_pron` | case marking (ablation) | as `case`, and pronouns take the role suffix too (one case system) |
+| `eng-cf-sov_case`, `eng-cf-vso_case` | core argument order × case | 2 × 2 with identity, sov, case |
+| `eng-cf-prodrop` | maximal pro-drop (101A) | upper bound: every personal subject pronoun deleted (natural pro-drop is discourse-conditioned) |
 | `hin-cf-identity` | control | nothing |
-| `hin-cf-svo`, `hin-cf-vso` | clause order | as above |
+| `hin-cf-svo`, `hin-cf-vso` | core argument order | as above |
 | `hin-cf-prepositions` | adposition order | postpositions move to the start of their phrase |
-| `hin-cf-relcl_post` | relative clause order | prenominal relative clauses move after the noun |
-| `hin-cf-head_initial` | head direction | prepositions + postnominal relative clauses |
+| `hin-cf-relcl_post` | relative clause order | prenominal relative clauses move after the noun (weak: ~2% of sentences) |
+| `hin-cf-head_initial` | adposition + relative clause order | prepositions + postnominal relative clauses (genitive and adjective order unchanged) |
 | `hin-cf-gender_remove` | gender | feminine agreement forms replaced by masculine ones |
-| `hin-cf-prodrop` | pro-drop | remaining personal subject pronouns dropped |
+| `hin-cf-prodrop` | maximal pro-drop | upper bound: every remaining personal subject pronoun deleted |
 | `hin-cf-romanize` | writing system | Devanagari → Latin (ISO 15919 letters), spelling-faithful |
-| `hin-cf-ipa` | writing system | Devanagari → broad IPA with rule-based schwa deletion |
+| `arb-cf-romanize` | writing system | Arabic → Latin letter by letter (no parse; control = `arb`) |
+| `vie-cf-notone` | written tone | tone marks stripped (no parse; control = `vie`) |
+| `hin-cf-ipa` | writing system | Devanagari → approximate broad phonemic IPA (rule-based schwa deletion) |
 
 All transforms are also available individually and composably (`scdg.counterfactual.TRANSFORMS`,
 `apply(sent, ["sov", "case"])`), for the RQ4 engineered variant.
+
+## What the labels claim (after linguist review, Dec 21)
+
+Two linguists reviewed these transforms (packet questions Q24–Q31). Where they agreed, the labels
+above were narrowed so the paper never claims more than the rewrite does:
+
+- **Core argument order, not "SOV English".** `sov`, `vso` and `svo` permute only the S, O and V
+  blocks; adpositions, modifiers and adverbials keep the base order. Relinearized English is a
+  harmonically mismatched language, not a natural verb-final one.
+- **Adposition + relative clause order, not full head direction.** `head_final` / `head_initial`
+  do not move genitives or adjectives, which also pattern with head direction.
+- **Case marking adds overt noun-phrase case to English's existing pronoun case**, so English
+  `case` is a mixed system (suffixed noun heads, suppletive pronouns).
+- **Gender added to English is artificial grammatical gender** (hash-assigned classes).
+- **Maximal pro-drop.** `prodrop` deletes every personal subject pronoun. It is an upper bound,
+  not natural, discourse-conditioned pro-drop.
+- **Approximate broad phonemic IPA.** Schwa deletion is rule-based and misses some Sanskrit
+  loans, compounds and morpheme boundaries.
+- **Hindi relative clauses are a weak manipulation** (about 2% of sentences; correlatives are
+  out of scope), with correspondingly low power.
+
+Changes made from the reconciled review:
+
+- **Q27:** `case` stays head-noun only ("overt NP case added to existing pronoun case"). The
+  ablation `eng-cf-case_pron` puts pronouns in the same system: object pronouns are reset to
+  the nominative stem and take the role suffix (him → he-ri, them → they-ri).
+- **Q28:** agreement now covers **every** auxiliary and copula, the main verb and predicative
+  adjectives of each clause with a recoverable subject (its own; the first conjunct's, for
+  coordinated verbs; the modified noun, for relative clauses with a relative-pronoun subject).
+  A unit test checks every finite verbal element of the fixtures.
+- **Q29:** Hindi gender removal is audited on every build (`gender_remove_audit` in
+  `cf_stats.json`): residual feminine-looking agreement forms by lemma, forms kept as invariant,
+  and के produced for a singular direct noun. The invariance exception now needs at least two
+  masculine tags (single tags were tagging errors), and a corpus answer that still looks feminine
+  is trusted only if the form is genuinely invariant. On the HDTB dev set: 1,981 agreement
+  targets, 3 residual (all दिखाई in the invariant light verb दिखाई देना), 0 के from singular direct.
+- **Q33/Q34:** `arb-cf-romanize` (letter-by-letter DIN 31635 / ISO 233 values, shadda doubles the
+  consonant, vowel marks transliterated when written) and `vie-cf-notone` (the five tone marks
+  stripped, vowel-quality marks kept) are built without a parse by
+  `python -m scdg.counterfactual.textvariants`; their control is the natural corpus.
+- Not done (optional per review): a recoverable-subjects-only pro-drop variant.
 
 ## Exact rules
 
@@ -130,7 +174,7 @@ as the Bible variants, applied to the nested UN English slices from `data/un/pre
 | Directory (under `data/processed/un/`) | Transforms | Role |
 | --- | --- | --- |
 | `eng-cf-identity` | none (parse + render) | control |
-| `eng-cf-sov` | `sov` | confirmatory H1b variant |
+| `eng-cf-sov` | `sov` (core argument order) | confirmatory H1b variant |
 | `eng-cf-consistent_head_final` | `case`, `head_final`, `sov` (RQ4's fixed stack) | secondary |
 
 Each directory holds `train_5MB.txt`, `train_50MB.txt`, `train_500MB.txt`, `valid.txt` and `test.txt`
@@ -156,7 +200,8 @@ scripts/launch/build_un_cf.sh data/processed/un 4
 - **Hindi pro-drop "off"** (inserting dropped subjects) was tried and dropped: on HDTB most
   subject-less clauses are existential, passive, dative-subject or light-verb clauses where no
   pronoun is missing, so insertion was usually wrong. Hindi gets "more pro-drop" instead.
-- **Schwa deletion** is rule-based and gets some compounds and loanwords wrong.
+- **Schwa deletion** is rule-based and gets some compounds and loanwords wrong; the IPA variant is
+  approximate broad phonemic transcription.
 - **English gender** is assigned per lemma, so it is consistent but semantically arbitrary for
   most nouns, which matches many real gender systems but not all.
 - Clause reordering leaves sentence-level adverbials and trailing obliques in place; it changes the

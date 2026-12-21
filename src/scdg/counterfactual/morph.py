@@ -34,22 +34,53 @@ def _with_forms(sent: Sentence, forms: dict[int, str]) -> Sentence:
 
 # ----- English: add case --------------------------------------------------------------------------
 CASE_SUFFIX = {"nsubj": "ka", "obj": "ri", "iobj": "mu"}
-CASE_UPOS = {"NOUN", "PROPN"}
+CASE_UPOS = {"NOUN", "PROPN", "PRON"}
+# English pronoun case is suppletive (him, them). To leave one case system, not two, object forms
+# are first reset to the nominative stem and then take the same suffix as nouns: him -> he + ri.
+PRONOUN_NOMINATIVE = {
+    "me": "I", "him": "he", "her": "she", "us": "we", "them": "they", "whom": "who", "thee": "thou",
+}
 
 
-def case(sent: Sentence) -> Sentence:
-    """Add a role suffix to the head noun of every subject (nominative), object (accusative) and
-    indirect object (dative). Coordinated nouns take their first conjunct's role. Pronouns are left
-    alone (English already marks case on them)."""
+def _pronoun_stem(w: Word) -> str:
+    low = w.form.lower()
+    if low not in PRONOUN_NOMINATIVE or w.upos != "PRON" or w.feats.get("Poss") == "Yes":
+        return w.form
+    stem = PRONOUN_NOMINATIVE[low]
+    if w.form[:1].isupper() and stem != "I":
+        stem = stem[:1].upper() + stem[1:]
+    return stem
+
+
+def _case(sent: Sentence, heads: set[str]) -> Sentence:
     forms = {}
     for w in sent:
-        if w.upos not in CASE_UPOS:
+        if w.upos not in heads or w.feats.get("Poss") == "Yes":
             continue
         owner = _role_owner(sent, w)
         rel = owner.base_rel
-        if rel in CASE_SUFFIX and owner.upos in CASE_UPOS | {"PRON"}:
-            forms[w.id] = w.form + CASE_SUFFIX[rel]
+        if rel in CASE_SUFFIX and owner.upos in CASE_UPOS:
+            forms[w.id] = (_pronoun_stem(w) if w.upos == "PRON" else w.form) + CASE_SUFFIX[rel]
     return _with_forms(sent, forms)
+
+
+def case(sent: Sentence) -> Sentence:
+    """Overt noun-phrase case added to English's existing pronoun case.
+
+    One suffix per core-argument noun phrase, on its head noun or proper noun (as in Turkish or
+    Hindi, where determiners and adjectives never take case): subject (nominative ``-ka``), object
+    (accusative ``-ri``), indirect object (dative ``-mu``). Coordinated nouns take their first
+    conjunct's role. Pronouns keep English's suppletive case (he/him), so the result is a mixed
+    system; :func:`case_pron` is the ablation that removes that mix.
+    """
+    return _case(sent, {"NOUN", "PROPN"})
+
+
+def case_pron(sent: Sentence) -> Sentence:
+    """Ablation of :func:`case` with pronouns in the same system: personal and relative pronouns
+    heading a core argument take the role suffix too, after English's suppletive object forms are
+    reset to the nominative stem (him -> he-ri). Possessive pronouns (his) are not arguments."""
+    return _case(sent, CASE_UPOS)
 
 
 # ----- English: add gender -----------------------------------------------------------------------
@@ -94,13 +125,32 @@ def word_gender(sent: Sentence, w: Word) -> str:
     return DEFAULT_GENDER
 
 
+NONFINITE = {"Inf", "Ger"}
+
+
+def _clause_subject(sent: Sentence, h: Word, cm: dict[int, list[int]], depth: int = 0) -> Word | None:
+    """The word whose gender a clause agrees with: its own subject; for a subjectless conjunct, the
+    first conjunct's subject; for a relative clause whose subject is a relative pronoun, the noun
+    the clause modifies."""
+    subj = [sent.word(c) for c in cm[h.id] if sent.word(c).base_rel in ("nsubj", "csubj")]
+    if subj:
+        s = subj[0]
+        if s.base_rel == "nsubj" and s.feats.get("PronType") == "Rel" and h.deprel.startswith("acl") and h.head:
+            return sent.word(h.head)
+        return s
+    if h.deprel == "conj" and h.head and depth < 10:
+        return _clause_subject(sent, sent.word(h.head), cm, depth + 1)
+    return None
+
+
 def gender_add(sent: Sentence) -> Sentence:
-    """Add gender agreement suffixes to adjectives (agreeing with their noun) and to the finite
-    verb of each clause (agreeing with its subject).
+    """Add gender agreement suffixes (artificial grammatical gender).
 
     - attributive adjectives (``amod``) agree with the noun they modify;
-    - in a clause with a subject, the first auxiliary or copula carries agreement, or the main
-      verb when there is none; a predicative adjective also agrees with the subject;
+    - in every clause with a recoverable subject (its own; a first conjunct's, for coordinated
+      verbs; the modified noun, for relative clauses), **every** auxiliary and copula, the main
+      verb and a predicative adjective agree with that subject;
+    - non-finite verbs without a subject (infinitives, gerunds) and imperatives do not agree;
     - subjects with no gender (I, you, they, clauses) trigger the default class (masculine).
     """
     forms: dict[int, str] = {}
@@ -111,18 +161,21 @@ def gender_add(sent: Sentence) -> Sentence:
             if ctrl.upos in NOMINAL_UPOS:
                 forms[w.id] = w.form + GENDER_SUFFIX[word_gender(sent, ctrl)]
     for h in sent:
-        subj = [sent.word(c) for c in cm[h.id] if sent.word(c).base_rel in ("nsubj", "csubj")]
-        if not subj:
-            continue
-        s = subj[0]
-        g = word_gender(sent, s) if s.base_rel == "nsubj" else DEFAULT_GENDER
         kids = [sent.word(c) for c in cm[h.id]]
         aux = [k for k in kids if k.base_rel in ("aux", "cop")]
-        target = aux[0] if aux else (h if h.upos in ("VERB", "AUX") else None)
-        if target is not None and target.id not in forms:
-            forms[target.id] = target.form + GENDER_SUFFIX[g]
-        if h.upos == "ADJ" and h.id not in forms:
-            forms[h.id] = h.form + GENDER_SUFFIX[g]
+        is_pred = h.upos in ("VERB", "AUX") or bool(aux)
+        if not is_pred:
+            continue
+        s = _clause_subject(sent, h, cm)
+        if s is None:
+            continue
+        g = word_gender(sent, s) if s.base_rel != "csubj" else DEFAULT_GENDER
+        targets = list(aux)
+        if h.upos in ("VERB", "AUX") or (h.upos == "ADJ" and aux):
+            targets.append(h)
+        for t in targets:
+            if t.id not in forms:
+                forms[t.id] = t.form + GENDER_SUFFIX[g]
     return _with_forms(sent, forms)
 
 
@@ -153,6 +206,8 @@ def _masc_is_plural(feats: dict[str, str]) -> bool:
 NOMINAL_AGREEMENT_UPOS = {"ADJ", "DET", "NUM", "ADP", "PRON"}
 INVARIANT_CHECK_UPOS = {"ADJ", "DET", "NUM", "PRON"}
 INVARIANT_SHARE = 0.25
+INVARIANT_MIN = 2  # one masculine tag on a feminine-looking form is more likely a tagging error
+FEMININE_ENDINGS = ("ी", "ीं", "ई", "ईं", "यी", "यीं")
 
 
 def _controller(sent: Sentence, w: Word) -> Word | None:
@@ -224,10 +279,11 @@ class GenderRemover:
                 if g in ("Masc", "Fem"):
                     by_gender[(w.lemma, w.upos, w.form)][g] += 1
         self.table = {k: c.most_common(1)[0][0] for k, c in counts.items()}
-        # a form is invariant if it is tagged masculine at least INVARIANT_SHARE of the time
+        # a form is invariant if it is tagged masculine at least INVARIANT_MIN times and at least
+        # INVARIANT_SHARE of the time
         self.masc_forms = defaultdict(set)
         for (lemma, upos, form), c in by_gender.items():
-            if c["Masc"] >= INVARIANT_SHARE * (c["Masc"] + c["Fem"]):
+            if c["Masc"] >= INVARIANT_MIN and c["Masc"] >= INVARIANT_SHARE * (c["Masc"] + c["Fem"]):
                 self.masc_forms[(lemma, upos)].add(form)
         return self
 
@@ -246,8 +302,12 @@ class GenderRemover:
             return masculine_by_rule(w, plural)
         k = self._key(w)
         if k in self.table:
-            self.hits["corpus"] += 1
-            return self.table[k]
+            form = self.table[k]
+            # a corpus answer that still looks feminine is only trusted if that form is genuinely
+            # masculine-tagged often enough (दिखाई in दिखाई देना); otherwise it is a tagging error
+            if not form.endswith(FEMININE_ENDINGS) or form in self.masc_forms.get((w.lemma, w.upos), ()):
+                self.hits["corpus"] += 1
+                return form
         self.hits["rule"] += 1
         return masculine_by_rule(w)
 
@@ -263,3 +323,44 @@ class GenderRemover:
 def gender_remove(sent: Sentence) -> Sentence:
     """Rule-only Hindi gender removal (use a fitted :class:`GenderRemover` for whole corpora)."""
     return GenderRemover()(sent)
+
+
+def audit_gender_remove(sents: Iterable[Sentence], remover: GenderRemover) -> dict:
+    """Count what Hindi gender removal leaves behind (linguist review Q29).
+
+    - ``residual_feminine``: agreement targets whose output still ends in a feminine ending,
+      by (UPOS, lemma, form), so systematic leftovers are visible;
+    - ``kept_as_invariant``: targets left alone because the form is attested as masculine
+      (the 25% rule), listed so each can be checked by hand;
+    - ``ke_from_singular_direct``: genitives turned into के although the possessed noun is
+      singular and direct (the masculine-oblique / plural ambiguity of के) - expected to be 0
+      except for compound postpositions (की ओर -> के ओर).
+    """
+    targets = 0
+    residual: Counter = Counter()
+    invariant: Counter = Counter()
+    ke_sd = 0
+    for s in sents:
+        out = remover(s)
+        for w, o in zip(s, out):
+            if not _is_agreement_target(w):
+                continue
+            targets += 1
+            if o.form == w.form and w.upos in INVARIANT_CHECK_UPOS:
+                invariant[(w.upos, w.lemma, w.form)] += 1
+            if o.form.endswith(FEMININE_ENDINGS):
+                residual[(w.upos, w.lemma, w.form)] += 1
+            if w.upos == "ADP" and o.form == "के":
+                ctrl = _controller(s, w)
+                if ctrl is not None and not _masc_is_plural(ctrl.feats) and not any(
+                    x.head == w.head and x.id > w.id and x.base_rel == "case" for x in s
+                ):
+                    ke_sd += 1
+    return {
+        "agreement_targets": targets,
+        "residual_feminine": sum(residual.values()),
+        "residual_feminine_by_form": [[*k, v] for k, v in residual.most_common()],
+        "kept_as_invariant": sum(invariant.values()),
+        "kept_as_invariant_by_form": [[*k, v] for k, v in invariant.most_common()],
+        "ke_from_singular_direct": ke_sd,
+    }
