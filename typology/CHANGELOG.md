@@ -1,5 +1,8 @@
 # Typology coding changelog
 
+## 2026-12-21: writing-system covariates
+Added `data/writing_system.csv` and `config/writing_system.csv` (script, script type with sources, bytes per character, word spacing, grapheme inventory, vowel pointing) for the 50 languages and the two script controls, measured on the processed Bible training text. Rules in `docs/writing_system.md`. No coded value changed.
+
 ## 2026-12-21: linguist review answers applied
 
 Two reviewers answered the 36-question linguist review packet (Q1–Q23 concern typology); answers received from Somesh

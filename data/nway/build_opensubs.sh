@@ -18,7 +18,7 @@ set -euo pipefail
 OUT=${1:-data/processed/opensubs}
 OPUS=${OPUS_DEST:-data/raw/opus}
 NWAY=${NWAY_DIR:-data/raw/nway}
-PY=${PYTHON:-python}
+PY=${PYTHON:-python3}  # macOS has no bare `python`
 # Persian has the smallest pair, so it goes first (row order and memory follow the first pair).
 LANGS=(fa tr hu fi ar ru zh_cn fr es)
 

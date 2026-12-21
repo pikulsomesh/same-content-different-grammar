@@ -81,6 +81,8 @@ def test_run_license_arms():
     assert L.run_license("bible", "xxx", audit)["release"] == "weights-pending"
     assert L.run_license("un", "fr")["weights_license"] == "cc-by-4.0"
     assert L.run_license("opensubs", "tr")["release"] == "metrics-only"
+    assert L.run_license("os-50MB", "tr")["release"] == "metrics-only"
+    assert L.run_license("un-500MB", "ar")["release"] == "weights+metrics"
 
 
 @pytest.fixture(scope="module")
