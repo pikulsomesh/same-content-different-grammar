@@ -42,11 +42,9 @@ def _count_lines(path: Path) -> int:
 
 def load_parsed(parsed_dir: Path, split: str) -> dict[int, list[Sentence]]:
     """Sentences grouped by 0-based line, from ``<split>.conllu`` or its shards."""
-    files = [parsed_dir / f"{split}.conllu"]
-    if not files[0].exists():
-        files = sorted(parsed_dir.glob(f"{split}.*-of-*.conllu"))
-    if not files:
-        raise FileNotFoundError(f"no parse for split {split!r} in {parsed_dir}")
+    from .slices import conllu_files  # numeric shard order and a completeness check
+
+    files = conllu_files(parsed_dir, split)
     by_line: dict[int, list[tuple[int, Sentence]]] = defaultdict(list)
     for f in files:
         for s in read_conllu(f):

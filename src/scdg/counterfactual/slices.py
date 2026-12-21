@@ -1,0 +1,216 @@
+"""Counterfactual variants of nested size slices: the UN English scale counterfactual (prereg H1b).
+
+The UN arm writes nested training slices (``train_5MB`` ⊂ ``train_50MB`` ⊂ ``train_500MB``) plus
+``valid`` and ``test``, each in original corpus order, with ``ids/<split>.tsv`` giving the source
+line of every output line (``data/un/prepare_un_slices.py``). Only the largest slice and the two
+held-out splits are parsed; a smaller slice's lines are picked out of the largest one's stream by
+source line, so every size gets byte-identical renderings of the same sentences.
+
+    python -m scdg.counterfactual.parse --lang eng --src data/processed/un/en \\
+        --out data/processed/conllu/un/en --splits train_500MB,valid,test [--shard k/n]
+    python -m scdg.counterfactual.slices --src data/processed/un/en --ids data/processed/un/ids \\
+        --parsed data/processed/conllu/un/en --out-root data/processed/un
+
+Output: ``<out-root>/eng-cf-<variant>/<split>.txt`` for every split (same line order as the source
+slice), ``cf_stats.json`` in each variant directory, and ``<out-root>/eng-cf-handcheck/<split>.tsv``
+with a seeded random sample of sentences (source, identity and each variant) for the hand check.
+Variants are rendered with exactly the code path of the Bible counterfactuals
+(:func:`scdg.counterfactual.build.render_variant`).
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import random
+import re
+import sys
+from collections.abc import Iterator
+from contextlib import ExitStack
+from pathlib import Path
+
+from .build import render_variant
+from .registry import TRANSFORMS, Variant
+from .sentence import Sentence, read_conllu
+
+# H1b: SOV relinearization vs the parse-relinearize identity control (confirmatory), plus the RQ4
+# consistent_head_final stack (secondary). Names and stacks are fixed here so they cannot drift.
+H1B_VARIANTS: dict[str, tuple[str, ...]] = {
+    "identity": (),
+    "sov": ("sov",),
+    "consistent_head_final": ("case", "head_final", "sov"),
+}
+HANDCHECK_N = 100
+HANDCHECK_SEED = 20261221
+_SHARD = re.compile(r"\.(\d+)-of-(\d+)\.conllu$")
+
+
+def conllu_files(parsed_dir: Path, split: str) -> list[Path]:
+    """``<split>.conllu`` or its shards in shard order (numeric, so shard 10 follows shard 9)."""
+    single = parsed_dir / f"{split}.conllu"
+    if single.exists():
+        return [single]
+    shards = [p for p in parsed_dir.glob(f"{split}.*-of-*.conllu") if _SHARD.search(p.name)]
+    if not shards:
+        raise FileNotFoundError(f"no parse for split {split!r} in {parsed_dir}")
+    shards.sort(key=lambda p: int(_SHARD.search(p.name).group(1)))
+    totals = {int(_SHARD.search(p.name).group(2)) for p in shards}
+    if len(totals) != 1 or len(shards) != totals.pop():
+        raise FileNotFoundError(f"incomplete shard set for {split!r} in {parsed_dir}: {[p.name for p in shards]}")
+    return shards
+
+
+def iter_lines(files: list[Path]) -> Iterator[tuple[int, list[Sentence]]]:
+    """Stream (line, sentences) groups; sentences of one line are consecutive in the parse."""
+    cur, group = None, []
+    for f in files:
+        for s in read_conllu(f):
+            li = int(s.meta["line"])
+            if li != cur:
+                if group:
+                    yield cur, group
+                if cur is not None and li < cur:
+                    raise ValueError(f"parse lines out of order in {f}: {li} after {cur}")
+                cur, group = li, []
+            group.append(s)
+    if group:
+        yield cur, group
+
+
+def read_source_lines(ids_tsv: Path) -> list[int]:
+    with open(ids_tsv, encoding="utf-8") as f:
+        rows = csv.DictReader(f, delimiter="\t")
+        return [int(r["source_line"]) for r in rows]
+
+
+def build(src: Path, ids_dir: Path, parsed: Path, out_root: Path, lang: str = "eng",
+          largest: str = "train_500MB", smaller: tuple[str, ...] = ("train_5MB", "train_50MB"),
+          heldout: tuple[str, ...] = ("valid", "test"), variants: dict[str, tuple[str, ...]] | None = None,
+          handcheck_n: int = HANDCHECK_N, seed: int = HANDCHECK_SEED) -> dict:
+    variants = dict(variants or H1B_VARIANTS)
+    if "identity" not in variants:
+        raise ValueError("the identity control must be built alongside every variant")
+    for stack in variants.values():
+        unknown = [t for t in stack if t not in TRANSFORMS]
+        if unknown:
+            raise KeyError(f"unknown transforms {unknown}")
+    vobjs = {name: Variant(name, lang, "h1b", tree=stack) for name, stack in variants.items()}
+    out_dirs = {name: out_root / f"{lang}-cf-{name}" for name in variants}
+    for d in out_dirs.values():
+        d.mkdir(parents=True, exist_ok=True)
+    hc_dir = out_root / f"{lang}-cf-handcheck"
+    hc_dir.mkdir(parents=True, exist_ok=True)
+
+    # which source lines each smaller slice holds; they must all be inside the largest slice
+    big_src = read_source_lines(ids_dir / f"{largest}.tsv")
+    big_set = set(big_src)
+    members = {}
+    for s in smaller:
+        lines = read_source_lines(ids_dir / f"{s}.tsv")
+        if not set(lines) <= big_set:
+            raise ValueError(f"{s} is not nested in {largest}")
+        members[s] = set(lines)
+
+    stats = {name: {"variant": name, "lang": lang, "tree_transforms": list(stack),
+                    "parser_and_code": "scdg.counterfactual (same path as the Bible arm)", "splits": {}}
+             for name, stack in variants.items()}
+    all_splits = [largest, *smaller, *heldout]
+    split_lines: dict[str, list[int]] = {largest: big_src, **{s: read_source_lines(ids_dir / f"{s}.tsv")
+                                                              for s in (*smaller, *heldout)}}
+    rng = random.Random(seed)
+    sample = {s: set(rng.sample(split_lines[s], min(handcheck_n, len(split_lines[s])))) for s in all_splits}
+    counts = {s: {"lines": 0, "missing_parse": 0, **{f"changed_{v}": 0 for v in variants if v != "identity"}}
+              for s in all_splits}
+    handcheck: dict[str, list[dict]] = {s: [] for s in all_splits}
+
+    def emit(split_targets, srcline, text, rendered, writers):
+        for t in split_targets:
+            c = counts[t]
+            c["lines"] += 1
+            if rendered is None:
+                c["missing_parse"] += 1
+            for name in variants:
+                writers[t][name].write((rendered or {}).get(name, "") + "\n")
+                if name != "identity" and rendered is not None and rendered[name] != rendered["identity"]:
+                    c[f"changed_{name}"] += 1
+            if srcline in sample[t] and rendered is not None:
+                handcheck[t].append({"source_line": srcline, "source": text, **rendered})
+
+    with ExitStack() as es:
+        writers = {t: {name: es.enter_context(open(out_dirs[name] / f"{t}.txt", "w", encoding="utf-8", newline="\n"))
+                       for name in variants} for t in all_splits}
+        for split in (largest, *heldout):
+            src_text = es.enter_context(open(src / f"{split}.txt", encoding="utf-8", newline="\n"))
+            groups = iter_lines(conllu_files(parsed, split))
+            nxt = next(groups, None)
+            for i, srcline in enumerate(split_lines[split]):
+                text = src_text.readline().rstrip("\n")
+                rendered = None
+                if nxt is not None and nxt[0] == i:
+                    rendered = {name: render_variant(nxt[1], v, TRANSFORMS) for name, v in vobjs.items()}
+                    nxt = next(groups, None)
+                targets = [split] + ([s for s in smaller if srcline in members[s]] if split == largest else [])
+                emit(targets, srcline, text, rendered, writers)
+            if src_text.readline():
+                raise ValueError(f"{split}.txt has more lines than ids/{split}.tsv")
+            if nxt is not None:
+                raise ValueError(f"parse of {split} has lines beyond the source ({nxt[0]})")
+
+    for s in all_splits:
+        if counts[s]["lines"] != len(split_lines[s]):
+            raise ValueError(f"{s}: wrote {counts[s]['lines']} lines, expected {len(split_lines[s])}")
+    for name in variants:
+        for s in all_splits:
+            c = counts[s]
+            entry = {"lines": c["lines"], "lines_missing_parse": c["missing_parse"]}
+            if name != "identity":
+                entry["lines_changed_vs_identity"] = c[f"changed_{name}"]
+                entry["share_changed"] = round(c[f"changed_{name}"] / max(1, c["lines"]), 4)
+            stats[name]["splits"][s] = entry
+        (out_dirs[name] / "cf_stats.json").write_text(json.dumps(stats[name], indent=2) + "\n")
+    names = list(variants)
+    for s, rows in handcheck.items():
+        rows.sort(key=lambda r: r["source_line"])
+        with open(hc_dir / f"{s}.tsv", "w", encoding="utf-8", newline="") as f:
+            w = csv.writer(f, delimiter="\t", lineterminator="\n")
+            w.writerow(["source_line", "source", *names] + [f"ok_{n}" for n in names if n != "identity"] + ["notes"])
+            for r in rows:
+                w.writerow([r["source_line"], r["source"], *[r[n] for n in names]]
+                           + ["" for n in names if n != "identity"] + [""])
+    return {name: stats[name] for name in names}
+
+
+def summary_table(stats: dict) -> str:
+    """Markdown table: share of sentences changed per variant and split."""
+    names = [n for n in stats if n != "identity"]
+    splits = list(stats["identity"]["splits"])
+    out = ["| split | lines | " + " | ".join(names) + " |", "| --- | --- |" + " --- |" * len(names)]
+    for s in splits:
+        row = [s, str(stats["identity"]["splits"][s]["lines"])]
+        row += [f"{stats[n]['splits'][s]['share_changed']:.1%}" for n in names]
+        out.append("| " + " | ".join(row) + " |")
+    return "\n".join(out)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--src", required=True, type=Path, help="slice dir of the base language, e.g. data/processed/un/en")
+    ap.add_argument("--ids", required=True, type=Path, help="ids dir with <split>.tsv (source_line, doc_id)")
+    ap.add_argument("--parsed", required=True, type=Path, help="CoNLL-U of the largest slice and held-out splits")
+    ap.add_argument("--out-root", required=True, type=Path)
+    ap.add_argument("--lang", default="eng", help="output prefix: <lang>-cf-<variant> (analysis reads eng-cf-*)")
+    ap.add_argument("--largest", default="train_500MB")
+    ap.add_argument("--smaller", default="train_5MB,train_50MB")
+    ap.add_argument("--heldout", default="valid,test")
+    ap.add_argument("--handcheck", type=int, default=HANDCHECK_N)
+    args = ap.parse_args(argv)
+    stats = build(args.src, args.ids, args.parsed, args.out_root, lang=args.lang, largest=args.largest,
+                  smaller=tuple(s for s in args.smaller.split(",") if s),
+                  heldout=tuple(s for s in args.heldout.split(",") if s), handcheck_n=args.handcheck)
+    print(summary_table(stats), file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
