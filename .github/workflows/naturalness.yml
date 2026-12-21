@@ -1,0 +1,161 @@
+name: Naturalness
+
+# check:       resolve which Goldfish model each language uses (configs/goldfish_models.csv, uploaded as an
+#              artifact) and run a real-model smoke test. Runs on PRs that touch the naturalness code.
+# covariates:  score one arm's text with every language's Goldfish model and commit
+#              results/naturalness/<arm>/ (per-language summaries + naturalness.csv). Dispatch only.
+#              `data_cmd` must build <data_dir>/<lang>/{train,test}.txt (the Bible data contract).
+
+on:
+  pull_request:
+    paths:
+      - src/scdg/naturalness/**
+      - scripts/naturalness/**
+      - configs/goldfish_models.csv
+      - .github/workflows/naturalness.yml
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: check | covariates
+        default: check
+      arm:
+        description: Output name under results/naturalness/
+        default: bible
+      data_cmd:
+        description: Command that builds the data directory (run once per job)
+        default: python scripts/prepare_bible.py --out data/processed/bible
+      data_dir:
+        default: data/processed/bible
+      langs:
+        description: Space-separated study codes, or "all"
+        default: all
+
+concurrency:
+  group: naturalness-${{ github.ref }}-${{ github.event.inputs.mode || 'check' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  HF_HUB_DISABLE_PROGRESS_BARS: "1"
+  HF_TOKEN: ${{ secrets.HF_TOKEN }}
+
+defaults:
+  run:
+    shell: bash -eo pipefail {0}
+
+jobs:
+  check:
+    if: github.event_name == 'pull_request' || github.event.inputs.mode == 'check'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev,naturalness]"
+      - name: Resolve Goldfish models
+        run: |
+          python scripts/naturalness/resolve_goldfish.py --out /tmp/goldfish_models.csv
+          if ! diff -q /tmp/goldfish_models.csv configs/goldfish_models.csv; then
+            echo "::warning::configs/goldfish_models.csv differs from the Hub; commit the uploaded artifact"
+            diff configs/goldfish_models.csv /tmp/goldfish_models.csv || true
+          fi
+          echo "--- goldfish_models.csv ---"; cat /tmp/goldfish_models.csv; echo "--- end ---"
+          { echo '```'; column -s, -t < /tmp/goldfish_models.csv | cut -c1-160; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goldfish-models
+          path: /tmp/goldfish_models.csv
+      - name: Real-model smoke test
+        run: |
+          cp /tmp/goldfish_models.csv configs/goldfish_models.csv
+          python scripts/naturalness/goldfish_smoke.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Unit tests
+        run: pytest -q tests/test_naturalness.py tests/test_translationese.py
+
+  plan:
+    if: github.event.inputs.mode == 'covariates'
+    runs-on: ubuntu-latest
+    outputs:
+      langs: ${{ steps.p.outputs.langs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          langs="${{ github.event.inputs.langs }}"
+          if [ "$langs" = "all" ]; then
+            langs=$(python -c "import csv;print(' '.join(r['lang'] for r in csv.DictReader(open('configs/goldfish_models.csv')) if r['model_id']))")
+          fi
+          echo "langs=$(python -c "import json,sys;print(json.dumps(sys.argv[1].split()))" "$langs")" >> "$GITHUB_OUTPUT"
+
+  score:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 10  # hosted-runner cap is 15 in total, shared with training runs
+      matrix:
+        lang: ${{ fromJSON(needs.plan.outputs.langs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[naturalness]"
+      - name: Data
+        run: ${{ github.event.inputs.data_cmd }}
+      - name: Score
+        run: |
+          python scripts/naturalness/score_naturalness.py --lang ${{ matrix.lang }} \
+            --data-dir ${{ github.event.inputs.data_dir }} --out "nat-out/${{ matrix.lang }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: naturalness-${{ github.event.inputs.arm }}-${{ matrix.lang }}
+          path: nat-out/
+          retention-days: 30
+
+  collect:
+    needs: [plan, score]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: naturalness-${{ github.event.inputs.arm }}-*
+          path: nat-out
+          merge-multiple: true
+      - name: Summarize and commit to results/naturalness/
+        run: |
+          arm="${{ github.event.inputs.arm }}"
+          mkdir -p "results/naturalness/$arm"
+          # Keep summaries and per-text scores (numbers only, no text), so no corpus text is committed.
+          cp -r nat-out/* "results/naturalness/$arm/"
+          pip install -q numpy
+          PYTHONPATH=src python scripts/naturalness/collect_naturalness.py "results/naturalness/$arm" | tee -a "$GITHUB_STEP_SUMMARY"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "results/naturalness/$arm"
+          git commit -m "Naturalness covariates: $arm (run ${{ github.run_id }})" || exit 0
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break
+            sleep $((i * 5))
+          done

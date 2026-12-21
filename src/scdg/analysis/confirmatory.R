@@ -1,0 +1,349 @@
+#!/usr/bin/env Rscript
+# Registered confirmatory models for H1-H4 (prereg/PREREGISTRATION.md sections 5 and 7).
+#
+#   Rscript confirmatory.R <model_data_dir> <out.json>
+#
+# Inputs are written by scdg.analysis.export: <arm>_<tok>_verses.csv (verse-level log2 bits),
+# <arm>_<tok>_languages.csv (language means), bible-cf_verses.csv / bible-cf_runs.csv
+# (counterfactual arm) and spec.json (SESOI, blocks, controls, transform classes, bootstrap size).
+#
+# Linear mixed-effects models (LMMs) use lme4 with lmerTest (Satterthwaite degrees of freedom).
+# Convergence fallback, in the registered order: default optimizer -> bobyqa -> Nelder-Mead ->
+# drop the seed-within-language intercept -> drop the family intercept and add family as fixed
+# effects. The model actually used is reported with every result.
+
+suppressPackageStartupMessages({
+  library(lme4)
+  library(lmerTest)
+  library(jsonlite)
+})
+
+args <- commandArgs(trailingOnly = TRUE)
+if (length(args) < 2) stop("usage: Rscript confirmatory.R <model_data_dir> <out.json>")
+dir <- args[1]
+out_path <- args[2]
+spec <- fromJSON(file.path(dir, "spec.json"), simplifyVector = TRUE)
+set.seed(spec$seed)
+S <- spec$sesoi
+NB <- spec$n_boot
+t_start <- Sys.time()
+
+read_key <- function(key) {
+  f <- spec$files[[key]]
+  if (is.null(f)) return(NULL)
+  read.csv(file.path(dir, f), stringsAsFactors = FALSE)
+}
+
+prep <- function(d) {
+  if (is.null(d)) return(NULL)
+  for (c in names(spec$kinds)) if (c %in% names(d) && spec$kinds[[c]] == "cat") d[[c]] <- factor(d[[c]])
+  if ("word_order3" %in% names(d)) d$word_order3 <- relevel(factor(d$word_order3), ref = "SVO")
+  if ("morphology" %in% names(d) && "fusional" %in% d$morphology)
+    d$morphology <- relevel(factor(d$morphology), ref = "fusional")
+  if ("script_type" %in% names(d) && "alphabet" %in% d$script_type)
+    d$script_type <- relevel(factor(d$script_type), ref = "alphabet")
+  if ("seed" %in% names(d) && "lang" %in% names(d)) d$lang_seed <- paste(d$lang, d$seed, sep = ":")
+  if ("verse" %in% names(d)) d$verse <- factor(d$verse)
+  d
+}
+
+ctrl <- spec$controls
+rhs <- function(terms) {
+  t <- c(terms, ctrl)
+  if (length(t) == 0) "1" else paste(t, collapse = " + ")
+}
+
+# ---------------------------------------------------------------- fitting with the registered fallback
+conv_ok <- function(fit, warns) {
+  msgs <- c(fit@optinfo$conv$lme4$messages, warns)
+  !any(grepl("converge|Hessian|eigenvalue|degenerate", msgs, ignore.case = TRUE))
+}
+
+fit_one <- function(f, data, REML, control, fun = lmerTest::lmer) {
+  warns <- character(0)
+  fit <- withCallingHandlers(
+    tryCatch(fun(f, data = data, REML = REML, control = control), error = function(e) NULL),
+    warning = function(w) { warns <<- c(warns, conditionMessage(w)); invokeRestart("muffleWarning") },
+    message = function(m) invokeRestart("muffleMessage"))
+  list(fit = fit, warns = warns)
+}
+
+fit_lmm <- function(fixed, re, data, REML = TRUE) {
+  # re: named character vector of random-intercept terms (names: verse, family, lang, seed, ...)
+  steps <- list(
+    list(desc = "default optimizer", re = re, ctrl = lmerControl(), extra = ""),
+    list(desc = "bobyqa", re = re, ctrl = lmerControl(optimizer = "bobyqa"), extra = ""),
+    list(desc = "Nelder-Mead", re = re, ctrl = lmerControl(optimizer = "Nelder_Mead"), extra = ""),
+    list(desc = "dropped seed-within-language intercept", re = re[names(re) != "seed"],
+         ctrl = lmerControl(optimizer = "bobyqa"), extra = ""),
+    list(desc = "family as fixed effects", re = re[!names(re) %in% c("seed", "family")],
+         ctrl = lmerControl(optimizer = "bobyqa"), extra = " + family"))
+  last <- NULL
+  for (s in steps) {
+    if (s$desc == "dropped seed-within-language intercept" && !"seed" %in% names(re)) next
+    if (s$desc == "family as fixed effects" && !"family" %in% names(re)) next
+    if (length(s$re) == 0) {
+      fit <- lm(as.formula(paste(fixed, s$extra)), data = data)
+      return(list(fit = fit, used = paste(s$desc, "(ordinary least squares, no random effects left)"),
+                  converged = TRUE, singular = FALSE))
+    }
+    f <- as.formula(paste(fixed, s$extra, "+", paste(s$re, collapse = " + ")))
+    r <- fit_one(f, data, REML, s$ctrl)
+    if (is.null(r$fit)) next
+    last <- list(fit = r$fit, used = s$desc, converged = FALSE, singular = isSingular(r$fit))
+    if (conv_ok(r$fit, r$warns)) {
+      last$converged <- TRUE
+      return(last)
+    }
+  }
+  if (is.null(last)) stop(paste("no fallback step could fit", fixed))
+  last
+}
+
+coef_row <- function(fit, term) {
+  cs <- summary(fit)$coefficients
+  if (!term %in% rownames(cs)) return(NULL)
+  df <- if ("df" %in% colnames(cs)) cs[term, "df"] else df.residual(fit)
+  list(term = term, est = unname(cs[term, "Estimate"]), se = unname(cs[term, "Std. Error"]), df = unname(df),
+       p = unname(cs[term, ncol(cs)]))
+}
+
+tost <- function(r) {
+  if (is.null(r)) return(list(verdict = "not estimable"))
+  ci90 <- r$est + c(-1, 1) * qt(0.95, r$df) * r$se
+  ci95 <- r$est + c(-1, 1) * qt(0.975, r$df) * r$se
+  p_tost <- max(pt((r$est + S) / r$se, r$df, lower.tail = FALSE), pt((r$est - S) / r$se, r$df))
+  verdict <- if (ci90[1] > -S && ci90[2] < S) "supported" else
+    if ((ci95[1] > 0 || ci95[2] < 0) && abs(r$est) > S) "refuted" else "inconclusive"
+  c(r, list(ci90 = ci90, ci95 = ci95, p_tost = p_tost, bounds = c(-S, S), pct_change = 100 * (2^r$est - 1),
+            verdict = verdict))
+}
+
+model_info <- function(m) list(model_used = m$used, converged = m$converged, singular = m$singular,
+                               n_obs = nobs(m$fit))
+
+# Largest variance inflation factor among the model-matrix columns of `term`, at language level.
+vif_term <- function(fixed_rhs, lang_data, term) {
+  X <- model.matrix(as.formula(paste("~", fixed_rhs)), lang_data)[, -1, drop = FALSE]
+  cols <- grep(paste0("^", term), colnames(X))
+  if (ncol(X) < 2 || length(cols) == 0) return(1)
+  max(sapply(cols, function(j) {
+    r2 <- suppressWarnings(summary(lm(X[, j] ~ X[, -j]))$r.squared)
+    if (r2 >= 1) Inf else 1 / (1 - r2)
+  }))
+}
+
+RE_VERSE <- c(verse = "(1|verse)", family = "(1|family)", lang = "(1|lang)", seed = "(1|lang_seed)")
+
+# Language-level model used for H3 and for bootstrap and leave-one-family-out robustness checks.
+# Plain lme4 (no Satterthwaite step) because only point estimates and R^2 are needed; ML so that
+# models with different fixed effects are comparable (prereg section 5, H3).
+lang_fit <- function(fixed, d) {
+  f <- as.formula(paste(fixed, "+ (1|family)"))
+  r <- fit_one(f, d, FALSE, lmerControl(optimizer = "bobyqa"), fun = lme4::lmer)
+  if (is.null(r$fit)) lm(as.formula(fixed), data = d) else r$fit
+}
+lang_coef <- function(fixed, d, term) {
+  fit <- tryCatch(lang_fit(fixed, d), error = function(e) NULL)
+  if (is.null(fit)) return(NA_real_)
+  b <- if (inherits(fit, "lm")) coef(fit) else fixef(fit)
+  if (term %in% names(b)) unname(b[term]) else NA_real_
+}
+family_boot <- function(d) {
+  idx <- unlist(lapply(split(seq_len(nrow(d)), d$family), function(i) i[sample.int(length(i), length(i), replace = TRUE)]))
+  d[idx, , drop = FALSE]
+}
+robust_coef <- function(fixed, d, term, full_verdict_fun) {
+  boot <- replicate(NB, lang_coef(fixed, family_boot(d), term))
+  fams <- sort(unique(as.character(d$family)))
+  lofo <- sapply(fams, function(f) lang_coef(fixed, d[d$family != f, , drop = FALSE], term))
+  full <- lang_coef(fixed, d, term)
+  # A family "drives" the result if dropping it moves the estimate across a TOST bound or across zero.
+  crosses <- function(a, b) any(sign(c(a - S, a + S, a)) != sign(c(b - S, b + S, b)))
+  flagged <- fams[!is.na(lofo) & sapply(lofo, function(x) crosses(full, x))]
+  list(level = "language means, (1|family)", estimate = full,
+       boot_ci95 = unname(quantile(boot, c(0.025, 0.975), na.rm = TRUE)),
+       boot_ci90 = unname(quantile(boot, c(0.05, 0.95), na.rm = TRUE)), n_boot = NB,
+       boot_failed = sum(is.na(boot)), lofo_range = range(lofo, na.rm = TRUE), lofo_flagged = flagged)
+}
+
+res <- list(r_version = R.version.string, lme4 = as.character(packageVersion("lme4")),
+            lmerTest = as.character(packageVersion("lmerTest")), sesoi = S)
+
+vb <- prep(read_key("verses_bpe"))
+vy <- prep(read_key("verses_byte"))
+lb <- prep(read_key("languages_bpe"))
+ly <- prep(read_key("languages_byte"))
+blocks <- lapply(spec$blocks, as.character)
+block_terms <- function(names) unlist(blocks[names])
+risk <- spec$quality_risk_langs
+
+# ---------------------------------------------------------------- H1: word order (SOV vs SVO), tokenizer A
+h1_test <- function(d, extra = character(0)) {
+  m <- fit_lmm(paste("y ~", rhs(c("word_order3", extra))), RE_VERSE, d)
+  c(tost(coef_row(m$fit, "word_order3SOV")), model_info(m))
+}
+if (!is.null(vb) && all(c("SOV", "SVO") %in% vb$word_order3)) {
+  adj <- setdiff(block_terms(c("morphology", "writing")), character(0))
+  h1 <- list(claim = "SOV vs SVO changes final verse surprisal by less than 5%",
+             data = "Bible arm, tokenizer A (bpe), final checkpoint",
+             primary = h1_test(vb))
+  h1$verdict <- h1$primary$verdict
+  h1$vif <- vif_term(rhs(c("word_order3", adj)), lb, "word_order3")
+  h1$secondary <- list(adjusted_for_morphology_and_writing = h1_test(vb, adj))
+  if (!is.null(vy)) h1$secondary$tokenizer_B <- h1_test(vy)
+  h1$robustness <- list(
+    bootstrap_lofo = robust_coef(paste("y ~", rhs("word_order3")), lb, "word_order3SOV"),
+    without_quality_risk = if (length(risk)) h1_test(droplevels(vb[!vb$lang %in% risk, ])) else NULL)
+  res$H1 <- h1
+} else res$H1 <- list(verdict = "not run", reason = "no Bible bpe data with SOV and SVO languages")
+
+# ---------------------------------------------------------------- H2: agglutinative vs fusional, tokenizer B
+h2_test <- function(d) {
+  m <- fit_lmm(paste("y ~", rhs("morphology")), RE_VERSE, d)
+  c(tost(coef_row(m$fit, "morphologyagglutinative")), model_info(m))
+}
+if (!is.null(vy) && all(c("agglutinative", "fusional") %in% vy$morphology)) {
+  h2 <- list(claim = "Agglutinative and fusional languages differ by less than 5% with byte-level input",
+             data = "Bible arm, tokenizer B (bytes), final checkpoint", primary = h2_test(vy))
+  h2$verdict <- h2$primary$verdict
+  h2$secondary <- list()
+  if (!is.null(vb)) {
+    h2$secondary$tokenizer_A <- h2_test(vb)
+    both <- rbind(vb[, intersect(names(vb), names(vy))], vy[, intersect(names(vb), names(vy))])
+    both$tokenizer <- relevel(factor(both$tokenizer), ref = "bpe")
+    both$lang_tok <- paste(both$lang, both$tokenizer)
+    both$lang_seed <- paste(both$lang_tok, both$seed)
+    both$verse_tok <- paste(both$verse, both$tokenizer)
+    re2 <- c(verse = "(1|verse)", verse_tok = "(1|verse_tok)", family = "(1|family)", lang = "(1|lang)",
+             lang_tok = "(1|lang_tok)", seed = "(1|lang_seed)")
+    m <- fit_lmm(paste("y ~", rhs("morphology * tokenizer")), re2, both)
+    gap_a <- coef_row(m$fit, "morphologyagglutinative")
+    inter <- coef_row(m$fit, "morphologyagglutinative:tokenizerbyte")
+    if (!is.null(gap_a) && !is.null(inter)) {
+      s <- sign(gap_a$est)
+      bound <- if (s >= 0) inter$est + qt(0.95, inter$df) * inter$se else inter$est - qt(0.95, inter$df) * inter$se
+      shrinks <- if (s >= 0) bound < 0 else bound > 0
+      h2$secondary$interaction <- c(list(gap_tokenizer_A = gap_a, change_under_bytes = inter,
+                                         one_sided_95_bound = bound, gap_shrinks = shrinks), model_info(m))
+    }
+  }
+  h2$robustness <- list(
+    bootstrap_lofo = if (!is.null(ly)) robust_coef(paste("y ~", rhs("morphology")), ly, "morphologyagglutinative"),
+    without_quality_risk = if (length(risk)) h2_test(droplevels(vy[!vy$lang %in% risk, ])) else NULL)
+  res$H2 <- h2
+} else res$H2 <- list(verdict = "not run", reason = "no Bible byte data with agglutinative and fusional languages")
+
+# ---------------------------------------------------------------- H3: writing system vs grammatical blocks
+r2m_adj <- function(fit, n) {
+  if (inherits(fit, "lm")) {
+    r2 <- summary(fit)$r.squared
+    p <- length(coef(fit)) - 1
+  } else {
+    X <- getME(fit, "X")
+    vf <- var(as.vector(X %*% fixef(fit)))
+    vr <- sum(as.data.frame(VarCorr(fit))$vcov)
+    r2 <- vf / (vf + vr)
+    p <- ncol(X) - 1
+  }
+  1 - (1 - r2) * (n - 1) / (n - p - 1)
+}
+h3_gains <- function(d) {
+  n <- nrow(d)
+  fit <- function(terms) lang_fit(paste("y ~", rhs(terms)), d)
+  r0 <- r2m_adj(fit(character(0)), n)
+  g <- sapply(names(blocks)[lengths(blocks) > 0], function(b) r2m_adj(fit(blocks[[b]]), n) - r0)
+  g
+}
+h3_D <- function(g) unname(g["writing"] - max(g[names(g) != "writing"]))
+h3_run <- function(d, nb) {
+  g <- h3_gains(d)
+  boot <- replicate(nb, tryCatch(h3_D(h3_gains(family_boot(d))), error = function(e) NA_real_))
+  ci <- unname(quantile(boot, c(0.025, 0.975), na.rm = TRUE))
+  verdict <- if (ci[1] > 0) "supported" else if (ci[2] < 0) "refuted" else "inconclusive"
+  list(delta_adj_r2 = as.list(g), D = h3_D(g), ci95 = ci, n_boot = nb, boot_failed = sum(is.na(boot)),
+       n_langs = nrow(d), verdict = verdict)
+}
+if (!is.null(lb) && length(blocks$writing) > 0 && sum(lengths(blocks[names(blocks) != "writing"])) > 0) {
+  h3 <- list(claim = "The writing-system block adds more explained variance than any grammatical block",
+             data = "Bible arm, tokenizer A, language means of log2 bits; y ~ controls + block + (1|family), ML",
+             blocks = lapply(blocks, I), primary = h3_run(lb, NB))
+  h3$verdict <- h3$primary$verdict
+  bt <- unname(unlist(blocks))
+  h3$vif_all_blocks <- as.list(setNames(sapply(bt, function(t) vif_term(rhs(bt), lb, t)), bt))
+  if (!is.null(ly)) h3$secondary <- list(tokenizer_B = h3_run(ly, max(50, NB %/% 4)))
+  res$H3 <- h3
+} else res$H3 <- list(verdict = "not run", reason = "writing block or grammatical blocks missing from the language table")
+
+# ---------------------------------------------------------------- H4: counterfactual speed vs convergence
+cf <- read_key("cf_verses")
+cfr <- read_key("cf_runs")
+if (!is.null(cf)) {
+  cf <- cf[cf$tokenizer == spec$primary_tokenizer, ]
+  cf$verse <- factor(cf$verse)
+  cf$seed <- factor(cf$seed)
+  rows <- list()
+  for (b in sort(unique(cf$base))) {
+    idn <- cf[cf$base == b & cf$variant == spec$identity, ]
+    if (nrow(idn) == 0) next
+    for (v in setdiff(sort(unique(cf$variant[cf$base == b])), spec$identity)) {
+      sub <- rbind(idn, cf[cf$base == b & cf$variant == v, ])
+      sub$is_v <- as.numeric(sub$variant == v)
+      sub$run <- paste(sub$variant, sub$seed)
+      m1 <- fit_lmm("y ~ is_v", c(verse = "(1|verse)", seed = "(1|seed)"), sub)
+      s1 <- tost(coef_row(m1$fit, "is_v"))
+      # Robustness (not registered): the registered model has no run-level intercept, so run-to-run noise
+      # is absorbed by the verse-level residual and intervals are too narrow. Adding (1|variant:seed)
+      # makes the five runs per arm, not the verses, the unit of replication.
+      r1 <- fit_lmm("y ~ is_v", c(verse = "(1|verse)", seed = "(1|seed)", run = "(1|run)"), sub)
+      rs1 <- tost(coef_row(r1$fit, "is_v"))
+      cls <- spec$transforms[[paste0(b, "/", v)]]
+      row <- list(base = b, variant = v, class = if (is.null(cls)) "exploratory (unregistered)" else cls,
+                  step1 = c(s1, model_info(m1)), converges = identical(s1$verdict, "supported"),
+                  robust_step1 = c(rs1, model_info(r1)))
+      if (all(is.finite(sub$auc))) {
+        m2 <- fit_lmm("auc ~ is_v", c(verse = "(1|verse)", seed = "(1|seed)"), sub)
+        row$step2 <- c(coef_row(m2$fit, "is_v"), model_info(m2), list(level = "verse"))
+        r2 <- fit_lmm("auc ~ is_v", c(verse = "(1|verse)", seed = "(1|seed)", run = "(1|run)"), sub)
+        row$robust_step2 <- c(coef_row(r2$fit, "is_v"), model_info(r2))
+      } else if (!is.null(cfr)) {
+        rr <- cfr[cfr$tokenizer == spec$primary_tokenizer & cfr$base == b & cfr$variant %in% c(v, spec$identity), ]
+        rr$is_v <- as.numeric(rr$variant == v)
+        row$step2 <- c(coef_row(lm(auc_norm ~ is_v, rr), "is_v"),
+                       list(level = "run (per-verse curves not logged)"))
+      }
+      rows[[length(rows) + 1]] <- row
+    }
+  }
+  conf <- which(sapply(rows, function(r) r$class == "confirmatory"))
+  tested <- conf[sapply(rows[conf], function(r) r$converges && !is.null(r$step2))]
+  if (length(tested)) {
+    adj <- p.adjust(sapply(rows[tested], function(r) r$step2$p), method = "holm")
+    for (k in seq_along(tested)) rows[[tested[k]]]$step2$p_holm <- adj[k]
+  }
+  for (k in seq_along(rows)) {
+    r <- rows[[k]]
+    rows[[k]]$speed_effect <- !is.null(r$step2) && !is.null(r$step2$p_holm) && r$step2$p_holm < 0.05
+  }
+  n_conf <- length(conf)
+  pass_both <- sum(sapply(rows[conf], function(r) isTRUE(r$speed_effect)))
+  all_conv <- n_conf > 0 && all(sapply(rows[conf], function(r) r$converges))
+  verdict <- if (pass_both > 0) "supported" else if (all_conv) "refuted" else "inconclusive"
+  # The same decision rule on the run-level robustness models (Holm over the same family of tests).
+  rconv <- conf[sapply(rows[conf], function(r) identical(r$robust_step1$verdict, "supported") && !is.null(r$robust_step2))]
+  r_pass <- 0
+  if (length(rconv)) {
+    adj <- p.adjust(sapply(rows[rconv], function(r) r$robust_step2$p), method = "holm")
+    for (k in seq_along(rconv)) rows[[rconv[k]]]$robust_step2$p_holm <- adj[k]
+    r_pass <- sum(adj < 0.05)
+  }
+  r_all_conv <- n_conf > 0 && all(sapply(rows[conf], function(r) identical(r$robust_step1$verdict, "supported")))
+  robust_verdict <- if (r_pass > 0) "supported" else if (r_all_conv) "refuted" else "inconclusive"
+  res$H4 <- list(claim = "At least one information-preserving transform converges within 5% but changes learning speed",
+                 data = "Bible counterfactual arm, tokenizer A, each transform vs its parse-and-relinearize identity control",
+                 n_confirmatory = n_conf, n_pass_both = pass_both, verdict = verdict,
+                 robustness_run_level = list(n_pass_both = r_pass, verdict = robust_verdict), transforms = rows)
+} else res$H4 <- list(verdict = "not run", reason = "no counterfactual runs with an identity control")
+
+res$seconds <- as.numeric(difftime(Sys.time(), t_start, units = "secs"))
+writeLines(toJSON(res, auto_unbox = TRUE, digits = NA, na = "null", null = "null", pretty = TRUE), out_path)

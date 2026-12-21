@@ -1,0 +1,13 @@
+# Books held out as the test set (USFM codes), as registered in prereg/PREREGISTRATION.md (NT
+# case). Whole books, so test verses never leak into training and are identical in every
+# language. Ephesians and Colossians closely parallel each other, so both are held out together.
+# No Gospel is held out, because the synoptic Gospels share much of their content. Changing this
+# list requires an entry in prereg/DEVIATIONS.md.
+GAL
+EPH
+PHP
+COL
+1TH
+2TH
+JAS
+1PE
