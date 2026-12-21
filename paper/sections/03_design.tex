@@ -1,0 +1,95 @@
+\section{Study design}
+\label{sec:design}
+
+The study has three arms that share one metric, one model family and one registered analysis plan:
+a scale counterfactual on UN English (H1b), single-feature edits to the New Testament (H2b, H4), and
+a content-parallel comparison of 50 languages (H1--H3). \Cref{app:design} gives every detail; the
+pre-registration and its deviations log are in \cref{app:prereg}.
+
+\subsection{Metric and tests}
+\label{sec:design-metric}
+
+For a held-out unit $v$ (a verse, or a UN document) the outcome is the total number of bits the model
+needs to encode it, $\bits(v) = -\sum_{i} \lb p_\theta(t_i \mid t_{<i})$, summed over its tokens and a
+closing end-of-sequence token. Because the content of $v$ is the same in every language or variant,
+$\bits$ is comparable across scripts and tokenizers, unlike per-token perplexity. Learning speed is
+the area under the learning curve over 20 checkpoints, divided by the final value, so that it
+measures the shape of the curve rather than its endpoint.
+
+Effects are differences in $\lb\bits$. The smallest effect size of interest is 5\%, or $\pm0.070$ on
+the $\lb$ scale. Each hypothesis has one primary test with three verdicts: \emph{supported} if the
+90\% confidence interval (CI) lies inside $\pm0.070$ (two one-sided tests, TOST), \emph{refuted} if
+the 95\% CI excludes zero and the estimate lies outside the bounds, and \emph{inconclusive}
+otherwise. Tests use linear mixed models with random intercepts for the held-out unit and for each
+training run, so that thousands of test verses are not treated as replicates of one run. The
+inferential target is therefore this corpus, this parser and this rule set; we report parser
+agreement and a parse-noise control as bounds on the systematic error that intervals do not cover.
+
+\subsection{Scale counterfactual (H1b)}
+\label{sec:design-h1b}
+
+H1b uses nested slices of 5, 50 and 500\,MB of the English side of the six-way UN Parallel Corpus,
+with held-out documents shared by all sizes. Each slice is parsed with Stanza \citep{qi2020stanza}
+and relinearized by the same code into an identity control and into the \emph{verb-final} variant
+(confirmatory): subjects, objects, obliques and adverbials all precede the verb, and prepositions
+and noun-phrase order are unchanged. Two secondary variants are an S-O-V-X order that moves only the
+object, and a consistently head-final variant that adds case marking, postpositions and prenominal
+relative clauses. On gold Universal Dependencies trees the verb-final transform produces the same
+output from predicted and gold parses for 70.2\% of the sentences it changes, just above the
+registered 70\% threshold; the head-final variant falls below it and is exploratory.
+
+Models have about 10M parameters at every size (8 layers, width 320) and a BPE tokenizer trained per
+variant, with 3 seeds. They train for 10 epochs at 5 and 50\,MB and for 2 epochs at 500\,MB, which
+still gives twice the tokens of the 50\,MB tier; data size and repetition therefore change together
+along the size axis. At each size TOST compares verb-final with identity; the slope over $\lb$ size
+is descriptive. The positive control shuffles words within windows of three in 10\%, 25\% or 100\% of
+sentences. A supported H1b counts as evidence of no 5\% cost only at sizes where some dose costs
+between $+0.070$ and $+0.140$ with an interval excluding zero. Because \citet{arzt2026left} find no
+gap at 5\,MB and about 6\% at 100\,MB, a cost inside the bounds at 5 and 50\,MB is predicted by
+both accounts; the estimate at each size is therefore read against their gap at the same size, and
+only the 500\,MB point and the slope can separate them. The 500\,MB tier first runs one seed and
+borrows run-level variance from the smaller tiers, so its verdict is provisional.
+
+\subsection{Single-feature edits on the New Testament (H2b, H4)}
+\label{sec:design-edits}
+
+The English, Hindi and Turkish New Testaments are parsed and edited by deterministic, unit-tested
+rules (\cref{tab:transforms}, \cref{app:counterfactuals}): core S/O/V order, adposition and
+relative-clause order, artificial gender added to English, case marking on English nouns and
+pronouns, script (Hindi romanization), and fusional Turkish (H2b), in which each agglutinative
+suffix chain becomes one invented portmanteau ending through a fixed one-to-one table. Every edit is
+compared with an identity variant parsed and rendered through the same code. Only
+information-preserving edits are confirmatory, and a word-order edit stays confirmatory only if at
+least 70\% of the gold-tree sentences it changes come out identical from the predicted parse.
+
+H4 asks whether grammar can change learning speed without changing the endpoint. Step 1 tests each
+edit's final $\lb\bits$ against identity with TOST; step 2 tests, for edits that converge, whether
+normalized learning speed differs by more than 2\%, with Holm correction across seven confirmatory
+edits. Three signed predictions are registered: S-O-V-X English learns more slowly than identity,
+as dependency-length minimization predicts \citep{futrell2015large}; consistently head-final
+English learns no more slowly than S-O-V-X (exploratory, because it fails the parser threshold);
+and case marking reduces the speed cost of SOV order. Each edit trains 5 seeds.
+
+\subsection{Content-parallel languages (H1--H3)}
+\label{sec:design-languages}
+
+We train on one New Testament translation in each of 50 languages from 18 families
+(\cref{tab:languages}): 43 from the eBible corpus \citep{akerman2023ebible} and 7 from
+\citet{christodoulopoulos2015massively}, preferring modern translations made independently of
+English. Only verses present in every translation are kept, giving 6,823 aligned units. The test set
+is eight whole epistles (673 units), identical in every language; training text ranges from 0.66\,MB
+(Mandarin) to 3.7\,MB (Burmese). Models have 4 layers and width 128 (1.45M parameters with a
+per-language BPE vocabulary of 4,096; 1.61M on bytes) and share one recipe frozen from a pooled
+sweep on development books of English, Turkish and Mandarin (\cref{tab:hparams}).
+
+H1 tests whether SOV and SVO languages differ by 5\% or more, H2 the same for agglutinative versus
+fusional morphology, and H3 whether a writing-system block (byte premium, script type, space
+separation) explains more of the spread than each of the syntax, morphology and pragmatics blocks.
+H1 and H2 adjust for the writing system, because in this sample eight of nine abugida languages are
+SOV and twelve of thirteen fusional languages are Indo-European. With 49 natural languages in 17
+families they have little power: a registered simulation gives a 6--9\% chance of a ``supported'' H1
+when the true effect is zero, and a rule fixed in advance labels both low-powered if the residual
+between-language standard deviation exceeds 0.07 $\lb$ bits. A registered secondary scores the same
+verses with a Kneser--Ney character 5-gram trained on the same text (\cref{app:ngram}), and refits
+H1--H3 on neural minus 5-gram bits. A decision gate on seed stability, scale stability and
+translation noise (\cref{sec:gate}) decides whether a synthetic, content-identical corpus is needed.

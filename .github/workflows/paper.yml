@@ -33,6 +33,8 @@ jobs:
         run: make
       - name: Check log (undefined references or citations, overfull boxes over 5pt)
         run: make check
+      - name: NeurIPS-length build (main text within 9 pages, same log checks)
+        run: make check-neurips
       - name: arXiv bundle (final if the paper is ready, otherwise a draft test bundle)
         run: |
           set +e
@@ -53,6 +55,7 @@ jobs:
           path: |
             paper/main.pdf
             paper/main.log
+            paper/neurips.pdf
             paper/arxiv*.tar.gz
           if-no-files-found: warn
           retention-days: 30

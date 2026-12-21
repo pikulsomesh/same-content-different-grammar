@@ -1,27 +1,25 @@
 \begin{abstract}
-Language models (LMs) are reported to find some human languages harder than others, and recent
-work finds that subject--object--verb (SOV) languages become about 10\% harder than
-subject--verb--object (SVO) ones as training data grows from 5\,MB to 1\,GB. In those comparisons,
-however, languages differ in the amount, content and quality of their training text, so the effect
-of grammar cannot be separated from the effect of data. We estimate causal effects of grammar with
-content held fixed. On the same English corpus at 5, 50 and 500\,MB of United Nations (UN)
-documents, we compare models trained on a parse-and-relinearize identity copy with models trained
-on a verb-final copy in which subject, objects, obliques and adverbials all precede the verb, on
-a consistently head-final copy, and on a word-shuffled positive control given in graded doses.
-On the New Testament in English, Hindi and Turkish we apply single-feature edits (core word order,
-adposition and relative-clause order, artificial gender, case marking, fusional morphology,
-script) and measure their
-effect on final quality and on learning speed. As a descriptive backdrop we train monolingual GPT-2
-(Generative Pre-trained Transformer 2) models of about 1.5 to 10 million parameters from scratch on
-content-parallel New Testament text in 50 languages (49 natural languages in 17 families enter the
-confirmatory tests), scored by the bits needed to encode the same held-out verses. All hypotheses,
-tests and equivalence margins were registered before any reported run was trained; one pipeline
-pilot scored the test books once before the guard against this existed, which we disclose.
-\result{one sentence: the SOV effect at 5, 50 and 500\,MB with intervals, and whether it grows with
-data; say the 500\,MB result is provisional until it has 3 seeds}.
-\result{one sentence: the largest single-feature effect on the Bible, with size and interval, and
-whether it acts on speed or on the endpoint}.
-\result{one sentence: how much of the cross-language spread the writing system accounts for; the
-cross-language word-order and morphology tests can only bound those effects}.
-We release code, trained models, per-checkpoint metrics and the pre-registration.
+Recent work finds that subject--object--verb (SOV) languages become about 10\% harder for language
+models (LMs) than subject--verb--object (SVO) ones as training data grows from 5\,MB to 1\,GB. Those
+languages differ in the amount, content and quality of their training text, so the effect of grammar
+cannot be separated from the effect of data. We estimate effects of grammar with content held fixed.
+On the English side of the United Nations (UN) corpus at 5, 50 and 500\,MB, we train about
+10M-parameter GPT-2 models on a parse-and-relinearize identity copy and on a copy in which only the
+verb moves to the end of its clause, leaving an otherwise head-initial English; a word-shuffled
+positive control, given in graded doses, shows how large a cost the comparison can detect. On the
+New Testament in English, Hindi and Turkish we apply single-feature edits (word order, adposition
+and relative-clause order, artificial gender, case marking, fusional morphology, script) and
+separate their effects on final quality from their effects on learning speed. As a descriptive
+backdrop we train models of about 1.5M parameters on content-parallel New Testament text in 50
+languages, scored by the bits needed to encode the same held-out verses and compared with a
+character 5-gram. All tests and equivalence margins were registered before any reported run was
+trained; one pipeline pilot scored the test books once before a guard existed, which we disclose.
+\result{one sentence: the verb-final effect at 5 and 50\,MB with intervals, each against the
+natural-language gap at the same size; the 500\,MB estimate from one seed, labelled provisional; no
+claim about growth unless the slope interval excludes zero}.
+\result{one sentence: the largest single-feature effect, with size and interval, and whether it acts
+on speed or on the endpoint}.
+\result{one sentence: across languages, how closely the neural ranking follows the 5-gram and the
+writing system}.
+We release code, models, per-checkpoint metrics and the pre-registration.
 \end{abstract}
