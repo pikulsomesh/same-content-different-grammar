@@ -177,7 +177,7 @@
       "verdict": "not run",
       "reason": "no UN English identity and verb-final/S-O-V-X runs"
     },
-    "seconds": 0.0749280452728271,
+    "seconds": 0.0553519725799561,
     "status": "ok"
   },
   "model_spec": {
@@ -498,7 +498,7 @@
     "figures/fig1_learning_curves.png",
     "figures/fig1_learning_curves.pdf"
   ],
-  "seconds": 5.7,
+  "seconds": 4.9,
   "normalization": {
     "status": "not run",
     "reason": "no natural-language runs of arm bible"

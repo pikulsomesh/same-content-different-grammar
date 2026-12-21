@@ -2,7 +2,7 @@
 
 > **Provisional.** Conclusions here are interim looks at an incomplete study. No gate verdict, ranking or hypothesis result is final until every run of its arm is in (see *Arm completeness*). Interim looks do not change the registered plan: this page runs the frozen pipeline (`scripts/analyze.py`, `src/scdg/analysis/`) unchanged on the eligible runs.
 
-Generated 2026-12-21 19:34 UTC by `scripts/interim.py` from `results/` at main `d34161a3ee`.
+Generated 2026-12-21 19:49 UTC by `scripts/interim.py` from `results/` at main `4ee55bc448`.
 
 Pre-registration tag `prereg-v1`: `3c66f094a4`. Only runs trained from that commit or later are included (held-out test-book results exist only after the tag).
 
@@ -143,7 +143,7 @@ Skipped: need >= 3 languages and >= 10 shared verses in bible/bpe.
 ![figures/fig1_learning_curves.png](analysis/figures/fig1_learning_curves.png)
 
 
-_Built in 5.7 s._
+_Built in 4.9 s._
 
 
 ### Other cost normalizations — exploratory (not registered)

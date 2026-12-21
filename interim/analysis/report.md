@@ -100,7 +100,7 @@ Skipped: need >= 3 languages and >= 10 shared verses in bible/bpe.
 ![figures/fig1_learning_curves.png](figures/fig1_learning_curves.png)
 
 
-_Built in 5.7 s._
+_Built in 4.9 s._
 
 
 ## Other cost normalizations — exploratory (not registered)
