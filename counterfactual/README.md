@@ -28,8 +28,8 @@ Parsing uses [Stanza](https://stanfordnlp.github.io/stanza/) (Qi et al. 2020; `p
 trained on the Universal Dependencies (UD) English EWT and Hindi HDTB treebanks. Models download
 from Hugging Face on first use. The transforms themselves are pure Python with no dependencies.
 
-Each variant lands in `data/processed/bible/<lang>-cf-<variant>/` with `train.txt`, `test.txt`,
-`test_ids.txt` (copied, so line *i* is still the same verse) and `cf_stats.json` (lines changed,
+Each variant lands in `data/processed/bible/<lang>-cf-<variant>/` with `train.txt`, `dev.txt`, `test.txt`,
+every `<split>_ids.txt` (copied, so line *i* is still the same verse) and `cf_stats.json` (lines changed,
 bytes, words). **The control for every variant is `<lang>-cf-identity`** (parsed and re-rendered,
 no change), not the raw source, so that any spacing or tokenization artifact of the pipeline is
 shared by both sides of the comparison.

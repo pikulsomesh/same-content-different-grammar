@@ -53,9 +53,13 @@ def test_text_only_variants_build(tmp_path):
     src = tmp_path / "vie"
     src.mkdir()
     (src / "train.txt").write_text("Ban đầu\nĐức Chúa Trời\n", encoding="utf-8")
+    (src / "dev.txt").write_text("trời đất\n", encoding="utf-8")
     (src / "test.txt").write_text("dựng nên\n", encoding="utf-8")
+    (src / "dev_ids.txt").write_text("JUD 1:1\n")
     (src / "test_ids.txt").write_text("GEN 1:1\n")
     stats = build("vie", src, tmp_path)
     assert (tmp_path / "vie-cf-notone" / "train.txt").read_text(encoding="utf-8") == "Ban đâu\nĐưc Chua Trơi\n"
     assert stats["notone"]["splits"]["train"]["lines_changed"] == 2
     assert (tmp_path / "vie-cf-notone" / "test_ids.txt").read_text() == "GEN 1:1\n"
+    assert (tmp_path / "vie-cf-notone" / "dev.txt").read_text(encoding="utf-8") == "trơi đât\n"
+    assert (tmp_path / "vie-cf-notone" / "dev_ids.txt").read_text() == "JUD 1:1\n"

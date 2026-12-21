@@ -14,10 +14,10 @@ def _make_corpus(tmp_path, lang, sents):
         lines.setdefault(int(s.meta["line"]), []).append(s.meta["text"])
     n = max(lines) + 1
     text = "\n".join(" ".join(lines.get(i, [])) for i in range(n)) + "\n"
-    for split in ("train", "test"):
+    for split in ("train", "dev", "test"):
         (src / f"{split}.txt").write_text(text, encoding="utf-8")
         (parsed / f"{split}.conllu").write_text("".join(format_conllu(s) + "\n" for s in sents), encoding="utf-8")
-    (src / "test_ids.txt").write_text("".join(f"VERSE {i}\n" for i in range(n)))
+        (src / f"{split}_ids.txt").write_text("".join(f"{split.upper()} {i}\n" for i in range(n)))
     return src, parsed, n
 
 
@@ -30,10 +30,10 @@ def test_build_writes_contract(tmp_path, eng, hin):
         ident = (out_root / f"{lang}-cf-identity" / "train.txt").read_text(encoding="utf-8")
         assert ident == (src / "train.txt").read_text(encoding="utf-8")
         for d in out_root.glob(f"{lang}-cf-*"):
-            for split in ("train", "test"):
+            for split in ("train", "dev", "test"):  # dev: RQ4 selection and the dev-best checkpoint
                 lines = (d / f"{split}.txt").read_text(encoding="utf-8").split("\n")
                 assert len(lines) == n + 1 and lines[-1] == ""
-            assert (d / "test_ids.txt").read_text() == (src / "test_ids.txt").read_text()
+                assert (d / f"{split}_ids.txt").read_text() == (src / f"{split}_ids.txt").read_text()
             stats = json.loads((d / "cf_stats.json").read_text())
             assert stats["splits"]["train"]["lines"] == n
             if d.name == "hin-cf-gender_remove":
@@ -53,7 +53,7 @@ def test_build_joins_sentences_of_one_verse(tmp_path, eng):
 
 def test_build_reads_shards(tmp_path, hin):
     src, parsed, _ = _make_corpus(tmp_path, "hin", hin)
-    for split in ("train", "test"):
+    for split in ("train", "dev", "test"):
         f = parsed / f"{split}.conllu"
         f.rename(parsed / f"{split}.0-of-1.conllu")
     out_root = tmp_path / "out"

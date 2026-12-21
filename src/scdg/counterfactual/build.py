@@ -4,8 +4,9 @@ Reads the CoNLL-U written by :mod:`scdg.counterfactual.parse` and writes one dir
 in the Bible data contract::
 
     data/processed/bible/<lang>-cf-<variant>/train.txt   # one verse per line, same order as the source
+    data/processed/bible/<lang>-cf-<variant>/dev.txt    # dev books: RQ4 selection, dev-best checkpoint
     data/processed/bible/<lang>-cf-<variant>/test.txt
-    data/processed/bible/<lang>-cf-<variant>/test_ids.txt  # copied from the source
+    data/processed/bible/<lang>-cf-<variant>/<split>_ids.txt  # every one copied from the source
     data/processed/bible/<lang>-cf-<variant>/cf_stats.json # what changed, for the paper
 
     python -m scdg.counterfactual.build --lang eng \\
@@ -29,7 +30,7 @@ from .morph import GenderRemover, audit_gender_remove
 from .registry import TEXT_TRANSFORMS, TRANSFORMS, Variant, variants_for
 from .sentence import Sentence, read_conllu, render
 
-SPLITS = ("train", "test")
+SPLITS = ("train", "dev", "test")
 
 
 def _count_lines(path: Path) -> int:
@@ -99,9 +100,10 @@ def build_variant(variant: Variant, src: Path, parsed: dict[str, dict[int, list[
 
         stats["fusion"] = {split: corpus_report(s for ss in parsed[split].values() for s in ss)
                            for split in SPLITS}
-    ids = src / "test_ids.txt"
-    if ids.exists():
-        shutil.copyfile(ids, out_dir / "test_ids.txt")
+    for split in SPLITS:
+        ids = src / f"{split}_ids.txt"
+        if ids.exists():
+            shutil.copyfile(ids, out_dir / f"{split}_ids.txt")
     (out_dir / "cf_stats.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False) + "\n")
     return stats
 
@@ -109,7 +111,7 @@ def build_variant(variant: Variant, src: Path, parsed: dict[str, dict[int, list[
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--lang", required=True, help="base language: eng or hin")
-    ap.add_argument("--src", required=True, type=Path, help="source dir with train.txt, test.txt, test_ids.txt")
+    ap.add_argument("--src", required=True, type=Path, help="source dir with {train,dev,test}.txt and their *_ids.txt")
     ap.add_argument("--parsed", required=True, type=Path, help="dir with the CoNLL-U parse of --src")
     ap.add_argument("--out-root", required=True, type=Path, help="usually data/processed/bible")
     ap.add_argument("--variants", default="all", help="comma-separated variant names, or 'all'")
