@@ -13,6 +13,8 @@ set -euo pipefail
 
 DEST="${1:-data/raw/un}"
 TEMPLATE="${UN_6WAY_URL_TEMPLATE:-https://conferences.unite.un.org/uncorpus/Home/DownloadFile?filename={part}}"
+# un.org answers 403 to curl's default User-Agent and 200 to a browser one (checked on the Mac Mini, Dec 21).
+UA="${UN_USER_AGENT:-Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15}"
 PARTS=(UNv1.0.6way.tar.gz.00 UNv1.0.6way.tar.gz.01 UNv1.0.6way.tar.gz.02 UNv1.0.6way.tar.gz.03)
 
 mkdir -p "$DEST"
@@ -26,7 +28,7 @@ for part in "${PARTS[@]}"; do
   url="${TEMPLATE//\{part\}/$part}"
   echo "fetching $part"
   # -C - resumes an interrupted download; --fail makes HTTP errors fatal.
-  curl --fail --location --retry 5 --retry-delay 10 -C - -o "$part.partial" "$url"
+  curl --fail --location -A "$UA" --retry 5 --retry-delay 10 -C - -o "$part.partial" "$url"
   # Guard against an HTML error page saved as data.
   if grep -qai '<html' <(head -c 512 "$part.partial"); then
     echo "error: $part looks like an HTML page, not data; check the URL template" >&2

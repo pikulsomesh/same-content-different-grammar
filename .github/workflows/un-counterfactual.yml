@@ -56,6 +56,7 @@ jobs:
           # keep only what H1b needs: English text, line ids, manifest (sha256 per file for cross-checks)
           mkdir -p data/processed/un-en
           cp -r /tmp/un-processed/en /tmp/un-processed/ids /tmp/un-processed/manifest.json data/processed/un-en/
+          cp /tmp/un-raw/UNv1.0.6way.parts.sha256 data/processed/un-en/
           rm -rf /tmp/un-raw /tmp/un-processed
       - uses: actions/upload-artifact@v4
         with:
@@ -137,6 +138,7 @@ jobs:
           for v in identity sov consistent_head_final; do cp "out/eng-cf-$v/cf_stats.json" "report/eng-cf-$v.json"; done
           cp -r out/eng-cf-handcheck report/handcheck
           cp data/processed/un-en/manifest.json report/un_manifest.json
+          cp data/processed/un-en/UNv1.0.6way.parts.sha256 report/
           tar -C out -czf un-eng-cf.tar.gz eng-cf-identity eng-cf-sov eng-cf-consistent_head_final
       - uses: actions/upload-artifact@v4
         with:
