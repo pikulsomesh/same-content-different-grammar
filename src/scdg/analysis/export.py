@@ -36,7 +36,9 @@ WRITING_SENSITIVITY = {
 CONFIRMATORY_TRANSFORMS = {("eng", "sov"), ("eng", "vso"), ("eng", "head_final"), ("hin", "head_initial"),
                            ("eng", "gender_add"), ("eng", "case_pron"), ("hin", "romanize")}
 # Below the 70% parser-agreement threshold on changed UD dev sentences (results/counterfactual/ud_parser_check.md).
-PARSER_DEMOTED = {("hin", "svo"), ("hin", "vso"), ("eng", "sov_case_pron"), ("eng", "consistent_head_final")}
+# Parser agreement on changed sentences below 70% (results/counterfactual/ud_parser_check.md as it stands at the tag;
+# eng sov_case_pron is at 70.1%, so it and signed prediction 3 stay confirmatory; pre-registration PR 102).
+PARSER_DEMOTED = {("hin", "svo"), ("hin", "vso"), ("eng", "consistent_head_final")}
 HEAD_DIRECTION_COMPONENTS = {("eng", "postpositions"), ("eng", "relcl_pre"), ("hin", "prepositions"),
                              ("hin", "relcl_post")}
 # "case" (plain case marking) is exploratory; the confirmatory case transform is "case_pron" (prereg PR 30).
@@ -62,7 +64,7 @@ H2B_SECONDARY = [("tur", "flexive")]
 H4_SIGNED = dict(base="eng", sov="sov", harmonic="consistent_head_final", case="case_pron", sov_case="sov_case_pron")
 # Predictions 2 and 3 use variants below the 70% parser-agreement threshold, so they are reported as exploratory
 # (prereg section 5 H4, DEVIATIONS 2026-12-21); prediction 1 stays confirmatory.
-H4_SIGNED_EXPLORATORY = ["harmonic_no_slower_than_sov", "case_reduces_sov_cost"]
+H4_SIGNED_EXPLORATORY = ["harmonic_no_slower_than_sov"]
 SPEED_SESOI_FRAC = 0.02
 # baseline column -> arm suffix (results/<arm>-ngram-char/...). y_ngram_char (character KN 5-gram) is the registered
 # refit; y_ngram (byte 5-gram) is reported but not script-neutral.
@@ -114,6 +116,8 @@ def transform_class(base: str, variant: str) -> str:
         return "H2b secondary (registered)"
     if (base, variant) in CONFIRMATORY_TRANSFORMS:
         return "confirmatory"
+    if (base, variant) == ("eng", "sov_case_pron"):
+        return "2x2 cell for H4 signed prediction 3 (not a Holm member)"
     if (base, variant) in PARSER_DEMOTED:
         return "exploratory (parser agreement below 70%)"
     if variant in LOSSY_TRANSFORMS or (base, variant) in LOSSY_TRANSFORMS:

@@ -48,7 +48,7 @@ def test_export_writes_model_tables(loaded, tmp_path):
     ("hin", "romanize", "confirmatory"),
     # 70% parser-agreement rule (DEVIATIONS 2026-12-21): Hindi SVO/VSO, English SOV + case_pron, consistent head-final
     ("hin", "svo", "exploratory (parser agreement below 70%)"), ("hin", "vso", "exploratory (parser agreement below 70%)"),
-    ("eng", "sov_case_pron", "exploratory (parser agreement below 70%)"),
+    ("eng", "sov_case_pron", "2x2 cell for H4 signed prediction 3 (not a Holm member)"),
     ("eng", "consistent_head_final", "exploratory (parser agreement below 70%)"),
     # the head-direction flip is one transform (adpositions + relative clauses); its components are exploratory
     ("eng", "postpositions", "exploratory (one component of the head-direction flip)"),
@@ -94,7 +94,7 @@ def test_export_h1b_variants_doses_and_spec(loaded, tmp_path):
     assert spec["transforms"]["hin/svo"] == "exploratory (parser agreement below 70%)"
     conf = {k for k, v in spec["transforms"].items() if v == "confirmatory"}
     assert "hin/svo" not in conf and "eng/postpositions" not in conf and "eng/sov" in conf
-    assert set(spec["h4_signed_exploratory"]) == {"harmonic_no_slower_than_sov", "case_reduces_sov_cost"}
+    assert set(spec["h4_signed_exploratory"]) == {"harmonic_no_slower_than_sov"}
 
 
 def test_export_h1b_with_secondary_only(loaded, tmp_path):
