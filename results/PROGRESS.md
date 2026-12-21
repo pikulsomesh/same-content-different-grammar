@@ -1,91 +1,91 @@
 # Run progress
 
-Generated 2026-12-21 07:21 UTC by `scripts/progress.py` from `configs/expected_runs.yaml` and `results/` on main. Running and failed states come from Train matrix jobs of the last 14 days.
+Generated 2026-12-21 17:00 UTC by `scripts/progress.py` from `configs/expected_runs.yaml` and `results/` on main. Running and failed states come from Train matrix jobs of the last 14 days.
 
 Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not committed yet · 🔄 running or queued · ❌ last job failed · ⚠️ partial results committed (job died) · `·` not started
 
-**Required runs: 0 of 759 done (0%)**, 0 finished awaiting commit, 0 running, 0 failed, 759 not started.
+**Required runs: 100 of 759 done (13%)**, 48 finished awaiting commit, 294 running, 0 failed, 317 not started.
 
 | Group | Arm | Tokenizers | Seeds | Expected | Done | Awaiting commit | Running | Failed | Missing | Done % |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Bible, 50 languages](#bible-50-languages) | bible | bpe, byte | 0,1,2 | 300 | 0 | 0 | 0 | 0 | 300 | 0% |
-| [Bible extras (script controls)](#bible-extras-script-controls) | bible | bpe, byte | 0,1,2 | 12 | 0 | 0 | 0 | 0 | 12 | 0% |
+| [Bible, 50 languages](#bible-50-languages) | bible | bpe, byte | 0,1,2 | 300 | 0 | 44 | 256 | 0 | 0 | 0% |
+| [Bible extras (script controls)](#bible-extras-script-controls) | bible | bpe, byte | 0,1,2 | 12 | 0 | 0 | 12 | 0 | 0 | 0% |
 | [Bible extra translations (G3)](#bible-extra-translations-g3) | bible-xt | bpe | 0,1,2 | 24 | 0 | 0 | 0 | 0 | 24 | 0% |
 | [Bible counterfactual, English (H4)](#bible-counterfactual-english-h4) | bible-cf | bpe | 0,1,2,3,4 | 75 | 0 | 0 | 0 | 0 | 75 | 0% |
 | [Bible counterfactual, Hindi](#bible-counterfactual-hindi) | bible-cf | bpe | 0,1,2,3,4 | 50 | 0 | 0 | 0 | 0 | 50 | 0% |
 | [Bible counterfactual, Turkish fusion (H2b)](#bible-counterfactual-turkish-fusion-h2b) | bible-cf | bpe, byte | 0,1,2,3,4 | 30 | 0 | 0 | 0 | 0 | 30 | 0% |
-| [N-gram baseline, byte 5-gram](#n-gram-baseline-byte-5-gram) | bible-ngram | byte | 0 | 50 | 0 | 0 | 0 | 0 | 50 | 0% |
-| [N-gram baseline, char 5-gram (registered refit)](#n-gram-baseline-char-5-gram-registered-refit) | bible-ngram-char | byte | 0 | 50 | 0 | 0 | 0 | 0 | 50 | 0% |
+| [N-gram baseline, byte 5-gram](#n-gram-baseline-byte-5-gram) | bible-ngram | byte | 0 | 50 | 50 | 0 | 0 | 0 | 0 | 100% |
+| [N-gram baseline, char 5-gram (registered refit)](#n-gram-baseline-char-5-gram-registered-refit) | bible-ngram-char | byte | 0 | 50 | 50 | 0 | 0 | 0 | 0 | 100% |
 | [Llama-style robustness (12 languages)](#llama-style-robustness-12-languages) | bible-llama | bpe | 0 | 12 | 0 | 0 | 0 | 0 | 12 | 0% |
 | [UN 5 MB (G2)](#un-5-mb-g2) | un-5mb | bpe | 0,1,2 | 18 | 0 | 0 | 0 | 0 | 18 | 0% |
 | [UN 50 MB](#un-50-mb) | un-50mb | bpe | 0,1,2 | 18 | 0 | 0 | 0 | 0 | 18 | 0% |
 | [UN 500 MB (G2), seed 0](#un-500-mb-g2-seed-0) | un-500mb | bpe | 0 | 6 | 0 | 0 | 0 | 0 | 6 | 0% |
 | [UN H1b + positive control, 5/50 MB](#un-h1b--positive-control-550-mb) | un-5mb, un-50mb | bpe | 0,1,2 | 48 | 0 | 0 | 0 | 0 | 48 | 0% |
 | [UN H1b + positive control, 500 MB seed 0](#un-h1b--positive-control-500-mb-seed-0) | un-500mb | bpe | 0 | 6 | 0 | 0 | 0 | 0 | 6 | 0% |
-| [OpenSubtitles 5 MB / S_max (G2 secondary)](#opensubtitles-5-mb--s_max-g2-secondary) | os-5mb, os-smax | bpe | 0,1,2 | 60 | 0 | 0 | 0 | 0 | 60 | 0% |
+| [OpenSubtitles 5 MB / S_max (G2 secondary)](#opensubtitles-5-mb--s_max-g2-secondary) | os-5mb, os-smax | bpe | 0,1,2 | 60 | 0 | 4 | 26 | 0 | 30 | 0% |
 | [UN 500 MB seeds 1-2 (later)](#un-500-mb-seeds-1-2-later) *(later)* | un-500mb | bpe | 1,2 | 22 | 0 | 0 | 0 | 0 | 22 | 0% |
 
 ## Bible, 50 languages
 
 | Language | bpe s0 | bpe s1 | bpe s2 | byte s0 | byte s1 | byte s2 | Done |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | ---: |
-| eng | · | · | · | · | · | · | 0/6 |
-| deu | · | · | · | · | · | · | 0/6 |
-| spa | · | · | · | · | · | · | 0/6 |
-| por | · | · | · | · | · | · | 0/6 |
-| fra | · | · | · | · | · | · | 0/6 |
-| rus | · | · | · | · | · | · | 0/6 |
-| pol | · | · | · | · | · | · | 0/6 |
-| ell | · | · | · | · | · | · | 0/6 |
-| hin | · | · | · | · | · | · | 0/6 |
-| urd | · | · | · | · | · | · | 0/6 |
-| ben | · | · | · | · | · | · | 0/6 |
-| ory | · | · | · | · | · | · | 0/6 |
-| pes | · | · | · | · | · | · | 0/6 |
-| tam | · | · | · | · | · | · | 0/6 |
-| tel | · | · | · | · | · | · | 0/6 |
-| mal | · | · | · | · | · | · | 0/6 |
-| tur | · | · | · | · | · | · | 0/6 |
-| azj | · | · | · | · | · | · | 0/6 |
-| uig | · | · | · | · | · | · | 0/6 |
-| fin | · | · | · | · | · | · | 0/6 |
-| hun | · | · | · | · | · | · | 0/6 |
-| jpn | · | · | · | · | · | · | 0/6 |
-| kor | · | · | · | · | · | · | 0/6 |
-| cmn | · | · | · | · | · | · | 0/6 |
-| mya | · | · | · | · | · | · | 0/6 |
-| tha | · | · | · | · | · | · | 0/6 |
-| vie | · | · | · | · | · | · | 0/6 |
-| ind | · | · | · | · | · | · | 0/6 |
-| jav | · | · | · | · | · | · | 0/6 |
-| tgl | · | · | · | · | · | · | 0/6 |
-| plt | · | · | · | · | · | · | 0/6 |
-| mri | · | · | · | · | · | · | 0/6 |
-| arb | · | · | · | · | · | · | 0/6 |
-| heb | · | · | · | · | · | · | 0/6 |
-| amh | · | · | · | · | · | · | 0/6 |
-| aii | · | · | · | · | · | · | 0/6 |
-| som | · | · | · | · | · | · | 0/6 |
-| hau | · | · | · | · | · | · | 0/6 |
-| swh | · | · | · | · | · | · | 0/6 |
-| zul | · | · | · | · | · | · | 0/6 |
-| yor | · | · | · | · | · | · | 0/6 |
-| ibo | · | · | · | · | · | · | 0/6 |
-| quy | · | · | · | · | · | · | 0/6 |
-| gug | · | · | · | · | · | · | 0/6 |
-| hat | · | · | · | · | · | · | 0/6 |
-| tpi | · | · | · | · | · | · | 0/6 |
-| quc | · | · | · | · | · | · | 0/6 |
-| luo | · | · | · | · | · | · | 0/6 |
-| ipk | · | · | · | · | · | · | 0/6 |
-| epo | · | · | · | · | · | · | 0/6 |
+| eng | 📦 | 📦 | 📦 | 📦 | 📦 | 🔄 | 0/6 |
+| deu | 📦 | 📦 | 📦 | 🔄 | 📦 | 🔄 | 0/6 |
+| spa | 📦 | 📦 | 📦 | 🔄 | 🔄 | 🔄 | 0/6 |
+| por | 📦 | 📦 | 📦 | 🔄 | 🔄 | 🔄 | 0/6 |
+| fra | 📦 | 📦 | 📦 | 🔄 | 🔄 | 🔄 | 0/6 |
+| rus | 📦 | 📦 | 📦 | 🔄 | 🔄 | 🔄 | 0/6 |
+| pol | 📦 | 📦 | 📦 | 🔄 | 🔄 | 🔄 | 0/6 |
+| ell | 📦 | 📦 | 📦 | 🔄 | 🔄 | 🔄 | 0/6 |
+| hin | 📦 | 📦 | 📦 | 🔄 | 🔄 | 🔄 | 0/6 |
+| urd | 📦 | 📦 | 📦 | 🔄 | 🔄 | 🔄 | 0/6 |
+| ben | 📦 | 📦 | 📦 | 🔄 | 🔄 | 🔄 | 0/6 |
+| ory | 📦 | 📦 | 📦 | 🔄 | 🔄 | 🔄 | 0/6 |
+| pes | 📦 | 📦 | 📦 | 🔄 | 🔄 | 🔄 | 0/6 |
+| tam | 🔄 | 📦 | 📦 | 🔄 | 🔄 | 🔄 | 0/6 |
+| tel | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| mal | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| tur | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| azj | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| uig | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| fin | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| hun | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| jpn | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| kor | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| cmn | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| mya | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| tha | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| vie | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| ind | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| jav | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| tgl | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| plt | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| mri | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| arb | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| heb | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| amh | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| aii | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| som | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| hau | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| swh | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| zul | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| yor | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| ibo | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| quy | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| gug | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| hat | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| tpi | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| quc | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| luo | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| ipk | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| epo | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
 
 ## Bible extras (script controls)
 
 | Language | bpe s0 | bpe s1 | bpe s2 | byte s0 | byte s1 | byte s2 | Done |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | ---: |
-| uig-latn | · | · | · | · | · | · | 0/6 |
-| arb-latn | · | · | · | · | · | · | 0/6 |
+| uig-latn | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| arb-latn | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
 
 ## Bible extra translations (G3)
 
@@ -147,111 +147,111 @@ Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not c
 
 | Language | byte s0 | Done |
 | --- | :-: | ---: |
-| eng | · | 0/1 |
-| deu | · | 0/1 |
-| spa | · | 0/1 |
-| por | · | 0/1 |
-| fra | · | 0/1 |
-| rus | · | 0/1 |
-| pol | · | 0/1 |
-| ell | · | 0/1 |
-| hin | · | 0/1 |
-| urd | · | 0/1 |
-| ben | · | 0/1 |
-| ory | · | 0/1 |
-| pes | · | 0/1 |
-| tam | · | 0/1 |
-| tel | · | 0/1 |
-| mal | · | 0/1 |
-| tur | · | 0/1 |
-| azj | · | 0/1 |
-| uig | · | 0/1 |
-| fin | · | 0/1 |
-| hun | · | 0/1 |
-| jpn | · | 0/1 |
-| kor | · | 0/1 |
-| cmn | · | 0/1 |
-| mya | · | 0/1 |
-| tha | · | 0/1 |
-| vie | · | 0/1 |
-| ind | · | 0/1 |
-| jav | · | 0/1 |
-| tgl | · | 0/1 |
-| plt | · | 0/1 |
-| mri | · | 0/1 |
-| arb | · | 0/1 |
-| heb | · | 0/1 |
-| amh | · | 0/1 |
-| aii | · | 0/1 |
-| som | · | 0/1 |
-| hau | · | 0/1 |
-| swh | · | 0/1 |
-| zul | · | 0/1 |
-| yor | · | 0/1 |
-| ibo | · | 0/1 |
-| quy | · | 0/1 |
-| gug | · | 0/1 |
-| hat | · | 0/1 |
-| tpi | · | 0/1 |
-| quc | · | 0/1 |
-| luo | · | 0/1 |
-| ipk | · | 0/1 |
-| epo | · | 0/1 |
+| eng | ✅ | 1/1 |
+| deu | ✅ | 1/1 |
+| spa | ✅ | 1/1 |
+| por | ✅ | 1/1 |
+| fra | ✅ | 1/1 |
+| rus | ✅ | 1/1 |
+| pol | ✅ | 1/1 |
+| ell | ✅ | 1/1 |
+| hin | ✅ | 1/1 |
+| urd | ✅ | 1/1 |
+| ben | ✅ | 1/1 |
+| ory | ✅ | 1/1 |
+| pes | ✅ | 1/1 |
+| tam | ✅ | 1/1 |
+| tel | ✅ | 1/1 |
+| mal | ✅ | 1/1 |
+| tur | ✅ | 1/1 |
+| azj | ✅ | 1/1 |
+| uig | ✅ | 1/1 |
+| fin | ✅ | 1/1 |
+| hun | ✅ | 1/1 |
+| jpn | ✅ | 1/1 |
+| kor | ✅ | 1/1 |
+| cmn | ✅ | 1/1 |
+| mya | ✅ | 1/1 |
+| tha | ✅ | 1/1 |
+| vie | ✅ | 1/1 |
+| ind | ✅ | 1/1 |
+| jav | ✅ | 1/1 |
+| tgl | ✅ | 1/1 |
+| plt | ✅ | 1/1 |
+| mri | ✅ | 1/1 |
+| arb | ✅ | 1/1 |
+| heb | ✅ | 1/1 |
+| amh | ✅ | 1/1 |
+| aii | ✅ | 1/1 |
+| som | ✅ | 1/1 |
+| hau | ✅ | 1/1 |
+| swh | ✅ | 1/1 |
+| zul | ✅ | 1/1 |
+| yor | ✅ | 1/1 |
+| ibo | ✅ | 1/1 |
+| quy | ✅ | 1/1 |
+| gug | ✅ | 1/1 |
+| hat | ✅ | 1/1 |
+| tpi | ✅ | 1/1 |
+| quc | ✅ | 1/1 |
+| luo | ✅ | 1/1 |
+| ipk | ✅ | 1/1 |
+| epo | ✅ | 1/1 |
 
 ## N-gram baseline, char 5-gram (registered refit)
 
 | Language | byte s0 | Done |
 | --- | :-: | ---: |
-| eng | · | 0/1 |
-| deu | · | 0/1 |
-| spa | · | 0/1 |
-| por | · | 0/1 |
-| fra | · | 0/1 |
-| rus | · | 0/1 |
-| pol | · | 0/1 |
-| ell | · | 0/1 |
-| hin | · | 0/1 |
-| urd | · | 0/1 |
-| ben | · | 0/1 |
-| ory | · | 0/1 |
-| pes | · | 0/1 |
-| tam | · | 0/1 |
-| tel | · | 0/1 |
-| mal | · | 0/1 |
-| tur | · | 0/1 |
-| azj | · | 0/1 |
-| uig | · | 0/1 |
-| fin | · | 0/1 |
-| hun | · | 0/1 |
-| jpn | · | 0/1 |
-| kor | · | 0/1 |
-| cmn | · | 0/1 |
-| mya | · | 0/1 |
-| tha | · | 0/1 |
-| vie | · | 0/1 |
-| ind | · | 0/1 |
-| jav | · | 0/1 |
-| tgl | · | 0/1 |
-| plt | · | 0/1 |
-| mri | · | 0/1 |
-| arb | · | 0/1 |
-| heb | · | 0/1 |
-| amh | · | 0/1 |
-| aii | · | 0/1 |
-| som | · | 0/1 |
-| hau | · | 0/1 |
-| swh | · | 0/1 |
-| zul | · | 0/1 |
-| yor | · | 0/1 |
-| ibo | · | 0/1 |
-| quy | · | 0/1 |
-| gug | · | 0/1 |
-| hat | · | 0/1 |
-| tpi | · | 0/1 |
-| quc | · | 0/1 |
-| luo | · | 0/1 |
-| ipk | · | 0/1 |
-| epo | · | 0/1 |
+| eng | ✅ | 1/1 |
+| deu | ✅ | 1/1 |
+| spa | ✅ | 1/1 |
+| por | ✅ | 1/1 |
+| fra | ✅ | 1/1 |
+| rus | ✅ | 1/1 |
+| pol | ✅ | 1/1 |
+| ell | ✅ | 1/1 |
+| hin | ✅ | 1/1 |
+| urd | ✅ | 1/1 |
+| ben | ✅ | 1/1 |
+| ory | ✅ | 1/1 |
+| pes | ✅ | 1/1 |
+| tam | ✅ | 1/1 |
+| tel | ✅ | 1/1 |
+| mal | ✅ | 1/1 |
+| tur | ✅ | 1/1 |
+| azj | ✅ | 1/1 |
+| uig | ✅ | 1/1 |
+| fin | ✅ | 1/1 |
+| hun | ✅ | 1/1 |
+| jpn | ✅ | 1/1 |
+| kor | ✅ | 1/1 |
+| cmn | ✅ | 1/1 |
+| mya | ✅ | 1/1 |
+| tha | ✅ | 1/1 |
+| vie | ✅ | 1/1 |
+| ind | ✅ | 1/1 |
+| jav | ✅ | 1/1 |
+| tgl | ✅ | 1/1 |
+| plt | ✅ | 1/1 |
+| mri | ✅ | 1/1 |
+| arb | ✅ | 1/1 |
+| heb | ✅ | 1/1 |
+| amh | ✅ | 1/1 |
+| aii | ✅ | 1/1 |
+| som | ✅ | 1/1 |
+| hau | ✅ | 1/1 |
+| swh | ✅ | 1/1 |
+| zul | ✅ | 1/1 |
+| yor | ✅ | 1/1 |
+| ibo | ✅ | 1/1 |
+| quy | ✅ | 1/1 |
+| gug | ✅ | 1/1 |
+| hat | ✅ | 1/1 |
+| tpi | ✅ | 1/1 |
+| quc | ✅ | 1/1 |
+| luo | ✅ | 1/1 |
+| ipk | ✅ | 1/1 |
+| epo | ✅ | 1/1 |
 
 ## Llama-style robustness (12 languages)
 
@@ -331,16 +331,16 @@ Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not c
 
 | Language | os-5mb bpe s0 | os-5mb bpe s1 | os-5mb bpe s2 | os-smax bpe s0 | os-smax bpe s1 | os-smax bpe s2 | Done |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | ---: |
-| arb | · | · | · | · | · | · | 0/6 |
-| cmn | · | · | · | · | · | · | 0/6 |
-| eng | · | · | · | · | · | · | 0/6 |
-| fra | · | · | · | · | · | · | 0/6 |
-| rus | · | · | · | · | · | · | 0/6 |
-| spa | · | · | · | · | · | · | 0/6 |
-| tur | · | · | · | · | · | · | 0/6 |
-| pes | · | · | · | · | · | · | 0/6 |
-| hun | · | · | · | · | · | · | 0/6 |
-| fin | · | · | · | · | · | · | 0/6 |
+| arb | 📦 | 📦 | 📦 | · | · | · | 0/6 |
+| cmn | 📦 | 🔄 | 🔄 | · | · | · | 0/6 |
+| eng | 🔄 | 🔄 | 🔄 | · | · | · | 0/6 |
+| fra | 🔄 | 🔄 | 🔄 | · | · | · | 0/6 |
+| rus | 🔄 | 🔄 | 🔄 | · | · | · | 0/6 |
+| spa | 🔄 | 🔄 | 🔄 | · | · | · | 0/6 |
+| tur | 🔄 | 🔄 | 🔄 | · | · | · | 0/6 |
+| pes | 🔄 | 🔄 | 🔄 | · | · | · | 0/6 |
+| hun | 🔄 | 🔄 | 🔄 | · | · | · | 0/6 |
+| fin | 🔄 | 🔄 | 🔄 | · | · | · | 0/6 |
 
 ## UN 500 MB seeds 1-2 (later)
 
@@ -362,10 +362,93 @@ Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not c
 
 | Arm | Language | Tokenizer | Seed | Status |
 | --- | --- | --- | ---: | :-: |
+| bible-cf-pilot | eng-cf-identity | bpe | 0 | ❌ |
+| bible-ngram | arb-latn | byte | 0 | ✅ |
+| bible-ngram | cmn__cmnfeb | byte | 0 | ✅ |
+| bible-ngram | eng-cf-case | byte | 0 | ✅ |
+| bible-ngram | eng-cf-case_pron | byte | 0 | ✅ |
+| bible-ngram | eng-cf-consistent_head_final | byte | 0 | ✅ |
+| bible-ngram | eng-cf-gender_add | byte | 0 | ✅ |
+| bible-ngram | eng-cf-head_final | byte | 0 | ✅ |
+| bible-ngram | eng-cf-identity | byte | 0 | ✅ |
+| bible-ngram | eng-cf-postpositions | byte | 0 | ✅ |
+| bible-ngram | eng-cf-prodrop | byte | 0 | ✅ |
+| bible-ngram | eng-cf-relcl_pre | byte | 0 | ✅ |
+| bible-ngram | eng-cf-sov | byte | 0 | ✅ |
+| bible-ngram | eng-cf-sov_case | byte | 0 | ✅ |
+| bible-ngram | eng-cf-sov_case_pron | byte | 0 | ✅ |
+| bible-ngram | eng-cf-vso | byte | 0 | ✅ |
+| bible-ngram | eng-cf-vso_case | byte | 0 | ✅ |
+| bible-ngram | eng-cf-xov | byte | 0 | ✅ |
+| bible-ngram | eng__engwebp | byte | 0 | ✅ |
+| bible-ngram | hin-cf-gender_remove | byte | 0 | ✅ |
+| bible-ngram | hin-cf-head_initial | byte | 0 | ✅ |
+| bible-ngram | hin-cf-identity | byte | 0 | ✅ |
+| bible-ngram | hin-cf-ipa | byte | 0 | ✅ |
+| bible-ngram | hin-cf-prepositions | byte | 0 | ✅ |
+| bible-ngram | hin-cf-prodrop | byte | 0 | ✅ |
+| bible-ngram | hin-cf-relcl_post | byte | 0 | ✅ |
+| bible-ngram | hin-cf-romanize | byte | 0 | ✅ |
+| bible-ngram | hin-cf-svo | byte | 0 | ✅ |
+| bible-ngram | hin-cf-vso | byte | 0 | ✅ |
+| bible-ngram | hin__hin2017 | byte | 0 | ✅ |
+| bible-ngram | ind__indags | byte | 0 | ✅ |
+| bible-ngram | spa__spaRV1909 | byte | 0 | ✅ |
+| bible-ngram | swh__swhulb | byte | 0 | ✅ |
+| bible-ngram | tam__tam2017 | byte | 0 | ✅ |
+| bible-ngram | tur-cf-flexive | byte | 0 | ✅ |
+| bible-ngram | tur-cf-fusionalize | byte | 0 | ✅ |
+| bible-ngram | tur-cf-identity | byte | 0 | ✅ |
+| bible-ngram | uig-latn | byte | 0 | ✅ |
+| bible-ngram | vie__vie1934 | byte | 0 | ✅ |
+| bible-ngram-char | arb-latn | byte | 0 | ✅ |
+| bible-ngram-char | cmn__cmnfeb | byte | 0 | ✅ |
+| bible-ngram-char | eng-cf-case | byte | 0 | ✅ |
+| bible-ngram-char | eng-cf-case_pron | byte | 0 | ✅ |
+| bible-ngram-char | eng-cf-consistent_head_final | byte | 0 | ✅ |
+| bible-ngram-char | eng-cf-gender_add | byte | 0 | ✅ |
+| bible-ngram-char | eng-cf-head_final | byte | 0 | ✅ |
+| bible-ngram-char | eng-cf-identity | byte | 0 | ✅ |
+| bible-ngram-char | eng-cf-postpositions | byte | 0 | ✅ |
+| bible-ngram-char | eng-cf-prodrop | byte | 0 | ✅ |
+| bible-ngram-char | eng-cf-relcl_pre | byte | 0 | ✅ |
+| bible-ngram-char | eng-cf-sov | byte | 0 | ✅ |
+| bible-ngram-char | eng-cf-sov_case | byte | 0 | ✅ |
+| bible-ngram-char | eng-cf-sov_case_pron | byte | 0 | ✅ |
+| bible-ngram-char | eng-cf-vso | byte | 0 | ✅ |
+| bible-ngram-char | eng-cf-vso_case | byte | 0 | ✅ |
+| bible-ngram-char | eng-cf-xov | byte | 0 | ✅ |
+| bible-ngram-char | eng__engwebp | byte | 0 | ✅ |
+| bible-ngram-char | hin-cf-gender_remove | byte | 0 | ✅ |
+| bible-ngram-char | hin-cf-head_initial | byte | 0 | ✅ |
+| bible-ngram-char | hin-cf-identity | byte | 0 | ✅ |
+| bible-ngram-char | hin-cf-ipa | byte | 0 | ✅ |
+| bible-ngram-char | hin-cf-prepositions | byte | 0 | ✅ |
+| bible-ngram-char | hin-cf-prodrop | byte | 0 | ✅ |
+| bible-ngram-char | hin-cf-relcl_post | byte | 0 | ✅ |
+| bible-ngram-char | hin-cf-romanize | byte | 0 | ✅ |
+| bible-ngram-char | hin-cf-svo | byte | 0 | ✅ |
+| bible-ngram-char | hin-cf-vso | byte | 0 | ✅ |
+| bible-ngram-char | hin__hin2017 | byte | 0 | ✅ |
+| bible-ngram-char | ind__indags | byte | 0 | ✅ |
+| bible-ngram-char | spa__spaRV1909 | byte | 0 | ✅ |
+| bible-ngram-char | swh__swhulb | byte | 0 | ✅ |
+| bible-ngram-char | tam__tam2017 | byte | 0 | ✅ |
+| bible-ngram-char | tur-cf-flexive | byte | 0 | ✅ |
+| bible-ngram-char | tur-cf-fusionalize | byte | 0 | ✅ |
+| bible-ngram-char | tur-cf-identity | byte | 0 | ✅ |
+| bible-ngram-char | uig-latn | byte | 0 | ✅ |
+| bible-ngram-char | vie__vie1934 | byte | 0 | ✅ |
 | bible-pilot | cmn | byte | 0 | 📦 |
 | bible-pilot | eng | byte | 0 | 📦 |
 | bible-pilot | hin | byte | 0 | ❌ |
 | bible-pilot | mal | byte | 0 | ❌ |
 | bible-pilot | mya | byte | 0 | ❌ |
 | un-pilot | eng | bpe | 0 | 📦 |
+| un-recipe-pilot-lr1e-3-b256 | eng | bpe | 0 | 📦 |
+| un-recipe-pilot-lr1e-3-b32 | eng | bpe | 0 | 📦 |
+| un-recipe-pilot-lr2e-3-b256 | eng | bpe | 0 | 📦 |
+| un-recipe-pilot-lr2e-3-b32 | eng | bpe | 0 | 📦 |
+| un-recipe-pilot-lr5e-4-b256 | eng | bpe | 0 | 📦 |
+| un-recipe-pilot-lr5e-4-b32 | eng | bpe | 0 | 📦 |
 
