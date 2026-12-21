@@ -37,3 +37,10 @@ def test_fetch_results_module_imports():
     import fetch_results
 
     assert "verse_bits.tsv" in fetch_results.KEEP
+
+
+def test_scale_config_allows_truncation_bible_does_not():
+    from scdg.config import load_config
+
+    assert load_config("configs/scale.yaml").train.allow_truncation is True
+    assert load_config("configs/bible.yaml").train.allow_truncation is False

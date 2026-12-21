@@ -18,5 +18,9 @@ train:               # pinned, see header
   epochs: 10
   lr: 1.0e-3
   weight_decay: 0.1
+  # UN/OpenSubtitles items are sentences, but a handful run past block_size (un-50mb eng: 7 of 266,198
+  # training lines, longest 1,059 BPE tokens). They are cut at 512 in training and scored by sliding
+  # window in dev/test (scdg.data.eval_rows), as this file's header intends. meta.json records counts.
+  allow_truncation: true
 tokenizer:
   vocab_size: 8192

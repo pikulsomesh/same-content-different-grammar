@@ -152,7 +152,8 @@ def run(args) -> dict:
                                   ("dev", dev, dev_docs))
         if docs is not None
     }
-    if any(too_long.values()) and not args.allow_truncation:
+    allow_trunc = bool(args.allow_truncation or cfg.train.allow_truncation)
+    if any(too_long.values()) and not allow_trunc:
         detail = "; ".join(f"{name}: {len(v)} (longest {max(n for _, n in v)} tokens, e.g. {v[0][0]})"
                            for name, v in too_long.items() if v)
         raise ValueError(
@@ -191,7 +192,7 @@ def run(args) -> dict:
         "test_tokens": int(sum(len(d) - 1 for d in test_docs)),
         "test_bytes": int(sum(len(t.encode("utf-8")) for t in test.texts)),
         "block_size": cfg.model.block_size,  # effective context of this run (byte_block_size for byte runs)
-        "allow_truncation": bool(args.allow_truncation),
+        "allow_truncation": allow_trunc,
         "truncated_train": len(too_long["train"]),
         "truncated_test": len(too_long[args.eval_split]),
         "truncated_dev": len(too_long.get("dev", [])),
