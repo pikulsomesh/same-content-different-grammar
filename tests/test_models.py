@@ -49,8 +49,10 @@ def test_bible_config_size():
     from scdg.config import load_config
     from scdg.model_torch import GPT
 
-    cfg = load_config(ROOT / "configs/bible.yaml")
-    for vocab, lo, hi in [(4096, 2.0e6, 3.5e6), (257, 1.5e6, 3.0e6)]:
-        cfg.model.vocab_size = vocab
+    base = load_config(ROOT / "configs/bible.yaml")
+    # frozen 4x128: 1,448,704 (BPE 4,096, 1,024 positions); ~1.61M (bytes, 6,144 positions)
+    for vocab, block, lo, hi in [(4096, base.model.block_size, 1.0e6, 3.0e6), (257, base.model.byte_block_size, 1.0e6, 3.0e6)]:
+        cfg = load_config(ROOT / "configs/bible.yaml")
+        cfg.model.vocab_size, cfg.model.block_size = vocab, block
         n = GPT(cfg.model).num_params()
         assert lo < n < hi, (vocab, n)  # brief: Bible arm models ~1-3M parameters

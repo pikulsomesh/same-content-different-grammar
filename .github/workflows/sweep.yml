@@ -6,6 +6,7 @@ name: Hyperparameter sweep
 
 on:
   push:
+    branches-ignore: [main]   # merging the sweep branch must not relaunch its last stage
     paths: [configs/sweep/queue.txt]
   workflow_dispatch:
     inputs:

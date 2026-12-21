@@ -69,23 +69,9 @@ stageBbyte:
     train.lr: [1.0e-3, 2.0e-3, 4.0e-3]
     train.epochs: [20, 30]
 
-scaleA:
-  # ~10M-parameter recipe (configs/scale.yaml: 8 layers, width 320, BPE 8,192) on the UN 5 MB arm.
-  # UN has no Turkish, so the pooled set is English, Mandarin and Russian (rich case morphology).
-  # Learning rate x dropout at 4 epochs (the brief's scale-arm epoch count); ~2.5 s/step on a
-  # 4-core runner, ~4,000 steps, so ~3 h per job. Scored on the slicer's valid split, never test.
-  # Runs after the Bible freeze with 6 runners so the Bible arm keeps the rest.
-  parallel: 6
-  base: configs/scale.yaml
-  scope: un-5mb
-  tokenizer: bpe
-  langs: [eng, cmn, rus]
-  seeds: [0]
-  grid:
-    train.lr: [5.0e-4, 1.0e-3, 2.0e-3]
-    model.dropout: [0.0, 0.1]
-  fixed:
-    train.epochs: 4
+# scaleA (~10M pilot on UN 5 MB) was dropped before it ran: prereg §3 (Dec 21) registers its own
+# variant-blind check for every scale-arm model (un-50mb/eng, 1 epoch, lr 5e-4/1e-3/2e-3 x batch
+# 32/256, UN dev documents only, run after the tag). The un-data job in sweep.yml can feed it.
 
 # Stage C (written 2026-12-21 04:25 UTC, after stage B's 20/30/40-epoch points): dev bits still fall
 # from 30 to 40 epochs (~1%) with dropout 0.3. Compute cap, fixed now: epochs <= 40, so the 300

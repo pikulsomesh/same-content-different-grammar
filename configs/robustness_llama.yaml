@@ -1,7 +1,7 @@
 # Llama-style robustness arm (brief §10; prereg: exploratory robustness, 12 languages, 1 seed).
 # Inherits every setting of the Bible arm, so it tracks the frozen configs/bible.yaml and changes
 # only the decoder: RMSNorm, SwiGLU, RoPE, no biases, tied embeddings. ffn_hidden 0 sizes the SwiGLU
-# so the model has the same non-embedding parameter count as the Bible GPT-2 (n_embd 192 -> 516).
+# so the model has the same non-embedding parameter count as the Bible GPT-2 (sized from n_embd).
 # Languages: data/bible/robustness12.csv. Launch through .github/workflows/train-matrix.yml with
 #   arm=bible-llama  langs=@data/bible/robustness12.csv:lang  config=configs/robustness_llama.yaml
 #   tokenizers=bpe  seeds=0
