@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import counterfactual, export, figures, gates, metrics, report, rstats, verses
+from . import counterfactual, export, figures, gates, metrics, normalization, report, rstats, verses
 from . import languages as languages_mod
 from .load import load_languages, load_results
 
@@ -94,6 +94,10 @@ def run(
     conf = rstats.run_confirmatory(model_dir, out / "confirmatory.json") if confirmatory else \
         dict(status="skipped", reason="--no-confirmatory")
 
+    # Exploratory (not registered): rankings and H1-H3 primary refits with costs per character, word and byte.
+    norm = normalization.run(res, langs, out, spec if confirmatory else None, arm=arm, repo=repo, n_boot=n_boot,
+                             units_csv=Path(results).parent / "units.csv" if fake else None)
+
     figs = []
     if make_figures:
         figures.set_note("SIMULATED RESULTS (fake data for pipeline testing)" if fake else None)
@@ -133,6 +137,9 @@ def run(
         figures=[str(p.relative_to(out)) for p in figs],
         seconds=round(time.time() - t0, 1),
     ))
+    summary["normalization"] = _jsonable(norm)
     (out / "summary.json").write_text(json.dumps(summary, indent=2))
     report.write(out, summary, ranks, eff, arm, tokenizer)
+    with (out / "report.md").open("a") as fh:
+        fh.write(normalization.report_section(summary["normalization"], tokenizer))
     return summary

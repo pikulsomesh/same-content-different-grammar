@@ -15,8 +15,8 @@ Licenses: `release/bible_licenses.csv` · Covariates: `data/bible/covariates.csv
 ## Composition
 
 - **Instances.** Alignment *units* of the New Testament (NT): one verse, or consecutive verses merged when any
-  translation combines them, plus four fixed groups where versification traditions differ. **6,853 units
-  covering 7,869 of 7,957 NT verses** (813 units span two or more verses). Every language has text for every
+  translation combines them, plus four fixed groups where versification traditions differ. **6,823 units
+  covering 7,827 of 7,957 NT verses** (803 units span two or more verses). Every language has text for every
   unit, so line *i* of a split is the same unit in every language.
 - **Languages.** 50 languages from 18 families, Indo-European capped at 15 (list and codes: `selection.csv`;
   per-language metadata in the paper appendix). Eight originally planned languages had no openly licensed
@@ -29,13 +29,16 @@ Licenses: `release/bible_licenses.csv` · Covariates: `data/bible/covariates.csv
 
   | Split | Books | Units | Share |
   | --- | --- | --- | --- |
-  | train | all other NT books, including Mark (the tuning book) | 5,909 | 86.2% |
+  | train | all other NT books, including Mark (the tuning book) | 5,891 | 86.3% |
   | dev | 1TI 2TI TIT 2PE JUD (RQ4 feature selection and pilots only) | 259 | 3.8% |
-  | test | GAL EPH PHP COL 1TH 2TH JAS 1PE (registered; not scored before the pre-registration freeze) | 685 | 10.0% |
+  | test | GAL EPH PHP COL 1TH 2TH JAS 1PE (registered; not scored before the pre-registration freeze) | 673 | 9.9% |
 
-- **Size.** Training text is 0.65 MB (Mandarin) to 2.85 MB (Burmese) of UTF-8, median 1.03 MB per language;
+- **Size.** Training text is 0.65 MB (Mandarin) to 2.85 MB (Burmese) of UTF-8, median 1.03 MB per language (training text of every language is listed in `covariates.csv`);
   the spread is the byte premium (`covariates.csv`, column `byte_premium`). The two script controls have
   0.97 MB (`uig-latn`) and 1.21 MB (`arb-latn`).
+- **Dropped for quality (audit, Dec 21).** ROM 12 (18 units, train) and EPH 3 (12 units, test) are dropped in
+  every language because the Zulu source repeats ROM 11:1–21 and EPH 2:1–21 there; the KJV epistle
+  subscriptions appended by the Portuguese and Thai editions are stripped. Details: `data/bible/README.md`.
 - **Labels.** None. Per-language metadata carried alongside: translation, year, license, translation style
   (literal / meaning-based / mixed, with a confidence), source.
 - **Sensitive content.** Religious text, including descriptions of violence, slavery and punishment, and

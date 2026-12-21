@@ -317,3 +317,62 @@ def test_reorder_keeps_unchanged_subtrees_in_source_order():
     # "the issue on" is rearranged inside the slots its words held; "is scheduled" stays between them
     assert render(apply(s, ["postpositions"])) == "He ate bread ; a hearing is scheduled the issue on today ."
     assert apply(s, ["relcl_pre"]) is s  # a rule that does not fire leaves the sentence untouched
+
+
+def test_verb_final_moves_everything_after_the_verb(eng):
+    got = {render(s): render(apply(s, ["verb_final"])) for s in eng}
+    assert got["The king gave the old man a house in the city."] == "The king the old man a house in the city gave."
+    assert got["She did not see the woman who came."] == "She the woman who came did not see."
+    assert got["He was good."] == "He good was."
+    # conjuncts stay after the clause-final verb; each conjunct is verb-final itself
+    assert got["Then Moses and Aaron built an altar, and they prayed."] == (
+        "Then Moses and Aaron an altar built, and they prayed.")
+
+
+def test_verb_final_differs_from_sov_on_obliques(eng):
+    s = next(s for s in eng if render(s).startswith("The king gave"))
+    assert render(apply(s, ["sov"])) == "The king the old man a house in the city gave."  # oblique inside O here
+    from scdg.counterfactual import parse_conllu_string
+
+    t = parse_conllu_string(
+        "1\tHe\the\tPRON\t_\t_\t2\tnsubj\t_\t_\n"
+        "2\tbuilt\tbuild\tVERB\t_\t_\t0\troot\t_\t_\n"
+        "3\thouses\thouse\tNOUN\t_\t_\t2\tobj\t_\t_\n"
+        "4\tin\tin\tADP\t_\t_\t5\tcase\t_\t_\n"
+        "5\tJudah\tJudah\tPROPN\t_\t_\t2\tobl\t_\tSpaceAfter=No\n"
+        "6\t.\t.\tPUNCT\t_\t_\t2\tpunct\t_\t_\n\n")[0]
+    assert render(apply(t, ["sov"])) == "He houses built in Judah."      # S-O-V-X (secondary)
+    assert render(apply(t, ["verb_final"])) == "He in Judah houses built."  # X-O-V (H1b primary)
+
+
+def test_localshuffle_doses_are_nested_and_deterministic():
+    from scdg.counterfactual import parse_conllu_string
+    from scdg.counterfactual.impossible import hash_unit, sentence_key
+
+    rows = "".join(f"{i}\tw{i}\tw\tNOUN\t_\t_\t0\troot\t_\t_\n" if i == 1 else
+                   f"{i}\tw{i}\tw\tNOUN\t_\t_\t1\tdep\t_\t_\n" for i in range(1, 7))
+    base = parse_conllu_string(rows + "\n")[0]
+    sents = []
+    for k in range(400):
+        s = base.copy()
+        s.words[0].form = f"x{k}"
+        sents.append(s)
+    hit = {p: {sentence_key(s) for s in sents if render(apply(s, [p])) != render(s)}
+           for p in ("localshuffle_p10", "localshuffle_p25", "localshuffle")}
+    assert hit["localshuffle_p10"] <= hit["localshuffle_p25"] <= hit["localshuffle"]  # same hash, growing p
+    assert 0.05 < len(hit["localshuffle_p10"]) / 400 < 0.15
+    assert 0.18 < len(hit["localshuffle_p25"]) / 400 < 0.32
+    assert hash_unit("a", "s") == hash_unit("a", "s")
+
+
+def test_parsenoise_swaps_two_constituents_in_a_share_of_sentences(eng):
+    from scdg.counterfactual.impossible import parse_noise
+
+    always = parse_noise(rate=1.0)
+    for s in eng:
+        out = always(s)
+        assert sorted(w.form for w in out.words) == sorted(w.form for w in s.words)  # a permutation
+        assert render(always(s)) == render(out)  # deterministic
+    assert any(render(always(s)) != render(s) for s in eng)
+    never = parse_noise(rate=0.0)
+    assert all(never(s) is s for s in eng)

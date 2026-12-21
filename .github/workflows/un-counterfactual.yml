@@ -1,6 +1,7 @@
 # UN English scale counterfactual (prereg H1b): parse the 500 MB English slice and the held-out
 # splits with the pinned Stanza parser across chained hosted runners, then build eng-cf-identity,
-# eng-cf-sov, eng-cf-consistent_head_final and the eng-cf-localshuffle positive control at 5 / 50 / 500 MB.
+# every variant in slices.H1B_VARIANTS (xov primary, sov, consistent_head_final, graded local-shuffle control,
+# parse-noise control) at 5 / 50 / 500 MB.
 # Set parse_run_id to rebuild the variants from an earlier run's parse artifacts without re-parsing.
 #
 # GitHub-terms guardrails (brief §13): at most max_parallel parse jobs at once (project cap: 15 hosted
@@ -143,7 +144,7 @@ jobs:
           merge-multiple: true
           run-id: ${{ inputs.parse_run_id || github.run_id }}
           github-token: ${{ github.token }}
-      - name: Build eng-cf-{identity,sov,consistent_head_final,localshuffle} at 5/50/500 MB
+      - name: Build every H1b variant (slices.H1B_VARIANTS) at 5/50/500 MB
         run: |
           gunzip parsed/*.conllu.gz
           python -m scdg.counterfactual.slices --src data/processed/un-en/en --ids data/processed/un-en/ids \
@@ -151,11 +152,12 @@ jobs:
           cat build.log
           { echo "## H1b: share of sentences changed"; echo; cat build.log; } >> "$GITHUB_STEP_SUMMARY"
           mkdir -p report
-          for v in identity sov consistent_head_final localshuffle; do cp "out/eng-cf-$v/cf_stats.json" "report/eng-cf-$v.json"; done
+          variants=$(python -c "from scdg.counterfactual.slices import H1B_VARIANTS; print(' '.join(H1B_VARIANTS))")
+          for v in $variants; do cp "out/eng-cf-$v/cf_stats.json" "report/eng-cf-$v.json"; done
           cp -r out/eng-cf-handcheck report/handcheck
           cp data/processed/un-en/manifest.json report/un_manifest.json
           cp data/processed/un-en/UNv1.0.6way.parts.sha256 report/
-          tar -C out -czf un-eng-cf.tar.gz eng-cf-identity eng-cf-sov eng-cf-consistent_head_final eng-cf-localshuffle
+          tar -C out -czf un-eng-cf.tar.gz $(for v in $variants; do echo "eng-cf-$v"; done)
       - uses: actions/upload-artifact@v4
         with:
           name: un-eng-cf-report

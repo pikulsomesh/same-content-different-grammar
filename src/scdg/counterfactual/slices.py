@@ -39,9 +39,13 @@ from .sentence import Sentence, read_conllu
 # Names and stacks are fixed here so they cannot drift.
 H1B_VARIANTS: dict[str, tuple[str, ...]] = {
     "identity": (),
-    "sov": ("sov",),
+    "xov": ("verb_final",),  # H1b primary (second review C1): verb-final X-O-V
+    "sov": ("sov",),  # secondary: S-O-V-X (obliques stay after the verb); also H4 prediction 1
     "consistent_head_final": ("case_pron", "head_final", "sov"),  # case_pron: confirmatory case (prereg §5 H4)
-    "localshuffle": ("localshuffle",),  # positive control (reviewer C4, PR 30)
+    "localshuffle": ("localshuffle",),  # positive control (reviewer C4, PR 30), dose p = 1
+    "localshuffle_p25": ("localshuffle_p25",),  # graded positive control (second review C2)
+    "localshuffle_p10": ("localshuffle_p10",),
+    "parsenoise": ("parsenoise",),  # parse-noise control (second review C3)
 }
 HANDCHECK_N = 100
 HANDCHECK_SEED = 20261221

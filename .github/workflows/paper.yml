@@ -1,0 +1,58 @@
+name: Paper
+
+# Builds the paper only when it changes. One small job, so it barely touches the 15-job hosted cap.
+on:
+  pull_request:
+    paths: ["paper/**", ".github/workflows/paper.yml"]
+  push:
+    branches: [main]
+    paths: ["paper/**", ".github/workflows/paper.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: paper-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # TeX Live 2025, frozen: the release arXiv compiles with by default (info.arxiv.org/help/submit_tex.html).
+    # Pinned by digest so a rebuild of the image cannot change the PDF.
+    container:
+      image: texlive/texlive:TL2025-historic@sha256:3d914d7a71f700f1f77a6f4a4b357f05254218befd0e2c3fed14e872475f63c5
+    defaults:
+      run:
+        working-directory: paper
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build (latexmk -pdf)
+        run: make
+      - name: Check log (undefined references or citations, overfull boxes over 5pt)
+        run: make check
+      - name: arXiv bundle (final if the paper is ready, otherwise a draft test bundle)
+        run: |
+          set +e
+          python3 scripts/make_arxiv.py
+          rc=$?
+          set -e
+          if [ "$rc" -eq 2 ]; then
+            echo "::notice::Final arXiv bundle refused (draft markers or placeholder figures); building the draft test bundle."
+            python3 scripts/make_arxiv.py --draft
+          elif [ "$rc" -ne 0 ]; then
+            exit "$rc"
+          fi
+      - name: Upload PDF and bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paper-${{ github.sha }}
+          path: |
+            paper/main.pdf
+            paper/main.log
+            paper/arxiv*.tar.gz
+          if-no-files-found: warn
+          retention-days: 30

@@ -181,6 +181,8 @@ jobs:
           if [ -n "$EXTRA" ] && [[ "${{ inputs.arm }}" != *pilot* ]]; then
             echo "::error::extra_args is for pilot arms only (reported runs use the frozen recipe)"; exit 1
           fi
+          # pilots never score the held-out test books (prereg §2); the last --eval-split wins in argparse
+          if [[ "${{ inputs.arm }}" == *pilot* ]]; then EXTRA="$EXTRA --eval-split dev"; fi
           # GNU time logs peak memory ("Maximum resident set size") for sizing runner concurrency
           timer=(); [ -x /usr/bin/time ] && [ "$RUNNER_OS" = Linux ] && timer=(/usr/bin/time -v)
           root="${{ inputs.data_root }}"; root="${root/#\~/$HOME}"   # allow ~/scdg/data/... on the Mac
