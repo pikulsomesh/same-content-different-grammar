@@ -15,7 +15,7 @@ No paper section was edited; the text and BibTeX to paste are at the end.
 3. **One possible scoop could not be read.** Yang, Arnett & Wilcox, "Crosslingual language models",
    is now cited with an OSF address, <https://osf.io/qdw42/overview>. The page did not render for our
    tools. A person should open it in a browser.
-4. **Seven more papers should be cited** (texts B–G). None removes a contribution.
+4. **Eight more papers should be cited** (texts C–G). None removes a contribution.
 
 ## The two that matter
 
