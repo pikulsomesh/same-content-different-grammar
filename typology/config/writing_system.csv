@@ -1,0 +1,53 @@
+lang,iso15924,script,script_type,script_type_components,script_type_source,notes
+eng,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+deu,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+spa,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+por,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+fra,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+rus,Cyrl,Cyrillic,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+pol,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+ell,Grek,Greek,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+hin,Deva,Devanagari,abugida,abugida,Arnett et al. 2024; Daniels & Bright 1996,
+urd,Arab,Arabic,abjad,abjad,Arnett et al. 2024; Daniels & Bright 1996,Perso-Arabic abjad (Nastaliq style); short vowels usually unwritten
+ben,Beng,Bengali,abugida,abugida,Arnett et al. 2024; Daniels & Bright 1996,
+ory,Orya,Odia,abugida,abugida,Arnett et al. 2024; Daniels & Bright 1996,
+pes,Arab,Arabic,abjad,abjad,Arnett et al. 2024; Daniels & Bright 1996,Perso-Arabic abjad; short vowels usually unwritten
+tam,Taml,Tamil,abugida,abugida,Arnett et al. 2024; Daniels & Bright 1996,
+tel,Telu,Telugu,abugida,abugida,Arnett et al. 2024; Daniels & Bright 1996,
+mal,Mlym,Malayalam,abugida,abugida,Arnett et al. 2024; Daniels & Bright 1996,
+tur,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+uig,Arab,Arabic,alphabet,alphabet,"rule: script type by orthography (2 reviewers, Q19); Daniels & Bright 1996",Uyghur Arabic script writes all vowels with letters: alphabet by orthography (reviewers Q19); Arnett et al. 2024 default for Arab is abjad
+fin,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+hun,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+jpn,Jpan,Japanese (Han + Hiragana + Katakana),mixed,logographic+syllabary,"rule: script type by orthography (2 reviewers, Q19); Daniels & Bright 1996","Logographic (kanji) + syllabaries (hiragana, katakana) in one text; logographic and syllabary components both apply"
+kor,Hang,Hangul,alphabet,alphabet,"rule: script type by orthography (2 reviewers, Q19); Daniels & Bright 1996",Featural alphabet written in syllable blocks; one Hangul syllable is one code point (NFC). Alphabet by orthography (Q19)
+cmn,Hans,Han (Simplified),logographic,logographic,Arnett et al. 2024; Daniels & Bright 1996,Morphosyllabic (logographic) Han characters
+mya,Mymr,Myanmar,abugida,abugida,Arnett et al. 2024; Daniels & Bright 1996,Abugida; no spaces between words (U+200B syllable separators stripped by prepare_bible.py)
+tha,Thai,Thai,abugida,abugida,Arnett et al. 2024; Daniels & Bright 1996,Abugida with inherent vowels and pre-posed vowel signs; no spaces between words
+vie,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,Latin alphabet with stacked diacritics for vowel quality and tone
+ind,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+jav,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+tgl,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+plt,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+mri,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+arb,Arab,Arabic,abjad,abjad,Arnett et al. 2024; Daniels & Bright 1996,Abjad; this Bible edition is fully vocalized (harakat on most letters)
+heb,Hebr,Hebrew,abjad,abjad,Arnett et al. 2024; Daniels & Bright 1996,Abjad; this Bible edition is unpointed apart from occasional niqqud
+amh,Ethi,Ethiopic (Ge'ez),abugida,abugida,Arnett et al. 2024; Daniels & Bright 1996,Abugida (Daniels 1990); sometimes described as a syllabary since each consonant-vowel symbol is one code point
+som,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+hau,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+swh,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+zul,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+yor,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,Latin alphabet with tone diacritics and underdots
+quy,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+gug,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+hat,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+quc,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+epo,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+tpi,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+luo,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+ipk,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+ibo,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+aii,Syrc,Syriac,abjad,abjad,"Arnett et al. 2024 (2 reviewers split, Q20); Daniels & Bright 1996",Syriac (East Syriac) abjad; reviewers split on alphabet because the text marks vowels (Q20; script_type_alt=alphabet)
+azj,Latn,Latin,alphabet,alphabet,Arnett et al. 2024; Daniels & Bright 1996,
+uig-latn,Latn,Latin,alphabet,alphabet,Uyghur Latin script (ULY); Daniels & Bright 1996,"Same translation as uig, Latin orthography: same-text script control"
+arb-latn,Latn,Latin (one-to-one transliteration),alphabet,alphabet,scdg.arabic_translit (lossless letter-for-letter mapping of arb),"Same text as arb; every Arabic code point maps to one Latin letter, so the vocalized text's short vowels become letters in the line: alphabet in form. The arb vs arb-latn contrast changes glyph set, bytes per character and inventory while the information is identical"

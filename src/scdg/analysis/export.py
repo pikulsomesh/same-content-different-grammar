@@ -13,12 +13,18 @@ SESOI = 0.070  # 5% of verse bits on the log2 scale (prereg section 5)
 
 # Blocks (prereg section 5, H3). Columns absent from the language table are skipped and listed.
 BLOCKS = {
-    "writing": ["log_bp", "script_type"],
+    "writing": ["log_bp", "script_type", "space_separated"],
     "syntax": ["word_order", "adposition_order", "relclause_order"],
     "morphology": ["morphology", "gender", "case"],
     "pragmatics": ["pro_drop", "politeness_pronouns", "evidentiality"],
 }
 CONTROLS = ["translation_style"]
+# Registered writing-block sensitivity refits for H1-H3 (prereg section 6, PR 67; covariates PR 65): (a) the
+# primary block plus log2 grapheme inventory; (b) a continuous block replacing script type.
+WRITING_SENSITIVITY = {
+    "plus_grapheme_inventory": ["log_bp", "script_type", "space_separated", "log2_grapheme_inventory"],
+    "continuous_block": ["log_bp", "log2_grapheme_inventory", "space_separated"],
+}
 
 # Counterfactual transforms (prereg section 5, H4), named as in scdg.counterfactual.registry.VARIANTS.
 # Information-preserving single-feature transforms are confirmatory; lossy ones exploratory; anything
@@ -34,7 +40,9 @@ POSITIVE_CONTROL = "localshuffle"
 # H2b (prereg PR 30): Turkish fusionalized vs Turkish identity, a separate claim from H4.
 H2B = ("tur", "fusionalize")
 # H4 signed predictions (prereg PR 30), on English.
-H4_SIGNED = dict(base="eng", sov="sov", harmonic="consistent_head_final", case="case", sov_case="sov_case")
+# The 2 x 2 uses the confirmatory case transform (case_pron, PR 39). consistent_head_final (case + head_final +
+# sov, the RQ4 fixed variant in configs/rq4.yaml) must be trained in the Bible counterfactual arm for prediction 2 to run.
+H4_SIGNED = dict(base="eng", sov="sov", harmonic="consistent_head_final", case="case_pron", sov_case="sov_case_pron")
 SPEED_SESOI_FRAC = 0.02
 # baseline column -> arm suffix (results/<arm>-ngram-char/...). y_ngram_char (character KN 5-gram) is the registered
 # refit; y_ngram (byte 5-gram) is reported but not script-neutral.
@@ -106,6 +114,9 @@ def language_predictors(languages: pd.DataFrame) -> tuple[pd.DataFrame, dict, li
                 skipped.append(c)
             else:
                 kinds[c] = "num" if pd.api.types.is_numeric_dtype(lt[c]) else "cat"
+    for c in {c for cols in WRITING_SENSITIVITY.values() for c in cols} - set(kinds) - set(skipped):
+        if c in lt and lt[c].notna().all() and lt[c].nunique() > 1:
+            kinds[c] = "num" if pd.api.types.is_numeric_dtype(lt[c]) else "cat"
     for c in CONTROLS:
         if c in lt and lt[c].notna().all() and lt[c].nunique() > 1:
             kinds[c] = "cat"
@@ -187,6 +198,7 @@ def export(res, languages: pd.DataFrame, out: Path, arm: str = "bible", n_boot: 
         baselines=sorted(baselines), sesoi=SESOI, speed_sesoi_frac=SPEED_SESOI_FRAC, positive_control=POSITIVE_CONTROL,
         h2b=dict(base=H2B[0], variant=H2B[1]), h4_signed=H4_SIGNED, alpha=0.05, n_boot=n_boot, seed=seed, primary_tokenizer="bpe", control_tokenizer="byte",
         blocks={b: [c for c in cols if c in kinds] for b, cols in BLOCKS.items()},
+        writing_sensitivity={k: cols for k, cols in WRITING_SENSITIVITY.items() if all(c in kinds for c in cols)},
         kinds=kinds, controls=[c for c in CONTROLS if c in kinds], skipped_columns=sorted(set(skipped)),
         transforms=transforms, identity=IDENTITY, quality_risk_langs=risk, files=files,
         bp_from_bible_langs=languages.loc[languages.get("bp_from_bible", pd.Series(False, index=languages.index))

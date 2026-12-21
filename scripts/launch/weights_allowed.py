@@ -7,6 +7,7 @@ languages default to ``false``.
 
 An optional second argument names the arm. OpenSubtitles arms (``os-*``) are always metrics-only: OPUS
 grants no license for that text, so weights trained on it are not published (``scdg.release.licenses``).
+UN arms (``un*``) may publish weights for the six UN languages; any other non-Bible arm stays metrics-only.
 """
 
 import csv
@@ -18,10 +19,19 @@ METRICS_ONLY = set("urd tur azj tha jav amh aii som quy gug tpi quc ipk zul".spl
 
 
 NO_LICENSE_ARM_PREFIXES = ("os-",)
+# the six UN languages, as ISO 639-1 or the 639-3 codes the slices and counterfactuals use
+UN_LANGS = set("ar en es fr ru zh ara arb eng spa fra rus zho cmn".split())
 
 
 def allowed(lang: str, arm: str = "") -> bool:
     if arm.startswith(NO_LICENSE_ARM_PREFIXES):
+        return False
+    # UN Parallel Corpus: free use with acknowledgement (release/LICENSES.md, CC BY 4.0 for weights).
+    if arm.startswith("un"):
+        return lang in UN_LANGS
+    # The Bible licence table covers Bible texts only; other arms (synthetic, ...) stay metrics-only
+    # until a licence decision for their source exists.
+    if arm and not arm.startswith("bible"):
         return False
     if TABLE.exists():
         with open(TABLE, encoding="utf-8", newline="") as f:

@@ -24,7 +24,9 @@ def test_export_writes_model_tables(loaded, tmp_path):
     res, langs = loaded
     spec = export.export(res, langs, tmp_path, n_boot=10)
     assert spec["sesoi"] == pytest.approx(0.070)
-    assert spec["blocks"]["writing"] == ["log_bp", "script_type"]
+    assert spec["blocks"]["writing"] == ["log_bp", "script_type", "space_separated"]
+    assert spec["writing_sensitivity"]["continuous_block"] == ["log_bp", "log2_grapheme_inventory", "space_separated"]
+    assert "log2_grapheme_inventory" in spec["writing_sensitivity"]["plus_grapheme_inventory"]
     assert "translation_style" in spec["controls"]
     assert spec["transforms"]["eng/sov"] == "confirmatory"
     assert spec["transforms"]["eng/prodrop"].startswith("exploratory")
@@ -46,7 +48,7 @@ def test_pipeline_without_r(fake_tree, tmp_path):
     assert s["fake"] is True
     assert s["gates"]["decision"]["outcome"] == "all_pass"
     for name in ("fig1_learning_curves", "fig2_rankings", "fig3_tokenizer_agreement", "fig4a_scale_un",
-                 "fig4b_scale_opensubtitles", "fig5_counterfactual"):
+                 "fig4b_scale_opensubtitles", "fig5_counterfactual", "fig0_h1b_scale", "fig6_ngram_baseline"):
         assert (tmp_path / "figures" / f"{name}.png").exists()
         assert (tmp_path / "figures" / f"{name}.pdf").exists()
     report = (tmp_path / "report.md").read_text()

@@ -1,0 +1,120 @@
+\section{Data details}
+\label{app:data}
+
+\subsection{Bible arm pipeline}
+\label{app:data-bible}
+
+\path{data/bible/prepare_bible.py} builds every language from the pinned sources in one command.
+For each translation it reads the verse-indexed text, normalizes it to Unicode Normalization Form C
+(NFC), removes the zero-width space (U+200B), byte-order mark (U+FEFF) and left-to-right and
+right-to-left marks (U+200E, U+200F), keeps the zero-width joiner and non-joiner, and collapses
+whitespace. Nothing else is changed: no lowercasing, no punctuation removal, no transliteration.
+Alignment units are built once over all chosen and extra translations (\cref{app:data-g3}): a unit
+is a verse, or a run of verses that any translation prints as one range, merged identically in every
+language. The New Testament (NT) intersection has 6,853 units (7,869 of 7,957 verses; 813 units span
+several verses).
+
+Splits are whole books, identified by their Unified Standard Format Markers (USFM) codes. Test:
+GAL, EPH, PHP, COL, 1TH, 2TH, JAS, 1PE (685 units, 10.0\%). Ephesians and Colossians closely parallel
+each other, so both are held out; no Gospel is held out, because the synoptic Gospels share much of
+their content. Development: 1TI, 2TI, TIT, 2PE, JUD (259 units), used only to select RQ4 features
+and each run's dev-best checkpoint, never as an outcome. Training: the other 5,909 units, including
+Mark, the book held out during the hyperparameter pilot. Each language directory holds
+\texttt{train.txt}, \texttt{test.txt} and \texttt{test\_ids.txt} with one unit per line, and line $i$
+of every test file is the same unit in every language.
+
+\paragraph{Same-text script controls (exploratory).} Outside the 50, two pairs hold the text fixed
+and change only the writing system. The primary pair is the Uyghur translation in its Arabic-based
+script (in the sample) and in its Latin-script edition (\texttt{uig-latn}, same translation, aligned to
+the same units). The secondary pair is the Arabic text and a romanization of it
+(\texttt{arb-latn}) built by \path{src/scdg/arabic_translit.py}: each Arabic character, including
+vowel marks, hamza seats, sukun and shadda, maps to exactly one Latin letter, using DIN 31635 and
+ISO 233 letter values made strictly one-to-one, so the romanization converts back to the original
+exactly (checked by a round-trip test). The romanized text has 28\% fewer UTF-8 bytes, so the pair is
+compared in bits per verse, never per byte. \tbd{confirm the Arabic romanization scheme}.
+
+\subsection{G3: second translations}
+\label{app:data-g3}
+
+Gate G3 measures translation noise directly by training a second translation of eight languages
+(\cref{tab:g3}). The rule, fixed before training, takes for each language the first eBible
+translation that is openly licensed (public domain, CC BY or CC BY-SA), is a different translation
+rather than the same text in another script, and covers all 6,853 units, so that the main
+intersection does not change. Each extra translation is trained with the BPE tokenizer and 3 seeds
+(24 runs, arm \texttt{bible-xt}). The gate value is the between-translation share of variance
+(\cref{sec:gate}); the registered report also lists each pair's edition years, since several extra
+translations are older and more formal than the main pick. Reserves, used only if a pick fails to
+build: German 1912, Haitian Creole, Burmese (Judson), Bengali IRV, Portuguese BRBSL and Hausa ULB.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{G3 second translations (\texttt{data/bible/extra\_translations.csv}). Main: the
+  translation in the 50-language sample; extra: the second translation, with year and style. Two
+  extras (Mandarin and Indonesian) were translated from the English Free Bible Version, the source
+  of the English main pick, and one (Swahili) from the English Unlocked Literal Bible; this makes
+  them less independent of English but not of their own language's main pick.}
+  \label{tab:g3}
+  \small
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Language & Main & Extra & Extra license \\
+    \midrule
+    \inputtable{tables/g3_translations.tex}
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{UN arm}
+\label{app:data-un}
+
+Source: the six-way subcorpus of the UN Parallel Corpus v1.0 \citep{ziemski2016united} (Arabic,
+Chinese, English, French, Russian, Spanish; 86,307 documents, 11,365,709 lines). Line $i$ is the same
+sentence in all six files, aligned to English source documents, so the other five languages are
+translations from English. \path{data/un/prepare_un_slices.py} applies these rules:
+\begin{itemize}
+  \item \emph{Size unit.} English UTF-8 bytes, $1\,\text{MB} = 10^6$; every language gets the same
+        lines, so its own byte count follows from its byte premium and is recorded in the manifest.
+  \item \emph{Filters.} A six-way row is dropped whole if any side is empty or longer than 2,000
+        characters, or if its English line repeats an earlier one (removing UN boilerplate and
+        stopping test lines from reappearing in training). A held-out overlap filter also drops a
+        training row if its text in any language matches a held-out line of that language after
+        case folding and punctuation removal.
+  \item \emph{Held-out sets.} Whole documents, drawn first: test about 2\,MB and validation about
+        1\,MB of English, shared by every size and every language.
+  \item \emph{Slices.} Documents in a random order (seed 20261220); each slice is a prefix of that
+        order, so 5\,MB $\subset$ 50\,MB $\subset$ 500\,MB and sizes differ only in amount.
+  \item \emph{Normalization.} NFC and whitespace collapsing only.
+\end{itemize}
+The 500\,MB tier first runs seed 0 only (a decision logged before any run, \cref{app:deviations});
+gate G2 and H1b at 500\,MB are labelled provisional until seeds 1 and 2 finish. Terms of use require
+acknowledging the United Nations as the source, which we do here.
+
+\subsection{OpenSubtitles set (secondary)}
+\label{app:data-opensubs}
+
+Ten languages from OpenSubtitles v2018 \citep{lison2016opensubtitles}, distributed by OPUS: the six UN
+languages plus Turkish and Persian (verb-final) and Hungarian and Finnish (agglutinative). Each OPUS
+pair aligns English with one language; a row of our ten-way corpus is an English sentence (after NFC
+and whitespace normalization) that occurs in all nine pairs, with its translation from each. The
+ten-way overlap is 19.7\,MB of English (632,706 rows). The UN slicer then cuts nested training slices
+of 5\,MB and $S_{\max} = 15$\,MB, a 1\,MB test set and a 0.5\,MB development set, all whole movies,
+with the same overlap filter. A final check refuses to write the data if parallelism, train and
+held-out disjointness (by row, movie and normalized text) or nesting fails. Caveats: subtitles are
+often adapted rather than translated line by line; a frequent English line keeps only its first
+translation in each pair; and 5 to 15\,MB is a three-fold span, so this set says little about scale
+and serves to check whether a UN gate failure reflects the coarseness of six languages. OPUS grants no
+license for the text, so no model trained on it is released.
+
+\subsection{Evaluation sets (secondary)}
+\label{app:data-eval}
+
+Out-of-domain evaluation uses human-written sets, scored with the same bits-per-item outcome: FLORES+
+(the maintained FLORES-200 set, \citealp{nllb2024scaling}; 48 of the 50 languages; no K'iche' or
+Iñupiaq), Belebele \citep{bandarkar2024belebele} passages (44), Crossmodal-3600 captions
+\citep{thapliyal2022crossmodal} (27), MASSIVE \citep{fitzgerald2023massive} utterances (32) and
+MultiBLiMP minimal pairs \citep{jumelet2026multiblimp} (21; some languages have very few pairs,
+e.g.\ 21 for Bengali). Iñupiaq has no evaluation set. Two variety mismatches are noted: FLORES+
+Quechua is Ayacucho while the Crossmodal-3600 captions are Cusco Quechua, and FLORES+ Portuguese is
+Brazilian while MASSIVE is European. Dataset revisions are pinned; FLORES+ forbids re-hosting and
+training use, so the prepared files are never committed or uploaded. A contamination check
+(\path{scripts/check_eval_contamination.py}) tests whether any evaluation item occurs in a training corpus. All of these evaluations are exploratory.

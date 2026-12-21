@@ -28,7 +28,16 @@ Spanish), the same sentences in every language, at three training sizes.
 ```bash
 data/un/download_un6way.sh                  # ~4 GB download, ~15 GB unpacked, into data/raw/un/
 python data/un/prepare_un_slices.py --src data/raw/un
+# trainer directories per arm (run again after the H1b variants exist; scripts/launch/build_un_cf.sh does)
+python data/nway/layout_arms.py --slices data/processed/un --out data/processed/un \
+    --arm un-5mb=train_5MB --arm un-50mb=train_50MB --arm un-500mb=train_500MB
 ```
+
+The layout step writes `data/processed/un/<un-5mb|un-50mb|un-500mb>/<lang>/{train,test,test_ids,dev,dev_ids}.txt`
+with ISO 639-3 names (`arb cmn eng fra rus spa`) and the counterfactual variants (`eng-cf-identity`,
+`eng-cf-sov`, `eng-cf-consistent_head_final`, `eng-cf-localshuffle`) under their own names, hard-linked,
+with item ids `<document>#<row>` shared by every language and variant. It refuses to write if the
+held-out sets are not parallel or any training line leaks held-out text. Train with `configs/scale.yaml`.
 
 Output goes to `data/processed/un/` (git-ignored):
 

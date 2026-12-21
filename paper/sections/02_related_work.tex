@@ -2,7 +2,7 @@
 \label{sec:related}
 
 \paragraph{Cross-lingual difficulty of language modelling.}
-\citet{cotterell2018are} compared recurrent LMs on 21 languages of the Europarl parallel corpus and
+\citet{cotterell2018are} compared n-gram and LSTM LMs on 21 languages of the Europarl parallel corpus and
 attributed the differences to inflectional morphology. \citet{mielke2019what} extended the
 comparison to 106 Bible translations in 62 languages from 13 families (69 languages counting
 Europarl), scored each verse by its total bits so that languages could be compared on identical
@@ -22,10 +22,27 @@ equivalence tests fixed in a pre-registration, tokenizer-independent comparisons
 between the two morphology findings, and a counterfactual arm and a larger-scale arm that neither
 design included.
 
+Other large-scale studies measure difficulty with compressors or count-based models on parallel
+text. \citet{gerz2018relation} compared n-gram and neural LMs on 50 typologically diverse languages
+and found that a coarse morphological typology predicts performance, with fusion and inflectional
+synthesis producing rare forms that models learn poorly. \citet{bentz2017entropy} estimated word
+entropies for 1,259 languages from Europarl, the Parallel Bible Corpus and the Universal
+Declaration of Human Rights and found them in narrow, single-peaked distributions (mean unigram
+entropy 9.14 bits per word in the Bible sample). \citet{koplenig2023large} compressed more than 6,500 documents in
+2,069 languages with PPM and found that languages ranked as more complex in one corpus tend to rank
+the same in another, against the idea that all languages are equally complex.
+\citet{koplenig2023languages} trained compressors, including a Transformer-XL-based one, on 1,293
+languages and on parallel New Testament text in 504 languages, and found that languages with more
+speakers tend to be harder to learn. These studies establish that difficulty varies on parallel
+text; they do not separate grammar from writing system and translation, and they do not intervene
+on grammar. A compression baseline on our own data would show how much our neural rankings add to
+these text statistics. \authornote{The internal review recommends a registered n-gram or PPM
+baseline; cite its result here once it exists.}
+
 \paragraph{Morphology and tokenization.}
 \citet{arnett2025why} tested three explanations for why agglutinative languages receive higher
 perplexity than fusional ones: how well tokenizers align with morpheme boundaries, tokenization
-quality, and dataset size, on 22 languages with morpheme annotations. Neither tokenizer alignment
+quality, and dataset size (morpheme alignment was tested on 22 languages with morpheme annotations). Neither tokenizer alignment
 nor compression explained the gap. When training sets were balanced by byte premium
 \citep{arnett2024bit}, as in the Goldfish models, agglutinative and fusional languages still differed
 by about 8\% in mean perplexity (143.6 versus 132.6), but the difference was not significant, which
@@ -36,17 +53,31 @@ proposed token-bigram statistics as an annotation-free predictor of modelling di
 tokenizer side, \citet{arnett2025explaining} trained about 7,000 monolingual tokenizers for 97
 languages and found that token premiums (the extra tokens needed for the same text) persist even
 when content, dataset size and vocabulary size are held constant, and depend on vocabulary size and
-pre-tokenization. These results motivate our choice of a metric that does not depend on tokens, and
+pre-tokenization. Token counts for the same text can differ by up to 15 times across languages, and byte-level
+encodings still differ by more than 4 times \citep{petrov2023tokenizers}; tokenizers can be
+trained to equalize per-language cost \citep{foroutan2026parity}, but we instead sidestep tokens.
+These results motivate our choice of a metric that does not depend on tokens, and
 our byte-level tokenizer control.
 
 \paragraph{Word order.}
+Two efficiency accounts predict which orders should be easier to process. \citet{futrell2015large}
+found that total dependency length in treebanks of 37 languages from 10 families is shorter than in
+random baselines, in every language. \citet{hahn2020universals} optimized counterfactual grammars for
+51 languages for a mix of parseability and predictability and recovered all eight Greenberg
+word-order correlations jointly; the optimized grammars also had shorter dependencies, although
+dependency length was not optimized. Both accounts predict that orders which lengthen dependencies,
+such as SOV with prepositions, should cost more than consistently head-final orders, which our
+core S/O/V and consistently head-final variants can test directly.
 \citet{ravfogel2019studying} reordered parsed English into SOV and other orders, with and without
 overt case, and trained recurrent networks to predict verb agreement. Agreement was learned better
 in SVO than in SOV, and overt case marking made it much easier regardless of order.
+\citet{clark2023crosslinguistic} trained transformers on counterfactual reorderings of natural text in 10 languages and found that real orders spread information more
+uniformly than their reversals.
 \citet{white2021examining} built parallel artificial languages that differ in one typological
 feature and found that transformers, unlike long short-term memory (LSTM) networks, prefer some
 orders over others, in ways that do not match how often those orders occur in the world's
-languages. \citet{arzt2026left} extended that grammar to 192 artificial languages (6 base orders
+languages, whereas models given cognitively motivated biases assign lower perplexity to
+typologically frequent orders \citep{kuribayashi2024emergent}. \citet{arzt2026left} extended that grammar to 192 artificial languages (6 base orders
 crossed with 32 settings of five head-direction switches) and found that models prefer
 left-branching structures, with relative-clause order having the largest effect, against the
 typological preference for relative clauses after the noun. On natural languages they scored
@@ -55,8 +86,8 @@ bits per English character. Training sets were matched in size after byte-premiu
 in content, source or quality. Median SVO and SOV scores were identical at 5\,MB (2.13 and 2.13
 bits; Cliff's $\delta=0.00$), nearly so at 10\,MB (2.00 and 2.02), and diverged at 100\,MB (1.55 and
 1.64, about 6\%) and 1\,GB (1.32 and 1.45, about 10\%; $\delta=-0.76$). The SOV-by-size interaction
-survived controls for morphological complexity, script and data composition (shrinking from 0.049
-to 0.038); a coarse resource-level covariate explained only about a fifth of the growth. The
+survived controls for morphological complexity, resource level and data composition (shrinking
+from 0.049 to 0.038) and persisted in an alphabetic-script-only subset; a coarse resource-level covariate explained only about a fifth of the growth. The
 authors conclude that the preference is driven by data rather than by word order, but their design
 cannot measure the data-quality differences that would settle it. Two further points matter for
 comparison: Goldfish uses 39M-parameter models at 5 and 10\,MB and 125M-parameter models at
@@ -72,26 +103,38 @@ which lets the causal estimates be read against the cross-language comparison.
 
 \paragraph{Impossible and edited languages.}
 \citet{kallini2024mission} trained GPT-2 small on English edited by rules that no human language
-uses, such as word shuffles and counting-based agreement, and found that the model learns these
-``impossible languages'' less efficiently than English. \citet{yang2025anything} repeated the
+uses, such as word shuffles and verb marking placed by counting word positions, and found that the model learns these
+``impossible languages'' less efficiently than English. \citet{xu2026typologically} moved the
+edits closer to attested variation, building counterfactual word orders of English and Japanese
+that are typologically plausible or implausible: implausible variants were learned more slowly but
+reached similar performance on some metrics. \citet{someya2025information} offer a mechanism:
+perturbations that raise $m$-local entropy (how poorly the last few symbols predict the next) make a
+language harder for transformers and LSTMs alike. \citet{yang2025anything} repeated the
 test on 12 languages from four families with sentence-aligned parallel training sets of about 10M
 words, so that content was matched across languages. Attested languages beat their impossible
 variants in 11 of 12 cases, but perplexity did not cleanly separate attested from unattested
 languages: some impossible variants fell inside the natural range, and unattested noun-phrase
 orders were not harder than attested ones. Their cross-language ranking (Chinese easiest, Arabic
 hardest) was a by-product rather than the object of study, and the sample is too small for
-typological inference. \citet{deng2026parallels} generated 96 synthetic languages from one shared
+typological inference. \citet{ziv2026biasless} extended the test to more languages and
+perturbations and found that GPT-2 usually learns an attested language and its impossible
+counterpart about equally well. Learning efficiency may also understate differences:
+\citet{janarthan2026transformers} find that models trained on impossible English keep most of their
+grammaticality sensitivity yet generate long sentences far worse. \citet{deng2026parallels} generated 96 synthetic languages from one shared
 semantic representation with a grammar-engineering toolkit, crossing clause order, alignment and
 other features, and trained GPT-2 small on each; models learned typologically common alignment
 pairings more easily, scored by minimal pairs rather than by learning efficiency. That design is
 the synthetic analogue of our conditional synthetic arm. We use GPT-2 for direct comparability with
-\citet{kallini2024mission} and \citet{arzt2026left}, but our edits stay within attested typological
-variation: each transform produces a pattern that some natural language uses.
+\citet{kallini2024mission} and \citet{arzt2026left}, but our edits aim to stay within attested
+typological variation: each transform produces a pattern that some natural language uses, although
+the resulting combination of features may not occur in any one language.
 
 \paragraph{Monolingual baselines and small models.}
-Goldfish \citep{chang2026goldfish} provides more than 1,000 monolingual models of 125M parameters
+Goldfish \citep{chang2026goldfish} provides more than 1,000 monolingual models (39M or 125M parameters)
 for 350 languages, each trained on up to 1\,GB, and shows that large multilingual models can do
-worse than bigram models on many low-resource languages. Goldfish models are a natural comparison
+worse than bigram models on many low-resource languages. BabyBabelLM \citep{jumelet2026babybabellm}
+supplies developmentally plausible corpora and baselines for 45 languages at a fixed budget; like
+Goldfish it equalizes quantity, not content. Goldfish models are a natural comparison
 for our results, but their training data differs in content and quality across languages, which is
 the confound this study removes. TinyStories \citep{eldan2023tinystories} showed that models under
 10M parameters can produce fluent English when trained on simple synthetic stories, and later work
@@ -107,16 +150,19 @@ a parallel sentence does not. That quantity is our bits per verse, the metric of
 \citet{mielke2019what}; their results support it as the primary measure, and also show that
 \citet{arzt2026left}'s bits per English character is a length-normalized variant of it (dividing by
 a constant English length leaves language rankings unchanged on a fixed evaluation set). A recent
-survey \citep{shani2026roots} argues that most reported cross-lingual gaps reflect tokenization,
+survey \citep{shani2026roots} argues that many reported cross-lingual gaps reflect tokenization,
 sampling and data choices rather than intrinsic modelling difficulty, and calls for normalized
-sampling and typology-aware evaluation; the present study is a direct test of that claim.
+sampling and typology-aware probes; the present study is a direct test of that claim.
+\citet{wang2026linguistic} trained Chinese and English models from scratch on translated
+documents and found the Chinese model needed about 23\% fewer training steps, which the author attributes
+to a more compact token representation; that comparison is per document, not per byte.
 
 \paragraph{Typological resources.}
 We code features from the World Atlas of Language Structures (WALS) \citep{dryer2013wals} and
 Grambank \citep{skirgard2023grambank}, with URIEL and lang2vec \citep{littell2017uriel} as a
 cross-check, and cite WALS feature numbers for every feature used.
 
-\authornote{Literature checked through Dec 21, 2026 (see paper/positioning.md). Re-check before
-posting, in particular for the source of the PARALLEL-10 corpus used by \citet{yang2026apples}
-(cited there as Yang et al.\ 2026) and arXiv:2612.28351 on Chinese--English pretraining efficiency,
-which could not be read.}
+\authornote{Literature checked through Dec 21, 2026 (see paper/positioning.md and the reference
+audit in paper/README.md). PARALLEL-10 is described only inside \citet{yang2026apples}, which cites
+it as forthcoming work (Yang, Arnett and Wilcox, 2026, ``Crosslingual language models'', no venue);
+re-check before posting, since that paper is the closest potential scoop for RQ1.}
