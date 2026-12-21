@@ -145,6 +145,8 @@ Each hypothesis has one primary test, one decision rule and three possible verdi
 - **Verdict:** supported if the 90% CI lies inside ±0.070; refuted if the 95% CI excludes 0 *and* the point estimate lies outside the bounds; inconclusive otherwise.
 - **Secondary (still registered):** the unadjusted model (word order + controls only), the model also adjusted for the morphology block, and the primary model with tokenizer B. Divergence from the primary is reported, not used to change the verdict.
 
+**Power (registered before the tag):** SOV and writing system are entangled in this sample (8 of 9 abugida languages are SOV), so after the writing-system adjustment the SOV–SVO contrast rests on about seven alphabetic-script SOV languages. The probability that H1 is *supported* when the true effect is zero is P\_H1 = FREEZE, from the pipeline simulator run on the final 49-language sample with a realistic between-language residual SD. If P\_H1 is below 0.5, H1 is reported as low-powered and the weight of the word-order claim rests on H1b and the Bible SOV counterfactual. The SESOI is not changed.
+
 ### H1b: The word-order effect does not grow with data size (scale counterfactual)
 
 *Why:* Arzt et al. (2026) find no SVO–SOV gap at 5 MB but an SOV penalty of about 10% at 100 MB–1 GB. The Bible arm is about 1 MB per language and the UN six contain no SOV language, so H1 alone cannot test the claim where it appears.
@@ -163,6 +165,8 @@ The SOV variant is a core subject–object–verb permutation (adverbials, obliq
 
   **Single seed at 500 MB (decided December 21, 2026):** the 500 MB tier first runs seed 0 only; seeds 1–2 follow when compute allows. One run per variant cannot estimate run-to-run variance, so until then the 500 MB test borrows the run-level variance from the 5 and 50 MB tiers (a joint model across sizes that assumes the same run-level variance at every size), and the H1b verdict is reported as **provisional**. The final H1b verdict requires 3 seeds at 500 MB.
 
+**Positive control (manipulation check, registered):** a deterministic local-shuffle transform of the kind Kallini et al. (2024) call an impossible language (tokens shuffled within fixed windows of 3, same seed for every sentence) is trained on the same UN English slices at 5, 50 and 500 MB against the same identity control. A supported H1b counts as evidence of no word-order cost only if the positive control’s cost at 500 MB exceeds the SESOI (95% CI above +0.070); otherwise H1b is reported as uninformative. **Capacity arm (secondary, compute-permitting):** SOV versus identity with an approximately 40M-parameter model at 500 MB (50 MB if Mac Mini time runs short), 1–3 seeds, reported beside the 10M result. The consistent head-final variant is shown beside SOV in the headline figure.
+
 ### H2: The agglutinative–fusional gap vanishes
 
 *Statement:* With content-matched data and byte-level input, agglutinative and fusional languages differ in final surprisal by less than 5%.
@@ -172,6 +176,16 @@ The SOV variant is a core subject–object–verb permutation (adverbials, obliq
 - **Model and test:** as H1 (including the writing-system block), with morphological type in place of word order; TOST with bounds ±0.070.
 - **Verdict:** as H1.
 - **Secondary:** the morphology × tokenizer interaction on runs with both tokenizers. The brief’s “shrinks” claim is supported if the gap under bytes is smaller than under BPE (one-sided, 95% CI). **\[Proposed\]** An exploratory comparison with Goldfish models scored on the same test verses gives an uncontrolled web-data baseline, with a caveat that Goldfish training data may include Bible text.
+
+**Power (stated in advance):** 12 of the 13 fusional languages are Indo-European, so with a family random intercept the contrast is close to Indo-European versus the rest. In simulation on the current sample the 90% CI is about \[−0.087, 0.212\], wider than the ±0.070 bounds, so the cross-language H2 is **expected to be inconclusive** whatever the true effect. H2b below carries the causal test. A continuous fusion index from the typology table is a registered secondary predictor.
+
+### H2b: Fusionalizing Turkish does not change final learning (morphology counterfactual)
+
+*Statement:* Merging Turkish agglutinative suffix sequences into portmanteau forms changes final surprisal by less than 5%.
+
+- **Data:** Bible arm, Turkish base, tokenizer A and B, 5 seeds. The transform merges case+number and person+tense suffix sequences into single portmanteau forms through a fixed bijective table (information-preserving), against a Turkish parse-relinearize identity control; parser pinned (Stanza Turkish model, version recorded).
+- **Test:** TOST on final log₂ *b*, bounds ±0.070, H4 random structure. Verdict rules as H1. Together with English case\_pron this gives a causal morphology contrast in both directions.
+- **Order:** built and unit-tested before training, like the other counterfactuals.
 
 ### H3: Writing system explains more variance than any grammatical layer
 
@@ -184,7 +198,7 @@ The SOV variant is a core subject–object–verb permutation (adverbials, obliq
   - Morphology: morphological type; gender or noun-class count (30A); case count (49A).
   - Pragmatics: pro-drop (101A); politeness in pronouns (45A); evidentiality (77A).
 - **Model:** yₗ \~ controls + block + (1 | family), fitted by maximum likelihood (ML). ΔR² is the gain in marginal R² over controls + (1 | family), penalized for the block’s degrees of freedom (adjusted R²).
-- **Test:** D = ΔR²(writing) − max(ΔR² syntax, morphology, pragmatics), with a 95% CI from 2,000 bootstrap resamples of languages, stratified by family.
+- **Test:** D = ΔR²(writing) − max(ΔR² syntax, morphology, pragmatics), with a 95% CI from a two-stage cluster bootstrap (2,000 draws: resample families, then languages within each drawn family).
 - **Verdict:** supported if the CI lies above 0; refuted if it lies below 0; inconclusive otherwise.
 - **Note:** with about 50 languages and 18 families this test has low power. An inconclusive verdict is a likely outcome and will be reported as such.
 
@@ -199,11 +213,21 @@ The SOV variant is a core subject–object–verb permutation (adverbials, obliq
   **Validity conditions (linguist review, December 21, 2026):** clause reorder is described as a core S/O/V permutation, and head-direction flip as a partial manipulation (adpositions and relative clauses only; Hindi correlatives reported as unchanged if not transformed). Added case marking is consistent across nominals: the confirmatory case transform is case\_pron (role suffixes on head nouns and on pronouns); case (head nouns only, on top of English pronoun case) is exploratory. Added English gender is artificial noun-class gender with agreement on every auxiliary, copula, verb and predicative adjective. A confirmatory transform that fails these conditions in unit tests moves to exploratory before training, and the move is logged. Pro-drop here deletes all personal subject pronouns, an extreme deletion rather than natural discourse pro-drop; IPA is approximate phonemic IPA.
 - **Step 1 (convergence):** for each transform, TOST on final log₂ *b* versus identity, bounds ±0.070.
 - **Step 2 (speed):** for each transform that passes step 1, test the difference in normalized AUC (§4) with an LMM: AUC \~ variant + (1 | verse) + (1 | seed) + (1 | variant:seed), where the run-level term (variant:seed) keeps verses from acting as independent replicates of one run; the same random structure is used for the step-1 TOST. Holm correction across the transforms tested.
-- **Verdict:** supported if at least one transform passes both steps; refuted if every transform passes step 1 and none passes step 2; inconclusive otherwise (including if no transform converges).
+- **Verdict:** supported if at least one transform passes both steps, step 2 including the speed SESOI; refuted if every transform passes step 1 and none passes step 2; inconclusive otherwise (including if no transform converges).
+
+**Speed SESOI:** a speed effect counts only if the Holm-adjusted CI of ΔAUC (normalized, §4) lies entirely beyond ±2% of the identity control’s normalized AUC. Significance alone is not enough, because with 5 seeds and thousands of verses a trivial difference is significant.
+
+**Signed predictions (registered; each tested one-sided with the same SESOI):**
+
+1. Core S/O/V permutation of English to SOV, which leaves prepositions and head-initial modifiers in place (an inharmonic order with longer dependencies), learns **slower** than identity (dependency-length minimization; Futrell, Mahowald and Gibson 2015).
+2. Consistent head-final English learns **no slower** than core SOV English (harmonic orders are easier).
+3. In the 2 × 2 word order × case design, case marking **reduces** the SOV speed cost (negative interaction), as the typological link between verb-final order and case predicts.
+
+The main H4 result is the per-transform forest plot of final and speed effects with their intervals; the existence verdict is reported but is secondary to it.
 
 ### Multiplicity
 
-H1, H1b, H2, H3 and H4 are separate claims, each tested once at α = 0.05. Holm correction applies within H4. Secondary analyses are reported with their uncorrected intervals and labelled secondary.
+H1, H1b, H2, H2b, H3 and H4 are separate claims, each tested once at α = 0.05. Holm correction applies within H4. Secondary analyses are reported with their uncorrected intervals and labelled secondary.
 
 ## 6. Decision gate G1–G3 (about February 8, 2027)
 
@@ -224,6 +248,8 @@ The gate decides whether a synthetic corpus is generated; it is computed by a sc
 - **G2 has 6 data points.** Spearman’s rho on 6 items takes few values: two adjacent swaps give 0.89 and pass, but one swap of languages two ranks apart gives 0.77 and fails. The bootstrap distribution over seeds is reported beside it. **Decided: the scale arm adds an OpenSubtitles English-pivot multi-way set covering 10 languages (Arabic, Chinese, English, French, Russian, Spanish, Turkish, Persian, Hungarian, Finnish), at 5 MB and S\_max, 3 seeds. The gate itself stays on the UN six because only they are content-identical; the 10-language OpenSubtitles rho (where one distance-2 swap gives 0.95) is reported beside it to show whether a UN failure reflects a real scale effect or the coarseness of n = 6. Caveat: subtitles are often adapted rather than translated line for line, so content matching is looser than in the Bible or UN data; the alignment filter is fixed before training.**
 - **Why G3 changed.** The brief measures translation style as a covariate with one translation per language, so style is confounded with language and may barely vary. The redesign measures translation noise directly at a cost of about 24–48 extra Bible-scale runs. The brief’s version (share of variance explained by the style covariate) is still reported.
 - **Extra translations change the verse intersection.** The verse set is computed once, over all chosen and extra translations, before training.
+
+**Residualized gate values (reported, not gating):** because G1a and G2 are dominated by orthographic length and will almost surely pass (simulation: 0.99 and 1.00), both are also reported on writing-residualized rankings (residuals of the H3 writing-block model). G3 reports which 8 languages it uses and their edition years.
 
 ## 7. Mixed-effects analysis plan
 
@@ -249,13 +275,22 @@ All confirmatory models are linear mixed-effects models (LMMs) on log₂ verse b
 
 **\[Proposed\] Excluded from confirmatory controls, kept as exploratory mediators:** tokens per verse, vocabulary size actually used, TTR. Each is a downstream result of morphology and script, so adjusting for them would remove the effects H2 and H3 measure. Byte premium is a writing-system predictor (H3), never a control.
 
+**Registered secondary outcomes (reported beside every H1–H3 result):**
+
+- **Compression baseline:** a Kneser–Ney-smoothed byte 5-gram model per language, trained on the same training books and scored on the same test verses. Reported: Spearman’s rho between baseline and neural rankings, and H1–H3 refit on neural bits minus baseline bits. If the neural ranking matches the n-gram ranking, the paper says so.
+- **Dev-best checkpoint:** test bits at the checkpoint with the lowest dev-book bits for each run, so a language that has started to overfit at the final epoch is not penalized.
+- **Edition age:** H1–H3 refit without editions published before 1950 (translation year is unbalanced across the H1 contrast).
+- **Circular byte premiums:** H3 refit without the 6 languages whose byte premium was computed from the Bible text itself (jav, quy, gug, quc, ipk, aii).
+
+**Wording:** the corpora are *content-parallel* (same source content, different translations of different ages and styles), not strictly content-identical; Thai is translated from the English KJV.
+
 **Feature coding:** every typological feature comes from typology/data/features\_coded.csv (rules in typology/docs/coding\_rules.md), fixed at the prereg-v1 tag. H2 uses its morph\_type\_prereg column (hand-coded and cross-checked against WALS 20A, 21A, 22A, 26A); “other” means polysynthetic. Gender and case enter H3 as present or absent, because exact counts are missing for several languages. A feature still missing at the tag gets a “not coded” level so no language is dropped; a sensitivity analysis excluding those languages is reported.
 
 **Collinearity:** variance inflation factors (VIF) are reported for every multi-predictor model. If the VIF of the tested term exceeds 5, the result is still reported, with the note that the data cannot separate it from its correlates; causal claims rest only on the counterfactual arm.
 
 **Robustness checks (registered, not confirmatory)**
 
-1. Language-level cluster bootstrap (2,000 resamples, stratified by family) for every H1–H3 interval.
+1. Two-stage cluster bootstrap (2,000 draws: families, then languages within families) for every H1–H3 interval.
 2. Leave-one-family-out refits; a result driven by one family is flagged.
 3. The same models on tokenizer B (for H1, H3) and A (for H2).
 4. Dropping every language marked high-risk in data/bible/selection.csv: Greek, Korean, Javanese, Malagasy, Māori, Zulu and Guarani (archaic, regional or unidentified editions).
@@ -309,5 +344,7 @@ Either way, the registered file is `prereg/PREREGISTRATION.md` in the repository
 - [ ] Language list, translation IDs and WALS/Grambank codebook appended
 - [ ] Gate script and analysis scripts committed and hashed
 - [ ] Tag `prereg-v1` pushed
+
+Also before or at the tag: fill P\_H1 (H1 power) from the simulator on the final sample; archive the tagged commit in Software Heritage as a third-party timestamp (a git tag alone can be moved) and cite its identifier; list in the paper every run made before the tag (pilots on English, Turkish and Mandarin training books) with the statement that no test book was scored.
 
 **Sources:** project brief (December 20, 2026); [OSF help: view-only links for embargoed preregistrations](https://help.osf.io/article/643-leveraging-view-only-links-for-private-projects-and-embargoed-preregistrations-on-osf); [Arzt, Hanbury and Blevins 2026](https://arxiv.org/pdf/2608.15129); [Mielke et al. 2019](https://aclanthology.org/P19-1491/); [Arnett, Chang and Bergen 2024](https://arxiv.org/abs/2403.00686); [Mayer Martins et al. 2026](https://aclanthology.org/2026.acl-long.1510.pdf); [eBible corpus](https://github.com/BibleNLP/ebible).
