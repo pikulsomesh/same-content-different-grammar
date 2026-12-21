@@ -79,6 +79,8 @@ def main():
     bp = {r["lang"]: r for r in read(a.data / "byte_premium.csv")}
     fam = {r["lang"]: r["glottolog_family"] for r in read(a.data / "features_wide.csv")}
     mt = {r["lang"]: r for r in read(CONFIG / "morph_type.csv")}
+    sens = {(r["lang"], r["variable"]): r for r in read(CONFIG / "sensitivity.csv")}
+    gi = {r["lang"]: r for r in read(a.data / "grambank_indices.csv")}
 
     def wv(L, f):
         r = w[L].get(f)
@@ -90,7 +92,8 @@ def main():
     out = []
     for lg in langs:
         L, G = lg["lang"], g[lg["lang"]]
-        row = {"lang": L, "name": lg["name"], "glottolog_family": fam[L]}
+        row = {"lang": L, "name": lg["name"], "glottolog_family": fam[L],
+               }
         coded = {}
         # word order
         v, s = wv(L, "81A")
@@ -154,6 +157,19 @@ def main():
             row[f"wals_{f}"] = (wv(L, f)[0] or "")
         row["morph_type_wals_conflict"] = morph_conflict(m["morph_type"], row)
         row["morph_type_note"] = m["note"]
+        # continuous Grambank scores (see build_typology.grambank_indices)
+        for k in ("grambank_fusion", "grambank_fusion_n", "grambank_flexivity", "grambank_flexivity_n"):
+            row[k] = gi[L][k]
+        # reviewer-split items: primary value above, alternative for sensitivity analyses
+        for var in ("alignment", "script_type", "case", "morph_type"):
+            s_ = sens.get((L, var))
+            if s_ and s_["primary"] != row[var]:
+                raise SystemExit(f"sensitivity.csv primary for {L}/{var} is {s_['primary']!r}, coded {row[var]!r}")
+            row[f"{var}_alt"] = s_["alternative"] if s_ else row[var]
+        row["case_present_alt"] = presence(row["case_alt"])
+        row["morph_type_prereg_alt"] = PREREG_TYPE.get(row["morph_type_alt"], "other")
+        s_ = sens.get((L, "family"))
+        row["family_alt"] = s_["alternative"] if s_ else row["glottolog_family"]
         row["byte_premium"] = bp[L].get("byte_premium", "")
         row["byte_premium_source"] = bp[L].get("bp_source", "")
         out.append(row)

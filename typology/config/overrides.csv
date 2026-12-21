@@ -1,32 +1,31 @@
 lang,variable,value,source,note
-eng,gender,none,rule: agreement-based gender,WALS 30A counts pronoun-only gender (Three); Grambank GB051=0
-tgl,gender,none,rule: agreement-based gender,WALS 30A Two (Schachter & Otanes 1972:197-198) reflects Spanish-loan adjective pairs; no noun-class agreement; Grambank GB051 unknown
+eng,gender,none,"rule: agreement-based gender (2 reviewers, Q17)",WALS 30A counts pronoun-only gender (Three); Grambank GB051=0
+tgl,gender,none,"rule: agreement-based gender (2 reviewers, Q18)","No productive gender agreement; Spanish-derived gender-marked forms exist (WALS 30A Two, Schachter & Otanes 1972:197-198)"
 hat,gender,none,rule: agreement-based gender,Grambank GB051=1 for a small lexical set (Valdman:16); no agreement
-uig,script_type,alphabet,rule: script type by orthography,Uyghur Arabic script writes all vowels; Arnett et al. list abjad by script
-kor,script_type,alphabet,rule: script type by orthography,Hangul is a featural alphabet in syllable blocks; Arnett et al. list abugida
-jpn,script_type,mixed,rule: script type by orthography,Kanji (logographic) + kana (syllabic); Arnett et al. list logography
+uig,script_type,alphabet,"rule: script type by orthography (2 reviewers, Q19)",Vowels written systematically; Arnett et al. list abjad by script
+kor,script_type,alphabet,"rule: script type by orthography (2 reviewers, Q19)",Featural alphabet in syllable blocks; Arnett et al. list abugida
+jpn,script_type,mixed,"rule: script type by orthography (2 reviewers, Q19)",Logographic kanji + syllabic kana
 hin,alignment,split-ergative,WALS 98A Tripartite; Grambank GB409=1,Ergative marking in perfective aspect
 urd,alignment,split-ergative,WALS 98A Tripartite (Hindi); grammar shared with Hindi,Ergative marking in perfective aspect
 mri,alignment,nominative-accusative,Grambank GB409=1 marked residual,Bauer et al. 1993: residual ergative marking only
-mya,case,8-9 cases,WALS 49A,Postpositional particles counted as case markers by WALS; brief called Burmese mostly isolating
-epo,word_order,SVO,hand: Fundamento de Esperanto,Absent from WALS and Grambank; verify
-epo,gender,none,hand: Fundamento de Esperanto,Verify
-epo,case,2 cases,hand: Fundamento de Esperanto,Nominative and accusative (-n); verify
-epo,alignment,nominative-accusative,hand: Fundamento de Esperanto,Verify
-epo,pro_drop,no,hand: Fundamento de Esperanto,Verify
-ipk,word_order,SOV,hand: unverified,Absent from Grambank; WALS has North Alaskan only; needs linguist
-ipk,gender,none,hand: unverified,Needs linguist
-ipk,alignment,ergative,hand: unverified,Needs linguist
-ipk,pro_drop,yes,hand: unverified,Needs linguist
-ben,gender,none,hand: unverified,No Grambank entry and no WALS 30A; needs linguist
-ben,pro_drop,yes,hand: unverified,Needs linguist
+mya,case,8-9 cases,"WALS 49A (2 reviewers split, Q22; sensitivity: none)",Particles may be clitics/postpositions rather than case (Jenny & Hnin Tun 2016); see config/sensitivity.csv
+epo,word_order,SVO,"hand: linguist-reviewed (2 reviewers, Q1; Zamenhof, Fundamento)",Neutral order; accusative -n allows substantial flexibility
+epo,gender,none,"hand: linguist-reviewed (2 reviewers, Q2; Zamenhof, Fundamento)",No gender agreement; -in- and sex-marked pronouns are lexical
+epo,case,2 cases,"hand: linguist-reviewed (2 reviewers, Q3; Zamenhof, Fundamento)",Nominative and accusative; directional -n is an extended accusative
+epo,alignment,nominative-accusative,"hand: linguist-reviewed (2 reviewers, Q4; Zamenhof, Fundamento)",
+epo,pro_drop,no,"hand: linguist-reviewed (2 reviewers, Q4; Zamenhof, Fundamento)",Overt subjects generally required
+ipk,word_order,SOV,"hand: linguist-reviewed (2 reviewers, Q5; Lanz 2010; MacLean 2014)",Order is flexible; recode to no dominant order if the Bible text shows none
+ipk,gender,none,"hand: linguist-reviewed (2 reviewers, Q6; Lanz 2010; MacLean 2014)",
+ipk,alignment,ergative,"hand: linguist-reviewed (2 reviewers, Q7; Lanz 2010; MacLean 2014)",Relative (ergative) vs absolutive case; verbal agreement indexes both arguments
+ipk,pro_drop,yes,"hand: linguist-reviewed (2 reviewers, Q8; Lanz 2010; MacLean 2014)",
+ben,gender,none,"hand: linguist-reviewed (2 reviewers, Q10; Thompson 2010)",
+ben,pro_drop,yes,"hand: linguist-reviewed (2 reviewers, Q11; Thompson 2010)",Discourse-conditioned
 quc,word_order,verb-initial,Grambank GB131=1 (Duncan: 211),URIEL kNN imputes SVO; Grambank preferred
 eng,case,none,rule: case on full noun phrases,WALS 49A codes 2 cases from pronouns only
-ibo,alignment,neutral,rule: case on full noun phrases,WALS 98A 'marked nominative' (Green & Igwe 1963) is not morphological case; Grambank GB070=0
-aii,word_order,SVO,hand: unverified,Absent from Grambank; WALS nsy has 3 features; needs linguist
-aii,gender,2,hand: unverified,Masculine/feminine agreement; needs linguist
-aii,case,none,hand: unverified,Needs linguist
-aii,pro_drop,yes,hand: unverified,Subject agreement on verb; needs linguist
+aii,word_order,SVO,"hand: linguist-reviewed (2 reviewers, Q13; Khan 2016)",Check the Bible text for SOV constructions
+aii,gender,2,"hand: linguist-reviewed (2 reviewers, Q14; Khan 2016)","Masculine/feminine with agreement on nouns, adjectives, verbs"
+aii,case,none,"hand: linguist-reviewed (2 reviewers, Q15; Khan 2016)",
+aii,pro_drop,yes,"hand: linguist-reviewed (2 reviewers, Q15; Khan 2016)",Where verbal agreement identifies the subject
 por,gender,2,hand: standard grammar,Masculine/feminine; Grambank GB051=1 gives presence only
 pol,gender,3,hand: standard grammar,Masculine/feminine/neuter (virile subgender in plural); Grambank GB051=1 gives presence only
 arb,gender,2,hand: standard grammar,Masculine/feminine; Grambank GB051=1 gives presence only
@@ -34,11 +33,15 @@ som,gender,2,hand: standard grammar,Masculine/feminine; Grambank GB051=1 gives p
 uig,gender,none,hand: standard grammar,No Grambank entry and no WALS 30A
 jav,gender,none,hand: standard grammar,Grambank GB051/GB053 unknown for Caribbean Javanese
 quy,gender,none,hand: standard grammar,Grambank GB051/GB053 unknown
-ben,case,4 cases,hand: unverified,Nominative/objective/genitive/locative; no Grambank entry and no WALS 49A
+ben,case,4 cases,"hand: linguist-reviewed (2 reviewers, Q12; Thompson 2010)","Nominative, objective, genitive, locative; postpositional constructions not counted"
 uig,case,6-7 cases,hand: standard grammar,No Grambank entry and no WALS 49A
 azj,case,6-7 cases,hand: standard grammar,Grambank GB070=1 gives presence only
 quy,case,10 or more cases,hand: standard grammar,Grambank GB070=1 gives presence only
 arb,case,3 cases,hand: standard grammar,Nominative/accusative/genitive; Grambank GB070=1 gives presence only
 hin,case,3 cases,hand: standard grammar,Direct/oblique/vocative on nouns; Grambank GB070=1 gives presence only
 tam,case,8-9 cases,hand: standard grammar,Grambank GB070=1 gives presence only
-ipk,case,8-9 cases,hand: unverified,Ergative-absolutive with about 8 cases; needs linguist
+ipk,case,8-9 cases,"hand: linguist-reviewed (2 reviewers, Q9; Lanz 2010; MacLean 2014)","Absolutive, relative, locative, ablative, modalis, terminalis, similaris, vialis"
+ben,alignment,nominative-accusative,"hand: linguist-reviewed (2 reviewers, Q12; Thompson 2010)",
+ibo,alignment,neutral,"Grambank GB070=0 (2 reviewers split, Q23; sensitivity: nominative-accusative)",WALS 98A gives nominative-accusative (marked nominative); see config/sensitivity.csv
+aii,alignment,split-ergative,"hand: linguist-reviewed (2 reviewers split, Q16; Khan 2016)","Accusative in the present base, ergative-like in the past base; sensitivity: nominative-accusative"
+aii,script_type,abjad,"Arnett et al. 2024 (2 reviewers split, Q20)",Vocalized abjad: vowel diacritics are overlays on a consonantal skeleton; sensitivity: alphabet

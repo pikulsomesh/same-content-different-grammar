@@ -1,0 +1,12 @@
+lang,variable,primary,alternative,review_question
+aii,alignment,split-ergative,nominative-accusative,Q16
+aii,script_type,abjad,alphabet,Q20
+hat,family,Indo-European,Creole,Q21
+tpi,family,Indo-European,Creole,Q21
+mya,case,8-9 cases,none,Q22
+ibo,alignment,neutral,nominative-accusative,Q23
+ben,morph_type,fusional,agglutinative,Q37
+ory,morph_type,fusional,agglutinative,Q38
+pes,morph_type,agglutinative,fusional,Q39
+hau,morph_type,isolating,fusional,Q41
+luo,morph_type,fusional,isolating,Q43
