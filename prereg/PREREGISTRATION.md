@@ -145,7 +145,17 @@ Each hypothesis has one primary test, one decision rule and three possible verdi
 - **Verdict:** supported if the 90% CI lies inside ±0.070; refuted if the 95% CI excludes 0 *and* the point estimate lies outside the bounds; inconclusive otherwise.
 - **Secondary (still registered):** the unadjusted model (word order + controls only), the model also adjusted for the morphology block, and the primary model with tokenizer B. Divergence from the primary is reported, not used to change the verdict.
 
-**Power (registered before the tag):** SOV and writing system are entangled in this sample (8 of 9 abugida languages are SOV), so after the writing-system adjustment the SOV–SVO contrast rests on about seven alphabetic-script SOV languages. The probability that H1 is *supported* when the true effect is zero is P\_H1 = FREEZE, from the pipeline simulator run on the final 49-language sample with a realistic between-language residual SD. If P\_H1 is below 0.5, H1 is reported as low-powered and the weight of the word-order claim rests on H1b and the Bible SOV counterfactual. The SESOI is not changed.
+**Power (registered before the tag):** SOV and writing system are entangled in this sample (8 of 9 abugida languages are SOV), so after the writing-system adjustment the SOV–SVO contrast rests on about seven alphabetic-script SOV languages. The probability that H1 is supported when the true effect is zero depends on the between-language residual SD after the writing adjustment (simulation on the final sample: 49 languages, 17 families, 18 SOV vs 23 SVO; 500 draws per cell; python -m scdg.analysis power):
+
+| Residual SD (log₂ bits) | P(H1 supported \| effect 0), no family SD | with family SD | H2 90% CI width | P(H2 supported \| effect 0) |
+| --- | --- | --- | --- | --- |
+| 0.03 | 1.00 | 1.00 |  |  |
+| 0.05 | 0.91 | 0.86 | 0.088 | 0.61 |
+| 0.07 | 0.50 | 0.37 | 0.132 | 0.15 |
+| 0.10 | 0.09 | 0.06 | 0.178 | 0.03 |
+| 0.15 | 0.00 | 0.00 |  |  |
+
+False equivalence at a true effect of exactly 0.070 is 0.02–0.06. **Rule:** the realized writing-adjusted residual SD is reported with H1 and H2. If it exceeds 0.07, H1 and H2 are labelled low-powered, an inconclusive verdict is reported as expected rather than as evidence, and the weight of the word-order claim rests on H1b and the Bible SOV counterfactual, and of the morphology claim on H2b. The SESOI is not changed.
 
 ### H1b: The word-order effect does not grow with data size (scale counterfactual)
 
@@ -345,6 +355,6 @@ Either way, the registered file is `prereg/PREREGISTRATION.md` in the repository
 - [ ] Gate script and analysis scripts committed and hashed
 - [ ] Tag `prereg-v1` pushed
 
-Also before or at the tag: fill P\_H1 (H1 power) from the simulator on the final sample; archive the tagged commit in Software Heritage as a third-party timestamp (a git tag alone can be moved) and cite its identifier; list in the paper every run made before the tag (pilots on English, Turkish and Mandarin training books) with the statement that no test book was scored.
+Also before or at the tag: archive the tagged commit in Software Heritage as a third-party timestamp (a git tag alone can be moved) and cite its identifier; list in the paper every run made before the tag (pilots on English, Turkish and Mandarin training books) with the statement that no test book was scored.
 
 **Sources:** project brief (December 20, 2026); [OSF help: view-only links for embargoed preregistrations](https://help.osf.io/article/643-leveraging-view-only-links-for-private-projects-and-embargoed-preregistrations-on-osf); [Arzt, Hanbury and Blevins 2026](https://arxiv.org/pdf/2608.15129); [Mielke et al. 2019](https://aclanthology.org/P19-1491/); [Arnett, Chang and Bergen 2024](https://arxiv.org/abs/2403.00686); [Mayer Martins et al. 2026](https://aclanthology.org/2026.acl-long.1510.pdf); [eBible corpus](https://github.com/BibleNLP/ebible).
