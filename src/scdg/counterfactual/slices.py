@@ -22,14 +22,18 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gzip
 import json
+import os
 import random
 import re
 import sys
 import warnings
 from collections.abc import Iterator
+from concurrent.futures import ProcessPoolExecutor
 from contextlib import ExitStack
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from .build import render_variant
 from .registry import TRANSFORMS, Variant
@@ -158,12 +162,66 @@ def _squash(text: str) -> str:
     return "".join(text.split())
 
 
-def check_parse_text(i: int, text: str, sents: list[Sentence], split: str) -> None:
-    """The parsed sentences of a line must cover exactly the source line (whitespace aside)."""
-    parsed = "".join(_squash(s.meta.get("text", "")) for s in sents)
+def _parsed_text(sents: list[Sentence]) -> str:
+    return "".join(_squash(s.meta.get("text", "")) for s in sents)
+
+
+def check_parse_text(i: int, text: str, sents: list[Sentence] | str, split: str) -> None:
+    """The parsed sentences of a line must cover exactly the source line (whitespace aside).
+
+    ``sents`` may also be the already squashed parsed text (as the parallel renderer returns it).
+    """
+    parsed = sents if isinstance(sents, str) else _parsed_text(sents)
     if parsed != _squash(text):
         raise ValueError(f"{split} line {i}: parsed sentence text does not match the source line "
                          f"(parse {parsed[:80]!r}, source {_squash(text)[:80]!r})")
+
+
+Rendered = tuple[int, str, dict[str, str]]  # (line, squashed parsed text, variant -> rendering)
+
+
+def _render_groups(groups: Iterator[tuple[int, list[Sentence]]], variants: dict[str, tuple[str, ...]],
+                   lang: str) -> Iterator[Rendered]:
+    vobjs = {name: Variant(name, lang, "h1b", tree=stack) for name, stack in variants.items()}
+    for li, sents in groups:
+        yield li, _parsed_text(sents), {name: render_variant(sents, v, TRANSFORMS) for name, v in vobjs.items()}
+
+
+def _render_file(job: tuple[Path, Path, dict[str, tuple[str, ...]], str]) -> Path:
+    """Worker: render every line of one parse shard into a gzipped JSON-lines file."""
+    f, out, variants, lang = job
+    with gzip.open(out, "wt", encoding="utf-8", compresslevel=1) as w:
+        for rec in _render_groups(iter_lines([f]), variants, lang):
+            w.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    return out
+
+
+def iter_rendered(files: list[Path], variants: dict[str, tuple[str, ...]], lang: str = "eng",
+                  jobs: int = 1) -> Iterator[Rendered]:
+    """Render every parsed line of ``files`` (in order) in every variant.
+
+    With ``jobs > 1`` the shards are rendered in parallel worker processes (one shard per task,
+    results streamed back in shard order through temporary files); the output is identical to
+    ``jobs == 1`` because every transform is a deterministic function of the sentence.
+    A line that occurs in two shards fails as a duplicate parse, as in :func:`iter_lines`.
+    """
+    if jobs <= 1 or len(files) <= 1:
+        yield from _render_groups(iter_lines(files), variants, lang)
+        return
+    prev, prev_file = None, None
+    with TemporaryDirectory(prefix="h1b-render-") as tmp, ProcessPoolExecutor(jobs) as pool:
+        tasks = [(f, Path(tmp) / f"{k:05d}.jsonl.gz", dict(variants), lang) for k, f in enumerate(files)]
+        for f, out in zip(files, pool.map(_render_file, tasks)):
+            with gzip.open(out, "rt", encoding="utf-8") as r:
+                for row in r:
+                    li, text, rendered = json.loads(row)
+                    if prev is not None and li <= prev:
+                        if li == prev:
+                            raise ValueError(f"duplicate parse of line {li} in {f} (also in {prev_file})")
+                        raise ValueError(f"parse lines out of order in {f}: {li} after {prev}")
+                    prev, prev_file = li, f
+                    yield li, text, rendered
+            out.unlink()
 
 
 def read_source_lines(ids_tsv: Path) -> list[int]:
@@ -175,7 +233,7 @@ def read_source_lines(ids_tsv: Path) -> list[int]:
 def build(src: Path, ids_dir: Path, parsed: Path, out_root: Path, lang: str = "eng",
           largest: str = "train_500MB", smaller: tuple[str, ...] = ("train_5MB", "train_50MB"),
           heldout: tuple[str, ...] = ("valid", "test"), variants: dict[str, tuple[str, ...]] | None = None,
-          handcheck_n: int = HANDCHECK_N, seed: int = HANDCHECK_SEED) -> dict:
+          handcheck_n: int = HANDCHECK_N, seed: int = HANDCHECK_SEED, jobs: int = 1) -> dict:
     variants = dict(variants or H1B_VARIANTS)
     if "identity" not in variants:
         raise ValueError("the identity control must be built alongside every variant")
@@ -184,7 +242,6 @@ def build(src: Path, ids_dir: Path, parsed: Path, out_root: Path, lang: str = "e
         if unknown:
             raise KeyError(f"unknown transforms {unknown}")
     parser = check_parse_meta(parsed, (largest, *heldout), src)
-    vobjs = {name: Variant(name, lang, "h1b", tree=stack) for name, stack in variants.items()}
     out_dirs = {name: out_root / f"{lang}-cf-{name}" for name in variants}
     for d in out_dirs.values():
         d.mkdir(parents=True, exist_ok=True)
@@ -232,14 +289,14 @@ def build(src: Path, ids_dir: Path, parsed: Path, out_root: Path, lang: str = "e
                        for name in variants} for t in all_splits}
         for split in (largest, *heldout):
             src_text = es.enter_context(open(src / f"{split}.txt", encoding="utf-8", newline="\n"))
-            groups = iter_lines(conllu_files(parsed, split))
+            groups = iter_rendered(conllu_files(parsed, split), variants, lang, jobs)
             nxt = next(groups, None)
             for i, srcline in enumerate(split_lines[split]):
                 text = src_text.readline().rstrip("\n")
                 rendered = None
                 if nxt is not None and nxt[0] == i:
                     check_parse_text(i, text, nxt[1], split)
-                    rendered = {name: render_variant(nxt[1], v, TRANSFORMS) for name, v in vobjs.items()}
+                    rendered = nxt[2]
                     nxt = next(groups, None)
                 elif text.strip():  # only an empty source line may lack a parse (parse.py skips those)
                     raise ValueError(f"{split} line {i} (source line {srcline}) has no parse; "
@@ -298,10 +355,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--smaller", default="train_5MB,train_50MB")
     ap.add_argument("--heldout", default="valid,test")
     ap.add_argument("--handcheck", type=int, default=HANDCHECK_N)
+    ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1,
+                    help="worker processes rendering parse shards in parallel (default: all cores)")
     args = ap.parse_args(argv)
     stats = build(args.src, args.ids, args.parsed, args.out_root, lang=args.lang, largest=args.largest,
                   smaller=tuple(s for s in args.smaller.split(",") if s),
-                  heldout=tuple(s for s in args.heldout.split(",") if s), handcheck_n=args.handcheck)
+                  heldout=tuple(s for s in args.heldout.split(",") if s), handcheck_n=args.handcheck,
+                  jobs=args.jobs)
     print(summary_table(stats), file=sys.stderr)
     return 0
 

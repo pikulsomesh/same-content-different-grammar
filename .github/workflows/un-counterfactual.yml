@@ -193,7 +193,7 @@ jobs:
     needs: [slices, parse]
     if: always() && inputs.only_shards == '' && inputs.mac_shards == '' && (inputs.parse_run_id != '' || needs.parse.result == 'success')
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

@@ -36,11 +36,11 @@ def _layout(tmp_path, eng, shards=1):
     return src, ids, parsed, texts
 
 
-@pytest.mark.parametrize("shards", [1, 2])
-def test_nested_slices_share_renderings(tmp_path, eng, shards):
+@pytest.mark.parametrize(("shards", "jobs"), [(1, 1), (2, 1), (2, 2)])
+def test_nested_slices_share_renderings(tmp_path, eng, shards, jobs):
     src, ids, parsed, texts = _layout(tmp_path, eng, shards)
     out = tmp_path / "out"
-    stats = build(src, ids, parsed, out, handcheck_n=2)
+    stats = build(src, ids, parsed, out, handcheck_n=2, jobs=jobs)
     big = (out / "eng-cf-sov" / "train_500MB.txt").read_text().splitlines()
     assert (out / "eng-cf-sov" / "train_50MB.txt").read_text().splitlines() == big[:2]
     assert (out / "eng-cf-sov" / "train_5MB.txt").read_text().splitlines() == [big[1]]
@@ -93,24 +93,26 @@ def test_shards_sort_numerically(tmp_path):
     assert [p.name for p in conllu_files(tmp_path, "x")][9:] == ["x.9-of-11.conllu", "x.10-of-11.conllu"]
 
 
-def test_shard_missing_a_line_fails(tmp_path, eng):
+@pytest.mark.parametrize("jobs", [1, 2])
+def test_shard_missing_a_line_fails(tmp_path, eng, jobs):
     # a shard that lost a line must not give an empty line in every variant
     src, ids, parsed, _ = _layout(tmp_path, eng, shards=2)
     f = parsed / "valid.1-of-2.conllu"
     blocks = [b for b in f.read_text(encoding="utf-8").split("\n\n") if b.strip()]
     f.write_text("".join(b + "\n\n" for b in blocks if "# line = 2\n" not in b), encoding="utf-8")
     with pytest.raises(ValueError, match="has no parse"):
-        build(src, ids, parsed, tmp_path / "out", handcheck_n=0)
+        build(src, ids, parsed, tmp_path / "out", handcheck_n=0, jobs=jobs)
 
 
-def test_shard_repeating_a_boundary_line_fails(tmp_path, eng):
+@pytest.mark.parametrize("jobs", [1, 2])
+def test_shard_repeating_a_boundary_line_fails(tmp_path, eng, jobs):
     # shard 1 also parsed shard 0's last line: iter_lines must not write that sentence twice
     src, ids, parsed, _ = _layout(tmp_path, eng, shards=2)
     first = (parsed / "test.0-of-2.conllu").read_text(encoding="utf-8")
     second = parsed / "test.1-of-2.conllu"
     second.write_text(first + second.read_text(encoding="utf-8"), encoding="utf-8")
     with pytest.raises(ValueError, match="duplicate parse"):
-        build(src, ids, parsed, tmp_path / "out", handcheck_n=0)
+        build(src, ids, parsed, tmp_path / "out", handcheck_n=0, jobs=jobs)
 
 
 def test_parse_text_must_match_source(tmp_path, eng):
@@ -214,3 +216,12 @@ def test_hosted_build_header_lists_current_variants():
     header = (ROOT / "data" / "un" / "build_un_hosted.sh").read_text().split("set -euo")[0]
     for name in H1B_VARIANTS:
         assert name in header, name
+
+
+def test_parallel_render_matches_serial(tmp_path, eng):
+    src, ids, parsed, _ = _layout(tmp_path, eng, shards=2)
+    a = build(src, ids, parsed, tmp_path / "a", handcheck_n=3, jobs=1)
+    b = build(src, ids, parsed, tmp_path / "b", handcheck_n=3, jobs=2)
+    assert a == b
+    for d in sorted((tmp_path / "a").rglob("*.t*")):
+        assert (tmp_path / "b" / d.relative_to(tmp_path / "a")).read_bytes() == d.read_bytes()
