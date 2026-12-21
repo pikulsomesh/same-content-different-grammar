@@ -69,6 +69,10 @@ def test_registered_r_models_recover_fake_truth(fake_tree, tmp_path):
     adj = c["H1"]["primary"]
     assert adj["ci95"][0] < 0 < adj["ci95"][1]
     assert "unadjusted" in c["H1"]["secondary"]
+    # registered low-power rule: realized writing-adjusted residual SD reported with H1 and H2
+    lp = c["low_power_rule"]
+    assert 0 < lp["H1"]["value"] <= lp["H1"]["residual_sd_language_means"] and lp["H2"]["value"] > 0
+    assert c["H1"]["low_powered"] == c["H2"]["low_powered"] == (lp["realized_sd"] > 0.07)
     # H2: the agglutinative gap is real in the fake (0.05 nats = 0.072 log2 bits) under both tokenizers
     gap = c["H2"]["secondary"]["tokenizer_A"]
     assert gap["ci95"][0] < 0.05 / 0.6931 < gap["ci95"][1]
@@ -168,3 +172,22 @@ def test_export_warns_about_languages_missing_from_the_table(loaded, tmp_path):
         spec = export.export(res, langs[~langs["lang"].isin(["tur", "hin"])], tmp_path, n_boot=10)
     v = pd.read_csv(tmp_path / spec["files"]["verses_bpe"])
     assert not {"tur", "hin"} & set(v["lang"])
+
+
+def test_report_labels_h1_h2_low_powered():
+    from scdg.analysis import report
+
+    t = dict(est=0.01, pct_change=0.7, ci90=[-0.1, 0.12], ci95=[-0.12, 0.14], df=30.0, p_tost=0.2,
+             verdict="inconclusive", model_used="default optimizer")
+    conf = dict(status="ok", r_version="R", lme4="1", lmerTest="3", sesoi=0.07,
+                H1=dict(primary=t, verdict="inconclusive", low_powered=True, residual_sd=0.09),
+                H2=dict(primary=t, verdict="inconclusive", low_powered=True, residual_sd=0.06),
+                low_power_rule=dict(threshold=0.07, realized_sd=0.09, low_powered=True,
+                                    H1=dict(value=0.09), H2=dict(value=0.06)))
+    text = "\n".join(report.hypotheses_section(conf))
+    assert "| H1 | inconclusive (low-powered) |" in text and "| H2 | inconclusive (low-powered) |" in text
+    assert "residual SD" in text and "0.090" in text and "0.060" in text and "**low-powered**" in text
+    conf["low_power_rule"]["low_powered"] = False
+    conf["H1"]["low_powered"] = conf["H2"]["low_powered"] = False
+    text = "\n".join(report.hypotheses_section(conf))
+    assert "(low-powered)" not in text and "not low-powered" in text

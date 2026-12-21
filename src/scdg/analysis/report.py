@@ -64,6 +64,19 @@ def _robust(r: dict | None) -> list[str]:
     return L
 
 
+def _low_power_line(conf: dict, h: str) -> str | None:
+    """Registered low-power rule (DEVIATIONS 2026-12-21, section 5 H1, H2)."""
+    pw = conf.get("low_power_rule") or {}
+    if not pw or h not in conf or "primary" not in conf[h]:
+        return None
+    sd = (pw.get(h) or {}).get("value")
+    lp = bool(pw.get("low_powered"))
+    return (f"- Realized writing-adjusted residual SD (language level, as in the power simulation): {_f(sd)} for this "
+            f"model; rule value {_f(pw.get('realized_sd'))} vs threshold {_f(pw.get('threshold'), 2)} → "
+            + ("**low-powered**: an inconclusive verdict is expected, not evidence; the word-order claim rests on H1b and "
+               "the Bible SOV counterfactual, the morphology claim on H2b." if lp else "not low-powered."))
+
+
 def hypotheses_section(conf: dict) -> list[str]:
     L = ["## Registered hypothesis tests (R, lme4 + lmerTest)\n"]
     if conf.get("status") != "ok":
@@ -73,13 +86,17 @@ def hypotheses_section(conf: dict) -> list[str]:
         return L
     L.append(f"{conf['r_version']}, lme4 {conf['lme4']}, lmerTest {conf['lmerTest']}. SESOI ±{conf['sesoi']} log2 bits "
              f"(about 5%). Verdicts: supported / refuted / inconclusive, as defined in prereg section 5.\n")
-    rows = [dict(hypothesis=h, verdict=conf.get(h, {}).get("verdict", "n/a")) for h in ("H1", "H1b", "H2", "H2b", "H3", "H4")]
+    rows = [dict(hypothesis=h, verdict=conf.get(h, {}).get("verdict", "n/a")
+                 + (" (low-powered)" if conf.get(h, {}).get("low_powered") else ""))
+            for h in ("H1", "H1b", "H2", "H2b", "H3", "H4")]
     L.append(_table(rows))
 
     h = conf.get("H1", {})
     L.append(f"\n### H1: {h.get('claim', 'word order')}\n")
     if "primary" in h:
         L.append(_tost_line("Primary (SOV − SVO, adjusted for writing system)", h["primary"]))
+        if _low_power_line(conf, "H1"):
+            L.append(_low_power_line(conf, "H1"))
         L.append(f"- VIF of word order in the primary model: {_f(h.get('vif'), 2)}")
         for k, v in (h.get("secondary") or {}).items():
             L.append(_tost_line(f"Secondary, {k.replace('_', ' ')}", v))
@@ -113,6 +130,8 @@ def hypotheses_section(conf: dict) -> list[str]:
     L.append(f"\n### H2: {h.get('claim', 'morphology')}\n")
     if "primary" in h:
         L.append(_tost_line("Primary (agglutinative − fusional, bytes, adjusted for writing system)", h["primary"]))
+        if _low_power_line(conf, "H2"):
+            L.append(_low_power_line(conf, "H2"))
         sec = h.get("secondary") or {}
         if sec.get("tokenizer_A"):
             L.append(_tost_line("Secondary, tokenizer A", sec["tokenizer_A"]))
