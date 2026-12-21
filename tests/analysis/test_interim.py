@@ -33,10 +33,13 @@ def repo(tmp_path):
     return r, shas
 
 
-def _run(results, arm, lang, sha, finished=True, seed=0):
+def _run(results, arm, lang, sha, finished=True, seed=0, override=False):
     d = results / arm / lang / "bpe" / f"seed{seed}"
     d.mkdir(parents=True)
-    (d / "meta.json").write_text(json.dumps({"git_sha": sha, "eval_split": "test", "total_steps": 1}))
+    meta = {"git_sha": sha, "eval_split": "test", "total_steps": 1}
+    if override:
+        meta["untagged_test_override"] = True
+    (d / "meta.json").write_text(json.dumps(meta))
     if finished:
         (d / "verse_bits.tsv").write_text("verse_id\tbits\n")
 
@@ -70,3 +73,16 @@ def test_classify_by_tag(repo, tmp_path):
 
     table = interim.completeness(runs, ROOT, ROOT / "configs/expected_runs.yaml")
     assert any("Bible, 50 languages" in ln and "2 / 300" in ln for ln in table)
+
+
+def test_untagged_test_override_run_is_left_out(repo, tmp_path):
+    r, (c0, c1, c2) = repo
+    res = tmp_path / "results"
+    _run(res, "bible", "tur", c2)
+    _run(res, "bible", "eng", c2, override=True)  # post-tag commit, but scored under SCDG_ALLOW_UNTAGGED_TEST
+    _git(r, "tag", "prereg-v1", c1)
+    runs = interim.scan(res)
+    interim.classify(runs, r, interim.tag_commit(r), fetch=False)
+    got = {x.lang: x.status for x in runs}
+    assert got == {"tur": interim.POST, "eng": interim.OVERRIDE}
+    assert interim.link_included(runs, tmp_path / "inc") == 1

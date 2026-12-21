@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from . import provenance
 from .schema import RunKey, SchemaError, check_bits, split_lang, validate_jsonl_record
 
 RUN_COLS = ["arm", "lang", "tokenizer", "seed"]
@@ -91,7 +92,32 @@ def _read_jsonl_run(path: Path, key: RunKey) -> Run:
     )
 
 
-def _read_dir_run(path: Path, key: RunKey) -> Run:
+def _check_provenance(meta: dict, meta_p: Path, key: RunKey, tag: str | None, repo: Path | None) -> None:
+    """Refuse test-book results that the prereg does not allow (sections 3 and 8).
+
+    A run trained under the untagged-test override (``SCDG_ALLOW_UNTAGGED_TEST``, unit tests and smoke runs) never
+    counts. When the ``prereg-v1`` tag exists and the run records a commit id, that commit must descend from the
+    tag (the rule scripts/interim.py applies). Trees without a recorded commit (fake and dry-run data) still load.
+    """
+    split = meta.get("eval_split")
+    if split not in (None, "test"):
+        return
+    if meta.get("untagged_test_override"):
+        raise SchemaError(f"{meta_p}: untagged_test_override is true: test books were scored before the "
+                          f"{provenance.PREREG_TAG} tag existed (tests and smoke runs only, never a result)")
+    sha = str(meta.get("git_sha") or "").strip().lower()
+    if tag is None or repo is None or not provenance.SHA_RE.match(sha):
+        return
+    d = provenance.descends_from(repo, sha, tag)
+    if d is None:
+        raise SchemaError(f"{meta_p}: training commit {sha[:10]} not found in {repo}; cannot check that it "
+                          f"descends from {provenance.PREREG_TAG}")
+    if not d:
+        raise SchemaError(f"{meta_p}: trained from {sha[:10]}, before the {provenance.PREREG_TAG} tag: "
+                          "held-out test-book results count only after the tag")
+
+
+def _read_dir_run(path: Path, key: RunKey, tag: str | None = None, repo: Path | None = None) -> Run:
     meta_p, curve_p, verse_p = path / "meta.json", path / "curve.jsonl", path / "verse_bits.tsv"
     for p in (meta_p, curve_p, verse_p):
         if not p.exists():
@@ -101,6 +127,7 @@ def _read_dir_run(path: Path, key: RunKey) -> Run:
     if split is not None and split != "test" and not key.arm.endswith(f"-{split}"):
         # a pilot scored on dev must never be read as a test result (arms named <arm>-dev are allowed)
         raise SchemaError(f"{meta_p}: eval_split={split!r}, not 'test', in arm {key.arm!r}")
+    _check_provenance(meta, meta_p, key, tag, repo)
     total = meta.get("total_steps")
     if not total:
         raise SchemaError(f"{meta_p}: total_steps missing")
@@ -141,9 +168,15 @@ def _read_dir_run(path: Path, key: RunKey) -> Run:
     )
 
 
-def read_run(path: Path, root: Path) -> Run:
+def read_run(path: Path, root: Path, repo: Path | None = provenance.REPO, tag: str | None = None) -> Run:
+    """``repo``: the git repository whose ``prereg-v1`` tag the run's commit is checked against (None: no check).
+    ``tag``: that tag's commit, when the caller already resolved it."""
     key = RunKey.from_path(path, root)
-    return _read_dir_run(path, key) if path.is_dir() else _read_jsonl_run(path, key)
+    if path.is_dir():
+        if tag is None and repo is not None:
+            tag = provenance.tag_commit(repo)
+        return _read_dir_run(path, key, tag, repo)
+    return _read_jsonl_run(path, key)
 
 
 def find_runs(root: Path) -> list[Path]:
@@ -201,14 +234,18 @@ class Results:
         return r[r["variant"].notna() & r["arm"].isin([arm, arm + CF_ARMS_SUFFIX])]
 
 
-def load_results(root: str | Path) -> Results:
+def load_results(root: str | Path, repo: str | Path | None = provenance.REPO) -> Results:
+    """``repo``: git repository holding the ``prereg-v1`` tag (default: this code's checkout); run commits recorded in
+    meta.json must descend from it once it exists. None skips the ancestry check (never for reported results)."""
     root = Path(root)
+    repo = Path(repo) if repo is not None else None
+    tag = provenance.tag_commit(repo) if repo is not None else None
     paths = find_runs(root)
     if not paths:
         raise FileNotFoundError(f"no runs under {root}/<arm>/<lang>/<tokenizer>/seed<k>[.jsonl]")
     curves, runs, items = [], [], []
     for p in paths:
-        r = read_run(p, root)
+        r = read_run(p, root, repo=repo, tag=tag)
         k = dict(zip(RUN_COLS, (r.key.arm, r.key.lang, r.key.tokenizer, r.key.seed)))
         base, variant = split_lang(r.key.lang)
         n = len(r.item_ids)

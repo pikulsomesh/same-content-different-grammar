@@ -124,3 +124,50 @@ def test_only_one_rerun_per_failed_seed():
     assert 4 not in b["seed"].tolist()
     assert len(b) == 3 and b["failed"].sum() == 1  # the language is reported failed, not rescued by seed 4
     assert not b["rerun"].any()
+
+
+def test_untagged_test_override_run_is_refused(tmp_path):
+    from scdg.analysis.load import SchemaError, load_results
+
+    d = _run(tmp_path, totals=(800.0, 100.0, 90.0, 80.0))
+    meta = json.loads((d / "meta.json").read_text())
+    (d / "meta.json").write_text(json.dumps(dict(meta, eval_split="test", untagged_test_override=True)))
+    with pytest.raises(SchemaError, match="untagged_test_override"):
+        load_results(tmp_path)
+
+
+def test_run_commit_must_descend_from_the_prereg_tag(tmp_path):
+    import subprocess
+
+    from scdg.analysis.load import SchemaError, load_results
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    git = lambda *a: subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True,  # noqa: E731
+                                    text=True).stdout.strip()
+    git("init", "-q")
+    git("config", "user.email", "t@example.com")
+    git("config", "user.name", "t")
+    shas = []
+    for i in range(3):
+        (repo / "f.txt").write_text(str(i))
+        git("add", "f.txt")
+        git("commit", "-qm", f"c{i}")
+        shas.append(git("rev-parse", "HEAD"))
+
+    def tree(name, sha):
+        root = tmp_path / name
+        d = _run(root, totals=(800.0, 100.0, 90.0, 80.0))
+        meta = json.loads((d / "meta.json").read_text())
+        (d / "meta.json").write_text(json.dumps(dict(meta, eval_split="test", **({"git_sha": sha} if sha else {}))))
+        return root
+
+    pre, post, fake, nosha = tree("pre", shas[0]), tree("post", shas[2]), tree("fake", "dryrun"), tree("nosha", None)
+    load_results(pre, repo=repo)  # no tag yet: nothing to check against
+    git("tag", "prereg-v1", shas[1])
+    with pytest.raises(SchemaError, match="before the prereg-v1 tag"):
+        load_results(pre, repo=repo)
+    with pytest.raises(SchemaError, match="not found"):
+        load_results(tree("unknown", "f" * 40), repo=repo)
+    for ok in (post, fake, nosha):  # post-tag, dry-run marker and fake trees without a commit still load
+        assert len(load_results(ok, repo=repo).runs) == 1

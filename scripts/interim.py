@@ -13,6 +13,7 @@ Interim looks never change the registered plan: this script only selects runs an
 
 * it is finished (``verse_bits.tsv`` committed, or a non-empty ``seed<k>.jsonl``);
 * its arm is not a ``-dev`` / ``-pilot`` arm (checks only, never outcomes);
+* it was not trained under the untagged-test override (``meta.json: untagged_test_override``);
 * the commit it was trained from (``meta.json: git_sha``) descends from the ``prereg-v1`` tag. Held-out
   test-book results exist only for runs after the tag (prereg section 3); a run from before the tag, or
   whose commit cannot be found, is listed but left out.
@@ -27,7 +28,6 @@ import csv
 import json
 import os
 import re
-import subprocess
 import sys
 import traceback
 from dataclasses import dataclass
@@ -38,20 +38,22 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT))
 
+from scdg.analysis import provenance  # noqa: E402
 from scripts.progress import load_groups  # noqa: E402
 
-PREREG_TAG = "prereg-v1"
+PREREG_TAG = provenance.PREREG_TAG
 SEED_RE = re.compile(r"^seed(\d+)(\.jsonl)?$")
 EXCLUDED_ARM_SUFFIXES = ("-dev", "-pilot")
 
-POST, PRE, UNKNOWN, NO_TAG, CHECK_ARM, UNFINISHED = (
-    "post-tag", "pre-tag", "commit not found", "tag missing", "check arm", "unfinished")
+POST, PRE, UNKNOWN, NO_TAG, CHECK_ARM, UNFINISHED, OVERRIDE = (
+    "post-tag", "pre-tag", "commit not found", "tag missing", "check arm", "unfinished", "untagged test override")
 REASON = {
     PRE: "trained from a commit before the prereg-v1 tag",
     UNKNOWN: "training commit not recorded or not found in the repository",
     NO_TAG: "the prereg-v1 tag does not exist yet",
     CHECK_ARM: "dev/pilot arm (checks only, never an outcome)",
     UNFINISHED: "run unfinished (no verse_bits.tsv)",
+    OVERRIDE: "test books scored under the untagged-test override (SCDG_ALLOW_UNTAGGED_TEST; tests and smoke runs only)",
 }
 
 
@@ -65,32 +67,16 @@ class RunInfo:
     git_sha: str | None
     eval_split: str | None
     status: str = ""
+    untagged_override: bool = False
 
     @property
     def included(self) -> bool:
         return self.status == POST
 
 
-def _git(repo: Path, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True)
-
-
-def tag_commit(repo: Path, tag: str = PREREG_TAG) -> str | None:
-    r = _git(repo, "rev-parse", "-q", "--verify", f"refs/tags/{tag}^{{commit}}")
-    return r.stdout.strip() or None
-
-
-def _have_commit(repo: Path, sha: str) -> bool:
-    return _git(repo, "cat-file", "-e", f"{sha}^{{commit}}").returncode == 0
-
-
-def descends_from(repo: Path, sha: str, base: str, fetch: bool = True) -> bool | None:
-    """True if ``sha`` contains ``base``; None when ``sha`` is not in the repository (after one fetch try)."""
-    if not _have_commit(repo, sha) and fetch:
-        _git(repo, "fetch", "-q", "--no-tags", "origin", sha)  # branch commits of deleted PR branches
-    if not _have_commit(repo, sha):
-        return None
-    return _git(repo, "merge-base", "--is-ancestor", base, sha).returncode == 0
+# Tag and ancestry helpers live in the analysis package so the loader applies the same rule.
+_git, tag_commit, _have_commit, descends_from = provenance._git, provenance.tag_commit, provenance._have_commit, \
+    provenance.descends_from
 
 
 def scan(results: Path) -> list[RunInfo]:
@@ -106,7 +92,8 @@ def scan(results: Path) -> list[RunInfo]:
                 meta = json.loads((p / "meta.json").read_text())
             except json.JSONDecodeError:
                 meta = {}
-        runs.append(RunInfo(arm, lang, tok, int(m.group(1)), p, meta.get("git_sha"), meta.get("eval_split")))
+        runs.append(RunInfo(arm, lang, tok, int(m.group(1)), p, meta.get("git_sha"), meta.get("eval_split"),
+                            untagged_override=bool(meta.get("untagged_test_override"))))
     return runs
 
 
@@ -118,6 +105,8 @@ def classify(runs: list[RunInfo], repo: Path, tag: str | None, fetch: bool = Tru
             r.status = CHECK_ARM
         elif not finished:
             r.status = UNFINISHED
+        elif r.untagged_override:
+            r.status = OVERRIDE
         elif tag is None:
             r.status = NO_TAG
         elif not r.git_sha:
