@@ -13,7 +13,7 @@ import numpy as np
 from mlx.utils import tree_flatten, tree_unflatten
 
 from .config import RunConfig
-from .model_mlx import GPT
+from .model_mlx import build_model
 
 
 def _decay(path: str, _w) -> bool:
@@ -27,7 +27,7 @@ class MLXTrainer:
     def __init__(self, cfg: RunConfig, seed: int, total_steps: int):
         mx.random.seed(seed)
         self.cfg = cfg
-        self.model = GPT(cfg.model)
+        self.model = build_model(cfg.model)
         mx.eval(self.model.parameters())
         t = cfg.train
         warmup = int(t.warmup_frac * total_steps)

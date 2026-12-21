@@ -196,18 +196,18 @@ def slim(workdir: str | Path, dest: str | Path) -> Path:
 
 
 def load_released(run_dir: str | Path):
-    """Load a released checkpoint (``<repo>/<tokenizer>-seed<k>/``) as a PyTorch ``GPT``."""
+    """Load a released checkpoint (``<repo>/<tokenizer>-seed<k>/``) as a PyTorch model (GPT-2 or Llama-style, per its config)."""
     import torch
     from safetensors.torch import load_file
 
     from ..config import ModelConfig
-    from ..model_torch import GPT
+    from ..model_torch import build_model
 
     d = Path(run_dir)
     cfg = json.loads((d / "config.json").read_text())
     known = ModelConfig.__dataclass_fields__
     mcfg = ModelConfig(**{k: v for k, v in cfg["model"].items() if k in known})
-    model = GPT(mcfg)
+    model = build_model(mcfg)
     state = load_file(str(d / WEIGHTS_FILE))
     if cfg.get("framework") == "mlx":
         state = {k: torch.as_tensor(v) for k, v in state.items()}
