@@ -27,6 +27,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Run queue
+        env:
+          # where corpora live on the Mac ({data} in the queue); unset -> ~/scdg/data. Never this
+          # workflow's own checkout: actions/checkout cleans untracked files from it.
+          SCDG_DATA: ${{ vars.SCDG_DATA }}
         run: bash scripts/mac/run_queue.sh
       - name: Queue status
         if: always()

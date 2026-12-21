@@ -1,6 +1,8 @@
 # Scale arms (UN un-5mb/un-50mb/un-500mb and OpenSubtitles os-5mb/os-smax): the Bible recipe with the
 # ~10M-parameter "main" model of the pre-registration (§3) and of scripts/bench/common.py.
 # PROVISIONAL: inherits every training setting from bible.yaml, so it freezes when bible.yaml freezes.
+# One recipe for both scale corpora and the H1b / positive-control variants (prereg: "same recipe as the
+# UN arm", ~10M parameters fixed at every size). The ~40M capacity arm overrides only the model block.
 base: bible.yaml
 model:
   block_size: 512    # one sentence or subtitle line per item; longer items are scored by sliding window
