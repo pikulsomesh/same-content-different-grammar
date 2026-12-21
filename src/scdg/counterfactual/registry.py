@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
-from . import morph, prodrop, reorder, script
+from . import impossible, morph, prodrop, reorder, script
 from .sentence import Sentence
 
 TreeTransform = Callable[[Sentence], Sentence]
@@ -28,6 +28,8 @@ TRANSFORMS: dict[str, TreeTransform] = {
     "head_final": reorder.head_final, "head_initial": reorder.head_initial,
     # morphology
     "gender_add": morph.gender_add, "gender_remove": morph.gender_remove, "case": morph.case, "case_pron": morph.case_pron,
+    # positive control (H1b)
+    "localshuffle": impossible.localshuffle,
     # pragmatics
     "prodrop": prodrop.prodrop,
 }

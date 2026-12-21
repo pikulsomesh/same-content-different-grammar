@@ -31,6 +31,7 @@ FEATURE_GROUPS: dict[str, tuple[str, ...]] = {
     "case": ("case", "case_pron"),
     "pro_drop": ("prodrop",),
     "regularity": ("regularize_en",),
+    "positive_control": ("localshuffle",),  # H1b only; never part of an engineered variant
 }
 
 # Canonical stacking order. Morphology is added while the tree is still in base order (agreement and case
@@ -55,6 +56,7 @@ CANONICAL_ORDER: tuple[str, ...] = (
     "vos",
     "osv",
     "ovs",
+    "localshuffle",
 )
 
 # head_final/head_initial are bundles of adposition + relative-clause order; they cannot be stacked with them.

@@ -35,11 +35,13 @@ from .registry import TRANSFORMS, Variant
 from .sentence import Sentence, read_conllu
 
 # H1b: SOV relinearization vs the parse-relinearize identity control (confirmatory), plus the RQ4
-# consistent_head_final stack (secondary). Names and stacks are fixed here so they cannot drift.
+# consistent_head_final stack (secondary), and the local-shuffle positive control (PR 30).
+# Names and stacks are fixed here so they cannot drift.
 H1B_VARIANTS: dict[str, tuple[str, ...]] = {
     "identity": (),
     "sov": ("sov",),
     "consistent_head_final": ("case", "head_final", "sov"),
+    "localshuffle": ("localshuffle",),  # positive control (reviewer C4, PR 30)
 }
 HANDCHECK_N = 100
 HANDCHECK_SEED = 20261221

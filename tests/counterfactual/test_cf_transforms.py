@@ -273,3 +273,17 @@ def test_word_order_only_permutes(eng, hin):
         for name in ["sov", "vso", "svo", "head_final", "head_initial"]:
             out = apply(s, [name])
             assert sorted(w.form for w in out) == sorted(w.form for w in s)
+
+
+# ----- positive control (H1b) -------------------------------------------------------------------
+def test_localshuffle_is_fixed_and_invertible(eng):
+    from scdg.counterfactual.impossible import unshuffle, window_permutations
+
+    assert window_permutations(7) == window_permutations(7)  # same seed for every sentence
+    order = window_permutations(7)
+    assert sorted(order[:3]) == [0, 1, 2] and sorted(order[3:6]) == [3, 4, 5] and order[6] == 6
+    for s in eng:
+        out = apply(s, ["localshuffle"])
+        assert sorted(w.form for w in out) == sorted(w.form for w in s)
+        assert unshuffle([w.form for w in out]) == [w.form for w in s]
+    assert run(eng, "localshuffle") != [s.meta["text"] for s in eng]

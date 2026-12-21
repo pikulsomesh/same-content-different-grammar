@@ -177,6 +177,7 @@ as the Bible variants, applied to the nested UN English slices from `data/un/pre
 | `eng-cf-identity` | none (parse + render) | control |
 | `eng-cf-sov` | `sov` (core argument order) | confirmatory H1b variant |
 | `eng-cf-consistent_head_final` | `case`, `head_final`, `sov` (RQ4's fixed stack) | secondary |
+| `eng-cf-localshuffle` | `localshuffle`: words shuffled within fixed 3-word windows, one seed for every sentence (Kallini et al. 2024 style, word-level) | positive control (reviewer C4) |
 
 Each directory holds `train_5MB.txt`, `train_50MB.txt`, `train_500MB.txt`, `valid.txt` and `test.txt`
 in the same line order as `data/processed/un/en/`, so `ids/<split>.tsv` still applies. Only the 500 MB
@@ -189,6 +190,7 @@ size (source, identity, each variant, empty `ok_*` columns) for the registered h
 # Mac Mini (4 parallel parse shards, resumable)
 scripts/launch/build_un_cf.sh data/processed/un 4
 # or hosted runners: Actions -> "UN counterfactual (H1b)" -> Run workflow (48 shards, 12 at a time);
+# rebuild without re-parsing: same workflow with parse_run_id=<earlier run id>
 # artifacts: un-eng-cf-variants (tar.gz of the three directories) and un-eng-cf-report (stats, hand-check, manifest)
 ```
 
