@@ -27,3 +27,18 @@ aii,word_order,SVO,hand: unverified,Absent from Grambank; WALS nsy has 3 feature
 aii,gender,2,hand: unverified,Masculine/feminine agreement; needs linguist
 aii,case,none,hand: unverified,Needs linguist
 aii,pro_drop,yes,hand: unverified,Subject agreement on verb; needs linguist
+por,gender,2,hand: standard grammar,Masculine/feminine; Grambank GB051=1 gives presence only
+pol,gender,3,hand: standard grammar,Masculine/feminine/neuter (virile subgender in plural); Grambank GB051=1 gives presence only
+arb,gender,2,hand: standard grammar,Masculine/feminine; Grambank GB051=1 gives presence only
+som,gender,2,hand: standard grammar,Masculine/feminine; Grambank GB051=1 gives presence only
+uig,gender,none,hand: standard grammar,No Grambank entry and no WALS 30A
+jav,gender,none,hand: standard grammar,Grambank GB051/GB053 unknown for Caribbean Javanese
+quy,gender,none,hand: standard grammar,Grambank GB051/GB053 unknown
+ben,case,4 cases,hand: unverified,Nominative/objective/genitive/locative; no Grambank entry and no WALS 49A
+uig,case,6-7 cases,hand: standard grammar,No Grambank entry and no WALS 49A
+azj,case,6-7 cases,hand: standard grammar,Grambank GB070=1 gives presence only
+quy,case,10 or more cases,hand: standard grammar,Grambank GB070=1 gives presence only
+arb,case,3 cases,hand: standard grammar,Nominative/accusative/genitive; Grambank GB070=1 gives presence only
+hin,case,3 cases,hand: standard grammar,Direct/oblique/vocative on nouns; Grambank GB070=1 gives presence only
+tam,case,8-9 cases,hand: standard grammar,Grambank GB070=1 gives presence only
+ipk,case,8-9 cases,hand: unverified,Ergative-absolutive with about 8 cases; needs linguist

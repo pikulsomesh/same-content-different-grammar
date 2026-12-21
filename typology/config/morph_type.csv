@@ -1,0 +1,51 @@
+lang,morph_type,confidence,note
+eng,fusional,medium,Low synthesis; often called analytic. Inflection is fusional where present
+deu,fusional,high,Case+number cumulative (WALS 21A)
+spa,fusional,high,
+por,fusional,high,
+fra,fusional,high,
+rus,fusional,high,Case+number cumulative (WALS 21A)
+pol,fusional,high,
+ell,fusional,high,Case+number cumulative (WALS 21A)
+hin,fusional,medium,Case postpositions are agglutinative-like (WALS 21A monoexponential); verb and noun inflection fusional
+urd,fusional,medium,Same grammar as Hindi
+ben,fusional,low,Nominal morphology is largely agglutinative; verb inflection fusional
+ory,fusional,low,Nominal morphology is largely agglutinative; verb inflection fusional
+pes,agglutinative,low,Brief says mostly analytic; suffixes are largely one-function (WALS 21A monoexponential); moderate synthesis
+tam,agglutinative,high,
+tel,agglutinative,high,
+mal,agglutinative,high,
+tur,agglutinative,high,
+uig,agglutinative,high,
+azj,agglutinative,high,
+fin,agglutinative,medium,Case+number partly cumulative (WALS 21A); stem alternations
+hun,agglutinative,high,
+jpn,agglutinative,high,
+kor,agglutinative,high,
+cmn,isolating,high,
+mya,isolating,low,WALS codes postpositional particles as case affixes (20A concatenative; 49A 8-9 cases)
+tha,isolating,high,
+vie,isolating,high,
+ind,agglutinative,medium,Mildly agglutinative (derivational affixes; WALS 20A exclusively isolating for inflection)
+jav,agglutinative,medium,Caribbean Javanese; mildly agglutinative like Indonesian
+tgl,agglutinative,high,Voice affixes and infixes (WALS 26A ignores infixes)
+plt,agglutinative,high,Voice affixes
+mri,isolating,high,
+arb,root-and-pattern,high,Nonconcatenative templatic morphology plus fusional affixes
+heb,root-and-pattern,high,WALS 20A ablaut/concatenative
+amh,root-and-pattern,high,
+aii,root-and-pattern,medium,Neo-Aramaic verbs keep root-and-pattern; much periphrasis
+som,agglutinative,medium,
+hau,isolating,low,Brief says mostly analytic; WALS 22A gives 6-7 categories per word (mostly particles); has verb grades and plural patterns
+swh,agglutinative,high,
+zul,agglutinative,high,
+yor,isolating,high,
+ibo,agglutinative,low,Verbal suffixes and prefixes; nominal morphology minimal; often described as isolating for nouns
+luo,fusional,low,Nilotic: stem-internal and tonal changes; limited affixation
+quy,agglutinative,high,South Bolivian Quechua
+gug,polysynthetic,low,Eastern Bolivian Guarani; brief says polysynthetic tendencies; WALS 22A (Paraguayan) 4-5 categories per word
+quc,agglutinative,medium,Mayan: ergative/absolutive prefixes on verb
+ipk,polysynthetic,high,Eskimo-Aleut
+epo,agglutinative,high,Invariant morphemes by design
+hat,isolating,high,
+tpi,isolating,high,
