@@ -52,6 +52,8 @@ def _robust(r: dict | None) -> list[str]:
                  f"{', '.join(b['lofo_flagged']) if b['lofo_flagged'] else 'none'}.")
     if r.get("without_quality_risk"):
         L.append(_tost_line("Robustness, without the high-risk editions", r["without_quality_risk"]))
+    if r.get("without_low_confidence_morphology"):
+        L.append(_tost_line("Robustness 5, without low-confidence morphology codings", r["without_low_confidence_morphology"]))
     if r.get("without_not_coded"):
         L.append(_tost_line("Sensitivity, without languages that have any `not coded` feature", r["without_not_coded"]))
     return L

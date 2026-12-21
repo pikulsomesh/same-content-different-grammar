@@ -242,7 +242,10 @@ if (!is.null(vy) && all(c("agglutinative", "fusional") %in% vy$morphology)) {
     bootstrap_lofo = if (!is.null(ly)) robust_coef(paste("y ~", rhs(c("morphology", writing))), ly,
                                                    "morphologyagglutinative"),
     without_quality_risk = if (length(risk)) h2_test(drop_langs(vy, risk)) else NULL,
-    without_not_coded = if (length(not_coded_langs)) h2_test(drop_langs(vy, not_coded_langs)) else NULL)
+    without_not_coded = if (length(not_coded_langs)) h2_test(drop_langs(vy, not_coded_langs)) else NULL,
+    # Robustness check 5 (prereg PR 30): without the low-confidence morphological-type codings.
+    without_low_confidence_morphology = if (length(spec$morph_low_confidence_langs))
+      h2_test(drop_langs(vy, spec$morph_low_confidence_langs)) else NULL)
   res$H2 <- h2
 } else res$H2 <- list(verdict = "not run", reason = "no Bible byte data with agglutinative and fusional languages")
 

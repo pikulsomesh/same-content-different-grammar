@@ -149,6 +149,7 @@ def language_table(rng: np.random.Generator | int = 0) -> pd.DataFrame:
     df["case"] = np.where(df["morphology"].isin(["agglutinative", "fusional"]) & (df["lang"] != "eng"), "present", "none")
     df["pro_drop"] = np.where(df["pro_drop"] == 1, "yes", "no")
     df["high_risk"] = df["lang"].isin(HIGH_RISK)
+    df["morph_low_confidence"] = df["lang"].isin(["ben", "ory", "pes", "mya", "hau", "gug"])
     return df
 
 

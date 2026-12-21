@@ -67,6 +67,7 @@ def test_registered_r_models_recover_fake_truth(fake_tree, tmp_path):
     gap = c["H2"]["secondary"]["tokenizer_A"]
     assert gap["ci95"][0] < 0.05 / 0.6931 < gap["ci95"][1]
     assert c["H2"]["secondary"]["interaction"]["gap_shrinks"] is False
+    assert c["H2"]["robustness"]["without_low_confidence_morphology"]["n_obs"] < c["H2"]["primary"]["n_obs"]
     # H3: writing (byte premium) dominates in the fake
     assert c["H3"]["primary"]["D"] > 0
     # H4: sov converges and is slower; nogender converges without a speed change
@@ -96,5 +97,7 @@ def test_language_table_from_repository():
     assert set(t["word_order"]) <= {"SOV", "SVO", "VSO", "VOS", "verb-initial", "no-dominant", "not coded"}
     assert t.set_index("lang").loc["epo", "family"] == "Artificial Language"
     assert t["high_risk"].sum() == 7
+    assert t["morph_low_confidence"].sum() == 8
+    assert "not coded" not in set(t["morphology"]) | set(t["gender"]) | set(t["case"])
     assert t["byte_premium"].notna().all()
     assert {"meaning", "formal", "literal"} >= set(t["translation_style"])

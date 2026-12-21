@@ -123,6 +123,8 @@ def export(res, languages: pd.DataFrame, out: Path, arm: str = "bible", n_boot: 
         blocks={b: [c for c in cols if c in kinds] for b, cols in BLOCKS.items()},
         kinds=kinds, controls=[c for c in CONTROLS if c in kinds], skipped_columns=sorted(set(skipped)),
         transforms=transforms, identity=IDENTITY, quality_risk_langs=risk, files=files,
+        morph_low_confidence_langs=languages.loc[languages.get("morph_low_confidence", pd.Series(False, index=languages.index))
+                                                 .fillna(False).astype(bool), "lang"].tolist(),
         excluded_from_confirmatory=sorted(EXCLUDE_CONFIRMATORY & set(languages["lang"])),
     )
     (out / "spec.json").write_text(json.dumps(spec, indent=2))

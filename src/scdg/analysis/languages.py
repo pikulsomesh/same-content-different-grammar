@@ -5,15 +5,13 @@ Sources (all committed):
 - ``typology/data/features_coded.csv``  one coded value per language (word order, gender, case,
   pro-drop, script type, byte premium, Glottolog family). The table to use for analysis.
 - ``typology/data/features_wide.csv``   WALS 85A, 90A, 45A, 77A for the syntax and pragmatics blocks.
-- ``typology/config/languages.csv``     the brief's provisional morphology (only until morphological
-  type is coded from WALS 20A/21A/22A/26A as the pre-registration requires; flagged in the report).
 - ``data/bible/selection.csv``          translation style (a control) and high-risk editions
   (robustness check 4).
 
-Coarsening, applied so that every language keeps a value and every H3 model has the same 50 rows:
-gender and case become present / none (6-7 languages have "present, count not coded"); every
-feature that a source leaves empty gets the level ``not coded``. These are analysis choices made
-here, not registered ones; the report lists them so they can be fixed before the prereg-v1 tag.
+Registered coding (prereg PR 30): H2 uses ``morph_type_prereg``; H3 uses ``gender_present`` and
+``case_present``. A feature a source leaves empty gets the level ``not coded`` so every H3 model keeps
+all languages; the registered sensitivity analysis drops those languages. ``morph_type_confidence``
+marks the low-confidence morphology codings dropped in robustness check 5.
 """
 
 from __future__ import annotations
@@ -37,24 +35,6 @@ def _clean(v):
     return str(v).rstrip("*").strip()
 
 
-def _presence(v) -> str:
-    v = _clean(v)
-    if pd.isna(v):
-        return NOT_CODED
-    return "none" if v in ("none", "No case") else "present"
-
-
-def _morphology(brief: str) -> str:
-    if pd.isna(brief):
-        return NOT_CODED
-    b = brief.lower()
-    for key, val in (("polysynthetic", "other"), ("root-and-pattern", "root-and-pattern"), ("agglutinative", "agglutinative"),
-                     ("fusional", "fusional"), ("isolating", "isolating"), ("analytic", "isolating")):
-        if key in b:
-            return val
-    return NOT_CODED
-
-
 def _map(v, table: dict, default=NOT_CODED):
     v = _clean(v)
     return default if pd.isna(v) else table.get(v, "other")
@@ -66,7 +46,6 @@ def build(repo: str | Path = ".", byte_premium: str = "published") -> pd.DataFra
     repo = Path(repo)
     coded = pd.read_csv(repo / "typology/data/features_coded.csv")
     wide = pd.read_csv(repo / "typology/data/features_wide.csv").set_index("lang")
-    conf = pd.read_csv(repo / "typology/config/languages.csv").set_index("lang")
     sel = pd.read_csv(repo / "data/bible/selection.csv").set_index("lang")
 
     out = pd.DataFrame({"lang": coded["lang"], "name": coded["name"], "family": coded["glottolog_family"]})
@@ -82,8 +61,9 @@ def build(repo: str | Path = ".", byte_premium: str = "published") -> pd.DataFra
             raise ValueError(f"no corpus byte premium for {sorted(out.loc[out['byte_premium'].isna(), 'lang'])}")
     elif byte_premium != "published":
         raise ValueError("byte_premium must be 'published' or 'corpus'")
-    out["gender"] = coded["gender"].map(_presence)
-    out["case"] = coded["case"].map(_presence)
+    yes_no = {"yes": "present", "no": "none"}
+    out["gender"] = coded["gender_present"].map(lambda v: _map(v, yes_no))
+    out["case"] = coded["case_present"].map(lambda v: _map(v, yes_no))
     out["pro_drop"] = coded["pro_drop"].map(lambda v: NOT_CODED if pd.isna(v) else str(v))
     out["alignment"] = coded["alignment"].fillna(NOT_CODED)
     L = out["lang"]
@@ -96,8 +76,9 @@ def build(repo: str | Path = ".", byte_premium: str = "published") -> pd.DataFra
     out.loc[~out["politeness_pronouns"].isin(["none", NOT_CODED]), "politeness_pronouns"] = "present"
     out["evidentiality"] = L.map(lambda l: _map(wide["wals_77A"].get(l), {"No grammatical evidentials": "none"}))
     out.loc[~out["evidentiality"].isin(["none", NOT_CODED]), "evidentiality"] = "present"
-    out["morphology"] = L.map(lambda l: _morphology(conf["brief_morphology"].get(l)))
-    out["morphology_source"] = "brief section 6 (provisional, not the registered WALS coding)"
+    out["morphology"] = coded["morph_type_prereg"].fillna(NOT_CODED)
+    out["morphology_source"] = "typology codebook (features_coded.csv: morph_type_prereg)"
+    out["morph_low_confidence"] = coded["morph_type_confidence"].eq("low")
     style = sel["style"].replace({"meaning-based": "meaning"})
     out["translation_style"] = L.map(style).fillna(NOT_CODED)
     out["high_risk"] = L.map(sel["status"].eq("high-risk")).fillna(False).astype(bool)
