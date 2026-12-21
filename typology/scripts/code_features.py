@@ -31,6 +31,7 @@ WALS_ALIGN = {"Neutral": "neutral",
               "Active-inactive": "active"}
 
 
+CREOLES = {"hat", "tpi"}
 PREREG_TYPE = {"agglutinative": "agglutinative", "fusional": "fusional", "isolating": "isolating",
                "root-and-pattern": "root-and-pattern"}  # polysynthetic -> other
 
@@ -90,7 +91,9 @@ def main():
     out = []
     for lg in langs:
         L, G = lg["lang"], g[lg["lang"]]
-        row = {"lang": L, "name": lg["name"], "glottolog_family": fam[L]}
+        row = {"lang": L, "name": lg["name"], "glottolog_family": fam[L],
+               # sensitivity grouping (review Q21): creoles as their own group
+               "family_creole_sensitivity": "Creole" if L in CREOLES else fam[L]}
         coded = {}
         # word order
         v, s = wv(L, "81A")

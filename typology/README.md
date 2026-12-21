@@ -25,6 +25,7 @@ python typology/scripts/code_features.py --data typology/data
 | `data/features_wide.csv` | One row per language: identifiers, Glottolog family, writing type, byte premium, and the main WALS and Grambank features. |
 | `data/features_coded.csv` | **Use this for analysis.** One coded value per language for word order, gender, case, alignment, pro-drop, script type and morphological type (plus gender/case presence flags), each with its source. Rules in `docs/coding_rules.md`; overrides in `config/overrides.csv`. |
 | `data/brief_evidence.csv` | The brief's provisional values side by side with the database evidence. |
+| `CHANGELOG.md` | Every change to coded values, with the reason. |
 | `docs/discrepancies.md` | Every disagreement between the brief and the databases, coverage gaps, and decisions still needed. |
 | `scripts/byte_premium_corpus.py` | Recomputes byte premium on our own aligned verses (one source for all 50). |
 
