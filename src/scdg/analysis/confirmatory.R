@@ -339,6 +339,20 @@ for (col in as.character(unlist(spec$baselines))) {
   out_b$n_langs <- if (is.null(rl)) 0 else nrow(rl)
   res$baseline_relative[[col]] <- out_b
 }
+# Dev-best checkpoint secondary (prereg PR 30): H1-H3 on test bits at each run's lowest-dev-loss checkpoint.
+if (!is.null(vb) && "y_devbest" %in% names(vb)) {
+  swap <- function(d) {
+    if (is.null(d) || !"y_devbest" %in% names(d)) return(NULL)
+    d$y <- d$y_devbest
+    droplevels(d[is.finite(d$y), ])
+  }
+  db <- list()
+  sb <- swap(vb); sy <- swap(vy); sl <- swap(lb)
+  if (!is.null(sb) && all(c("SOV", "SVO") %in% sb$word_order3)) db$H1 <- h1_test(sb)
+  if (!is.null(sy) && all(c("agglutinative", "fusional") %in% sy$morphology)) db$H2 <- h2_test(sy)
+  if (!is.null(sl) && "primary" %in% names(res$H3)) db$H3 <- h3_run(sl, max(50, NB %/% 4))
+  res$dev_best_checkpoint <- db
+}
 
 # ---------------------------------------------------------------- H4: counterfactual speed vs convergence
 cf_all <- read_key("cf_verses")

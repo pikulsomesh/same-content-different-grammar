@@ -202,6 +202,15 @@ def hypotheses_section(conf: dict) -> list[str]:
                 L.append(_tost_line(f"{col}: H2 agglutinative − fusional", b["H2"]))
             if b.get("H3"):
                 L.append(f"- {col}: H3 D = {_f(b['H3']['D'])}, 95% CI {_f(b['H3']['ci95'])} → {b['H3']['verdict']}.")
+    db = conf.get("dev_best_checkpoint") or {}
+    if db:
+        L.append("\n### Secondary: test bits at the dev-best checkpoint\n")
+        if db.get("H1"):
+            L.append(_tost_line("H1 SOV − SVO", db["H1"]))
+        if db.get("H2"):
+            L.append(_tost_line("H2 agglutinative − fusional", db["H2"]))
+        if db.get("H3"):
+            L.append(f"- H3 D = {_f(db['H3']['D'])}, 95% CI {_f(db['H3']['ci95'])} → {db['H3']['verdict']}.")
     cs = conf.get("coding_sensitivity") or []
     if cs:
         L.append("\n### Coding sensitivity (prereg section 7)\n")

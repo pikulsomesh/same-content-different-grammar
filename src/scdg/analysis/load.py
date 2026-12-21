@@ -36,6 +36,7 @@ class Run:
     item_curve: np.ndarray | None  # (C, V) bits per item at every checkpoint, when logged
     n_params: float = np.nan
     train_tokens: float = np.nan
+    dev_bits: np.ndarray | None = None  # (C,) dev-book bits at each checkpoint, when the trainer logs them
 
 
 def _read_jsonl_run(path: Path, key: RunKey) -> Run:
@@ -109,6 +110,8 @@ def _read_dir_run(path: Path, key: RunKey) -> Run:
         item_curve=curve,
         n_params=float(meta.get("params", np.nan)),
         train_tokens=float(meta.get("train_tokens", np.nan)),
+        dev_bits=np.array([r["dev_bits_total"] for r in recs], dtype=float)
+        if all("dev_bits_total" in r for r in recs) else None,
     )
 
 
@@ -192,6 +195,15 @@ def load_results(root: str | Path) -> Results:
         it = pd.DataFrame({**k, "base": base, "variant": variant, "item": r.item_ids, "bits": r.final_bits, "log2_bits": log2b,
                            "tokens": r.item_tokens})
         it["auc_norm"] = normalized_auc(r.frac, r.item_curve) if r.item_curve is not None else np.nan
+        # Dev-best checkpoint (prereg PR 30 secondary): test bits at the checkpoint with the lowest dev-book bits,
+        # among trained checkpoints, when the trainer logs dev bits beside the test bits.
+        if r.dev_bits is not None and r.item_curve is not None and (r.frac > 0).any():
+            trained = np.where(r.frac > 0)[0]
+            best = trained[np.argmin(r.dev_bits[trained])]
+            it["log2_bits_devbest"] = np.log2(np.clip(r.item_curve[best], 1e-12, None))
+            runs[-1]["devbest_frac"] = float(r.frac[best])
+        else:
+            it["log2_bits_devbest"] = np.nan
         items.append(it)
     res = Results(
         curves=pd.concat(curves, ignore_index=True),

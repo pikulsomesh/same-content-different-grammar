@@ -79,6 +79,7 @@ def test_registered_r_models_recover_fake_truth(fake_tree, tmp_path):
     # word-order effect beyond run noise
     br = c["baseline_relative"]["y_ngram_char"]
     assert abs(br["H1"]["est"]) < 0.02 and br["H1"]["verdict"] == "supported" and "D" in br["H3"]
+    assert c["dev_best_checkpoint"]["H1"]["verdict"] in ("supported", "inconclusive") and "D" in c["dev_best_checkpoint"]["H3"]
     g = s["gates"]
     assert g["residualized"]["G1a"]["value"] is not None and g["residualized"]["G2"]["value"] is not None
     assert g["baseline_agreement"]["bpe vs bible-ngram-char"]["rho"] > 0.9

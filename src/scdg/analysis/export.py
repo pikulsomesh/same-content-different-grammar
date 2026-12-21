@@ -137,7 +137,10 @@ def export(res, languages: pd.DataFrame, out: Path, arm: str = "bible", n_boot: 
     nat = items[(items["arm"] == arm) & items["variant"].isna() & ~items["lang"].isin(EXCLUDE_CONFIRMATORY)]
     for tok in sorted(nat["tokenizer"].unique()):
         d = _shared_items(nat[nat["tokenizer"] == tok])
-        d = d[["lang", "seed", "item", "log2_bits"]].rename(columns={"item": "verse", "log2_bits": "y"})
+        d = d[["lang", "seed", "item", "log2_bits", "log2_bits_devbest"]].rename(
+            columns={"item": "verse", "log2_bits": "y", "log2_bits_devbest": "y_devbest"})
+        if d["y_devbest"].isna().all():
+            d = d.drop(columns="y_devbest")
         d = d.merge(lt, on="lang", how="inner")
         for col, b in baselines.items():
             d = d.merge(b, on=["lang", "verse"], how="left")
@@ -145,7 +148,8 @@ def export(res, languages: pd.DataFrame, out: Path, arm: str = "bible", n_boot: 
         p = out / f"{arm}_{tok}_verses.csv"
         d.to_csv(p, index=False)
         files[f"verses_{tok}"] = p.name
-        lang_level = d.groupby("lang", as_index=False)[["y", *baselines]].mean().merge(lt, on="lang")
+        lang_level = d.groupby("lang", as_index=False)[["y", *[c for c in (*baselines, "y_devbest") if c in d]]] \
+            .mean().merge(lt, on="lang")
         p = out / f"{arm}_{tok}_languages.csv"
         lang_level.to_csv(p, index=False)
         files[f"languages_{tok}"] = p.name

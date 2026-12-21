@@ -234,7 +234,9 @@ def generate(
             for st in steps:
                 f = st / total_steps
                 bits = init if st == 0 else final * (1 + T["curve_A"] * np.exp(-f / tau))
+                # dev books: same curve with mild late overfitting, so the dev-best checkpoint is near 80% of training
                 rec = dict(step=st, epoch=f * 10, test_bits_total=float(bits.sum()),
+                           dev_bits_total=float(bits.sum() * (1 + 0.05 * max(0.0, f - 0.8))),
                            test_bits_per_verse=float(bits.mean()), verse_bits=[round(float(b), 2) for b in bits])
                 fh.write(json.dumps(rec) + "\n")
         with (out / "verse_bits.tsv").open("w") as fh:
