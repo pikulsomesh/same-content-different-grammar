@@ -52,6 +52,7 @@ jobs:
                     f"{g['verb_tam_agrees_with_gold']} | {s.get('upos_accuracy_noun_propn_verb')} | "
                     f"{s.get('case_number_person_psor_all_correct')} | {s.get('fused_tokens_identical')} |")
           PY
+          tail -n 5 "$GITHUB_STEP_SUMMARY"   # also in the job log (artifacts need a browser login)
       - name: Build the Turkish Bible and its parse
         run: |
           python data/bible/prepare_bible.py all --out data/processed/bible
@@ -73,6 +74,7 @@ jobs:
                     f"round-trip errors {d['roundtrip_errors']}, ambiguous output types "
                     f"{d['output_types_with_several_sources']} + {d['fused_types_also_unchanged']}")
           PY
+          tail -n 3 "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: tur-fusion-report
