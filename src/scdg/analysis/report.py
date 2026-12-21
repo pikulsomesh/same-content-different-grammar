@@ -239,6 +239,11 @@ def write(out: Path, summary: dict, ranks: pd.DataFrame, eff: pd.DataFrame, arm:
     if summary.get("failed_runs"):
         L.append(f"**Failed runs** (final surprisal above the first checkpoint; rerun with the next seed): "
                  f"{summary['failed_runs']}\n")
+        if summary.get("replacement_runs"):
+            L.append(f"Replacement runs used in their place: {summary['replacement_runs']}\n")
+        if summary.get("failed_runs_kept"):
+            L.append(f"Failed runs kept because no successful replacement exists (language reported as failed): "
+                     f"{summary['failed_runs_kept']}\n")
 
     L.append("## Decision gate (prereg section 6)\n")
     rows = [dict(check=c["gate"], question=c.get("question"), value=c.get("value"), threshold=c.get("threshold"),

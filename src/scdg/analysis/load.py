@@ -162,6 +162,13 @@ class Results:
         """Runs on unmodified text (no counterfactual variant, no extra translation)."""
         return self.runs[self.runs["variant"].isna()]
 
+    def registered(self) -> "Results":
+        """Only the runs that enter the analysis under the failed-run rule (:func:`registered_runs`)."""
+        runs = registered_runs(self.runs)
+        keys = runs[RUN_COLS]
+        keep = lambda d: d.merge(keys, on=RUN_COLS, how="inner")  # noqa: E731
+        return Results(curves=keep(self.curves), runs=runs.reset_index(drop=True), items=keep(self.items))
+
     def counterfactual(self, arm: str = "bible") -> pd.DataFrame:
         """Counterfactual runs of ``arm`` (stored in ``arm`` or ``arm-cf``)."""
         r = self.runs
@@ -212,6 +219,36 @@ def load_results(root: str | Path) -> Results:
     )
     _check(res)
     return res
+
+
+def registered_runs(runs: pd.DataFrame) -> pd.DataFrame:
+    """Apply the failed-run rule (prereg section 8) and return the runs that enter the analysis.
+
+    A run whose loss is not finite or whose final test surprisal is above its first checkpoint is rerun once
+    with the next unused seed (3, 4, ...). The replacement takes the failed run's place, so every language keeps
+    the registered number of seeds. That number is set per arm as the most common seed count among run groups
+    (arm, language, tokenizer) without a failed run. In each group the successful runs are taken in seed order up
+    to that number; if too few succeeded, failed runs fill the remaining places and stay flagged (the language
+    is reported as failed and kept, not silently dropped). Extra seeds beyond the registered number are not used.
+
+    Adds ``slot`` (0, 1, ... in seed order among the runs used; the gates pair seeds by slot) and ``rerun``
+    (the run replaces a failed one).
+    """
+    if runs.empty:
+        return runs.assign(slot=pd.Series(dtype=int), rerun=pd.Series(dtype=bool))
+    group = ["arm", "lang", "tokenizer"]
+    clean = runs.groupby(group).filter(lambda g: not g["failed"].any())
+    n_reg = clean.groupby(group)["seed"].nunique().groupby(level="arm").agg(lambda s: int(s.mode().max()))
+    out = []
+    for key, g in runs.groupby(group, sort=False):
+        n = int(n_reg.get(key[0], g["seed"].nunique()))
+        g = g.sort_values("seed")
+        ok, bad = g[~g["failed"]], g[g["failed"]]
+        used = pd.concat([ok.head(n), bad.head(max(0, n - len(ok)))]).sort_values("seed")
+        # Registered seeds are 0 .. n-1; a successful run with a higher seed is a replacement.
+        used = used.assign(slot=range(len(used)), rerun=(~used["failed"]) & (used["seed"] >= n))
+        out.append(used)
+    return pd.concat(out).sort_index()
 
 
 def _check(res: Results) -> None:

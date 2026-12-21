@@ -64,7 +64,9 @@ def test_g3_translation_share():
     xt = _runs({"a__t2": [0.2] * 3, "b__t2": [1.0] * 3}, arm="bible-xt")
     g = gates.g3(pd.concat([base, xt]), pd.DataFrame({"lang": ["a", "b", "c"]}))
     v_tr = np.mean([np.var([0.2, 0.0], ddof=1), 0.0])
-    assert g["value"] == pytest.approx(v_tr / (v_tr + 1.0))
+    # variance components: the spread of single-translation language means (1.0) also contains v_tr
+    assert g["value"] == pytest.approx(v_tr / (v_tr + (1.0 - v_tr)))
+    assert g["share_naive"] == pytest.approx(v_tr / (v_tr + 1.0))
     assert g["passed"] is True
     assert gates.g3(base, pd.DataFrame({"lang": ["a"]}))["passed"] is None
 
