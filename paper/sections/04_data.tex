@@ -9,14 +9,16 @@ We train on 50 languages from 18 families in the Glottolog classification (\cref
 and Tok Pisin under their lexifiers as Glottolog does, and covers all major dominant word orders,
 morphology from isolating to polysynthetic (Iñupiaq), and alphabets, abugidas, abjads and
 logographic scripts. The cleanest script contrast is the same Uyghur translation written in two
-scripts (described below). The sample also contains pairs that are close in most layers but not
+scripts; a secondary contrast compares the Arabic text with a deterministic romanization of the
+same text, which holds Semitic grammar fixed (both described below). The sample also contains pairs that are close in most layers but not
 identical, which we analyse as exploratory comparisons rather than controlled contrasts: Hindi and
 Urdu (one grammar, two scripts, different translations); Turkish and Uyghur (Turkic grammar, Latin
-versus Arabic-based script); Turkish and Azerbaijani (near-matched grammar in the same script, with
-remaining differences in morphology, orthography and translation); Spanish and Portuguese; Japanese
+versus Arabic-based script); Turkish and Azerbaijani (closely related, near-matched grammar in the same
+script, with Persian-influenced differences in syntax and phonology and different translations); Spanish and Portuguese; Japanese
 and Korean (similar grammar, different scripts); and Tagalog and Malagasy (related Austronesian
 languages with different word orders). Hindi and Bengali differ in grammatical gender, but also in
-script and in case marking (Hindi has oblique case and split ergativity), so the pair cannot
+script, case morphology, alignment (Hindi is split-ergative in the perfective, Bengali consistently
+nominative--accusative) and numeral classifiers (present in Bengali only), so the pair cannot
 isolate gender. Haitian Creole and Tok Pisin (French and English lexifiers) and the four Semitic
 languages in four scripts (Arabic, Hebrew, Assyrian Neo-Aramaic and Amharic) are descriptive
 comparisons only. The planned Vietnamese--Khmer tone pair was lost in the swaps; tone enters only as
@@ -71,8 +73,10 @@ is the byte premium that H3 tests.
 Besides the 50 languages, we train on the same Uyghur translation written in Latin script instead
 of the Arabic-based script, aligned to the same units. The two versions are the same text (138,847
 and 138,824 whitespace-separated tokens), so their difference isolates the writing system. This
-pair replaces the Arabic--Maltese pair lost in the language swaps as the primary script contrast;
-it is not one of the 50 and is reported as exploratory.
+pair replaces the Arabic--Maltese pair lost in the language swaps as the primary script contrast.
+As a secondary script contrast that keeps Semitic grammar, the Arabic text is also trained in a
+deterministic romanization. Neither variant is one of the 50, and both are reported as
+exploratory. \tbd{romanization scheme for Arabic and whether it is lossless}.
 
 Translation style (literal, formal or meaning-based) is recorded for each chosen translation. To
 measure how much a different translation of the same text changes the result, eight languages
