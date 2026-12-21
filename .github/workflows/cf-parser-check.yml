@@ -14,6 +14,12 @@ on:
 permissions:
   contents: read
 
+# Stanza 1.15.x loads its models with torch.load(weights_only=True); with torch 2.16 it failed on the
+# checkpoints Stanza ships ("not in the zipfile format", run 50703793599), so torch is pinned.
+env:
+  STANZA_TORCH: "torch==2.9.1"
+  HF_TOKEN: ${{ secrets.HF_TOKEN }}
+
 defaults:
   run:
     shell: bash -eo pipefail {0}
@@ -32,12 +38,22 @@ jobs:
       - name: Install (CPU torch, pinned Stanza)
         run: |
           python -m pip install --upgrade pip
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install "$STANZA_TORCH" --index-url https://download.pytorch.org/whl/cpu
           pip install -e ".[counterfactual]"
       - uses: actions/cache@v4
         with:
-          path: ~/stanza_resources
-          key: stanza-en-hi-${{ hashFiles('pyproject.toml') }}
+          path: ~/.cache/stanza
+          key: stanza-v2-en-hi-${{ hashFiles('pyproject.toml') }}
+      - name: Download Stanza models and check their format
+        run: |
+          python - <<'PY'
+          import pathlib, zipfile, torch, stanza
+          for code in ("en", "hi"):
+              stanza.download(code, processors="tokenize,pos,lemma,depparse", verbose=False)
+          print("torch", torch.__version__, "stanza", stanza.__version__)
+          for p in sorted(pathlib.Path.home().joinpath(".cache/stanza").rglob("*.pt")):
+              print(f"{p.stat().st_size:>12} zip={zipfile.is_zipfile(p)} head={p.read_bytes()[:8]!r} {p}")
+          PY
       - name: Parse UD dev and compare
         run: python -m scdg.counterfactual.parser_check --out build/cf_parser_check --limit "${{ inputs.limit }}"
       - name: Summary
