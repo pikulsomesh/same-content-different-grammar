@@ -133,3 +133,20 @@ stageCbyte:
     train.epochs: 40
   grid:
     train.lr: [2.0e-3, 4.0e-3]
+
+stageD:
+  # Stage B's weight-decay point (0.3) beat the 0.1 default at 30 epochs (pooled 0.015 vs 0.031), so
+  # test it with the 40-epoch leaders. Last BPE grid stage before the freeze.
+  base: configs/bible.yaml
+  scope: nt
+  tokenizer: bpe
+  langs: [eng, tur, cmn]
+  seeds: [0]
+  fixed:
+    model.size: "4x128"
+    train.epochs: 40
+    train.lr: 2.0e-3
+    train.weight_decay: 0.3
+  points:
+    - {model.dropout: 0.3}
+    - {model.dropout: 0.2}
