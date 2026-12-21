@@ -59,9 +59,10 @@ def test_registered_r_models_recover_fake_truth(fake_tree, tmp_path):
     s = pipeline.run(root, langs, tmp_path, n_boot=30, make_figures=False)
     c = s["confirmatory"]
     assert c["status"] == "ok", c
-    # H1 adjusted for writing and morphology: word order truly has no effect in the fake
-    adj = c["H1"]["secondary"]["adjusted_for_morphology_and_writing"]
+    # H1 primary is adjusted for writing system: word order truly has no effect in the fake
+    adj = c["H1"]["primary"]
     assert adj["ci95"][0] < 0 < adj["ci95"][1]
+    assert "unadjusted" in c["H1"]["secondary"]
     # H2: the agglutinative gap is real in the fake (0.05 nats = 0.072 log2 bits) under both tokenizers
     gap = c["H2"]["secondary"]["tokenizer_A"]
     assert gap["ci95"][0] < 0.05 / 0.6931 < gap["ci95"][1]
@@ -75,6 +76,10 @@ def test_registered_r_models_recover_fake_truth(fake_tree, tmp_path):
     assert t[("hin", "gender_remove")]["class"] == "exploratory (lossy)"
     assert t[("eng", "prodrop")]["class"].startswith("exploratory")
     assert c["H4"]["verdict"] == "supported"
+    # H1b: SOV relinearization has no final cost at any UN size in the fake
+    assert [r["size_mb"] for r in c["H1b"]["per_size"]] == [5, 50, 500]
+    assert c["H1b"]["verdict"] in ("supported", "inconclusive")
+    assert all(abs(r["est"]) < 0.07 for r in c["H1b"]["per_size"])
     assert "H1" in (tmp_path / "report.md").read_text()
 
 

@@ -42,6 +42,7 @@ def run(
     make_figures: bool = True,
     confirmatory: bool = True,
     repo: str | Path = ".",
+    byte_premium: str = "published",
 ) -> dict:
     t0 = time.time()
     out = Path(out)
@@ -51,7 +52,7 @@ def run(
 
     res = load_results(results)
     if str(languages) == "auto":
-        langs = languages_mod.build(repo)
+        langs = languages_mod.build(repo, byte_premium=byte_premium)
         languages = "built from typology/data/features_coded.csv + data/bible/selection.csv"
     else:
         langs = load_languages(languages)
@@ -94,6 +95,7 @@ def run(
         n_langs={a: int(runs.loc[runs["arm"] == a, "lang"].nunique()) for a in res.arms},
         failed_runs=runs.loc[runs["failed"], ["arm", "lang", "tokenizer", "seed"]].to_dict("records"),
         gates=gate, confirmatory=conf, model_spec=spec, not_coded=languages_mod.coverage(langs),
+        byte_premium_source=str(langs["byte_premium_source"].iloc[0]) if "byte_premium_source" in langs else None,
         morphology_source=str(langs["morphology_source"].iloc[0]) if "morphology_source" in langs else None,
         figures=[str(p.relative_to(out)) for p in figs],
         seconds=round(time.time() - t0, 1),

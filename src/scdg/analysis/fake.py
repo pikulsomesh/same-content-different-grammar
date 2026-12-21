@@ -228,6 +228,12 @@ def generate(
             for lang in [l for l in arm_langs if l in present]:
                 for s in range(seeds):
                     write_run(arm, lang, lang, "bpe", s, shift, 1.0, 10_000_000)
+    if scale and counterfactual and "eng" in present:
+        for arm in ("un-5mb", "un-50mb", "un-500mb"):
+            for variant in ("eng-cf-identity", "eng-cf-sov"):
+                d_final, tau_mult = CF_EFFECTS[variant]
+                for s in range(seeds):
+                    write_run(arm, variant, "eng", "bpe", s, SCALE_ARMS[arm][1] + d_final, tau_mult, 10_000_000)
     translation_shift = {}
     if extra_translations:
         for lang in [l for l in XT_LANGS if l in present]:
