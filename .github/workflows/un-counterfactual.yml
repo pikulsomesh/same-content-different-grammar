@@ -22,6 +22,12 @@ on:
       parse_run_id:
         description: "Reuse the parse artifacts of this earlier run (skips download and parsing)"
         default: ""
+      only_shards:
+        description: "Parse only these shard indices, e.g. 4-47 or 0,5,9 (empty = all). Skips the build: rebuild with parse_run_id + extra_parse_run_ids"
+        default: ""
+      extra_parse_run_ids:
+        description: "Space-separated earlier run ids whose un-en-parse-* artifacts are merged into the build"
+        default: ""
       un_url_template:
         description: "Optional UN_6WAY_URL_TEMPLATE override for data/un/download_un6way.sh"
         default: ""
@@ -75,7 +81,21 @@ jobs:
           path: data/processed/un-en
           retention-days: 30
       - id: plan
-        run: python -c "import json; print('shards=' + json.dumps(list(range(int('${{ inputs.shards }}')))))" >> "$GITHUB_OUTPUT"
+        env:
+          N: ${{ inputs.shards }}
+          ONLY: ${{ inputs.only_shards }}
+        run: |
+          python - >> "$GITHUB_OUTPUT" <<'PY'
+          import json, os
+          n, only = int(os.environ["N"]), os.environ["ONLY"].strip()
+          sel = set()
+          for part in filter(None, only.replace(" ", "").split(",")):
+              a, _, b = part.partition("-")
+              sel.update(range(int(a), int(b or a) + 1))
+          shards = sorted(sel) if sel else list(range(n))
+          assert all(0 <= k < n for k in shards), shards
+          print("shards=" + json.dumps(shards))
+          PY
 
   parse:
     needs: slices
@@ -120,7 +140,7 @@ jobs:
 
   build:
     needs: [slices, parse]
-    if: always() && (inputs.parse_run_id != '' || needs.parse.result == 'success')
+    if: always() && inputs.only_shards == '' && (inputs.parse_run_id != '' || needs.parse.result == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
@@ -144,6 +164,17 @@ jobs:
           merge-multiple: true
           run-id: ${{ inputs.parse_run_id || github.run_id }}
           github-token: ${{ github.token }}
+      - name: Merge parse shards from other runs
+        if: inputs.extra_parse_run_ids != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNS: ${{ inputs.extra_parse_run_ids }}
+        run: |
+          for r in $RUNS; do
+            gh run download "$r" --repo "${{ github.repository }}" --pattern 'un-en-parse-*' --dir "extra-$r"
+            find "extra-$r" -type f -exec cp -n {} parsed/ \;
+          done
+          ls parsed | wc -l
       - name: Build every H1b variant (slices.H1B_VARIANTS) at 5/50/500 MB
         run: |
           gunzip parsed/*.conllu.gz
