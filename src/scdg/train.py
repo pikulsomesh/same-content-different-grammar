@@ -82,6 +82,16 @@ def run(args) -> dict:
         # an empty line is a verse missing in this translation; scoring it as just a separator would
         # make the language look easier. The data build must drop such verses in every language.
         raise ValueError(f"{len(empty)} empty {args.eval_split} verses, e.g. {empty[:5]}")
+    # Dev books are scored at every checkpoint too (dev_bits_total), for the registered
+    # dev-best-checkpoint secondary analysis. Absent dev split -> fields are null.
+    dev = None
+    if args.eval_split == "dev":
+        dev = test
+    elif (Path(args.data) / "dev.txt").exists():
+        dev = load_split(args.data, "dev")
+        empty_dev = [vid for vid, t in zip(dev.ids, dev.texts) if not t.strip()]
+        if empty_dev:
+            raise ValueError(f"{len(empty_dev)} empty dev verses, e.g. {empty_dev[:5]}")
     if args.limit_train:
         train.texts, train.ids = train.texts[: args.limit_train], train.ids[: args.limit_train]
 
@@ -97,6 +107,7 @@ def run(args) -> dict:
 
     train_docs = encode_docs(tok, train.texts)
     test_docs = encode_docs(tok, test.texts)
+    dev_docs = test_docs if dev is test else (encode_docs(tok, dev.texts) if dev else None)
     batcher = EpochBatcher(train_docs, cfg.train.batch_size, seed=args.seed)
     total_steps = args.max_steps or cfg.train.epochs * batcher.steps_per_epoch
     eval_every = max(1, int(round(cfg.train.eval_every_frac * total_steps)))
@@ -111,6 +122,8 @@ def run(args) -> dict:
         "backend": trainer.name,
         "device": str(getattr(trainer, "device", trainer.name)),
         "eval_split": args.eval_split,
+        "dev_verses": len(dev_docs) if dev_docs else 0,
+        "dev_bytes": int(sum(len(t.encode("utf-8")) for t in dev.texts)) if dev else 0,
         "params": trainer.num_params(),
         "vocab_size": tok.vocab_size,
         "train_verses": len(train_docs),
@@ -162,6 +175,10 @@ def run(args) -> dict:
 
     def log_eval(step, final=False):
         bits = evaluate(trainer, test_docs, cfg)
+        if dev_docs is None:
+            dev_bits = None
+        else:
+            dev_bits = bits if dev_docs is test_docs else evaluate(trainer, dev_docs, cfg)
         rec = {
             "step": step,
             "epoch": step / batcher.steps_per_epoch,
@@ -170,6 +187,8 @@ def run(args) -> dict:
             "test_bits_total": float(bits.sum()),
             "test_bits_per_verse": float(bits.mean()),
             "test_bits_per_byte": float(bits.sum() / max(1, meta["test_bytes"])),
+            "dev_bits_total": float(dev_bits.sum()) if dev_bits is not None else None,
+            "dev_bits_per_verse": float(dev_bits.mean()) if dev_bits is not None else None,
             "elapsed_s": elapsed_before + time.time() - t0,
             # bits per held-out verse, in verse_bits.tsv order: per-verse learning curves for H4 (prereg section 5)
             "verse_bits": [round(float(b), 3) for b in bits],
