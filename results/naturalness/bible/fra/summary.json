@@ -1,0 +1,36 @@
+{
+  "lang": "fra",
+  "model_id": "goldfish-models/fra_latn_1000mb",
+  "revision": "b25a1de1b99a31a569ba59b1d600db2e3e2e3cce",
+  "dev": {
+    "n_texts": 259,
+    "n_bytes": 44236,
+    "bpb": 1.207499133881937,
+    "bpb_median": 1.1997910985406839,
+    "bpc": 1.270362491649853,
+    "tokens_per_byte": 0.2306944570033457
+  },
+  "train": {
+    "n_texts": 1000,
+    "n_bytes": 145303,
+    "bpb": 1.2250131587746291,
+    "bpb_median": 1.2395471211244329,
+    "bpc": 1.2813361096592901,
+    "tokens_per_byte": 0.24102048822116542
+  },
+  "ref_source": "fineweb2:fra_Latn",
+  "all": {
+    "n_texts": 1259,
+    "n_bytes": 189539,
+    "bpb": 1.2209256073727903,
+    "bpb_median": 1.2325785087816643,
+    "bpc": 1.2787863745397197,
+    "tokens_per_byte": 0.2386105234278961,
+    "ref_n_texts": 2000,
+    "ref_bpb": 1.189862306066373,
+    "ref_bpb_median": 1.1772123737099731,
+    "gap_bpb": 0.031063301306417213,
+    "ratio_bpb": 1.0261066353207802
+  },
+  "seconds": 135.3
+}

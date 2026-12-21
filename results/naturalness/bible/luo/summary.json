@@ -1,0 +1,36 @@
+{
+  "lang": "luo",
+  "model_id": "goldfish-models/luo_latn_10mb",
+  "revision": "133adcf9b48b7205e0fb2944fddbd8894cf4bc60",
+  "dev": {
+    "n_texts": 259,
+    "n_bytes": 41528,
+    "bpb": 1.6622735284192787,
+    "bpb_median": 1.6422217452286074,
+    "bpc": 1.675995316310474,
+    "tokens_per_byte": 0.22103159314197648
+  },
+  "train": {
+    "n_texts": 1000,
+    "n_bytes": 131972,
+    "bpb": 1.600098973293511,
+    "bpb_median": 1.5910022442157452,
+    "bpc": 1.6351759836418427,
+    "tokens_per_byte": 0.2289879671445458
+  },
+  "ref_source": "fineweb2:luo_Latn",
+  "all": {
+    "n_texts": 1259,
+    "n_bytes": 173500,
+    "bpb": 1.6149807307878215,
+    "bpb_median": 1.6033807528221,
+    "bpc": 1.6450466848962126,
+    "tokens_per_byte": 0.2270835734870317,
+    "ref_n_texts": 2000,
+    "ref_bpb": 1.9113015242801317,
+    "ref_bpb_median": 1.871430556218427,
+    "gap_bpb": -0.2963207934923102,
+    "ratio_bpb": 0.8449638690033924
+  },
+  "seconds": 45.4
+}

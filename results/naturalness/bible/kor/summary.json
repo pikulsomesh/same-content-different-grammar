@@ -1,0 +1,36 @@
+{
+  "lang": "kor",
+  "model_id": "goldfish-models/kor_hang_1000mb",
+  "revision": "839ac88c610816a1f8d6fe2c4440ae46bdb528ea",
+  "dev": {
+    "n_texts": 259,
+    "n_bytes": 45442,
+    "bpb": 1.3101745598081458,
+    "bpb_median": 1.3126300518329328,
+    "bpc": 3.27558056485485,
+    "tokens_per_byte": 0.16552968619338937
+  },
+  "train": {
+    "n_texts": 1000,
+    "n_bytes": 149500,
+    "bpb": 1.2926565753592296,
+    "bpb_median": 1.310845601032058,
+    "bpc": 3.2390077436344336,
+    "tokens_per_byte": 0.1651705685618729
+  },
+  "ref_source": "fineweb2:kor_Hang",
+  "all": {
+    "n_texts": 1259,
+    "n_bytes": 194942,
+    "bpb": 1.2967401091760964,
+    "bpb_median": 1.311010553595725,
+    "bpc": 3.2475476665340004,
+    "tokens_per_byte": 0.1652542807604313,
+    "ref_n_texts": 2000,
+    "ref_bpb": 1.2178824775140684,
+    "ref_bpb_median": 1.1945679360435264,
+    "gap_bpb": 0.07885763166202797,
+    "ratio_bpb": 1.0647497875353225
+  },
+  "seconds": 91.6
+}

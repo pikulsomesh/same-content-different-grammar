@@ -1,0 +1,36 @@
+{
+  "lang": "zul",
+  "model_id": "goldfish-models/zul_latn_100mb",
+  "revision": "5fb2f6c6d86008c0d3490df25d244bff1ff5d8db",
+  "dev": {
+    "n_texts": 259,
+    "n_bytes": 36606,
+    "bpb": 1.5987264788138413,
+    "bpb_median": 1.6075892130533853,
+    "bpc": 1.6014388540789042,
+    "tokens_per_byte": 0.20179751953231712
+  },
+  "train": {
+    "n_texts": 1000,
+    "n_bytes": 123652,
+    "bpb": 1.5234192804182234,
+    "bpb_median": 1.5149857751188494,
+    "bpc": 1.543364747261656,
+    "tokens_per_byte": 0.20814867531459258
+  },
+  "ref_source": "fineweb2:zul_Latn",
+  "all": {
+    "n_texts": 1259,
+    "n_bytes": 160258,
+    "bpb": 1.5406208884781643,
+    "bpb_median": 1.5302218529485887,
+    "bpc": 1.556746127603965,
+    "tokens_per_byte": 0.2066979495563404,
+    "ref_n_texts": 2000,
+    "ref_bpb": 1.4550364661375288,
+    "ref_bpb_median": 1.423040055788867,
+    "gap_bpb": 0.08558442234063546,
+    "ratio_bpb": 1.0588194346550117
+  },
+  "seconds": 188.7
+}
