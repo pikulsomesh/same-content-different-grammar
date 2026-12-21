@@ -7,6 +7,7 @@ languages default to ``false``.
 
 An optional second argument names the arm. OpenSubtitles arms (``os-*``) are always metrics-only: OPUS
 grants no license for that text, so weights trained on it are not published (``scdg.release.licenses``).
+Any other non-Bible arm (``un-*`` and so on) is also metrics-only here, since the table covers Bible texts.
 """
 
 import csv
@@ -22,6 +23,10 @@ NO_LICENSE_ARM_PREFIXES = ("os-",)
 
 def allowed(lang: str, arm: str = "") -> bool:
     if arm.startswith(NO_LICENSE_ARM_PREFIXES):
+        return False
+    # The licence table covers Bible texts only; UN, OpenSubtitles and synthetic arms are gated
+    # elsewhere, so their weights stay unpublished unless a table for that source says otherwise.
+    if arm and not arm.startswith("bible"):
         return False
     if TABLE.exists():
         with open(TABLE, encoding="utf-8", newline="") as f:
