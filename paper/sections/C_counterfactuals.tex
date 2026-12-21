@@ -41,6 +41,7 @@ the rewrite does (\cref{app:deviations}).
     Case marking with pronouns & Role suffixes on head nouns and pronouns, one case system (49A) & eng & Conf. \\
     Case marking, nouns only & Role suffixes on head nouns, added to English pronoun case & eng & Expl. \\
     Order $\times$ case & SOV or VSO crossed with case marking ($2\times2$) & eng & Expl. cells \\
+    Consistently head-final & Case with pronouns + adposition and relative-clause order + SOV; H4 signed prediction 2 & eng & Expl. \\
     Romanization & Hindi in Latin script, losslessly reversible & hin & Conf. \\
     Gender agreement (remove) & Feminine agreement neutralized & hin & Expl. (lossy) \\
     Maximal pro-drop & Every personal subject pronoun removed (101A); an upper bound & eng, hin & Expl. (lossy) \\
@@ -49,7 +50,7 @@ the rewrite does (\cref{app:deviations}).
     Fusionalize & Turkish suffix chains $\to$ one portmanteau ending per feature bundle & tur & H2b \\
     \midrule
     SOV (UN) & Core S/O/V order on UN English at 5, 50, 500\,MB & eng (UN) & H1b \\
-    Consistently head-final (UN) & Case + adposition and relative-clause order + SOV & eng (UN) & H1b secondary \\
+    Consistently head-final (UN) & The same stack as on the Bible & eng (UN) & H1b secondary \\
     Local shuffle (UN) & Words permuted within fixed 3-word windows & eng (UN) & H1b pos.\ control \\
     \bottomrule
   \end{tabularx}
@@ -83,7 +84,8 @@ with a subject or object), dependents are grouped into three blocks: S (\texttt{
 \texttt{csubj}), O (\texttt{obj}, \texttt{iobj}; for a copular clause, the predicate nominal with its
 modifiers) and V (the head with \texttt{aux}, \texttt{cop}, \texttt{compound:prt}, negation, Hindi
 conjunct-verb \texttt{compound}, and postpositions after a Hindi verbal noun). The three blocks are
-put in the target order. Material before the first block and after the last stays in place; material
+put in the target order. Only what a rule moves changes position: subtrees in which no rule fired
+keep their source order, so non-projective parses are not made contiguous. Material before the first block and after the last stays in place; material
 between blocks travels with a neighbouring block (\texttt{case}, \texttt{mark} and \texttt{cc}
 forward, everything else backward). Relative and interrogative pronouns stay clause-initial. After
 \citet{ravfogel2019studying}. The output is a harmonically mismatched language, not a natural
@@ -124,8 +126,10 @@ tried and abandoned: most subjectless Hindi clauses have no missing pronoun.
 
 \paragraph{Script (Hindi).} Romanization is a one-to-one ISO 15919 transliteration that keeps the
 inherent vowel. The IPA variant is broad phonemic transcription with word-final and V\,C\,\_\,C\,V
-schwa deletion and homorganic nasals; it misses some loans, compounds and morpheme boundaries. Both
-map the danda to a full stop and Devanagari digits to ASCII.
+schwa deletion and homorganic nasals; it misses some loans, compounds and morpheme boundaries. Romanization is lossless: hiatus is marked with the ISO 15919
+diaeresis, a separator marks a bare consonant before a vowel or aspirating \emph{h}, the danda
+becomes \texttt{|}, and Devanagari digits, joiners and stray virama or nukta are kept; every build
+checks that each line converts back exactly. The IPA variant maps the danda to a full stop.
 
 \paragraph{Local shuffle (H1b positive control).} Words of each sentence are permuted within
 consecutive, non-overlapping windows of 3, using one fixed seed restarted for every sentence, so the
@@ -164,7 +168,8 @@ nothing else (\path{src/scdg/counterfactual/fusion.py}).
 On gold UD Turkish test trees (\path{scripts/tur_fusion_check.py}), the transform fuses 96.7\% of
 in-scope nouns and 98.8\% of finite verbs in IMST (1,100 sentences), and 93.1\% and 86.2\% in BOUN
 \citep{turk2022boun} (979 sentences; BOUN lemmatizes derived verbs to their noun root). There are no
-round-trip errors and no ambiguous output types in either. The surface-derived TAM agrees with the gold
+round-trip errors and no ambiguous output types in either; the corpus build fails if any split
+has one. The surface-derived TAM agrees with the gold
 features for 99.6\% (IMST) and 95.7\% (BOUN) of fused verbs, and parse-and-render reproduces the
 treebank text for 99.9\% and 99.2\% of sentences. \tbd{Stanza accuracy on these sets and coverage on
 the parsed Turkish Bible, from the Turkish fusion check workflow}. The Turkish text is licensed

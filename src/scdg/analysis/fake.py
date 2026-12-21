@@ -144,6 +144,39 @@ TRUTH = dict(
 )
 
 
+# Verse-level truth for the exploratory verse analysis: shared (all-language) natural-log difficulty.
+VERSE_EFFECTS = dict(names_lists=0.15, narrative=-0.05, proper_noun_density=1.0, sd_shared=0.05, sd_log_freedom=0.35)
+_TEST_BOOKS = [("GAL", 6), ("EPH", 6), ("PHP", 4), ("COL", 4), ("1TH", 5), ("2TH", 3), ("JAS", 5), ("1PE", 5)]
+
+
+def test_verse_ids(n: int) -> list[str]:
+    """``n`` verse ids spread over the eight registered test books, in the trainer's ``GAL 1:1`` style."""
+    ids = []
+    for b, (book, n_chap) in enumerate(_TEST_BOOKS):
+        k = (b + 1) * n // len(_TEST_BOOKS) - b * n // len(_TEST_BOOKS)
+        per = -(-k // n_chap)
+        ids += [f"{book} {1 + j // per}:{1 + j % per}" for j in range(k)]
+    return ids
+
+
+def verse_truth(verse_ids: list[str], seed: int = 0) -> pd.DataFrame:
+    """Content type (from data/bible/verse_sections.csv), proper-noun density, translation freedom, shared effect."""
+    from .verses import SECTIONS_CSV, content_type, load_sections
+
+    vrng = np.random.default_rng([seed, 31])
+    sec = Path(__file__).resolve().parents[3] / SECTIONS_CSV
+    ctype = content_type(verse_ids, load_sections(sec)) if sec.exists() else ["argument"] * len(verse_ids)
+    ctype = np.array([c or "argument" for c in ctype])
+    nl = ctype == "names_lists"
+    pn = vrng.beta(1, 15, len(verse_ids)) + np.where(nl, vrng.uniform(0.05, 0.2, len(verse_ids)), 0.0)
+    E = VERSE_EFFECTS
+    shared = (E["names_lists"] * nl + E["narrative"] * (ctype == "narrative") + E["proper_noun_density"] * pn
+              + vrng.normal(0, E["sd_shared"], len(verse_ids)))
+    freedom = np.exp(vrng.normal(0, E["sd_log_freedom"], len(verse_ids)))
+    return pd.DataFrame(dict(verse_id=verse_ids, content_type=ctype, proper_noun_density=pn.round(4),
+                             shared=shared, freedom=freedom))
+
+
 def language_table(rng: np.random.Generator | int = 0) -> pd.DataFrame:
     rng = np.random.default_rng(rng)
     df = pd.read_csv(io.StringIO(_LANGS), header=None,
@@ -240,20 +273,27 @@ def generate(
     row = table.set_index("lang")
 
     content = np.exp(rng.normal(np.log(130), 0.45, n_items))  # English bytes per verse
-    verse_ids = [f"ROM.{1 + i // 40}.{1 + i % 40}" for i in range(n_items)]
+    verse_ids = test_verse_ids(n_items)
+    # Shared verse difficulty and translation freedom (exploratory verse analysis, scdg.analysis.verses).
+    # Drawn from their own generator so every other fake quantity keeps its value.
+    vt = verse_truth(verse_ids, seed)
+    verse_shared, freedom = vt["shared"].to_numpy(), vt["freedom"].to_numpy()
+    byte_jitter: dict[str, np.ndarray] = {}
     total_steps = 100 * n_checkpoints
     steps = [0] + [total_steps * (i + 1) // n_checkpoints for i in range(n_checkpoints)]
     verse_lang: dict[str, np.ndarray] = {}
 
     def write_run(arm, lang, base, tok, s, shift, tau_mult, n_params):
         if base not in verse_lang:
-            verse_lang[base] = rng.normal(0, T["sd_verse_lang"], n_items)
+            verse_lang[base] = rng.normal(0, T["sd_verse_lang"], n_items) * freedom
+            byte_jitter[base] = np.exp(np.random.default_rng([seed, 41, len(byte_jitter)]).normal(0, 0.06, n_items)
+                                       * freedom)
         r = row.loc[base]
         log_bpb = (T["base_log_bpb"] + T["b_byte_premium"] * np.log(r["byte_premium"]) + T["morphology"][r["morphology"]]
                    + T["style"][r["translation_style"]] + u_fam[r["family"]] + u_lang[base]
                    + (T["byte_tokenizer"] if tok == "byte" else 0.0) + shift + rng.normal(0, T["sd_seed_run"]))
-        final = content * np.exp(log_bpb + verse_lang[base] + rng.normal(0, T["sd_seed_item"], n_items))
-        nbytes = np.round(content * r["byte_premium"]).astype(int)
+        final = content * np.exp(log_bpb + verse_shared + verse_lang[base] + rng.normal(0, T["sd_seed_item"], n_items))
+        nbytes = np.maximum(1, np.round(content * r["byte_premium"] * byte_jitter[base])).astype(int)
         tokens = np.maximum(1, np.round(nbytes / (3.2 if tok == "bpe" else 1.0))).astype(int)
         tau = T["tau_base"] * tau_lang[base] * (T["tau_byte"] if tok == "byte" else 1.0) * tau_mult
         init = tokens * np.log2(4096 if tok == "bpe" else 256) * 1.05
@@ -314,8 +354,10 @@ def generate(
     out = root.parent
     table.to_csv(out / "languages.csv", index=False)
     unit_table(table, content, verse_ids, rng).to_csv(out / "units.csv", index=False)
+    vt[["verse_id", "proper_noun_density"]].to_csv(out / "verse_meta.csv", index=False)
     truth = dict(TRUTH, cf_effects=CF_EFFECTS, un_cf_effects=UN_CF_EFFECTS, scale_arms={k: v[1] for k, v in SCALE_ARMS.items()}, n_items=n_items,
                  seeds=seeds, cf_seeds=cf_seeds, n_checkpoints=n_checkpoints, tokenizers=list(tokenizers), seed=seed,
-                 u_family={k: float(v) for k, v in u_fam.items()}, translation_shift=translation_shift)
+                 u_family={k: float(v) for k, v in u_fam.items()}, translation_shift=translation_shift,
+                 verse_effects=VERSE_EFFECTS)
     (out / "truth.json").write_text(json.dumps(truth, indent=2))
     return truth

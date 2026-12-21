@@ -48,11 +48,13 @@ def test_pipeline_without_r(fake_tree, tmp_path):
     assert s["fake"] is True
     assert s["gates"]["decision"]["outcome"] == "all_pass"
     for name in ("fig1_learning_curves", "fig2_rankings", "fig3_tokenizer_agreement", "fig4a_scale_un",
-                 "fig4b_scale_opensubtitles", "fig5_counterfactual", "fig0_h1b_scale", "fig6_ngram_baseline"):
+                 "fig4b_scale_opensubtitles", "fig5_counterfactual", "fig0_h1b_scale", "fig6_ngram_baseline",
+                 "fig7_verse_difficulty"):
         assert (tmp_path / "figures" / f"{name}.png").exists()
         assert (tmp_path / "figures" / f"{name}.pdf").exists()
     report = (tmp_path / "report.md").read_text()
     assert "Simulated results" in report and "Not run" in report
+    assert "Which verses are hard everywhere?" in report and s["verse_difficulty"]["status"] == "ok"
     assert json.loads((tmp_path / "summary.json").read_text())["n_runs"] == s["n_runs"]
 
 
