@@ -1,0 +1,36 @@
+{
+  "lang": "yor",
+  "model_id": "goldfish-models/yor_latn_100mb",
+  "revision": "b7d7d417ab3b710ea5abc8cafdb8fb010d0e967d",
+  "dev": {
+    "n_texts": 259,
+    "n_bytes": 56761,
+    "bpb": 1.132643947116425,
+    "bpb_median": 1.1194535837877517,
+    "bpc": 1.6085771532082815,
+    "tokens_per_byte": 0.2348091118902063
+  },
+  "train": {
+    "n_texts": 1000,
+    "n_bytes": 188397,
+    "bpb": 1.0909509854562802,
+    "bpb_median": 1.0896981900106155,
+    "bpc": 1.5387579007786691,
+    "tokens_per_byte": 0.23951549122332097
+  },
+  "ref_source": "fineweb2:yor_Latn",
+  "all": {
+    "n_texts": 1259,
+    "n_bytes": 245158,
+    "bpb": 1.1006040834452975,
+    "bpb_median": 1.0979019718466645,
+    "bpc": 1.5548378495034616,
+    "tokens_per_byte": 0.23842583150458072,
+    "ref_n_texts": 2000,
+    "ref_bpb": 1.3440274767760376,
+    "ref_bpb_median": 1.29642190199415,
+    "gap_bpb": -0.24342339333074015,
+    "ratio_bpb": 0.8188851064900491
+  },
+  "seconds": 243.2
+}

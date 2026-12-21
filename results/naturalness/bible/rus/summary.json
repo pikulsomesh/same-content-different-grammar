@@ -1,0 +1,36 @@
+{
+  "lang": "rus",
+  "model_id": "goldfish-models/rus_cyrl_1000mb",
+  "revision": "5df16e53a74460edb2d23eb9204f3180128f77f4",
+  "dev": {
+    "n_texts": 259,
+    "n_bytes": 59254,
+    "bpb": 0.9631683650129287,
+    "bpb_median": 0.9811142884968408,
+    "bpc": 1.7520054735372548,
+    "tokens_per_byte": 0.14301144226550105
+  },
+  "train": {
+    "n_texts": 1000,
+    "n_bytes": 197699,
+    "bpb": 1.0033976334164072,
+    "bpb_median": 1.0125030880882626,
+    "bpc": 1.8042722154603692,
+    "tokens_per_byte": 0.14854905689963024
+  },
+  "ref_source": "fineweb2:rus_Cyrl",
+  "all": {
+    "n_texts": 1259,
+    "n_bytes": 256953,
+    "bpb": 0.9941206642042177,
+    "bpb_median": 1.0014127989073058,
+    "bpc": 1.7923258983249113,
+    "tokens_per_byte": 0.14727206921110086,
+    "ref_n_texts": 2000,
+    "ref_bpb": 0.8276531088948836,
+    "ref_bpb_median": 0.8162631278388737,
+    "gap_bpb": 0.1664675553093341,
+    "ratio_bpb": 1.2011320365021143
+  },
+  "seconds": 109.6
+}

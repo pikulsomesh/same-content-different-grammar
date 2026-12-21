@@ -1,0 +1,36 @@
+{
+  "lang": "ory",
+  "model_id": "goldfish-models/ori_orya_100mb",
+  "revision": "2826f8259b4f2a8a2bd83e5c9c46dbdffcd6e221",
+  "dev": {
+    "n_texts": 259,
+    "n_bytes": 108300,
+    "bpb": 0.6203767188258008,
+    "bpb_median": 0.6181407324595801,
+    "bpc": 1.6635748792639768,
+    "tokens_per_byte": 0.07487534626038782
+  },
+  "train": {
+    "n_texts": 1000,
+    "n_bytes": 368672,
+    "bpb": 0.6010228428986739,
+    "bpb_median": 0.6013411207877662,
+    "bpc": 1.6046542990392936,
+    "tokens_per_byte": 0.0779093611665654
+  },
+  "ref_source": "fineweb2:ory_Orya",
+  "all": {
+    "n_texts": 1259,
+    "n_bytes": 476972,
+    "bpb": 0.6054172827461027,
+    "bpb_median": 0.6038801071091826,
+    "bpc": 1.617987550979555,
+    "tokens_per_byte": 0.0772204657715757,
+    "ref_n_texts": 2000,
+    "ref_bpb": 0.5739047006949233,
+    "ref_bpb_median": 0.5521101814634131,
+    "gap_bpb": 0.03151258205117946,
+    "ratio_bpb": 1.054909085102495
+  },
+  "seconds": 141.3
+}

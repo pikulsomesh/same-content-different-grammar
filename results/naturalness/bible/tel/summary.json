@@ -1,0 +1,36 @@
+{
+  "lang": "tel",
+  "model_id": "goldfish-models/tel_telu_1000mb",
+  "revision": "c4929bac8cc06d71ecc5c5f9ac91c53c0eb0d136",
+  "dev": {
+    "n_texts": 259,
+    "n_bytes": 103988,
+    "bpb": 0.5496145612978819,
+    "bpb_median": 0.5513204366219144,
+    "bpc": 1.4910080089805944,
+    "tokens_per_byte": 0.07410470438896796
+  },
+  "train": {
+    "n_texts": 1000,
+    "n_bytes": 344432,
+    "bpb": 0.5338994267316116,
+    "bpb_median": 0.5318576990019228,
+    "bpc": 1.4400316941896825,
+    "tokens_per_byte": 0.07758280299159195
+  },
+  "ref_source": "fineweb2:tel_Telu",
+  "all": {
+    "n_texts": 1259,
+    "n_bytes": 448420,
+    "bpb": 0.5375437454802787,
+    "bpb_median": 0.5359842238887664,
+    "bpc": 1.4518006549837779,
+    "tokens_per_byte": 0.07677623656393559,
+    "ref_n_texts": 2000,
+    "ref_bpb": 0.5434544180871081,
+    "ref_bpb_median": 0.5346790516908129,
+    "gap_bpb": -0.005910672606829426,
+    "ratio_bpb": 0.9891238852604525
+  },
+  "seconds": 91.7
+}
