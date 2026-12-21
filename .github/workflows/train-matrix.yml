@@ -140,9 +140,13 @@ jobs:
       - name: Install (Mac Mini)
         if: inputs.runs_on == 'mac-mini'
         run: |
-          python3 -m venv "$RUNNER_TEMP/venv" && . "$RUNNER_TEMP/venv/bin/activate"
-          pip install -q torch -e ".[mlx]"
-          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          # the Mac's shared environment (scripts/mac/README.md) already has torch and mlx; the system
+          # python3 is Apple's 3.9. Use the checkout's source directly so two runners never race on an install.
+          V="$HOME/scdg/venv/bin"
+          [ -x "$V/python" ] || { echo "::error::$V/python missing; set up the Mac venv first"; exit 1; }
+          "$V/python" -c "import torch, mlx.core, tokenizers, yaml, numpy; print('torch', torch.__version__)"
+          echo "$V" >> "$GITHUB_PATH"
+          echo "PYTHONPATH=$GITHUB_WORKSPACE/src" >> "$GITHUB_ENV"
       - name: Resume checkpoint from an earlier run
         if: inputs.resume_from_run != ''
         continue-on-error: true   # runs that finished or never started have no checkpoint

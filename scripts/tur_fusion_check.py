@@ -140,6 +140,25 @@ def ud_tokens(path: Path) -> list[list[tuple[str, int]]]:
     return out
 
 
+def _token_forms(sent, gold_tokens=None, stanza_sent=None) -> list[str]:
+    """Concatenated (possibly fused) word forms per surface token, in token order.
+
+    Word ``orig_id`` values survive the transform, so each output word is mapped back to the
+    token that held its source word; a clitic merged into the verb leaves its token's other
+    part empty, which is fine because both sides are built the same way.
+    """
+    sizes = [n for _, n in gold_tokens] if gold_tokens is not None else [len(t.words) for t in stanza_sent.tokens]
+    owner, k = {}, 1
+    for t, n in enumerate(sizes):
+        for _ in range(n):
+            owner[k] = t
+            k += 1
+    out = [""] * len(sizes)
+    for w in sent.words:
+        out[owner[w.orig_id]] += w.form
+    return out
+
+
 def stanza_report(sents, path: Path, tb: str) -> dict:
     """Parse the gold tokens with the pinned Stanza Turkish pipeline and compare with the gold trees."""
     import stanza
@@ -173,16 +192,14 @@ def stanza_report(sents, path: Path, tb: str) -> dict:
                 upos_ok += pw.upos == gw.upos
                 pf = parse_feats(pw.feats or "")
                 feat_ok += all(pf.get(k) == gw.feats.get(k) for k in keys)
-        orig = render(gold).split()
-        a = render(F.fusionalize(gold)).split()
-        b = render(F.fusionalize(pred)).split()
-        if len(a) == len(b) == len(orig):
-            tok_n += len(a)
-            tok_same += sum(x == y for x, y in zip(a, b))
-            for x, y, o in zip(a, b, orig):
-                if x != o or y != o:
-                    fused_n += 1
-                    fused_same += x == y
+        # fused form of each surface token, from the gold and from the predicted parse
+        ga, pa = _token_forms(F.fusionalize(gold), gt), _token_forms(F.fusionalize(pred), None, ps)
+        for (form, _), x, y in zip(gt, ga, pa):
+            tok_n += 1
+            tok_same += x == y
+            if x != form or y != form:
+                fused_n += 1
+                fused_same += x == y
     n_tok = sum(len(t) for t in toks)
     return {
         "treebank": tb, "stanza": stanza.__version__, "processors": PROCESSORS["tr"],
