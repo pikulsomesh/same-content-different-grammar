@@ -17,7 +17,10 @@ from __future__ import annotations
 import csv
 import re
 from dataclasses import asdict, dataclass
+from functools import lru_cache
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
 
 PUBLIC_DOMAIN = "public-domain"
 CC_BY = "cc-by"
@@ -203,13 +206,52 @@ ARM_SOURCES = {
 }
 
 
+# Arm-name prefixes that mean the same source as an ARM_SOURCES key (``os-5mb`` -> OpenSubtitles).
+ARM_ALIASES = {"os": "opensubs"}
+
+# Separators between a source language and the variant derived from it: ``tur-cf-fusionalize``,
+# ``eng-rq4-engineered``. The derived text inherits the source text's license.
+_DERIVED = re.compile(r"-(?:cf|rq4)(?:-|$)")
+
+
+@lru_cache(maxsize=None)
+def _same_text_as() -> dict[str, str]:
+    """Bible extras that reuse another language's translation (``uig-latn`` -> ``uig``)."""
+    path = ROOT / "data" / "bible" / "extras.csv"
+    if not path.exists():
+        return {}
+    with open(path, newline="", encoding="utf-8") as f:
+        return {r["lang"]: r["same_text_as"] for r in csv.DictReader(f) if r.get("same_text_as")}
+
+
+def source_lang(lang: str, audit: dict[str, dict] | None = None) -> str:
+    """The audit row whose text a run was trained on.
+
+    A counterfactual or RQ4 variant (``<lang>-cf-<variant>``) and a same-text script control
+    (``uig-latn``) are rewrites of one sample translation, so they carry its license: a variant of a
+    NoDerivatives text stays metrics-only.
+    """
+    audit = audit or {}
+    if lang in audit:
+        return lang
+    m = _DERIVED.search(lang)
+    if m:
+        return source_lang(lang[: m.start()], audit)
+    return _same_text_as().get(lang, lang)
+
+
+def arm_source_key(arm: str) -> str:
+    key = arm.split("-")[0]
+    return ARM_ALIASES.get(key, key)
+
+
 ARM_SOURCES["os"] = ARM_SOURCES["opensubs"]  # training workflows name OpenSubtitles arms os-*
 
 
 def run_license(arm: str, lang: str, bible_audit: dict[str, dict] | None = None) -> dict:
     """License decision for one run: class, release tier, weights license and attribution."""
-    if arm.startswith("bible") or arm.startswith("counterfactual"):
-        row = (bible_audit or {}).get(lang)
+    if arm.startswith(("bible", "counterfactual", "rq4")):
+        row = (bible_audit or {}).get(source_lang(lang, bible_audit))
         if row is None:
             cls, src, attr = UNKNOWN, "eBible (translation not in the license audit)", ""
         else:
@@ -221,7 +263,7 @@ def run_license(arm: str, lang: str, bible_audit: dict[str, dict] | None = None)
                 attr = (f"Training text: {row['title']}{holder}, {row['license_text']}, from the "
                         "Christodoulopoulos & Steedman (2015) Bible corpus.")
     else:
-        base = ARM_SOURCES.get(arm.split("-")[0])
+        base = ARM_SOURCES.get(arm_source_key(arm))
         if base is None:
             cls, src, attr = UNKNOWN, f"unknown arm {arm!r}", ""
         else:

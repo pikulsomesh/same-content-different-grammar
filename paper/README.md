@@ -28,6 +28,12 @@ says which commit produced them. Figure files: `fig0_h1b_scale` (Figure 1, H1b h
 `fig1_learning_curves`, `fig5_counterfactual` (results); `fig2_rankings`, `fig3_tokenizer_agreement`,
 `fig4a_scale_un`, `fig4b_scale_opensubtitles` (Appendix I); `fig6_ngram_baseline` (Appendix F).
 
+## NeurIPS checklist
+
+`sections/F_neurips_checklist.tex` holds draft answers to the NeurIPS paper checklist. The arXiv build does not
+include it; for the NeurIPS version, `\input` it after the appendices and re-check it against that year's
+template. Supporting documents: `release/datasheets/` (one datasheet per corpus) and `release/cards/`.
+
 ## Draft markers
 
 | Macro | Meaning |

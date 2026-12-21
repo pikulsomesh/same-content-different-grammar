@@ -22,18 +22,26 @@ writing system rather than what the text says.
 
 Code, configuration and the pre-registration: $github_url
 
+This card was generated from each run's `meta.json` and `curve.jsonl` by `scdg.release.cards`
+(code version $code_version, commit `$git_sha`).
+
 ## Checkpoints in this repository
 
-One subfolder per tokenizer and seed. BPE (byte-pair encoding) models use a 4,096-token vocabulary trained on
-this language's training split only; byte models read raw UTF-8 bytes.
+One subfolder per tokenizer and seed. BPE (byte-pair encoding) models use a vocabulary trained on this
+language's training split only; byte models read raw UTF-8 bytes. Held-out bits are the total bits per
+held-out $unit at the end of training (lower is better).
 
-| Folder | Tokenizer | Seed | Parameters | Vocabulary | Training tokens |
-| --- | --- | --- | --- | --- | --- |
+| Folder | Tokenizer | Seed | Parameters | Vocabulary | Training tokens | Held-out bits / $unit |
+| --- | --- | --- | --- | --- | --- | --- |
 $runs_table
 
 Each folder holds `model.safetensors` (weights only), `config.json`, `tokenizer.json`,
 `meta.json` (full run record, including the frozen recipe and git commit), `curve.jsonl` (learning curve:
-held-out bits at every evaluation step) and `verse_bits.tsv` (bits for every held-out verse).
+held-out bits at every evaluation step) and `verse_bits.tsv` (bits for every held-out $unit).
+
+## Architecture and recipe
+
+$recipe_table
 
 ## How to load
 
@@ -43,40 +51,40 @@ from huggingface_hub import snapshot_download
 from scdg.release.export import load_released
 from scdg.tokenizers import load_tokenizer
 
-path = snapshot_download("<namespace>/$repo_name", allow_patterns=["bpe-seed0/*"])
-model = load_released(f"{path}/bpe-seed0")          # a PyTorch module
-tok = load_tokenizer(f"{path}/bpe-seed0/tokenizer.json")
+path = snapshot_download("<namespace>/$repo_name", allow_patterns=["$first_tag/*"])
+model = load_released(f"{path}/$first_tag")          # a PyTorch module
+tok = load_tokenizer(f"{path}/$first_tag/tokenizer.json")
 ```
 
 ## Training data
 
-- **Arm:** `$arm`
+- **Arm:** `$arm` ($arm_description)
 - **Source:** $source
 - **Attribution:** $attribution
-
+- **Datasheet:** $datasheet_url
+$variant_note
 The training text itself is not redistributed here; the repository above has scripts that rebuild it from the
 original source at a pinned version.
 
 ## Primary metric
 
-**Verse surprisal:** the total bits the model needs to encode each held-out verse. Because every language's
-held-out verses carry the same content, this number compares across languages and tokenizers, unlike
-per-token perplexity.
+**Surprisal per held-out $unit:** the total bits the model needs to encode each held-out $unit. Because every
+language's held-out ${unit}s carry the same content, this number compares across languages and tokenizers,
+unlike per-token perplexity.
 
 ## Intended use and limitations
 
 - Research on how grammar and script affect learning in small language models. These are 1–10 million
   parameter models trained on a few megabytes of text; they are **not** useful text generators.
-- The training text is a single translated religious text (or the corpus named above). It carries that
-  domain's vocabulary, register and translation style, and the translation style differs between languages.
+- $domain_note
 - Do not use these models for any decision about people or for content moderation.
 
 ## License
 
 Weights: `$license`. The license follows the training text: weights trained on CC BY-SA text are released
-under CC BY-SA 4.0; weights trained on public-domain or CC BY text under CC BY 4.0. Models trained on text
-with NoDerivatives or NonCommercial terms are not released (their metrics are, in the results dataset).
-Code is MIT.
+under CC BY-SA 4.0; weights trained on public-domain, CC BY or attribution-only text under CC BY 4.0. Models
+trained on text with NoDerivatives or NonCommercial terms, or with no license (OpenSubtitles), are not
+released; their metrics are, in the results dataset. Code is MIT.
 
 ## Citation
 

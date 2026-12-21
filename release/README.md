@@ -10,7 +10,8 @@ How models, metrics and the review mirror are produced. Nothing here uploads unl
 | `bible_licenses.csv` | Per-language Bible license audit and release tier (`weights+metrics`, `metrics-only`, `weights-pending`) |
 | `license_overrides.csv` | License findings that replace the selection file's entry, with evidence |
 | `anon_terms.txt` | Identity strings replaced in the anonymous mirror |
-| `cards/` | Model card and dataset card templates |
+| `cards/` | Model card and dataset card templates; model cards are filled from each run's `meta.json` and `curve.jsonl` |
+| `datasheets/` | One datasheet per training corpus (Bible, second translations, UN, OpenSubtitles, counterfactual variants) |
 
 ## Commands
 
@@ -19,6 +20,9 @@ pip install -e ".[release]"
 
 # 1. License audit (after data/bible/selection.csv changes)
 python scripts/release/audit_licenses.py
+
+# 1b. Preview the model cards from run records (writes build/cards/, no network)
+python scripts/release/render_cards.py --runs results --out build/cards
 
 # 2. Stage the Hugging Face upload and print the plan (dry run, no token needed)
 python scripts/release/hf_push.py --runs results --weights checkpoints --namespace <hf-namespace>
