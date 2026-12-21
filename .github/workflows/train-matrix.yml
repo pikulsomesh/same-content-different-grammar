@@ -38,7 +38,7 @@ on:
       max_parallel:
         default: "12"
       job_timeout_minutes:
-        default: "90"
+        default: "330"   # byte runs in long-verse scripts take 2h+; hosted jobs stop at 6h
       force:
         description: "Re-run even where committed results exist"
         type: boolean

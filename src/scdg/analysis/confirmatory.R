@@ -149,9 +149,20 @@ lang_coef <- function(fixed, d, term) {
   b <- if (inherits(fit, "lm")) coef(fit) else fixef(fit)
   if (term %in% names(b)) unname(b[term]) else NA_real_
 }
+# Two-stage family cluster bootstrap (paper review M4): resample families with replacement, then
+# languages within each drawn family. A family drawn twice enters as two distinct families, so the
+# family random intercept sees the resampled structure. Within-family stratification alone would keep
+# the ~10 single-language families fixed in every draw and understate uncertainty.
 family_boot <- function(d) {
-  idx <- unlist(lapply(split(seq_len(nrow(d)), d$family), function(i) i[sample.int(length(i), length(i), replace = TRUE)]))
-  d[idx, , drop = FALSE]
+  fams <- unique(as.character(d$family))
+  drawn <- sample(fams, length(fams), replace = TRUE)
+  parts <- lapply(seq_along(drawn), function(k) {
+    rows <- which(as.character(d$family) == drawn[k])
+    x <- d[rows[sample.int(length(rows), length(rows), replace = TRUE)], , drop = FALSE]
+    x$family <- paste0(drawn[k], "#", k)
+    x
+  })
+  do.call(rbind, parts)
 }
 robust_coef <- function(fixed, d, term, full_verdict_fun) {
   boot <- replicate(NB, lang_coef(fixed, family_boot(d), term))
@@ -177,35 +188,45 @@ ly <- prep(read_key("languages_byte"))
 blocks <- lapply(spec$blocks, as.character)
 block_terms <- function(names) unlist(blocks[names])
 risk <- spec$quality_risk_langs
+writing <- blocks$writing
+# Languages with a "not coded" value on any block feature: dropped in the registered sensitivity analysis.
+not_coded_langs <- if (is.null(lb)) character(0) else
+  unique(unlist(lapply(unname(unlist(blocks)), function(c) if (c %in% names(lb)) as.character(lb$lang[as.character(lb[[c]]) == "not coded"]))))
+res$not_coded_langs <- not_coded_langs
 
 # ---------------------------------------------------------------- H1: word order (SOV vs SVO), tokenizer A
-h1_test <- function(d, extra = character(0)) {
+# Primary H1 and H2 models include the writing-system block (prereg PR 30: SOV languages are mostly
+# abugida-script with high byte premium; script is not caused by word order or morphology).
+h1_test <- function(d, extra = writing) {
   m <- fit_lmm(paste("y ~", rhs(c("word_order3", extra))), RE_VERSE, d)
   c(tost(coef_row(m$fit, "word_order3SOV")), model_info(m))
 }
+drop_langs <- function(d, langs) droplevels(d[!d$lang %in% langs, ])
 if (!is.null(vb) && all(c("SOV", "SVO") %in% vb$word_order3)) {
-  adj <- setdiff(block_terms(c("morphology", "writing")), character(0))
   h1 <- list(claim = "SOV vs SVO changes final verse surprisal by less than 5%",
-             data = "Bible arm, tokenizer A (bpe), final checkpoint",
+             data = "Bible arm, tokenizer A (bpe), final checkpoint; adjusted for the writing-system block",
              primary = h1_test(vb))
   h1$verdict <- h1$primary$verdict
-  h1$vif <- vif_term(rhs(c("word_order3", adj)), lb, "word_order3")
-  h1$secondary <- list(adjusted_for_morphology_and_writing = h1_test(vb, adj))
+  h1$vif <- vif_term(rhs(c("word_order3", writing)), lb, "word_order3")
+  h1$secondary <- list(unadjusted = h1_test(vb, character(0)),
+                       also_adjusted_for_morphology = h1_test(vb, c(writing, blocks$morphology)))
   if (!is.null(vy)) h1$secondary$tokenizer_B <- h1_test(vy)
   h1$robustness <- list(
-    bootstrap_lofo = robust_coef(paste("y ~", rhs("word_order3")), lb, "word_order3SOV"),
-    without_quality_risk = if (length(risk)) h1_test(droplevels(vb[!vb$lang %in% risk, ])) else NULL)
+    bootstrap_lofo = robust_coef(paste("y ~", rhs(c("word_order3", writing))), lb, "word_order3SOV"),
+    without_quality_risk = if (length(risk)) h1_test(drop_langs(vb, risk)) else NULL,
+    without_not_coded = if (length(not_coded_langs)) h1_test(drop_langs(vb, not_coded_langs)) else NULL)
   res$H1 <- h1
 } else res$H1 <- list(verdict = "not run", reason = "no Bible bpe data with SOV and SVO languages")
 
 # ---------------------------------------------------------------- H2: agglutinative vs fusional, tokenizer B
 h2_test <- function(d) {
-  m <- fit_lmm(paste("y ~", rhs("morphology")), RE_VERSE, d)
+  m <- fit_lmm(paste("y ~", rhs(c("morphology", writing))), RE_VERSE, d)
   c(tost(coef_row(m$fit, "morphologyagglutinative")), model_info(m))
 }
 if (!is.null(vy) && all(c("agglutinative", "fusional") %in% vy$morphology)) {
   h2 <- list(claim = "Agglutinative and fusional languages differ by less than 5% with byte-level input",
-             data = "Bible arm, tokenizer B (bytes), final checkpoint", primary = h2_test(vy))
+             data = "Bible arm, tokenizer B (bytes), final checkpoint; adjusted for the writing-system block",
+             primary = h2_test(vy))
   h2$verdict <- h2$primary$verdict
   h2$secondary <- list()
   if (!is.null(vb)) {
@@ -217,7 +238,7 @@ if (!is.null(vy) && all(c("agglutinative", "fusional") %in% vy$morphology)) {
     both$verse_tok <- paste(both$verse, both$tokenizer)
     re2 <- c(verse = "(1|verse)", verse_tok = "(1|verse_tok)", family = "(1|family)", lang = "(1|lang)",
              lang_tok = "(1|lang_tok)", seed = "(1|lang_seed)")
-    m <- fit_lmm(paste("y ~", rhs("morphology * tokenizer")), re2, both)
+    m <- fit_lmm(paste("y ~", rhs(c("morphology * tokenizer", writing))), re2, both)
     gap_a <- coef_row(m$fit, "morphologyagglutinative")
     inter <- coef_row(m$fit, "morphologyagglutinative:tokenizerbyte")
     if (!is.null(gap_a) && !is.null(inter)) {
@@ -229,8 +250,13 @@ if (!is.null(vy) && all(c("agglutinative", "fusional") %in% vy$morphology)) {
     }
   }
   h2$robustness <- list(
-    bootstrap_lofo = if (!is.null(ly)) robust_coef(paste("y ~", rhs("morphology")), ly, "morphologyagglutinative"),
-    without_quality_risk = if (length(risk)) h2_test(droplevels(vy[!vy$lang %in% risk, ])) else NULL)
+    bootstrap_lofo = if (!is.null(ly)) robust_coef(paste("y ~", rhs(c("morphology", writing))), ly,
+                                                   "morphologyagglutinative"),
+    without_quality_risk = if (length(risk)) h2_test(drop_langs(vy, risk)) else NULL,
+    without_not_coded = if (length(not_coded_langs)) h2_test(drop_langs(vy, not_coded_langs)) else NULL,
+    # Robustness check 5 (prereg PR 30): without the low-confidence morphological-type codings.
+    without_low_confidence_morphology = if (length(spec$morph_low_confidence_langs))
+      h2_test(drop_langs(vy, spec$morph_low_confidence_langs)) else NULL)
   res$H2 <- h2
 } else res$H2 <- list(verdict = "not run", reason = "no Bible byte data with agglutinative and fusional languages")
 
@@ -272,6 +298,11 @@ if (!is.null(lb) && length(blocks$writing) > 0 && sum(lengths(blocks[names(block
   bt <- unname(unlist(blocks))
   h3$vif_all_blocks <- as.list(setNames(sapply(bt, function(t) vif_term(rhs(bt), lb, t)), bt))
   if (!is.null(ly)) h3$secondary <- list(tokenizer_B = h3_run(ly, max(50, NB %/% 4)))
+  h3$robustness <- list()
+  if (length(not_coded_langs))
+    h3$robustness$without_not_coded <- h3_run(drop_langs(lb, not_coded_langs), max(50, NB %/% 4))
+  if (length(spec$bp_from_bible_langs))
+    h3$robustness$without_bible_byte_premium <- h3_run(drop_langs(lb, spec$bp_from_bible_langs), max(50, NB %/% 4))
   res$H3 <- h3
 } else res$H3 <- list(verdict = "not run", reason = "writing block or grammatical blocks missing from the language table")
 
@@ -290,22 +321,16 @@ if (!is.null(cf)) {
       sub <- rbind(idn, cf[cf$base == b & cf$variant == v, ])
       sub$is_v <- as.numeric(sub$variant == v)
       sub$run <- paste(sub$variant, sub$seed)
-      m1 <- fit_lmm("y ~ is_v", c(verse = "(1|verse)", seed = "(1|seed)"), sub)
+      # (1|variant:seed) keeps verses from acting as independent replicates of one run (prereg PR 30).
+      RE4 <- c(verse = "(1|verse)", seed = "(1|seed)", run = "(1|run)")
+      m1 <- fit_lmm("y ~ is_v", RE4, sub)
       s1 <- tost(coef_row(m1$fit, "is_v"))
-      # Robustness (not registered): the registered model has no run-level intercept, so run-to-run noise
-      # is absorbed by the verse-level residual and intervals are too narrow. Adding (1|variant:seed)
-      # makes the five runs per arm, not the verses, the unit of replication.
-      r1 <- fit_lmm("y ~ is_v", c(verse = "(1|verse)", seed = "(1|seed)", run = "(1|run)"), sub)
-      rs1 <- tost(coef_row(r1$fit, "is_v"))
       cls <- spec$transforms[[paste0(b, "/", v)]]
       row <- list(base = b, variant = v, class = if (is.null(cls)) "exploratory (unregistered)" else cls,
-                  step1 = c(s1, model_info(m1)), converges = identical(s1$verdict, "supported"),
-                  robust_step1 = c(rs1, model_info(r1)))
+                  step1 = c(s1, model_info(m1)), converges = identical(s1$verdict, "supported"))
       if (all(is.finite(sub$auc))) {
-        m2 <- fit_lmm("auc ~ is_v", c(verse = "(1|verse)", seed = "(1|seed)"), sub)
+        m2 <- fit_lmm("auc ~ is_v", RE4, sub)
         row$step2 <- c(coef_row(m2$fit, "is_v"), model_info(m2), list(level = "verse"))
-        r2 <- fit_lmm("auc ~ is_v", c(verse = "(1|verse)", seed = "(1|seed)", run = "(1|run)"), sub)
-        row$robust_step2 <- c(coef_row(r2$fit, "is_v"), model_info(r2))
       } else if (!is.null(cfr)) {
         rr <- cfr[cfr$tokenizer == spec$primary_tokenizer & cfr$base == b & cfr$variant %in% c(v, spec$identity), ]
         rr$is_v <- as.numeric(rr$variant == v)
@@ -329,21 +354,88 @@ if (!is.null(cf)) {
   pass_both <- sum(sapply(rows[conf], function(r) isTRUE(r$speed_effect)))
   all_conv <- n_conf > 0 && all(sapply(rows[conf], function(r) r$converges))
   verdict <- if (pass_both > 0) "supported" else if (all_conv) "refuted" else "inconclusive"
-  # The same decision rule on the run-level robustness models (Holm over the same family of tests).
-  rconv <- conf[sapply(rows[conf], function(r) identical(r$robust_step1$verdict, "supported") && !is.null(r$robust_step2))]
-  r_pass <- 0
-  if (length(rconv)) {
-    adj <- p.adjust(sapply(rows[rconv], function(r) r$robust_step2$p), method = "holm")
-    for (k in seq_along(rconv)) rows[[rconv[k]]]$robust_step2$p_holm <- adj[k]
-    r_pass <- sum(adj < 0.05)
-  }
-  r_all_conv <- n_conf > 0 && all(sapply(rows[conf], function(r) identical(r$robust_step1$verdict, "supported")))
-  robust_verdict <- if (r_pass > 0) "supported" else if (r_all_conv) "refuted" else "inconclusive"
   res$H4 <- list(claim = "At least one information-preserving transform converges within 5% but changes learning speed",
                  data = "Bible counterfactual arm, tokenizer A, each transform vs its parse-and-relinearize identity control",
-                 n_confirmatory = n_conf, n_pass_both = pass_both, verdict = verdict,
-                 robustness_run_level = list(n_pass_both = r_pass, verdict = robust_verdict), transforms = rows)
+                 n_confirmatory = n_conf, n_pass_both = pass_both, verdict = verdict, transforms = rows)
 } else res$H4 <- list(verdict = "not run", reason = "no counterfactual runs with an identity control")
+
+# ---------------------------------------------------------------- coding sensitivity (prereg section 7)
+recode <- function(d, cs) {
+  if (is.null(d)) return(NULL)
+  hit <- d$lang %in% cs$langs
+  if (cs$column == "family") {
+    d$family <- as.character(d$family)
+    d$family[hit] <- paste0("own:", d$lang[hit])
+  } else {
+    v <- as.character(d[[cs$column]])
+    v[hit] <- cs$value
+    d[[cs$column]] <- if (is.factor(d[[cs$column]])) factor(v) else v
+  }
+  prep(d)
+}
+cs_list <- spec$coding_sensitivity
+if (!is.null(cs_list) && length(cs_list) > 0) {
+  if (is.data.frame(cs_list)) cs_list <- lapply(seq_len(nrow(cs_list)), function(i) as.list(cs_list[i, ]))
+  used <- c("family", "lang", unname(unlist(blocks)), "word_order3", ctrl)
+  base_v <- list(H1 = res$H1$verdict, H2 = res$H2$verdict, H3 = res$H3$verdict)
+  res$coding_sensitivity <- lapply(cs_list, function(cs) {
+    cs$langs <- unlist(cs$langs)
+    out <- list(name = cs$name, langs = cs$langs, column = cs$column, value = cs$value)
+    if (!cs$column %in% used) {
+      out$note <- "column is not in any registered H1-H3 model; no refit needed"
+      return(out)
+    }
+    v <- list()
+    if (!is.null(vb) && "primary" %in% names(res$H1)) v$H1 <- h1_test(recode(vb, cs))$verdict
+    if (!is.null(vy) && "primary" %in% names(res$H2)) v$H2 <- h2_test(recode(vy, cs))$verdict
+    if (!is.null(lb) && "primary" %in% names(res$H3)) v$H3 <- h3_run(recode(lb, cs), max(50, NB %/% 4))$verdict
+    out$verdicts <- v
+    out$flipped <- names(v)[sapply(names(v), function(h) !identical(v[[h]], base_v[[h]]))]
+    out
+  })
+}
+
+# ---------------------------------------------------------------- H1b: English SOV vs identity across UN sizes
+un <- read_key("un_cf")
+if (!is.null(un)) {
+  un$document <- factor(un$document)
+  un$seed <- factor(un$seed)
+  un$is_v <- as.numeric(un$variant == "sov")
+  un$run <- paste(un$variant, un$seed, un$size_mb)
+  sizes <- sort(unique(un$size_mb))
+  un$l2size <- log2(un$size_mb)
+  un$seed_size <- paste(un$seed, un$size_mb)
+  seeds_per_size <- tapply(un$seed, un$size_mb, function(s) length(unique(s)))
+  # Sizes with a single seed (UN 500 MB for now, prereg PR 30) get their contrast from one joint model
+  # across sizes, so the run-level variance comes from the multi-seed tiers (assumes it is equal).
+  joint <- NULL
+  if (any(seeds_per_size < 2)) {
+    un$size_f <- factor(un$size_mb)
+    joint <- fit_lmm("y ~ 0 + size_f + size_f:is_v", c(document = "(1|document)", seed = "(1|seed_size)", run = "(1|run)"), un)
+  }
+  per <- lapply(sizes, function(sz) {
+    if (seeds_per_size[[as.character(sz)]] >= 2) {
+      d <- un[un$size_mb == sz, ]
+      m <- fit_lmm("y ~ is_v", c(document = "(1|document)", seed = "(1|seed)", run = "(1|run)"), d)
+      c(list(size_mb = sz, provisional = FALSE), tost(coef_row(m$fit, "is_v")), model_info(m))
+    } else {
+      term <- paste0("size_f", sz, ":is_v")
+      c(list(size_mb = sz, provisional = TRUE,
+             note = "one seed at this size: contrast from the joint model across sizes"),
+        tost(coef_row(joint$fit, term)), model_info(joint))
+    }
+  })
+  ms <- fit_lmm("y ~ is_v * l2size", c(document = "(1|document)", seed = "(1|seed_size)", run = "(1|run)"), un)
+  slope <- coef_row(ms$fit, "is_v:l2size")
+  if (!is.null(slope)) slope$ci95 <- slope$est + c(-1, 1) * qt(0.975, slope$df) * slope$se
+  all_pass <- all(sapply(per, function(r) identical(r$verdict, "supported")))
+  any_ref <- any(sapply(per, function(r) identical(r$verdict, "refuted")))
+  res$H1b <- list(claim = "English SOV relinearization costs less than 5% at every UN data size",
+                  data = "UN arm, English, SOV vs identity, tokenizer A", per_size = per,
+                  slope_per_doubling = c(slope, model_info(ms)),
+                  provisional = any(seeds_per_size < 2),
+                  verdict = if (all_pass) "supported" else if (any_ref) "refuted" else "inconclusive")
+} else res$H1b <- list(verdict = "not run", reason = "no UN English identity/sov runs")
 
 res$seconds <- as.numeric(difftime(Sys.time(), t_start, units = "secs"))
 writeLines(toJSON(res, auto_unbox = TRUE, digits = NA, na = "null", null = "null", pretty = TRUE), out_path)

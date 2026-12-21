@@ -13,6 +13,7 @@ anywhere public (FLORES+ terms) or used as training data.
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -32,17 +33,20 @@ def main(argv=None) -> int:
     ap.add_argument("--langs", nargs="+", help="ISO 639-3 codes from data/eval/eval_languages.csv (default: all)")
     ap.add_argument("--raw-dir", type=Path, default=ROOT / "data" / "raw" / "eval")
     ap.add_argument("--out-dir", type=Path, default=ROOT / "data" / "processed" / "eval")
-    ap.add_argument("--revision", default="main", help="Hugging Face revision for FLORES+, Belebele, MultiBLiMP")
+    ap.add_argument("--revision", default=None,
+                    help="Hugging Face revision for FLORES+, Belebele, MultiBLiMP "
+                         "(default: the commits pinned in data/eval/pinned_revisions.json)")
     ap.add_argument("--flores-source", default="flores_plus", choices=["flores_plus", "flores200"])
     ap.add_argument("--xm3600-zip", type=Path, help="use a local captions.zip instead of downloading")
     ap.add_argument("--massive-tar", type=Path, help="use a local MASSIVE 1.1 tarball instead of downloading")
     a = ap.parse_args(argv)
     langs = select(a.langs)
+    pinned = json.loads((ROOT / "data" / "eval" / "pinned_revisions.json").read_text())
     failed = []
     for d in a.datasets:
         kw = {}
         if d in ("flores_plus", "belebele", "multiblimp"):
-            kw["revision"] = a.revision
+            kw["revision"] = a.revision or pinned.get(d, "main")
         if d == "flores_plus":
             kw["source"] = a.flores_source
         if d == "xm3600" and a.xm3600_zip:

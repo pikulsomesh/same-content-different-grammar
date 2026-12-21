@@ -74,13 +74,24 @@ def g1(runs: pd.DataFrame, arm: str = "bible") -> list[dict]:
 
 
 def _scale_rho(runs, small, large, tok, n_boot, rng):
-    a = runs[(runs["arm"] == small) & (runs["tokenizer"] == tok)]
-    b = runs[(runs["arm"] == large) & (runs["tokenizer"] == tok)]
+    nat = _natural(runs)
+    a = runs[(runs["arm"] == small) & (runs["tokenizer"] == tok) & nat]
+    b = runs[(runs["arm"] == large) & (runs["tokenizer"] == tok) & nat]
     if a.empty or b.empty:
         return None
+    provisional = a["seed"].nunique() < 2 or b["seed"].nunique() < 2
+    if provisional:
+        # Prereg PR 30: while one size has only seed 0, compare seed-0 rankings at both sizes, no seed CI.
+        a, b = a[a["seed"] == 0], b[b["seed"] == 0]
     ma, mb = a.groupby("lang")[RANK_VALUE].mean(), b.groupby("lang")[RANK_VALUE].mean()
     rho = _rho(ma, mb)
     langs = sorted(set(ma.index) & set(mb.index))
+    n = len(langs)
+    if provisional:
+        return dict(pair=f"{small} vs {large}", n_langs=n, rho=rho, provisional=True,
+                    note="seed 0 only at one size: seed-0 rankings compared, no seed interval",
+                    boot_median=None, boot_ci=None, boot_p_pass=None,
+                    one_adjacent_swap=1 - 12 / (n * (n * n - 1)) if n > 1 else None)
     va = {l: a.loc[a["lang"] == l, RANK_VALUE].to_numpy() for l in langs}
     vb = {l: b.loc[b["lang"] == l, RANK_VALUE].to_numpy() for l in langs}
     boot = []
@@ -89,8 +100,7 @@ def _scale_rho(runs, small, large, tok, n_boot, rng):
         sb = pd.Series({l: rng.choice(vb[l], len(vb[l])).mean() for l in langs})
         boot.append(_rho(sa, sb))
     boot = np.array(boot)
-    n = len(langs)
-    return dict(pair=f"{small} vs {large}", n_langs=n, rho=rho,
+    return dict(pair=f"{small} vs {large}", n_langs=n, rho=rho, provisional=False,
                 boot_median=float(np.nanmedian(boot)), boot_ci=[float(x) for x in np.nanquantile(boot, [0.025, 0.975])],
                 boot_p_pass=float(np.nanmean(boot >= THRESHOLDS["G2"])),
                 one_adjacent_swap=1 - 12 / (n * (n * n - 1)) if n > 1 else None)
@@ -106,7 +116,8 @@ def g2(runs: pd.DataFrame, n_boot: int = 2000, rng: int = 0) -> dict:
     if prim is None:
         out.update(status=f"incomplete: no {G2_PRIMARY[0]} / {G2_PRIMARY[1]} runs", value=None, passed=None)
     else:
-        out.update(status="ok", value=prim["rho"], passed=bool(prim["rho"] >= THRESHOLDS["G2"]), n_langs=prim["n_langs"])
+        out.update(status="provisional (seed 0 only at one size)" if prim["provisional"] else "ok", value=prim["rho"],
+                   passed=bool(prim["rho"] >= THRESHOLDS["G2"]), n_langs=prim["n_langs"], provisional=prim["provisional"])
     return out
 
 

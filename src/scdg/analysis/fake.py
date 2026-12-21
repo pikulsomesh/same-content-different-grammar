@@ -103,6 +103,7 @@ CF_EFFECTS = {
     "eng-cf-vso": (0.01, 1.20),
     "eng-cf-postpositions": (0.01, 1.15),
     "eng-cf-case": (0.04, 1.10),
+    "eng-cf-case_pron": (0.03, 1.10),
     "eng-cf-gender_add": (0.03, 1.00),
     "eng-cf-sov_case": (0.04, 1.35),
     "eng-cf-prodrop": (-0.04, 1.00),
@@ -149,6 +150,8 @@ def language_table(rng: np.random.Generator | int = 0) -> pd.DataFrame:
     df["case"] = np.where(df["morphology"].isin(["agglutinative", "fusional"]) & (df["lang"] != "eng"), "present", "none")
     df["pro_drop"] = np.where(df["pro_drop"] == 1, "yes", "no")
     df["high_risk"] = df["lang"].isin(HIGH_RISK)
+    df["bp_from_bible"] = df["lang"].isin(["jav", "quy", "gug", "tgl"])
+    df["morph_low_confidence"] = df["lang"].isin(["ben", "ory", "pes", "mya", "hau", "gug"])
     return df
 
 
@@ -164,6 +167,7 @@ def generate(
     counterfactual: bool = True,
     extra_translations: bool = True,
     seed: int = 0,
+    seeds_500mb: int | None = None,
 ) -> dict:
     """Write a fake results tree under ``root`` plus ``languages.csv`` and ``truth.json`` beside it.
 
@@ -225,9 +229,16 @@ def generate(
                 write_run("bible", lang, lang, tok, s, 0.0, 1.0, 2_000_000)
     if scale:
         for arm, (arm_langs, shift) in SCALE_ARMS.items():
+            n_s = seeds_500mb if (arm == "un-500mb" and seeds_500mb) else seeds
             for lang in [l for l in arm_langs if l in present]:
-                for s in range(seeds):
+                for s in range(n_s):
                     write_run(arm, lang, lang, "bpe", s, shift, 1.0, 10_000_000)
+    if scale and counterfactual and "eng" in present:
+        for arm in ("un-5mb", "un-50mb", "un-500mb"):
+            for variant in ("eng-cf-identity", "eng-cf-sov"):
+                d_final, tau_mult = CF_EFFECTS[variant]
+                for s in range(seeds_500mb if (arm == "un-500mb" and seeds_500mb) else seeds):
+                    write_run(arm, variant, "eng", "bpe", s, SCALE_ARMS[arm][1] + d_final, tau_mult, 10_000_000)
     translation_shift = {}
     if extra_translations:
         for lang in [l for l in XT_LANGS if l in present]:

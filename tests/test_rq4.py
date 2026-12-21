@@ -219,3 +219,15 @@ def test_registry_names_are_all_groupable():
         if name == "identity" or name.startswith("fr_"):
             continue
         compose.group_of(name)
+
+
+def test_select_features_skips_positive_control():
+    n = 200
+    effects = [
+        compose.FeatureEffect("localshuffle", [-0.9] * n),  # would win if selectable
+        compose.FeatureEffect("sov", [-0.5 + 0.01 * (i % 5) for i in range(n)]),
+    ]
+    sel = compose.select_features(effects)
+    assert sel.chosen == ["sov"]
+    assert "localshuffle" not in {r["name"] for r in sel.table}
+    assert "localshuffle" in compose.build_pipeline(["localshuffle", "sov"])

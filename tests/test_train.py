@@ -62,7 +62,9 @@ def test_eval_split_and_empty_verse_guard(tmp_path):
             "--backend", "torch", "--max-steps", "2"]
     main(base + ["--out", str(out), "--eval-split", "dev"])
     meta = json.loads((out / "meta.json").read_text())
-    assert meta["eval_split"] == "dev" and meta["test_verses"] == 5 and meta["device"] == "cpu"
+    assert meta["eval_split"] == "dev" and meta["test_verses"] == 5
+    torch = pytest.importorskip("torch")
+    assert meta["device"] == ("mps" if torch.backends.mps.is_available() else "cpu")
     lines = (d / "test.txt").read_text().splitlines()
     lines[3] = " "
     (d / "test.txt").write_text("\n".join(lines) + "\n")

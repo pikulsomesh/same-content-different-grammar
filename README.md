@@ -23,6 +23,23 @@ Controlled single-feature changes to the same corpus ("counterfactual" variants)
 | `tests/` | Unit tests and the CI smoke run |
 | `.github/workflows/` | CI and the Bible-arm training matrix |
 
+## Architectures
+
+`model.arch` in a config picks the decoder; both exist in MLX and PyTorch with matching parameter names.
+
+- `gpt2` (main, every arm): pre-LayerNorm, GELU MLP, learned absolute positions, tied embeddings.
+- `llama` (robustness, brief §10): RMSNorm, SwiGLU, rotary position embeddings, no biases, tied
+  embeddings, same width, depth, heads and init. The SwiGLU width is set so the model has the same
+  parameter count as the GPT-2 of the same config outside the embeddings (516 for the Bible config);
+  the only parameters it lacks are GPT-2's position table. `configs/robustness_llama.yaml` extends
+  `configs/bible.yaml` (`base:` key), so it inherits the frozen Bible recipe. Its 12 languages
+  (one seed, BPE) are in `data/bible/robustness12.csv`:
+
+  ```bash
+  gh workflow run train-matrix.yml -f arm=bible-llama -f langs=@data/bible/robustness12.csv:lang \
+    -f config=configs/robustness_llama.yaml -f tokenizers=bpe -f seeds=0
+  ```
+
 ## Quick start
 
 ```bash

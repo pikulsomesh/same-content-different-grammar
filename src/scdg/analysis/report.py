@@ -46,12 +46,16 @@ def _robust(r: dict | None) -> list[str]:
     L = []
     b = r.get("bootstrap_lofo")
     if b:
-        L.append(f"- Robustness, {b['level']}: estimate {_f(b['estimate'])}, family-stratified bootstrap 95% CI "
+        L.append(f"- Robustness, {b['level']}: estimate {_f(b['estimate'])}, family cluster bootstrap 95% CI "
                  f"{_f(b['boot_ci95'])} ({b['n_boot']} draws, {b['boot_failed']} failed); leave-one-family-out range "
                  f"{_f(b['lofo_range'])}; families that move the result across a bound or zero: "
                  f"{', '.join(b['lofo_flagged']) if b['lofo_flagged'] else 'none'}.")
     if r.get("without_quality_risk"):
-        L.append(_tost_line("Robustness, without the 7 quality-risk languages", r["without_quality_risk"]))
+        L.append(_tost_line("Robustness, without the high-risk editions", r["without_quality_risk"]))
+    if r.get("without_low_confidence_morphology"):
+        L.append(_tost_line("Robustness 5, without low-confidence morphology codings", r["without_low_confidence_morphology"]))
+    if r.get("without_not_coded"):
+        L.append(_tost_line("Sensitivity, without languages that have any `not coded` feature", r["without_not_coded"]))
     return L
 
 
@@ -64,24 +68,36 @@ def hypotheses_section(conf: dict) -> list[str]:
         return L
     L.append(f"{conf['r_version']}, lme4 {conf['lme4']}, lmerTest {conf['lmerTest']}. SESOI ±{conf['sesoi']} log2 bits "
              f"(about 5%). Verdicts: supported / refuted / inconclusive, as defined in prereg section 5.\n")
-    rows = [dict(hypothesis=h, verdict=conf.get(h, {}).get("verdict", "n/a")) for h in ("H1", "H2", "H3", "H4")]
+    rows = [dict(hypothesis=h, verdict=conf.get(h, {}).get("verdict", "n/a")) for h in ("H1", "H1b", "H2", "H3", "H4")]
     L.append(_table(rows))
 
     h = conf.get("H1", {})
     L.append(f"\n### H1: {h.get('claim', 'word order')}\n")
     if "primary" in h:
-        L.append(_tost_line("Primary (SOV − SVO)", h["primary"]))
-        L.append(f"- VIF of word order with morphology and writing blocks: {_f(h.get('vif'), 2)}")
+        L.append(_tost_line("Primary (SOV − SVO, adjusted for writing system)", h["primary"]))
+        L.append(f"- VIF of word order in the primary model: {_f(h.get('vif'), 2)}")
         for k, v in (h.get("secondary") or {}).items():
             L.append(_tost_line(f"Secondary, {k.replace('_', ' ')}", v))
         L += _robust(h.get("robustness"))
     else:
         L.append(f"Not run: {h.get('reason')}")
 
+    h = conf.get("H1b", {})
+    L.append(f"\n### H1b: {h.get('claim', 'word order across UN data sizes')}\n")
+    if "per_size" in h:
+        for r in h["per_size"]:
+            L.append(_tost_line(f"{r['size_mb']} MB (SOV − identity)" + (" — provisional, one seed, joint model" if r.get("provisional") else ""), r))
+        s = h.get("slope_per_doubling") or {}
+        if "est" in s:
+            L.append(f"- Change in the SOV penalty per doubling of data: {_f(s['est'], 4)} log2 bits, 95% CI {_f(s['ci95'], 4)}.")
+        L.append(f"- Verdict: **{h['verdict']}**" + (" (provisional until every size has 3 seeds)." if h.get("provisional") else "."))
+    else:
+        L.append(f"Not run: {h.get('reason')}")
+
     h = conf.get("H2", {})
     L.append(f"\n### H2: {h.get('claim', 'morphology')}\n")
     if "primary" in h:
-        L.append(_tost_line("Primary (agglutinative − fusional, bytes)", h["primary"]))
+        L.append(_tost_line("Primary (agglutinative − fusional, bytes, adjusted for writing system)", h["primary"]))
         sec = h.get("secondary") or {}
         if sec.get("tokenizer_A"):
             L.append(_tost_line("Secondary, tokenizer A", sec["tokenizer_A"]))
@@ -101,7 +117,7 @@ def hypotheses_section(conf: dict) -> list[str]:
         gains = ", ".join(f"{k} {_f(v)}" for k, v in p["delta_adj_r2"].items())
         L.append(f"- Gain in adjusted marginal R² over controls: {gains}.")
         L.append(f"- D = writing − best grammatical block = {_f(p['D'])}, 95% CI {_f(p['ci95'])} "
-                 f"({p['n_boot']} family-stratified bootstrap draws, {p['boot_failed']} failed, {p['n_langs']} languages) "
+                 f"({p['n_boot']} family cluster bootstrap draws, {p['boot_failed']} failed, {p['n_langs']} languages) "
                  f"→ **{p['verdict']}**.")
         L.append("- Blocks: " + "; ".join(f"{k} = {', '.join([v] if isinstance(v, str) else v) or '(none coded)'}"
                                          for k, v in h["blocks"].items()))
@@ -111,6 +127,12 @@ def hypotheses_section(conf: dict) -> list[str]:
         if h.get("secondary"):
             s = h["secondary"]["tokenizer_B"]
             L.append(f"- Secondary, tokenizer B: D = {_f(s['D'])}, 95% CI {_f(s['ci95'])} → {s['verdict']}.")
+        for key, lab in (("without_not_coded", "without languages that have any `not coded` feature"),
+                         ("without_bible_byte_premium", "without the languages whose byte premium was computed from the Bible")):
+            s = (h.get("robustness") or {}).get(key)
+            if s:
+                L.append(f"- Sensitivity, {lab} ({s['n_langs']} languages): D = {_f(s['D'])}, 95% CI {_f(s['ci95'])} → "
+                         f"{s['verdict']}.")
     else:
         L.append(f"Not run: {h.get('reason')}")
 
@@ -120,23 +142,28 @@ def hypotheses_section(conf: dict) -> list[str]:
         rows = []
         for t in h["transforms"]:
             s1, s2 = t.get("step1", {}), t.get("step2") or {}
-            r1, r2 = t.get("robust_step1") or {}, t.get("robust_step2") or {}
             rows.append(dict(base=t["base"], transform=t["variant"], cls=t["class"], final_diff=s1.get("est"),
                              ci90=s1.get("ci90"), converges=t["converges"], auc_diff=s2.get("est"), p=s2.get("p"),
-                             p_holm=s2.get("p_holm"), speed_effect=t.get("speed_effect"),
-                             run_level_ci90=r1.get("ci90"), run_level_p_holm=r2.get("p_holm")))
+                             p_holm=s2.get("p_holm"), speed_effect=t.get("speed_effect")))
         L.append(_table(rows))
         L.append(f"\n{h['n_pass_both']} of {h['n_confirmatory']} confirmatory transforms converge and change speed "
                  f"(Holm-adjusted) → **{h['verdict']}**. Step 2 is tested only for transforms that pass step 1; "
                  "exploratory transforms show unadjusted values.")
-        rb = h.get("robustness_run_level") or {}
-        if rb:
-            L.append(f"\nRobustness (not registered): with a run-level intercept, (1|variant:seed), {rb['n_pass_both']} "
-                     f"transforms pass both steps → {rb['verdict']}. The registered model treats verses as replicates of "
-                     "a run, so its intervals ignore run-to-run noise; the `run_level_*` columns show the effect of "
-                     "counting runs instead.")
+        L.append("Both steps use (1|verse) + (1|seed) + (1|variant:seed), so runs, not verses, are the replicates.")
     else:
         L.append(f"Not run: {h.get('reason')}")
+    cs = conf.get("coding_sensitivity") or []
+    if cs:
+        L.append("\n### Coding sensitivity (prereg section 7)\n")
+        rows = []
+        for c in cs:
+            langs = c["langs"] if isinstance(c["langs"], list) else [c["langs"]]
+            v = c.get("verdicts") or {}
+            flipped = c.get("flipped") or []
+            flipped = [flipped] if isinstance(flipped, str) else flipped
+            rows.append(dict(change=c["name"], languages=", ".join(langs), H1=v.get("H1", "—"), H2=v.get("H2", "—"),
+                             H3=v.get("H3", "—"), coding_sensitive=", ".join(flipped) or ("none" if v else c.get("note", ""))))
+        L.append(_table(rows))
     L.append(f"\n_R models took {_f(conf.get('seconds'), 0)} s._\n")
     return L
 
@@ -164,7 +191,10 @@ def write(out: Path, summary: dict, ranks: pd.DataFrame, eff: pd.DataFrame, arm:
         if c["gate"] == "G2":
             for lab, k in (("primary", "primary"), ("OpenSubtitles (reported, not the gate)", "secondary_opensubtitles")):
                 p = c.get(k)
-                if p:
+                if p and p.get("provisional"):
+                    L.append(f"\nG2 {lab}, {p['pair']}: rho {_f(p['rho'])} over {p['n_langs']} languages, **provisional**: "
+                             f"{p['note']}; one adjacent swap gives {_f(p['one_adjacent_swap'], 2)}.")
+                elif p:
                     L.append(f"\nG2 {lab}, {p['pair']}: rho {_f(p['rho'])} over {p['n_langs']} languages; seed bootstrap "
                              f"median {_f(p['boot_median'])}, 95% interval {_f(p['boot_ci'])}, share of draws passing "
                              f"{_f(p['boot_p_pass'])}; one adjacent swap gives {_f(p['one_adjacent_swap'], 2)}.")
@@ -184,6 +214,8 @@ def write(out: Path, summary: dict, ranks: pd.DataFrame, eff: pd.DataFrame, arm:
     L.append("\n## Coding notes\n")
     if spec.get("excluded_from_confirmatory"):
         L.append(f"- Left out of the confirmatory H1–H3 models (prereg section 2): {', '.join(spec['excluded_from_confirmatory'])}.")
+    if summary.get("byte_premium_source"):
+        L.append(f"- Byte premium source: {summary['byte_premium_source']}.")
     if summary.get("morphology_source"):
         L.append(f"- Morphological type source: {summary['morphology_source']}.")
     if spec.get("quality_risk_langs"):

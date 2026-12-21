@@ -8,12 +8,19 @@ We train on 50 languages from 18 families (\cref{tab:languages}, \cref{app:langu
 caps Indo-European at 15 languages (30\%) and covers all major dominant word orders, morphological
 types from isolating to polysynthetic tendencies, and alphabets, abugidas, abjads and logographic
 scripts. It includes controlled pairs that differ mainly in one layer: Hindi and Urdu (one grammar,
-two scripts), Arabic and Maltese (Semitic grammar in an abjad and in Latin script), Turkish and
+two scripts), Turkish and
 Uyghur (Turkic grammar, Latin versus Arabic-based script), Vietnamese and Khmer (related
 Austroasiatic languages, tonal versus non-tonal), Spanish and Portuguese (closely related grammar),
 Hindi and Bengali (grammatical gender versus none), Japanese and Korean (similar grammar, different
 scripts) and Tagalog and Malagasy (related Austronesian languages with different word orders).
 Language family enters every model as a random effect.
+Two same-text script controls sit outside the 50 and hold the text fixed while changing only the
+writing system: the same Uyghur translation in its Latin-script edition (primary), and the Arabic
+text romanized losslessly, one Latin letter for each Arabic character including the vowel marks, so
+that it converts back to the Arabic exactly (secondary).
+\tbd{romanization scheme for Arabic is an open choice: we use DIN 31635 / ISO 233 letter values made
+strictly one-to-one (hamza seats, sukun and shadda each get their own letter); a conventional,
+lossy romanization would also change the information in the text}
 
 Typological features are coded before training from WALS \citep{dryer2013wals} and Grambank
 \citep{skirgard2023grambank} by a written codebook (\cref{app:languages}), grouped into four layers:

@@ -13,7 +13,7 @@ else:
     from scdg.analysis import fake
 
 SMALL_LANGS = ["eng", "deu", "spa", "fra", "rus", "hin", "ben", "tam", "tel", "tur", "jpn", "kor", "fin", "hun", "cmn",
-               "tha", "arb", "swh", "zul", "yor", "ind", "tgl", "pes", "heb", "epo"]
+               "tha", "arb", "swh", "zul", "yor", "ind", "tgl", "pes", "heb", "epo", "mya", "hat"]
 
 
 @pytest.fixture(scope="session")
