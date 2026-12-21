@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import platform
 import shutil
 import subprocess
@@ -63,6 +64,39 @@ def _git_sha() -> str:
         return "unknown"
 
 
+PREREG_TAG = "prereg-v1"
+ALLOW_UNTAGGED_ENV = "SCDG_ALLOW_UNTAGGED_TEST"  # unit tests and smoke runs only; recorded in meta.json
+
+
+def prereg_tag_present(tag: str = PREREG_TAG) -> bool:
+    """True if the pre-registration tag exists locally or on origin (shallow CI checkouts lack tags)."""
+    repo = ["git", "-C", str(Path(__file__).resolve().parents[2])]
+    try:
+        if subprocess.run([*repo, "rev-parse", "-q", "--verify", f"refs/tags/{tag}"],
+                          capture_output=True).returncode == 0:
+            return True
+        r = subprocess.run([*repo, "ls-remote", "--tags", "origin", f"refs/tags/{tag}"],
+                           capture_output=True, text=True, timeout=30)
+        return r.returncode == 0 and bool(r.stdout.strip())
+    except Exception:
+        return False
+
+
+def check_test_split_allowed(eval_split: str) -> bool:
+    """The prereg forbids scoring held-out test books before the prereg-v1 tag. Returns whether the
+    untagged override was used; raises if the test split is requested without tag or override."""
+    if eval_split != "test":
+        return False
+    if prereg_tag_present():
+        return False
+    if os.environ.get(ALLOW_UNTAGGED_ENV) == "1":
+        return True
+    raise SystemExit(
+        f"refusing --eval-split test: tag {PREREG_TAG} not found (the pre-registration forbids scoring "
+        f"held-out test books before it). Use --eval-split dev for pilots."
+    )
+
+
 def run(args) -> dict:
     overrides = json.loads(args.override) if args.override else {}
     overrides.setdefault("tokenizer", {})["kind"] = args.tokenizer
@@ -76,6 +110,7 @@ def run(args) -> dict:
     train = load_split(args.data, "train")
     # Pilots and debugging runs score a dev split carved from the training books: the prereg forbids
     # scoring the held-out test books before it is frozen.
+    untagged_test = check_test_split_allowed(args.eval_split)
     test = load_split(args.data, args.eval_split)
     empty = [vid for vid, t in zip(test.ids, test.texts) if not t.strip()]
     if empty:
@@ -138,6 +173,7 @@ def run(args) -> dict:
         "backend": trainer.name,
         "device": str(getattr(trainer, "device", trainer.name)),
         "eval_split": args.eval_split,
+        "untagged_test_override": untagged_test,
         "dev_verses": len(dev_docs) if dev_docs else 0,
         "dev_bytes": int(sum(len(t.encode("utf-8")) for t in dev.texts)) if dev else 0,
         "params": trainer.num_params(),
