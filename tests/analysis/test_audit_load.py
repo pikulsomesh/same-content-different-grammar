@@ -68,3 +68,59 @@ def test_report_labels_h1_h2_low_powered():
     conf["H1"]["low_powered"] = conf["H2"]["low_powered"] = False
     text = "\n".join(report.hypotheses_section(conf))
     assert "(low-powered)" not in text and "not low-powered" in text
+
+
+def _set_final_verse_bits(d, a, b):
+    (d / "verse_bits.tsv").write_text(f"verse_id\tbits\ttokens\tbytes\nA\t{a}\t3\t9\nB\t{b}\t3\t9\n")
+
+
+@pytest.mark.parametrize("how", ["total_nan", "total_inf", "verse_nan", "curve_verse_inf", "loss_nan"])
+def test_nonfinite_results_mark_the_run_failed(tmp_path, how):
+    """NaN > x is False: a run with non-finite bits or loss must still count as failed (prereg section 8)."""
+    from scdg.analysis.load import load_results
+
+    d = _run(tmp_path, totals=(800.0, 100.0, 90.0, 80.0))
+    recs = [json.loads(l) for l in (d / "curve.jsonl").read_text().splitlines()]
+    if how == "total_nan":
+        recs[-1]["test_bits_total"] = float("nan")
+    elif how == "total_inf":
+        recs[-1]["test_bits_total"] = float("inf")
+    elif how == "verse_nan":
+        _set_final_verse_bits(d, "nan", 40.0)
+    elif how == "curve_verse_inf":
+        for r in recs:
+            r["verse_bits"] = [r["test_bits_total"] / 2] * 2
+        recs[-1]["verse_bits"] = [float("inf"), 40.0]
+    elif how == "loss_nan":
+        for r in recs[1:]:
+            r["train_loss"] = 2.0
+        recs[2]["train_loss"] = float("nan")
+    (d / "curve.jsonl").write_text("".join(json.dumps(r) + "\n" for r in recs))
+    with pytest.warns(UserWarning):
+        res = load_results(tmp_path)
+    assert bool(res.runs["failed"].iloc[0])
+
+
+def test_finite_improving_run_is_not_failed(tmp_path):
+    from scdg.analysis.load import load_results
+
+    _run(tmp_path, totals=(800.0, 100.0, 90.0, 80.0))
+    assert not bool(load_results(tmp_path).runs["failed"].iloc[0])
+
+
+def test_only_one_rerun_per_failed_seed():
+    """Seed 3 reruns failed seed 1; when seed 3 fails too, seed 4 is a second rerun and must not be used."""
+    import pandas as pd
+
+    from scdg.analysis.load import registered_runs
+
+    rows = [dict(arm="bible", lang=l, tokenizer="bpe", seed=s, failed=False, mean_log2_bits=1.0)
+            for l in ("a", "b") for s in range(3)]
+    rows[4]["failed"] = True  # b seed 1
+    rows += [dict(arm="bible", lang="b", tokenizer="bpe", seed=3, failed=True, mean_log2_bits=1.0),
+             dict(arm="bible", lang="b", tokenizer="bpe", seed=4, failed=False, mean_log2_bits=1.0)]
+    r = registered_runs(pd.DataFrame(rows))
+    b = r[r["lang"] == "b"].sort_values("slot")
+    assert 4 not in b["seed"].tolist()
+    assert len(b) == 3 and b["failed"].sum() == 1  # the language is reported failed, not rescued by seed 4
+    assert not b["rerun"].any()

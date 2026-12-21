@@ -37,6 +37,22 @@ class Run:
     n_params: float = np.nan
     train_tokens: float = np.nan
     dev_bits: np.ndarray | None = None  # (C,) dev-book bits at each checkpoint, when the trainer logs them
+    nonfinite_loss: bool = False  # a logged training loss is NaN or inf (prereg section 8: a failed run)
+
+
+def _nonfinite(v) -> bool:
+    """True for a logged number that is NaN or inf (None means 'not logged')."""
+    if v is None:
+        return False
+    try:
+        return not np.isfinite(float(v))
+    except (TypeError, ValueError):
+        return True
+
+
+def _loss_nonfinite(meta: dict, recs: list[dict]) -> bool:
+    keys = ("train_loss", "final_train_loss", "loss")
+    return any(_nonfinite(meta.get(k)) for k in keys) or any(_nonfinite(r.get("train_loss")) for r in recs)
 
 
 def _read_jsonl_run(path: Path, key: RunKey) -> Run:
@@ -71,6 +87,7 @@ def _read_jsonl_run(path: Path, key: RunKey) -> Run:
         item_curve=curve,
         n_params=float(last.get("n_params", np.nan)),
         train_tokens=float(last.get("tokens_seen", np.nan)),
+        nonfinite_loss=_loss_nonfinite({}, recs),
     )
 
 
@@ -99,7 +116,7 @@ def _read_dir_run(path: Path, key: RunKey) -> Run:
     curve = None
     if all("verse_bits" in r for r in recs):
         for r in recs:
-            check_bits(r["verse_bits"], f"{curve_p}: step {r['step']}")
+            check_bits(r["verse_bits"], f"{curve_p}: step {r['step']}", allow_nonfinite=True)
         curve = np.array([r["verse_bits"] for r in recs], dtype=float)
         if curve.shape[1] != len(ids):
             raise SchemaError(f"{curve_p}: verse_bits length {curve.shape[1]} != {len(ids)} verses in {verse_p.name}")
@@ -107,7 +124,8 @@ def _read_dir_run(path: Path, key: RunKey) -> Run:
         key=key,
         frac=np.array([r["step"] / total for r in recs], dtype=float),
         step=np.array([r["step"] for r in recs]),
-        total_bits=np.array([r["test_bits_total"] for r in recs], dtype=float),
+        total_bits=np.array([np.nan if r["test_bits_total"] is None else r["test_bits_total"] for r in recs],
+                            dtype=float),
         item_ids=ids,
         final_bits=final,
         item_tokens=tokens,
@@ -119,6 +137,7 @@ def _read_dir_run(path: Path, key: RunKey) -> Run:
         dev_bits=np.array([r["dev_bits_total"] for r in recs], dtype=float)
         if all(r.get("dev_bits_total") is not None for r in recs)
         and np.isfinite([r["dev_bits_total"] for r in recs]).all() else None,
+        nonfinite_loss=_loss_nonfinite(meta, recs),
     )
 
 
@@ -201,6 +220,12 @@ def load_results(root: str | Path) -> Results:
         # step 0 is the untrained model, which almost any run beats)
         trained_idx = np.where(r.frac > 0)[0]
         failed = bool(len(trained_idx) > 1 and r.total_bits[-1] > r.total_bits[trained_idx[0]])
+        # A NaN compares False above, so non-finite results are checked on their own: a training loss that is
+        # not finite, or non-finite test bits at the final checkpoint (total or any verse), is a failed run.
+        final_items = r.item_curve[-1] if r.item_curve is not None else r.final_bits
+        if r.nonfinite_loss or not np.isfinite(r.total_bits[-1]) or not np.isfinite(r.final_bits).all() \
+                or not np.isfinite(final_items).all():
+            failed = True
         runs.append(dict(
             **k, base=base, variant=variant, n_items=n, n_checkpoints=int((r.frac > 0).sum()),
             final_bits=float(r.total_bits[-1]), final_bits_per_item=float(mean_bits[-1]),
@@ -240,6 +265,9 @@ def registered_runs(runs: pd.DataFrame) -> pd.DataFrame:
     (arm, language, tokenizer) without a failed run. In each group the successful runs are taken in seed order up
     to that number; if too few succeeded, failed runs fill the remaining places and stay flagged (the language
     is reported as failed and kept, not silently dropped). Extra seeds beyond the registered number are not used.
+    The rule allows one rerun per failed registered seed: the k failed runs among seeds 0 .. n-1 may be replaced
+    by the next k seeds (n, n+1, ...); a failed rerun is not rerun again, so a later seed (e.g. seed 4 after
+    seed 3 failed) is never used and the language is reported as failed.
 
     Adds ``slot`` (0, 1, ... in seed order among the runs used; the gates pair seeds by slot) and ``rerun``
     (the run replaces a failed one).
@@ -253,6 +281,9 @@ def registered_runs(runs: pd.DataFrame) -> pd.DataFrame:
     for key, g in runs.groupby(group, sort=False):
         n = int(n_reg.get(key[0], g["seed"].nunique()))
         g = g.sort_values("seed")
+        reg = g[g["seed"] < n]
+        # one rerun per failed registered seed, taken from the next seeds in order
+        g = pd.concat([reg, g[g["seed"] >= n].head(int(reg["failed"].sum()))])
         ok, bad = g[~g["failed"]], g[g["failed"]]
         used = pd.concat([ok.head(n), bad.head(max(0, n - len(ok)))]).sort_values("seed")
         # Registered seeds are 0 .. n-1; a successful run with a higher seed is a replacement.
