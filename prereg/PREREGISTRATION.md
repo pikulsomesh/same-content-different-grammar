@@ -243,7 +243,7 @@ All confirmatory models are linear mixed-effects models (LMMs) on log₂ verse b
 
 **\[Proposed\] Excluded from confirmatory controls, kept as exploratory mediators:** tokens per verse, vocabulary size actually used, TTR. Each is a downstream result of morphology and script, so adjusting for them would remove the effects H2 and H3 measure. Byte premium is a writing-system predictor (H3), never a control.
 
-**Feature coding:** every typological feature is coded by the typology codebook before the prereg-v1 tag, including morphological type for H2. Gender and case enter H3 as present or absent, because exact counts are missing for several languages. A feature still missing at the tag gets a “not coded” level so no language is dropped; a sensitivity analysis excluding those languages is reported.
+**Feature coding:** every typological feature comes from typology/data/features\_coded.csv (rules in typology/docs/coding\_rules.md), fixed at the prereg-v1 tag. H2 uses its morph\_type\_prereg column (hand-coded and cross-checked against WALS 20A, 21A, 22A, 26A); “other” means polysynthetic. Gender and case enter H3 as present or absent, because exact counts are missing for several languages. A feature still missing at the tag gets a “not coded” level so no language is dropped; a sensitivity analysis excluding those languages is reported.
 
 **Collinearity:** variance inflation factors (VIF) are reported for every multi-predictor model. If the VIF of the tested term exceeds 5, the result is still reported, with the note that the data cannot separate it from its correlates; causal claims rest only on the counterfactual arm.
 
@@ -253,6 +253,7 @@ All confirmatory models are linear mixed-effects models (LMMs) on log₂ verse b
 2. Leave-one-family-out refits; a result driven by one family is flagged.
 3. The same models on tokenizer B (for H1, H3) and A (for H2).
 4. Dropping every language marked high-risk in data/bible/selection.csv: Greek, Korean, Javanese, Malagasy, Māori, Zulu and Guarani (archaic, regional or unidentified editions).
+5. H2 rerun without the 8 languages whose morphological type is coded with low confidence in typology/data/features\_coded.csv (Bengali, Odia, Persian, Burmese, Hausa, Igbo, Dholuo, Guarani).
 
 **Exploratory analyses (labelled as such):** learning-curve figures coloured by word order and by morphological type; mediation through tokens per verse; dominance analysis of the four blocks; individual WALS features; UN-arm scale trends; Llama-style and 30M-scale robustness; RQ4 engineered variant and the content-spec “language”; compute-normalized comparisons.
 
