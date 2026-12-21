@@ -73,7 +73,7 @@
   \item[] Justification: Every configuration runs 3 seeds (5 for counterfactuals). Registered linear mixed
   models with verse, family, language and seed-within-language random intercepts (\cref{sec:lmm}) give
   confidence intervals and tests, and every interval is checked with a language-level cluster bootstrap
-  (2,000 resamples, stratified by family). Counterfactual tests use Holm correction across transforms; the
+  (a wild cluster bootstrap at the family level for H1 and H2, a language-level bootstrap for H3). Counterfactual tests use Holm correction across transforms; the
   power simulation is registered in advance (\cref{app:prereg}).
   \authornote{Confirm the interval type stated in every figure caption once figures are final.}
 

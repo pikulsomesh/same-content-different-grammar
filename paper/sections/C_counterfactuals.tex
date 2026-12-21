@@ -33,14 +33,14 @@ the rewrite does (\cref{app:deviations}).
     Transform & Feature changed (WALS chapter) & Bases & Status \\
     \midrule
     Identity & None (parse and relinearize in the original order) & eng, hin, tur & Control \\
-    Core S/O/V order & Order of subject, object and verb blocks (81A); other constituents keep their order & eng, hin & Conf. \\
-    Adposition order & Prepositions $\leftrightarrow$ postpositions (85A) & eng, hin & Conf. \\
-    Relative-clause order & Relative clause before $\leftrightarrow$ after the noun (90A); weak in Hindi & eng, hin & Conf. \\
-    Adposition + relative-clause order & Both of the above; genitive and adjective order unchanged & eng, hin & Conf. \\
+    Core S/O/V order & Order of subject, object and verb blocks (81A); other constituents keep their order & eng, hin & Conf.\ (eng SOV, VSO); expl.\ (hin) \\
+    Adposition order & Prepositions $\leftrightarrow$ postpositions (85A) & eng, hin & Expl.\ (component) \\
+    Relative-clause order & Relative clause before $\leftrightarrow$ after the noun (90A); weak in Hindi & eng, hin & Expl.\ (component) \\
+    Adposition + relative-clause order & Both of the above, one Holm member per base; genitive and adjective order unchanged & eng, hin & Conf. \\
     Artificial gender (add) & Arbitrary noun classes with agreement on verbs, auxiliaries, copulas and predicative adjectives (30A, 31A) & eng & Conf. \\
     Case marking with pronouns & Role suffixes on head nouns and pronouns, one case system (49A) & eng & Conf. \\
     Case marking, nouns only & Role suffixes on head nouns, added to English pronoun case & eng & Expl. \\
-    Order $\times$ case & SOV or VSO crossed with case marking ($2\times2$) & eng & Expl. cells \\
+    Order $\times$ case & SOV or VSO crossed with case marking ($2\times2$); SOV + case serves H4 signed prediction 3 & eng & Prediction 3 (not a Holm member); other cells expl. \\
     Consistently head-final & Case with pronouns + adposition and relative-clause order + SOV; H4 signed prediction 2 & eng & Expl. \\
     Romanization & Hindi in Latin script, losslessly reversible & hin & Conf. \\
     Gender agreement (remove) & Feminine agreement neutralized & hin & Expl. (lossy) \\
@@ -49,9 +49,10 @@ the rewrite does (\cref{app:deviations}).
     Tone marks stripped & Vietnamese tone diacritics removed (no parse; control = raw text) & vie & Expl. (lossy) \\
     Fusionalize & Turkish suffix chains $\to$ one portmanteau ending per feature bundle & tur & H2b \\
     \midrule
-    SOV (UN) & Core S/O/V order on UN English at 5, 50, 500\,MB & eng (UN) & H1b \\
+    Verb-final (UN) & X-O-V order (obliques and adverbials preverbal) on UN English at 5, 50, 500\,MB & eng (UN) & H1b primary \\
+    SOV (UN) & Core S-O-V-X order on UN English & eng (UN) & H1b secondary \\
     Consistently head-final (UN) & The same stack as on the Bible & eng (UN) & H1b secondary \\
-    Local shuffle (UN) & Words permuted within fixed 3-word windows & eng (UN) & H1b pos.\ control \\
+    Local shuffle (UN) & Words permuted within fixed 3-word windows in a share $p$ of sentences ($p = 0.1, 0.25, 1$) & eng (UN) & H1b pos.\ control \\
     \bottomrule
   \end{tabularx}
 \end{table}
