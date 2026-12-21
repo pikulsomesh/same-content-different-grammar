@@ -124,3 +124,17 @@ def test_dev_best_picks_lowest_dev_checkpoint(tmp_path):
     res = load_results(root)
     assert res.runs.loc[0, "devbest_frac"] == pytest.approx(2 / 3)
     assert res.items["log2_bits_devbest"].notna().all()
+
+
+@pytest.mark.parametrize("split, ok", [(None, True), ("test", True), ("dev", False)])
+def test_confirmatory_load_rejects_runs_scored_on_another_split(tmp_path, split, ok):
+    from conftest import write_run_dir
+
+    root = tmp_path / "results"
+    write_run_dir(root, meta_extra={} if split is None else {"eval_split": split})
+    if ok:
+        assert len(load_results(root).runs) == 1
+    else:
+        with pytest.raises(SchemaError, match="eval_split='dev'"):
+            load_results(root)
+        assert len(load_results(root, require_test_split=False).runs) == 1

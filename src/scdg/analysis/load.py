@@ -75,6 +75,16 @@ def _read_jsonl_run(path: Path, key: RunKey) -> Run:
     )
 
 
+def _check_eval_split(meta_p: Path) -> None:
+    """Confirmatory analysis reads test-split runs only: pilots score a dev split (``--eval-split dev``)."""
+    if not meta_p.exists():
+        return
+    split = json.loads(meta_p.read_text()).get("eval_split")
+    if split is not None and split != "test":
+        raise SchemaError(f"{meta_p}: eval_split={split!r}, not 'test'; a run that scored another split (e.g. a pilot "
+                          "on dev books) cannot enter the confirmatory analysis. Move it out of the results tree.")
+
+
 def _read_dir_run(path: Path, key: RunKey) -> Run:
     meta_p, curve_p, verse_p = path / "meta.json", path / "curve.jsonl", path / "verse_bits.tsv"
     for p in (meta_p, curve_p, verse_p):
@@ -128,8 +138,10 @@ def _dev_bits(recs: list[dict]) -> np.ndarray | None:
     return np.array(vals, dtype=float)
 
 
-def read_run(path: Path, root: Path) -> Run:
+def read_run(path: Path, root: Path, require_test_split: bool = True) -> Run:
     key = RunKey.from_path(path, root)
+    if require_test_split and path.is_dir():
+        _check_eval_split(path / "meta.json")
     return _read_dir_run(path, key) if path.is_dir() else _read_jsonl_run(path, key)
 
 
@@ -191,14 +203,19 @@ class Results:
         return r[r["variant"].notna() & r["arm"].isin([arm, arm + CF_ARMS_SUFFIX])]
 
 
-def load_results(root: str | Path) -> Results:
+def load_results(root: str | Path, require_test_split: bool = True) -> Results:
+    """Load every run under ``root``.
+
+    ``require_test_split`` (default, for the confirmatory analysis): a run directory whose meta.json records an
+    ``eval_split`` other than ``test`` raises SchemaError.
+    """
     root = Path(root)
     paths = find_runs(root)
     if not paths:
         raise FileNotFoundError(f"no runs under {root}/<arm>/<lang>/<tokenizer>/seed<k>[.jsonl]")
     curves, runs, items = [], [], []
     for p in paths:
-        r = read_run(p, root)
+        r = read_run(p, root, require_test_split)
         k = dict(zip(RUN_COLS, (r.key.arm, r.key.lang, r.key.tokenizer, r.key.seed)))
         base, variant = split_lang(r.key.lang)
         n = len(r.item_ids)

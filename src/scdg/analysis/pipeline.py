@@ -50,7 +50,7 @@ def run(
     tables.mkdir(parents=True, exist_ok=True)
     fake = is_fake(Path(results))
 
-    res = load_results(results)
+    res = load_results(results, require_test_split=True)
     if str(languages) == "auto":
         langs = languages_mod.build(repo, byte_premium=byte_premium)
         languages = "built from typology/data/features_coded.csv + data/bible/selection.csv"
