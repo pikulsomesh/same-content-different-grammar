@@ -38,7 +38,9 @@ class MLXTrainer:
             ],
             [max(1, warmup)],
         )
-        kw = dict(learning_rate=sched, betas=[t.beta1, t.beta2])
+        # bias_correction=True: MLX's Adam defaults to no bias correction, unlike torch.optim.AdamW;
+        # without it the two backends take different steps early in training (tests/test_reference.py)
+        kw = dict(learning_rate=sched, betas=[t.beta1, t.beta2], bias_correction=True)
         self.opt = optim.MultiOptimizer(
             [optim.AdamW(weight_decay=t.weight_decay, **kw), optim.AdamW(weight_decay=0.0, **kw)],
             [_decay],
