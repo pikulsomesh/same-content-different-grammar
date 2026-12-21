@@ -179,6 +179,34 @@ def language_table(rng: np.random.Generator | int = 0) -> pd.DataFrame:
     return df
 
 
+# UTF-8 bytes per character by script type (rough; for the fake unit counts only).
+_BYTES_PER_CHAR = {"alphabet": 1.04, "abjad": 1.85, "abugida": 2.8, "logographic": 3.0}
+# Whitespace words per verse relative to English, by morphological type (fake unit counts only).
+_WORDS_REL = {"isolating": 1.15, "fusional": 0.95, "agglutinative": 0.72, "root-and-pattern": 0.8,
+              "polysynthetic": 0.55}
+
+
+def unit_table(table: pd.DataFrame, content: np.ndarray, verse_ids: list[str],
+               rng: np.random.Generator) -> pd.DataFrame:
+    """Per-verse characters, whitespace words and UTF-8 bytes of each fake language's held-out verses.
+
+    Bytes match the fake runs' ``bytes`` column (English bytes x byte premium); characters divide by a per-script
+    bytes-per-character figure; words scale English's ~5.4 bytes per word by morphological type. Languages
+    written without spaces get no word count.
+    """
+    rows = []
+    for r in table.itertuples(index=False):
+        nbytes = np.round(content * r.byte_premium)
+        bpc = _BYTES_PER_CHAR.get(r.script_type, 1.5) * float(np.exp(rng.normal(0, 0.05)))
+        chars = np.maximum(1, np.round(nbytes / bpc * np.exp(rng.normal(0, 0.03, len(content)))))
+        wrel = _WORDS_REL.get(r.morphology, 1.0) * float(np.exp(rng.normal(0, 0.15)))
+        words = np.maximum(1, np.round(content / 5.4 * wrel * np.exp(rng.normal(0, 0.08, len(content)))))
+        if not int(getattr(r, "space_separated", 1)):
+            words = np.full(len(content), np.nan)
+        rows.append(pd.DataFrame({"lang": r.lang, "item": verse_ids, "chars": chars, "words": words, "bytes": nbytes}))
+    return pd.concat(rows, ignore_index=True)
+
+
 def generate(
     root: str | Path,
     n_items: int = 300,
@@ -285,6 +313,7 @@ def generate(
 
     out = root.parent
     table.to_csv(out / "languages.csv", index=False)
+    unit_table(table, content, verse_ids, rng).to_csv(out / "units.csv", index=False)
     truth = dict(TRUTH, cf_effects=CF_EFFECTS, un_cf_effects=UN_CF_EFFECTS, scale_arms={k: v[1] for k, v in SCALE_ARMS.items()}, n_items=n_items,
                  seeds=seeds, cf_seeds=cf_seeds, n_checkpoints=n_checkpoints, tokenizers=list(tokenizers), seed=seed,
                  u_family={k: float(v) for k, v in u_fam.items()}, translation_shift=translation_shift)
