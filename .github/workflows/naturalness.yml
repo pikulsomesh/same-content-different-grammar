@@ -33,6 +33,9 @@ on:
       langs:
         description: Space-separated study codes, or "all"
         default: all
+      max_parallel:
+        description: Concurrent scoring jobs (hosted-runner cap is 15 in total)
+        default: "10"
       prior_run:
         description: Optional run id whose naturalness artifacts are reused (languages already scored there are skipped)
         default: ""
@@ -121,7 +124,7 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      max-parallel: 10  # hosted-runner cap is 15 in total, shared with training runs
+      max-parallel: ${{ fromJSON(github.event.inputs.max_parallel || '10') }}  # runner cap 15 shared with training
       matrix:
         lang: ${{ fromJSON(needs.plan.outputs.langs) }}
     steps:
