@@ -351,13 +351,16 @@ def report_section(s: dict, tok: str = "bpe") -> str:
                 row[f"{h} 90% CI"] = t.get("ci90")
                 row[f"{h} verdict"] = t.get("verdict")
             h3 = r.get("H3") or {}
-            row["H3 D"] = h3.get("D")
-            row["H3 95% CI"] = h3.get("ci95")
+            lo = h3.get("lower95_one_sided") or {}
+            row["H3 min D_g"] = min((v for v in (h3.get("D") or {}).values() if v is not None), default=None) \
+                if isinstance(h3.get("D"), dict) else h3.get("D")
+            row["H3 min lower bound"] = min((v for v in lo.values() if v is not None), default=None)
             row["H3 verdict"] = h3.get("verdict")
             rows.append(row)
         L.append(_table(rows))
         L.append("\nH1: SOV vs SVO, tokenizer A; H2: agglutinative vs fusional, tokenizer B; both adjusted for the "
-                 "writing block. H3: writing block's adjusted R² gain minus the best grammatical block's. Under per "
+                 "writing block. H3: intersection–union test, D_g = writing block's adjusted R² gain minus block g's; the "
+                 "smallest D_g and the smallest one-sided 95% lower bound are shown. Under per "
                  "byte the outcome subtracts log2 bytes per verse, which the log byte premium covariate largely "
                  "absorbs.\n")
     else:
