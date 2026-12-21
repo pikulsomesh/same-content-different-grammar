@@ -31,3 +31,40 @@ stageA:
     model.dropout: [0.0, 0.1, 0.2]
     model.size: ["4x128", "4x192"]
     train.epochs: [10, 20]
+
+stageB:
+  # Refinement around the stage-A leader (lr 2e-3, dropout 0.2, 20 epochs, 4x128): dev bits kept
+  # falling from 10 to 20 epochs whenever dropout was on, so extend epochs and dropout, keep both
+  # sizes. Single-factor points test weight decay, batch size (<= 32: byte runs at 6,144 positions
+  # need ~12 GB per batch of 32) and warmup at the centre (4x128, dropout 0.2, 30 epochs).
+  base: configs/bible.yaml
+  scope: nt
+  tokenizer: bpe
+  langs: [eng, tur, cmn]
+  seeds: [0]
+  fixed:
+    train.lr: 2.0e-3
+  grid:
+    train.epochs: [20, 30, 40]
+    model.dropout: [0.2, 0.3]
+    model.size: ["4x128", "4x192"]
+  points:
+    - {model.size: "4x128", model.dropout: 0.2, train.epochs: 30, train.weight_decay: 0.0}
+    - {model.size: "4x128", model.dropout: 0.2, train.epochs: 30, train.weight_decay: 0.3}
+    - {model.size: "4x128", model.dropout: 0.2, train.epochs: 30, train.batch_size: 16}
+    - {model.size: "4x128", model.dropout: 0.2, train.epochs: 30, train.warmup_frac: 0.05}
+
+stageBbyte:
+  # Byte-level control: does the BPE learning rate also suit raw bytes? lr x epochs at the stage-A
+  # leader's shape. Byte verses here are at most 404 bytes, so the context limit is not binding.
+  base: configs/bible.yaml
+  scope: nt
+  tokenizer: byte
+  langs: [eng, tur, cmn]
+  seeds: [0]
+  fixed:
+    model.size: "4x128"
+    model.dropout: 0.2
+  grid:
+    train.lr: [1.0e-3, 2.0e-3, 4.0e-3]
+    train.epochs: [20, 30]
