@@ -136,6 +136,85 @@ language, then by mean round-trip score.
 round-trip extraction of 2,000 documents is roughly $65–90 of the plan's API credit at batch prices; halve it by
 judging 25 documents per language.
 
+## Phase 2: the corpus itself (only if the gate calls for it)
+
+Code: `src/scdg/synth/phase2.py`. Config: `configs/synth_corpus.json`. Tests: `tests/synth/test_phase2.py`.
+Everything below runs for $0 with the mock provider; nothing calls an API without `--live`.
+
+### Which languages (fixed rule, written before the gate is decided)
+
+`python scripts/synth.py phase2-plan --outcome <outcome>` (or `--gate-json <analysis gate output>`):
+
+- `all_pass`: nothing is generated.
+- `G1a_or_G3_fails`: the full sample in `data/bible/selection.csv` (Esperanto for RQ4 only, so 49 confirmatory).
+- `only_G2_fails` ("about 20, prioritizing verb-final and agglutinative"): 20 languages in four cells of
+  word order × morphology (`typology/data/features_coded.csv`, columns `word_order`, `morph_type_prereg`),
+  quotas SOV+agglutinative 6, SOV+other 4, non-SOV+agglutinative 4, SVO+other 6. That gives 14 of 20 in the
+  priority group while keeping 10 vs 10 on both contrasts, so H1 (SOV vs SVO) and H2 can still be replicated.
+  English is always in. Within a cell the language whose family has the fewest picks so far is taken next,
+  ties in `selection.csv` order. Today's result:
+  tam tur jpn kor som quy | mya ipk hin amh | fin ind swh gug | eng tha vie luo cmn yor.
+  A language the bake-off rules out (`--exclude`) is replaced by the next one of its cell.
+
+### Pipeline
+
+```bash
+python scripts/synth.py corpus-all                 # full-size dry run, mock provider, $0 (~5 min)
+# live, on the Mac Mini with the generator served locally (mlx_lm.server on :8080):
+python scripts/synth.py corpus-bench --live --limit 24 --workers 1,4,8   # measure tokens/s first
+python scripts/synth.py corpus-seeds --live
+python scripts/synth.py corpus-specs --live
+python scripts/synth.py corpus-realize --live      # resumable; rerun to continue
+python scripts/synth.py corpus-summary --live
+python scripts/synth.py corpus-assemble --live     # -> data/processed/synth/<lang>/
+```
+
+- Seeds use base seed 20270101 (the bake-off used 20261220), so no corpus spec repeats a bake-off spec.
+  `max_sentences` 12 keeps documents near verse scale (mean ~10.6 sentences).
+- Spec filling and realization default to `local-gemma-4-26b-a4b`. A live corpus run **refuses** NVIDIA
+  free-tier presets (evaluation-only terms).
+- Realizations that fail the automatic checks are regenerated (new job id per attempt, all attempts kept), up
+  to 3 times. The length check compares each text with the English text of the same spec against the FLORES
+  byte premium, with a wide tolerance (×/÷ 2).
+- **Assembly keeps a spec only if it passed in every language** and fits the byte context (6,000 bytes, under
+  the trainer's 6,144) in every language, so the corpus stays content-identical. Splits come from a hash of the
+  spec id (test 10%, dev 5%), independent of which specs survive. Output follows the Bible data contract:
+  `train.txt`, `dev.txt`, `test.txt` and `*_ids.txt`, one document per line, test line i = the same spec in every
+  language; plus `provenance.tsv` (spec → realization job) and `manifest.json` (generator, prompt ids, sha256).
+- Training: the frozen Bible recipe unchanged (`configs/bible.yaml`), arm `synth`. With ~1,250 kept documents a
+  language gets about one New Testament of training text (~170–225k English words) and a test set (~125
+  documents) of the size of the Bible test books.
+
+### Cost and time
+
+`python scripts/synth.py phase2-estimate` (add `--calibrate <realize JSONL>` to replace the token guesses with
+bake-off measurements). Assumptions: ~22 output tokens per English sentence, scaled by byte premium^0.8 for
+other languages; 1,600 prompt tokens per realization; 85% of seeds become kept specs; 20% regeneration overhead;
+Claude QA on 20 documents per language (judge + round trip, `claude-opus-5-5` at $4/$20 per M tokens, Batches
+50% off). Mac Mini days count prompt processing at 10× the decode rate.
+
+| outcome | n_specs | n_languages | eng_words_per_lang | output_Mtok | input_Mtok | bedrock-gemma-4-26b-a4b_usd | bedrock-gemma-4-31b_usd | mac_40tok/s_days | mac_120tok/s_days | mac_400tok/s_days | claude_qa_usd |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| only_G2_fails | 1,500 | 20 | 225,004 | 11.9 | 53.8 | 11.76 | 12.3 | 5.0 | 1.7 | 0.5 | 16.0 |
+| only_G2_fails | 3,000 | 20 | 450,008 | 23.8 | 107.7 | 23.52 | 24.6 | 10.0 | 3.3 | 1.0 | 16.0 |
+| only_G2_fails | 15,000 | 20 | 2,250,042 | 119.1 | 538.4 | 117.61 | 122.99 | 50.0 | 16.7 | 5.0 | 16.0 |
+| G1a_or_G3_fails | 1,500 | 50 | 225,004 | 26.4 | 127.3 | 27.1 | 28.37 | 11.3 | 3.8 | 1.1 | 40.0 |
+| G1a_or_G3_fails | 3,000 | 50 | 450,008 | 52.8 | 254.6 | 54.2 | 56.74 | 22.6 | 7.5 | 2.3 | 40.0 |
+| G1a_or_G3_fails | 15,000 | 50 | 2,250,042 | 263.8 | 1,272.8 | 270.99 | 283.72 | 113.2 | 37.7 | 11.3 | 40.0 |
+
+**Reading it against the ~$100 cash cap.** The default corpus (1,500 specs) is cheap anywhere: about $12
+(20 languages) or $27 (50 languages) on Bedrock Gemma 4 26B-A4B, or $0 cash on the Mac Mini, where it takes
+2–11 days depending on throughput we have not measured yet. Adding the Claude QA sample brings the paid total to
+about $28 (20 languages) or $67 (50 languages) if generation runs on Bedrock, and $16 / $40 if it runs on the Mac
+Mini. The brief's original ~1.5B-token scale is out of reach in both money and time; the 15,000-spec rows show
+that even 10× the default (2M+ English words per language) costs $118–$271 on Bedrock. **Recommendation: Mac
+Mini first (measure `corpus-bench`), Bedrock as the fallback if it is slower than ~60 output tokens/s** (default
+corpus for 50 languages would then take over a week). Whether the AWS credit covers Bedrock is still unverified.
+
+The bake-off has to run before any of this (it picks the generator and the `--exclude` list). Its Claude judging
+of 2,000 documents is the single largest paid item (roughly $65–90 of API credit at batch prices); judging 25
+documents per language halves it.
+
 ## Decisions (Dec 20, 2026) and what is still open
 
 Defaults Somesh can revisit:

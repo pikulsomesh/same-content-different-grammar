@@ -83,7 +83,9 @@ def _pick(rng: random.Random, items: list[int], k: int, exclude: set[int]) -> li
     return sorted(out)
 
 
-def sample_seed(pool: ConceptPool, index: int, base_seed: int = 20261220) -> Seed:
+def sample_seed(pool: ConceptPool, index: int, base_seed: int = 20261220, max_sentences: int = 20) -> Seed:
+    """``max_sentences`` only clips the target length (it draws nothing), so the default reproduces
+    the bake-off seeds exactly; the Phase 2 corpus uses 12 to keep units near Bible-verse scale."""
     rng = _rng(base_seed, index)
     topic = sorted(TOPICS)[rng.randrange(len(TOPICS))]
     fields = TOPICS[topic]
@@ -92,7 +94,7 @@ def sample_seed(pool: ConceptPool, index: int, base_seed: int = 20261220) -> See
     n_events = rng.randint(2, 6)
     n_rel = rng.randint(1, max(1, n_events - 1))
     rel_types = sorted(rng.sample(RELATIONS, n_rel))
-    sentences = max(6, min(20, 3 * n_events + rng.randint(-1, 2)))
+    sentences = max(6, min(max_sentences, 3 * n_events + rng.randint(-1, 2)))
     n_persons = 2 if genre == "dialogue" else rng.choice((1, 1, 2, 2, 3))
     perspective = "first_person" if genre == "narrative" and rng.random() < 0.2 else "third_person"
 
@@ -118,8 +120,9 @@ def sample_seed(pool: ConceptPool, index: int, base_seed: int = 20261220) -> See
     )
 
 
-def sample_seeds(pool: ConceptPool, n: int, start: int = 0, base_seed: int = 20261220) -> list[Seed]:
-    return [sample_seed(pool, i, base_seed) for i in range(start, start + n)]
+def sample_seeds(pool: ConceptPool, n: int, start: int = 0, base_seed: int = 20261220,
+                 max_sentences: int = 20) -> list[Seed]:
+    return [sample_seed(pool, i, base_seed, max_sentences) for i in range(start, start + n)]
 
 
 def skeleton_spec(seed: Seed) -> dict[str, Any]:

@@ -2,7 +2,7 @@
   "name": "dec2026",
   "n_specs": 50,
   "base_seed": 20261220,
-  "languages": ["gug", "mri", "uig", "quy", "ory", "mya", "esk", "quc", "hin", "eng"],
+  "languages": ["gug", "mri", "uig", "quy", "ory", "mya", "ipk", "quc", "hin", "eng"],
   "spec_filler": "nvidia-gemma-4-31b",
   "candidates": ["nvidia-gemma-4-31b", "nvidia-qwen3.5-122b", "bedrock-gemma-4-26b-a4b", "local-apertus-8b"],
   "extractor": "anthropic-batch",

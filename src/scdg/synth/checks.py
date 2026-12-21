@@ -28,7 +28,7 @@ SCRIPT_PREFIXES: dict[str, tuple[str, ...]] = {
     "Taml": ("TAMIL",), "Telu": ("TELUGU",), "Mlym": ("MALAYALAM",), "Geor": ("GEORGIAN",),
     "Jpan": ("CJK", "HIRAGANA", "KATAKANA"), "Kore": ("HANGUL", "CJK"), "Hang": ("HANGUL", "CJK"), "Hans": ("CJK",),
     "Hani": ("CJK",), "Mymr": ("MYANMAR",), "Thai": ("THAI",), "Khmr": ("KHMER",),
-    "Hebr": ("HEBREW",), "Ethi": ("ETHIOPIC",),
+    "Hebr": ("HEBREW",), "Ethi": ("ETHIOPIC",), "Syrc": ("SYRIAC",),
 }
 
 SENTENCE_END = re.compile(r"[.!?]+[\"'”’»)]*(?:\s|$)|[。！？।॥။።؟۔។៕]+[」』”’»)]*\s*|\n+")
@@ -180,7 +180,7 @@ _ALPHABETS = {
     "Hang": "가나다라마바사아자차카타파하",
     "Hans": "的一是不了人我在有他这中大来上国个到说们", "Mymr": "ကခဂဃငစဆဇဈညဋဌဍဎဏတထဒဓနပဖဗဘမယရလဝသဟ",
     "Thai": "กขคฆงจฉชซญฎฏฐฑฒณดตถทธนบปผฝพฟภมยรลวศษสหฬอฮ", "Khmr": "កខគឃងចឆជឈញដឋឌឍណតថទធនបផពភមយរលវសហឡអ",
-    "Hebr": "אבגדהוזחטיכלמנסעפצקרשת", "Ethi": "ሀለሐመሠረሰሸቀበተቸኀነኘአከኸወዐዘዠየደጀገጠጨጰጸፀፈፐ",
+    "Hebr": "אבגדהוזחטיכלמנסעפצקרשת", "Syrc": "ܐܒܓܕܗܘܙܚܛܝܟܠܡܢܣܥܦܨܩܪܫܬ", "Ethi": "ሀለሐመሠረሰሸቀበተቸኀነኘአከኸወዐዘዠየደጀገጠጨጰጸፀፈፐ",
 }
 _STOP = {"Hans": "。", "Jpan": "。", "Deva": "।", "Beng": "।", "Orya": "।", "Mymr": "။", "Khmr": "។", "Ethi": "።"}
 

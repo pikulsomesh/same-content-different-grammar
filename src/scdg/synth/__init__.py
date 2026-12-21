@@ -13,6 +13,7 @@ runner     resumable, rate-limited, budget-capped job runner (JSONL in, JSONL ou
 roundtrip  compare a spec extracted back from text with the original
 checks     script, language-ID (GlotLID), length and leakage checks
 bakeoff    the December generator bake-off: build jobs, run, aggregate
+phase2     the corpus itself if the gate calls for it: language plan, generation, assembly, cost estimate
 languages  the 50-language table with ISO 15924 scripts and GlotLID labels
 
 Nothing here calls a paid or rate-limited API unless ``--live`` is passed and the
@@ -25,6 +26,7 @@ __all__ = [
     "concepts",
     "dedup",
     "languages",
+    "phase2",
     "prompts",
     "providers",
     "ratelimit",

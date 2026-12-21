@@ -19,6 +19,77 @@ from .seeds import sample_seeds
 from .spec import validate_spec
 
 DEFAULT_CONFIG = concepts.REPO_ROOT / "configs" / "synth_bakeoff.json"
+CORPUS_CONFIG = concepts.REPO_ROOT / "configs" / "synth_corpus.json"
+
+
+def _corpus(args) -> int:
+    from pathlib import Path
+
+    from .phase2 import Corpus, CorpusConfig
+
+    cfg = CorpusConfig.load(args.config)
+    if not args.live:
+        cfg.name += "-dryrun"
+        cfg.spec_filler = cfg.generator = "mock"
+        cfg.byte_ratio_check = False  # mock text is not length-faithful
+    step = args.cmd.removeprefix("corpus-")
+    c = Corpus(cfg)
+    if step == "seeds":
+        print(f"{len(c.seeds())} seeds -> {c.dir}")
+    elif step == "specs":
+        c.specs(args.live)
+    elif step == "realize":
+        print(json.dumps(c.realize(args.live, args.limit), indent=1))
+    elif step == "summary":
+        print(json.dumps(c.summary(), indent=1))
+    elif step == "assemble":
+        m = c.assemble(Path(args.out) if args.out else None)
+        print(json.dumps({k: m[k] for k in ("kept", "dropped", "units")}, indent=1))
+    elif step == "bench":
+        print(json.dumps(_bench(c, args), indent=1))
+    elif step == "all":
+        if args.live:
+            print("corpus-all is for dry runs; run the live steps one by one.", file=sys.stderr)
+            return 2
+        c.seeds()
+        c.specs(False)
+        print(json.dumps(c.realize(False), indent=1))
+        out = Path(args.out) if args.out else c.dir / "assembled"
+        m = c.assemble(out)
+        print(json.dumps({k: m[k] for k in ("kept", "dropped", "units")}, indent=1))
+    return 0
+
+
+def _bench(c, args) -> dict:
+    """Realize the first --limit specs in one language at each concurrency; report output tokens/s.
+
+    Meant for the Mac Mini's local server (no cost). Rows go to bench_<workers>.jsonl in the run dir.
+    """
+    import time
+
+    from . import prompts
+    from .languages import get as get_lang
+    from .providers import make_provider
+    from .runner import Runner, job_id
+
+    specs = c._load_specs()[: args.limit or 24]
+    lang = get_lang(args.lang)
+    out = {}
+    for w in [int(x) for x in args.workers.split(",")]:
+        path = c.dir / f"bench_{args.lang}_w{w}.jsonl"
+        path.unlink(missing_ok=True)
+        jobs = [{"job_id": job_id("bench", w, s["id"]), "stage": "realize", "prompt_id": prompts.REALIZE_ID,
+                 "messages": prompts.realize_messages(s, lang, c.pool),
+                 "meta": {"lang": lang.key, "spec_id": s["id"], "script": lang.script,
+                          "sentences": s["length"]["sentences"]}} for s in specs]
+        t0 = time.time()
+        st = Runner(make_provider(c.ccfg.generator, args.live), path, live=args.live, workers=w, log=c.log).run(jobs)
+        dt = max(time.time() - t0, 1e-9)
+        out[f"workers={w}"] = {"ok": st.ok, "failed": st.failed, "seconds": round(dt, 1),
+                               "tokens_out": st.tokens_out, "tokens_in": st.tokens_in,
+                               "out_tokens_per_s": round(st.tokens_out / dt, 1)}
+    (c.dir / "bench.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    return out
 
 
 def _bakeoff(args) -> Bakeoff:
@@ -71,6 +142,33 @@ def main(argv: list[str] | None = None) -> int:
         if name == "ingest-batch":
             p.add_argument("results")
 
+    p = sub.add_parser("phase2-plan", help="gate outcome -> Phase 2 language list (fixed rule)")
+    g = p.add_mutually_exclusive_group(required=True)
+    g.add_argument("--outcome", choices=["all_pass", "only_G2_fails", "G1a_or_G3_fails"])
+    g.add_argument("--gate-json", help="the analysis' gate output (decision.outcome)")
+    p.add_argument("--exclude", nargs="*", default=[], help="languages the bake-off ruled out")
+
+    p = sub.add_parser("phase2-estimate", help="tokens, dollars and Mac Mini days per corpus size")
+    p.add_argument("--calibrate", help="realization JSONL (bake-off or corpus) with measured tokens_out")
+    p.add_argument("--json", action="store_true")
+
+    for name, hlp in [("seeds", "sample corpus seeds"), ("specs", "fill, validate and dedup specs"),
+                      ("realize", "realize every spec in every language, regenerating failed checks"),
+                      ("summary", "per-language pass counts, tokens and cost so far"),
+                      ("assemble", "write data/processed/synth/<lang>/ (train/dev/test + ids)"),
+                      ("bench", "measure generator throughput (output tokens/s) at several concurrencies"),
+                      ("all", "dry run of every step with the mock provider ($0)")]:
+        p = sub.add_parser(f"corpus-{name}", help=hlp)
+        p.add_argument("--config", default=str(CORPUS_CONFIG))
+        p.add_argument("--live", action="store_true", help="call the configured providers")
+        if name in ("realize", "bench"):
+            p.add_argument("--limit", type=int, help="first N specs only")
+        if name == "bench":
+            p.add_argument("--workers", default="1,4,8")
+            p.add_argument("--lang", default="hin")
+        if name in ("assemble", "all"):
+            p.add_argument("--out", help="output root (default from config: data/processed/synth)")
+
     args = ap.parse_args(argv)
     if args.cmd == "build-concept-pool":
         pool = concepts.download_and_build(args.min_representation)
@@ -101,6 +199,19 @@ def main(argv: list[str] | None = None) -> int:
                 print(r.get("id"), errs)
         print(f"{bad} invalid")
         return 1 if bad else 0
+    elif args.cmd == "phase2-plan":
+        from .phase2 import outcome_from_gate_file, select_languages
+
+        outcome = args.outcome or outcome_from_gate_file(args.gate_json)
+        print(json.dumps(select_languages(outcome, exclude=args.exclude), indent=1))
+    elif args.cmd == "phase2-estimate":
+        from .phase2 import calibrate, estimate_table, markdown_table
+
+        tps = calibrate(read_jsonl(args.calibrate)) if args.calibrate else None
+        rows = estimate_table(tokens_per_sentence=tps)
+        print(json.dumps(rows, indent=1) if args.json else markdown_table(rows))
+    elif args.cmd.startswith("corpus-"):
+        return _corpus(args)
     elif args.cmd == "throughput":
         print(json.dumps(throughput(read_jsonl(args.path)), indent=1))
     else:

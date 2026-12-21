@@ -77,9 +77,9 @@ _ROWS = [
     ("epo", "Esperanto", "epo_Latn", "Latn"),
     ("tpi", "Tok Pisin", "tpi_Latn", "Latn"),
     ("luo", "Dholuo", "luo_Latn", "Latn"),
-    ("esk", "Inupiaq (Northwest Alaska Inupiatun)", "esk_Latn", "Latn", True),
+    ("ipk", "Inupiaq (Northwest Alaska Inupiatun)", "esk_Latn", "Latn", True),
     ("ibo", "Igbo", "ibo_Latn", "Latn"),
-    ("ckb", "Central Kurdish (Sorani, Arabic script)", "ckb_Arab", "Arab"),
+    ("aii", "Assyrian Neo-Aramaic (Syriac script)", "aii_Syrc", "Syrc", True),
     ("azj", "North Azerbaijani (Latin script)", "azj_Latn", "Latn"),
 ]
 
@@ -87,7 +87,7 @@ LANGUAGES: dict[str, Language] = {r[0]: Language(*r) for r in _ROWS}
 
 # The brief's seven highest-risk languages (section 6) minus Khmer, which left the sample,
 # plus the two lowest-resource additions (Inupiaq, K'iche'), Hindi and English.
-BAKEOFF_LANGUAGES = ["gug", "mri", "uig", "quy", "ory", "mya", "esk", "quc", "hin", "eng"]
+BAKEOFF_LANGUAGES = ["gug", "mri", "uig", "quy", "ory", "mya", "ipk", "quc", "hin", "eng"]
 
 
 def get(key: str) -> Language:
