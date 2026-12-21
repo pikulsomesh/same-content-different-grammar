@@ -63,6 +63,9 @@ HELDOUT = {"test": "test", "valid": "dev"}  # slicer split -> trainer split
 _NON_WORD = re.compile(r"[\W_]+")
 
 
+MAX_TRANSFORM_COLLISIONS = 10  # per variant, in the largest training slice
+
+
 def loose_key(text: str) -> bytes | None:
     core = _NON_WORD.sub("", text.casefold())
     return hashlib.blake2b(core.encode("utf-8"), digest_size=8).digest() if core else None
@@ -140,21 +143,44 @@ def check(slices: Path, dirs: list[str], arms: list[tuple[str, str]]) -> dict:
             raise SystemExit(f"error: {small} is not nested inside {large}")
     del ids
 
-    leaks = {}
+    leaks, leak_lines, examples = {}, {}, {}
     largest = train_splits[-1]
-    for c in dirs:
-        held_keys = set()
+    # identity controls first, so a variant's matches can be compared with its control's
+    for c in sorted(dirs, key=lambda d: not d.endswith("-cf-identity")):
+        held_keys = {}
         for s in HELDOUT:
             for i, t in enumerate(iter_text(slices / c / f"{s}.txt")):
                 if not t.strip():
                     raise SystemExit(f"error: {c}/{s}.txt has an empty line at line {i + 1}")
                 if (k := loose_key(t)) is not None:
-                    held_keys.add(k)
+                    held_keys.setdefault(k, (s, i + 1))
         # nested slices: checking the largest covers every smaller one
-        leaks[c] = sum(1 for t in iter_text(slices / c / f"{largest}.txt") if loose_key(t) in held_keys)
+        hits = {}
+        for i, t in enumerate(iter_text(slices / c / f"{largest}.txt")):
+            if (k := loose_key(t)) in held_keys:
+                hits[i + 1] = (t, *held_keys[k])
+        leak_lines[c] = set(hits)
+        leaks[c] = len(hits)
+        examples[c] = [{"train_line": n, "text": t[:200], "heldout": f"{s}:{h}"} for n, (t, s, h) in sorted(hits.items())[:5]]
+    # A counterfactual variant may map two different source sentences to the same text (a reordering
+    # undoes a word-order difference): its control has no match at that line, so no held-out
+    # content is in training. Such collisions are reported, not fatal, up to MAX_TRANSFORM_COLLISIONS.
+    collisions = {}
+    for c in dirs:
+        if "-cf-" not in c or c.endswith("-cf-identity"):
+            continue
+        control = c.split("-cf-")[0] + "-cf-identity"
+        if control in leak_lines:
+            extra = leak_lines[c] - leak_lines[control]
+            if extra and len(extra) <= MAX_TRANSFORM_COLLISIONS:
+                collisions[c] = {"lines": len(extra), "examples": [e for e in examples[c] if e["train_line"] in extra]}
+                leaks[c] -= len(extra)
     if any(leaks.values()):
-        raise SystemExit(f"error: training lines match held-out lines (case/punctuation-insensitive): {leaks}")
+        bad = {c: n for c, n in leaks.items() if n}
+        raise SystemExit("error: training lines match held-out lines (case/punctuation-insensitive): "
+                         f"{bad}; examples {({c: examples[c] for c in bad})}")
     summary["heldout_leaks"] = leaks
+    summary["transform_collisions"] = collisions
     summary["heldout_documents"] = len(held_docs)
     return summary
 

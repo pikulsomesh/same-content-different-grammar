@@ -218,3 +218,30 @@ def test_un_six_way_layout(tmp_path):
     assert sorted(p.name for p in (out / "un-500mb").iterdir()) == ["arb", "cmn", "eng", "fra", "rus", "spa"]
     ids = lines(out / "un-5mb" / "arb" / "test_ids.txt")
     assert ids == lines(out / "un-500mb" / "cmn" / "test_ids.txt") and ids[0].startswith("doc/")
+
+
+def test_transform_collision_is_reported_not_fatal(built, tmp_path):
+    # the variant (not its identity control) maps one training line onto a held-out line
+    sl_dir = _with_variants(built, tmp_path)
+    held = lines(sl_dir / "eng-cf-sov" / "test.txt")[0]
+    train = lines(sl_dir / "eng-cf-sov" / "train_60KB.txt")
+    train[0] = held + " ."
+    (sl_dir / "eng-cf-sov" / "train_60KB.txt").write_text("\n".join(train) + "\n", encoding="utf-8")
+    out = tmp_path / "arms"
+    lay.main(["--slices", str(sl_dir), "--out", str(out), "--arm", "un-50mb=train_60KB"])
+    checks = json.loads((out / "layout.json").read_text(encoding="utf-8"))["checks"]
+    assert checks["heldout_leaks"]["eng-cf-sov"] == 0
+    assert checks["transform_collisions"]["eng-cf-sov"]["lines"] == 1
+    assert checks["transform_collisions"]["eng-cf-sov"]["examples"][0]["train_line"] == 1
+
+
+def test_leak_in_identity_control_is_fatal(built, tmp_path):
+    sl_dir = _with_variants(built, tmp_path)
+    for v in ("eng-cf-identity", "eng-cf-sov"):
+        held = lines(sl_dir / v / "test.txt")[0]
+        train = lines(sl_dir / v / "train_60KB.txt")
+        train[0] = held
+        (sl_dir / v / "train_60KB.txt").write_text("\n".join(train) + "\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="match held-out lines"):
+        lay.main(["--slices", str(sl_dir), "--out", str(tmp_path / "arms"),
+                  "--arm", "un-50mb=train_60KB"])

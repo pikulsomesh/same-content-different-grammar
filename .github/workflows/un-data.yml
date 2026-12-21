@@ -62,6 +62,7 @@ jobs:
               r = [v["bytes_vs_en"] for v in d.values()]
               print(f"| {s} | {d['en']['lines']:,} | {d['en']['bytes']/1e6:.2f} | {min(r)}-{max(r)} |")
           print("\nvariants:", lay["variants"], "\nleak checks:", lay["checks"]["heldout_leaks"])
+          print("\ntransform collisions (variant only, reported):", lay["checks"].get("transform_collisions"))
           PY
       - name: Save un-5mb
         uses: actions/cache/save@v4
