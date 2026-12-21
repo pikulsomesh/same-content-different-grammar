@@ -10,6 +10,12 @@ cd paper && make          # latexmk -pdf; needs TeX Live (latex-extra, bibtex)
 make arxiv                # arxiv.tar.gz with sources and main.bbl
 ```
 
+## NeurIPS checklist
+
+`sections/F_neurips_checklist.tex` holds draft answers to the NeurIPS paper checklist. The arXiv build does not
+include it; for the NeurIPS version, `\input` it after the appendices and re-check it against that year's
+template. Supporting documents: `release/datasheets/` (one datasheet per corpus) and `release/cards/`.
+
 ## Draft markers
 
 | Macro | Meaning |

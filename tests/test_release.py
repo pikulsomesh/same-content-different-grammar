@@ -180,3 +180,80 @@ def test_audit_matches_selection():
     for lang, r in rows.items():
         assert (r.translation_id, r.license_text) == (committed[lang]["translation_id"], committed[lang]["license_text"]), (
             f"{lang}: selection changed; re-run scripts/release/audit_licenses.py")
+
+
+def test_run_license_derived_variants_follow_source_text():
+    audit = L.load_audit(ROOT / "release" / "bible_licenses.csv")
+    # counterfactual variants inherit the source translation's tier: a NoDerivatives text stays metrics-only
+    assert L.run_license("bible-cf", "tur-cf-fusionalize", audit)["release"] == "metrics-only"
+    assert L.run_license("bible-cf", "tur-cf-identity", audit)["release"] == "metrics-only"
+    eng = L.run_license("bible-cf", "eng-cf-sov", audit)
+    assert eng["release"] == audit["eng"]["release"] and eng["weights_license"] == "cc-by-sa-4.0"
+    # same-text script controls and second translations
+    assert L.source_lang("uig-latn", audit) == "uig" and L.source_lang("arb-latn", audit) == "arb"
+    assert L.run_license("bible", "uig-latn", audit)["release"] == audit["uig"]["release"]
+    assert L.run_license("bible-xt", "eng__engwebp", audit)["weights_license"] == "cc-by-4.0"
+    # OpenSubtitles arms are named os-5mb / os-smax: metrics only, never pending
+    for arm in ("os-5mb", "os-smax"):
+        assert L.run_license(arm, "tur")["release"] == "metrics-only"
+    assert L.run_license("un-500mb", "eng-cf-sov")["weights_license"] == "cc-by-4.0"
+
+
+class _FakeRun:
+    def __init__(self, arm, lang, path, meta):
+        self.arm, self.lang, self.path, self.meta = arm, lang, path, meta
+        self.tokenizer, self.seed = meta["tokenizer"], meta["seed"]
+
+    tag = property(lambda s: f"{s.tokenizer}-seed{s.seed}")
+    model_repo = property(lambda s: f"scdg-{s.arm}-{s.lang}")
+
+
+def _fake_results(root, arm, lang):
+    d = root / arm / lang / "bpe" / "seed0"
+    d.mkdir(parents=True)
+    meta = {"language": lang, "tokenizer": "bpe", "seed": 0, "params": 2800000, "vocab_size": 4096,
+            "train_tokens": 190000, "train_verses": 5909, "test_verses": 685, "backend": "torch",
+            "code_version": "0.1.0", "git_sha": "abcdef1234567890",
+            "config": {"model": {"arch": "gpt2", "n_layer": 4, "n_head": 4, "n_embd": 192, "block_size": 1024},
+                       "train": {"epochs": 10, "lr": 0.001}}}
+    (d / "meta.json").write_text(json.dumps(meta))
+    (d / "curve.jsonl").write_text(json.dumps({"step": 0, "test_bits_per_verse": 900.0}) + "\n"
+                                   + json.dumps({"step": 10, "test_bits_per_verse": 312.25}) + "\n")
+    return d, meta
+
+
+def test_model_card_filled_from_meta(tmp_path):
+    from scdg.release.cards import model_card
+
+    audit = L.load_audit(ROOT / "release" / "bible_licenses.csv")
+    d, meta = _fake_results(tmp_path, "bible-cf", "eng-cf-sov")
+    lic = L.run_license("bible-cf", "eng-cf-sov", audit)
+    card = model_card("bible-cf", "eng-cf-sov", [_FakeRun("bible-cf", "eng-cf-sov", d, meta)], lic)
+    assert "$" not in card.split("```")[0]
+    assert "license: cc-by-sa-4.0" in card and "- eng\n" in card
+    assert "| `bpe-seed0` | bpe | 0 | 2,800,000 | 4,096 | 190,000 | 312.2 |" in card
+    assert "| Layers | 4 |" in card and "abcdef123456" in card
+    assert "`sov`" in card and "eng-cf-identity" in card and "counterfactual-variants.md" in card
+    assert "not a natural language" in card
+
+
+def test_render_cards_skips_metrics_only(tmp_path):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("render_cards", ROOT / "scripts" / "release" / "render_cards.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    audit = L.load_audit(ROOT / "release" / "bible_licenses.csv")
+    for arm, lang in (("bible", "eng"), ("bible", "tur"), ("bible-cf", "tur-cf-fusionalize"), ("os-5mb", "fin"),
+                      ("un-5mb", "arb"), ("bible", "uig-latn")):
+        _fake_results(tmp_path / "results", arm, lang)
+    rows = {(r["arm"], r["lang"]): r for r in mod.render(tmp_path / "results", tmp_path / "cards", audit)}
+    assert rows[("bible", "eng")]["card"] and rows[("un-5mb", "arb")]["card"]
+    for key in (("bible", "tur"), ("bible-cf", "tur-cf-fusionalize"), ("os-5mb", "fin")):
+        assert rows[key]["release"] == "metrics-only" and not rows[key]["card"], key
+    assert sorted(p.name for p in (tmp_path / "cards").glob("scdg-*.md")) == [
+        "scdg-bible-eng.md", "scdg-bible-uig-latn.md", "scdg-un-5mb-arb.md"]
+    uig = (tmp_path / "cards" / "scdg-bible-uig-latn.md").read_text()
+    assert "script-only control" in uig and "- uig\n" in uig
+    un = (tmp_path / "cards" / "scdg-un-5mb-arb.md").read_text()
+    assert "per held-out sentence" in un and "un-slices.md" in un
