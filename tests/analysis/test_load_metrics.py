@@ -66,14 +66,26 @@ def test_jsonl_format_and_validation(tmp_path):
         load_results(root)
 
 
-def test_unfinished_run_directory_is_rejected(tmp_path):
+def test_unfinished_run_directory_is_a_failed_run(tmp_path):
+    # e.g. stopped by a non-finite loss: scdg.train raises before the final evaluation, so no verse_bits.tsv
+    from conftest import write_run_dir
+
     d = tmp_path / "results" / "bible" / "eng" / "bpe" / "seed0"
     d.mkdir(parents=True)
     (d / "meta.json").write_text(json.dumps({"total_steps": 100}))
     (d / "curve.jsonl").write_text(json.dumps({"step": 0, "test_bits_total": 5.0}) + "\n")
     (d / "verse_bits.tsv").write_text("verse_id\tbits\ttokens\tbytes\nv1\t5.0\t3\t9\n")
-    with pytest.raises(SchemaError, match="unfinished"):
-        load_results(tmp_path / "results")
+    write_run_dir(tmp_path / "results", seed=1, finished=False)
+    write_run_dir(tmp_path / "results", seed=2, totals=(100.0, float("nan"), 30.0, 20.0))
+    write_run_dir(tmp_path / "results", lang="fra")
+    with pytest.warns(UserWarning, match="incomplete"):
+        res = load_results(tmp_path / "results")
+    a = res.all_runs.set_index(["lang", "seed"])
+    assert a.loc[("eng", 0), "fail_reason"].startswith("incomplete")
+    assert a.loc[("eng", 1), "fail_reason"].startswith("incomplete")
+    assert a.loc[("eng", 2), "fail_reason"].startswith("non-finite")
+    assert a.loc["eng", "failed"].all() and "pending" in a.loc[("eng", 0), "status"]
+    assert list(res.runs["lang"]) == ["fra"] and set(res.items["lang"]) == {"fra"}
 
 
 def test_seed_ci():
@@ -101,7 +113,7 @@ def test_failed_run_rule_compares_with_first_trained_checkpoint(tmp_path):
     write_run_dir(root, seed=0, totals=(100.0, 20.0, 25.0, 30.0), final=(12.0, 18.0))
     write_run_dir(root, seed=1, totals=(100.0, 40.0, 30.0, 20.0), final=(8.0, 12.0))
     with pytest.warns(UserWarning):
-        runs = load_results(root).runs.set_index("seed")
+        runs = load_results(root).all_runs.set_index("seed")
     assert bool(runs.loc[0, "failed"]) and not bool(runs.loc[1, "failed"])
 
 
