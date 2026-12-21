@@ -155,7 +155,7 @@ Each hypothesis has one primary test, one decision rule and three possible verdi
 - **Models:** about 10M parameters at every size (fixed, not scaled), tokenizer A trained per variant, 3 seeds, same recipe as the UN arm.
 - **Test:** at each size, TOST on log₂ *b* of SOV minus identity, with bounds ±0.070, using the H4 random structure (1 | document) + (1 | seed) + (1 | variant:seed). Also the slope of the SOV penalty over log₂(size), reported with its 95% CI.
 - **Verdict:** supported if all three sizes pass TOST; refuted if at any size the 95% CI excludes 0 and the estimate lies outside ±0.070; inconclusive otherwise.
-- **Secondary:** a consistently head-final variant (SOV + postpositions + prenominal relatives, as in RQ4’s consistent\_head\_final) at the same sizes, and the natural OpenSubtitles Turkish and Persian results against English as a looser, non-counterfactual complement.
+- **Secondary:** a consistently head-final variant (case marking + SOV + postpositions + prenominal relatives, as in RQ4’s consistent\_head\_final; parser pinned to Stanza 1.15.1) at the same sizes, and the natural OpenSubtitles Turkish and Persian results against English as a looser, non-counterfactual complement.
 - **Limits:** relinearized English is not natural SOV language (no case marking, no head-final morphology); parser errors at scale are reported as the share of sentences changed and a 100-sentence hand check per size.
 - **Order:** built and registered before any UN run is scored.
 
