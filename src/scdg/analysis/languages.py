@@ -85,6 +85,32 @@ def build(repo: str | Path = ".", byte_premium: str = "published") -> pd.DataFra
     style = sel["style"].replace({"meaning-based": "meaning"})
     out["translation_style"] = L.map(style).fillna(NOT_CODED)
     out["high_risk"] = L.map(sel["status"].eq("high-risk")).fillna(False).astype(bool)
+    # Edition age robustness (prereg PR 30): H1-H3 refit without editions published before 1950.
+    # Unknown years stay in the refit and are listed in the report.
+    out["edition_year"] = L.map(pd.to_numeric(sel["year"], errors="coerce"))
+    out["pre1950"] = out["edition_year"].lt(1950)
+    # Alternative codings from the linguist reviews (features_coded.csv *_alt columns, PR 38): the registered
+    # coding-sensitivity refits swap each column to its alternative (prereg section 7).
+    if "family_alt" in coded:
+        out["family_alt"] = coded["family_alt"].where(coded["family_alt"].notna(), out["family"])
+    if "script_type_alt" in coded:
+        out["script_type_alt"] = coded["script_type_alt"].map(lambda v: _map(v, SCRIPT)).where(
+            coded["script_type_alt"].notna(), out["script_type"])
+    if "case_present_alt" in coded:
+        out["case_alt"] = coded["case_present_alt"].map(lambda v: _map(v, yes_no)).where(
+            coded["case_present_alt"].notna(), out["case"])
+    if "morph_type_prereg_alt" in coded:
+        out["morphology_alt"] = coded["morph_type_prereg_alt"].where(coded["morph_type_prereg_alt"].notna(),
+                                                                     out["morphology"])
+    # H2 continuous secondary (prereg PR 30): Grambank flexivity, only where at least 10 features are coded.
+    if "grambank_flexivity" in coded:
+        out["flexivity"] = coded["grambank_flexivity"].where(coded["grambank_flexivity_n"].fillna(0) >= 10)
+    # Goldfish naturalness covariate: languages whose Goldfish training data may include Bible text
+    # (configs/goldfish_models.csv, bible_in_training != "no"); exploratory leave-out refit.
+    gf = repo / "configs/goldfish_models.csv"
+    if gf.exists():
+        g = pd.read_csv(gf).set_index("lang")["bible_in_training"].astype(str).str.strip()
+        out["goldfish_bible_risk"] = L.map(g).fillna("no").ne("no")
     missing = sorted(set(L) - set(sel.index))
     if missing:
         raise ValueError(f"languages in the typology table but not in data/bible/selection.csv: {missing}")

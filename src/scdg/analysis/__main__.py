@@ -1,4 +1,4 @@
-"""Command line: ``python -m scdg.analysis {build,fake}``."""
+"""Command line: ``python -m scdg.analysis {build,fake,power}``."""
 
 from __future__ import annotations
 
@@ -35,14 +35,30 @@ def main(argv: list[str] | None = None) -> int:
     f.add_argument("--langs", default=None, help="comma-separated subset of language codes")
     f.add_argument("--seed", type=int, default=0)
 
+    pw = sub.add_parser("power", help="simulate H1/H2 verdict rates on the real language sample")
+    pw.add_argument("--repo", default=".")
+    pw.add_argument("--out", default="build/power/power.json")
+    pw.add_argument("--n-sim", type=int, default=500)
+    pw.add_argument("--seed", type=int, default=20261221)
+
     a = ap.parse_args(argv)
+    if a.cmd == "power":
+        from pathlib import Path
+
+        from .rstats import power_markdown, run_power
+
+        res = run_power(Path(a.repo), Path(a.out), n_sim=a.n_sim, seed=a.seed)
+        md = power_markdown(res)
+        Path(a.out).with_suffix(".md").write_text(md + "\n")
+        print(md)
+        return 0
     if a.cmd == "build":
         from .pipeline import run
 
         s = run(a.results, a.languages, a.out, a.arm, a.tokenizer, n_boot=a.n_boot, make_figures=not a.no_figures,
                 confirmatory=not a.no_confirmatory, byte_premium=a.byte_premium)
         conf = s["confirmatory"] or {}
-        verdicts = {h: (conf.get(h) or {}).get("verdict") for h in ("H1", "H1b", "H2", "H3", "H4")} \
+        verdicts = {h: (conf.get(h) or {}).get("verdict") for h in ("H1", "H1b", "H2", "H2b", "H3", "H4")} \
             if conf.get("status") == "ok" else conf.get("status")
         print(json.dumps({"gate": s["gates"]["decision"], "hypotheses": verdicts, "seconds": s["seconds"]}, indent=2))
         print(f"report: {a.out}/report.md")

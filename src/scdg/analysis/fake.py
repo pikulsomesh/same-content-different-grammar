@@ -107,12 +107,21 @@ CF_EFFECTS = {
     "eng-cf-gender_add": (0.03, 1.00),
     "eng-cf-sov_case": (0.04, 1.35),
     "eng-cf-prodrop": (-0.04, 1.00),
+    "eng-cf-consistent_head_final": (0.03, 1.12),
+    "tur-cf-identity": (0.01, 1.00),
+    "tur-cf-fusionalize": (0.02, 1.05),
     "hin-cf-identity": (0.01, 1.00),
     "hin-cf-svo": (0.01, 0.90),
     "hin-cf-gender_remove": (-0.01, 1.00),
     "hin-cf-romanize": (0.01, 1.00),
     "hin-cf-ipa": (0.06, 1.10),
 }
+# UN-only variants: the local-shuffle positive control has a clear final cost (0.25 nats ~ 0.36 log2 bits).
+UN_CF_EFFECTS = {"eng-cf-localshuffle": (0.25, 1.40)}
+PRE1950 = ["fra", "rus", "ell", "fin", "cmn", "plt", "mri"]
+GOLDFISH_BIBLE = ["urd", "ory", "tam", "tel", "swh", "yor", "zul", "hat", "tgl", "mya", "amh", "quy"]
+# n-gram compression baselines (one deterministic "seed"): log bits above the neural model's
+NGRAM_SHIFT = {"bible-ngram-char": 0.35, "bible-ngram": 0.45}
 HIGH_RISK = ["ell", "kor", "mri", "zul", "gug"]
 
 TRUTH = dict(
@@ -152,6 +161,16 @@ def language_table(rng: np.random.Generator | int = 0) -> pd.DataFrame:
     df["high_risk"] = df["lang"].isin(HIGH_RISK)
     df["bp_from_bible"] = df["lang"].isin(["jav", "quy", "gug", "tgl"])
     df["morph_low_confidence"] = df["lang"].isin(["ben", "ory", "pes", "mya", "hau", "gug"])
+    df["edition_year"] = np.where(df["lang"].isin(PRE1950), 1910, 2010)
+    df["pre1950"] = df["lang"].isin(PRE1950)
+    df["goldfish_bible_risk"] = df["lang"].isin(GOLDFISH_BIBLE)
+    # linguist-review alternatives, as in features_coded.csv *_alt
+    df["family_alt"] = np.where(df["lang"].isin(["hat", "tpi"]), "Creole", df["family"])
+    df["case_alt"] = np.where(df["lang"] == "mya", "none", df["case"])
+    swap = {"ben": "agglutinative", "pes": "fusional", "ory": "agglutinative"}
+    df["morphology_alt"] = [swap.get(l, m) for l, m in zip(df["lang"], df["morphology"])]
+    df["flexivity"] = np.where(df["morphology"] == "fusional", 0.6, np.where(df["morphology"] == "agglutinative", 0.2, 0.3))
+    df.loc[df["lang"].isin(["deu", "spa"]), "flexivity"] = np.nan
     return df
 
 
@@ -215,7 +234,9 @@ def generate(
             for st in steps:
                 f = st / total_steps
                 bits = init if st == 0 else final * (1 + T["curve_A"] * np.exp(-f / tau))
+                # dev books: same curve with mild late overfitting, so the dev-best checkpoint is near 80% of training
                 rec = dict(step=st, epoch=f * 10, test_bits_total=float(bits.sum()),
+                           dev_bits_total=float(bits.sum() * (1 + 0.05 * max(0.0, f - 0.8))),
                            test_bits_per_verse=float(bits.mean()), verse_bits=[round(float(b), 2) for b in bits])
                 fh.write(json.dumps(rec) + "\n")
         with (out / "verse_bits.tsv").open("w") as fh:
@@ -235,10 +256,13 @@ def generate(
                     write_run(arm, lang, lang, "bpe", s, shift, 1.0, 10_000_000)
     if scale and counterfactual and "eng" in present:
         for arm in ("un-5mb", "un-50mb", "un-500mb"):
-            for variant in ("eng-cf-identity", "eng-cf-sov"):
-                d_final, tau_mult = CF_EFFECTS[variant]
+            for variant in ("eng-cf-identity", "eng-cf-sov", "eng-cf-consistent_head_final", "eng-cf-localshuffle"):
+                d_final, tau_mult = UN_CF_EFFECTS.get(variant) or CF_EFFECTS[variant]
                 for s in range(seeds_500mb if (arm == "un-500mb" and seeds_500mb) else seeds):
                     write_run(arm, variant, "eng", "bpe", s, SCALE_ARMS[arm][1] + d_final, tau_mult, 10_000_000)
+    for barm, shift in NGRAM_SHIFT.items():
+        for lang in table["lang"]:
+            write_run(barm, lang, lang, "byte", 0, shift - T["byte_tokenizer"], 1.0, 1)
     translation_shift = {}
     if extra_translations:
         for lang in [l for l in XT_LANGS if l in present]:
@@ -249,12 +273,14 @@ def generate(
         for variant, (d_final, tau_mult) in CF_EFFECTS.items():
             base = variant.split("-cf-")[0]
             if base in present:
-                for s in range(cf_seeds):
-                    write_run("bible-cf", variant, base, "bpe", s, d_final, tau_mult, 2_000_000)
+                # Turkish (H2b) runs under both tokenizers; other transforms under tokenizer A only.
+                for tok in (tokenizers if base == "tur" else ("bpe",)):
+                    for s in range(cf_seeds):
+                        write_run("bible-cf", variant, base, tok, s, d_final, tau_mult, 2_000_000)
 
     out = root.parent
     table.to_csv(out / "languages.csv", index=False)
-    truth = dict(TRUTH, cf_effects=CF_EFFECTS, scale_arms={k: v[1] for k, v in SCALE_ARMS.items()}, n_items=n_items,
+    truth = dict(TRUTH, cf_effects=CF_EFFECTS, un_cf_effects=UN_CF_EFFECTS, scale_arms={k: v[1] for k, v in SCALE_ARMS.items()}, n_items=n_items,
                  seeds=seeds, cf_seeds=cf_seeds, n_checkpoints=n_checkpoints, tokenizers=list(tokenizers), seed=seed,
                  u_family={k: float(v) for k, v in u_fam.items()}, translation_shift=translation_shift)
     (out / "truth.json").write_text(json.dumps(truth, indent=2))
