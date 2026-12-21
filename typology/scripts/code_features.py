@@ -31,6 +31,35 @@ WALS_ALIGN = {"Neutral": "neutral",
               "Active-inactive": "active"}
 
 
+PREREG_TYPE = {"agglutinative": "agglutinative", "fusional": "fusional", "isolating": "isolating",
+               "root-and-pattern": "root-and-pattern"}  # polysynthetic -> other
+
+
+def presence(v: str) -> str:
+    if not v:
+        return ""
+    return "no" if v == "none" else "yes"
+
+
+def morph_conflict(t: str, row: dict) -> str:
+    """Flag where WALS inflectional data point away from the hand-coded type."""
+    out = []
+    if row["wals_20A"] in ("Exclusively isolating", "Tonal/isolating") and t != "isolating":
+        out.append("20A isolating")
+    if row["wals_20A"] == "Exclusively concatenative" and t == "isolating":
+        out.append("20A concatenative")
+    if row["wals_22A"] == "0-1 category per word" and t in ("agglutinative", "polysynthetic"):
+        out.append("22A low synthesis")
+    if row["wals_22A"] in ("6-7 categories per word", "8-9 categories per word",
+                           "10-11 categories per word", "12-13 categories per word") and t == "isolating":
+        out.append("22A high synthesis")
+    if row["wals_21A"] == "Case + number" and t == "agglutinative":
+        out.append("21A cumulative case+number")
+    if row["wals_26A"] == "Little affixation" and t in ("agglutinative", "polysynthetic"):
+        out.append("26A little affixation")
+    return "; ".join(out)
+
+
 def read(p, **kw):
     with open(p, newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f, **kw))
@@ -49,6 +78,7 @@ def main():
         g[r["lang"]][r["feature"]] = r["value"]
     bp = {r["lang"]: r for r in read(a.data / "byte_premium.csv")}
     fam = {r["lang"]: r["glottolog_family"] for r in read(a.data / "features_wide.csv")}
+    mt = {r["lang"]: r for r in read(CONFIG / "morph_type.csv")}
 
     def wv(L, f):
         r = w[L].get(f)
@@ -111,6 +141,19 @@ def main():
                 coded[var] = (ov[(L, var)]["value"], ov[(L, var)]["source"])
             val, src = coded.get(var, ("", ""))
             row[var], row[f"{var}_source"] = val, src
+        # presence flags (pre-registration uses gender and case as present/absent)
+        row["gender_present"] = presence(row["gender"])
+        row["case_present"] = presence(row["case"])
+        # morphological type: hand-coded traditional classification, checked against WALS
+        m = mt[L]
+        row["morph_type"] = m["morph_type"]
+        row["morph_type_prereg"] = PREREG_TYPE.get(m["morph_type"], "other")
+        row["morph_type_confidence"] = m["confidence"]
+        row["morph_type_source"] = "hand: config/morph_type.csv"
+        for f in ("20A", "21A", "22A", "26A"):
+            row[f"wals_{f}"] = (wv(L, f)[0] or "")
+        row["morph_type_wals_conflict"] = morph_conflict(m["morph_type"], row)
+        row["morph_type_note"] = m["note"]
         row["byte_premium"] = bp[L].get("byte_premium", "")
         row["byte_premium_source"] = bp[L].get("bp_source", "")
         out.append(row)
