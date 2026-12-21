@@ -108,9 +108,15 @@ def iter_text(path: Path):
             yield x[:-1] if x.endswith("\n") else x
 
 
-def check(slices: Path, dirs: list[str], arms: list[tuple[str, str]]) -> dict:
+def check(slices: Path, dirs: list[str], arms: list[tuple[str, str]], max_drop_frac: float = 0.0) -> dict:
     """Run every check over the language and variant directories; return a summary
-    (raise SystemExit on the first failure)."""
+    (raise SystemExit on the first failure).
+
+    A training row whose text in any directory matches a held-out line of that directory is listed in
+    ``summary["dropped_training_rows"]`` (source rows), to be left out of every directory so the arms stay
+    parallel. The slicer already removes such rows for the languages; a counterfactual variant can still
+    map two different sentences to one string (e.g. a reordering). More than ``max_drop_frac`` of the
+    largest slice is an error."""
     splits = list(HELDOUT) + sorted({s for _, s in arms}, key=lambda s: read_ids_len(slices, s))
     ids = {s: read_ids(slices / "ids" / f"{s}.tsv") for s in splits}
     summary: dict = {"lines": {}}
@@ -138,9 +144,11 @@ def check(slices: Path, dirs: list[str], arms: list[tuple[str, str]]) -> dict:
     for small, large in zip(train_splits, train_splits[1:]):
         if not {r for r, _ in ids[small]} <= {r for r, _ in ids[large]}:
             raise SystemExit(f"error: {small} is not nested inside {large}")
+    largest_rows = [r for r, _ in ids[train_splits[-1]]]
     del ids
 
-    leaks = {}
+    leaks: dict[str, int] = {}
+    drop: set[int] = set()
     largest = train_splits[-1]
     for c in dirs:
         held_keys = set()
@@ -151,10 +159,15 @@ def check(slices: Path, dirs: list[str], arms: list[tuple[str, str]]) -> dict:
                 if (k := loose_key(t)) is not None:
                     held_keys.add(k)
         # nested slices: checking the largest covers every smaller one
-        leaks[c] = sum(1 for t in iter_text(slices / c / f"{largest}.txt") if loose_key(t) in held_keys)
-    if any(leaks.values()):
-        raise SystemExit(f"error: training lines match held-out lines (case/punctuation-insensitive): {leaks}")
+        hits = [largest_rows[i] for i, t in enumerate(iter_text(slices / c / f"{largest}.txt"))
+                if loose_key(t) in held_keys]
+        leaks[c] = len(hits)
+        drop.update(hits)
+    if len(drop) > max_drop_frac * len(largest_rows):
+        raise SystemExit(f"error: training lines match held-out lines (case/punctuation-insensitive) in "
+                         f"{len(drop):,} rows, more than {max_drop_frac:.2%} of training: {leaks}")
     summary["heldout_leaks"] = leaks
+    summary["dropped_training_rows"] = sorted(drop)
     summary["heldout_documents"] = len(held_docs)
     return summary
 
@@ -188,6 +201,9 @@ def main(argv=None):
     p.add_argument("--variants", nargs="*", default=None,
                    help="counterfactual variant directories under --slices to lay out too (default: every "
                    "*-cf-* directory except *-cf-handcheck; pass --variants with no names for none)")
+    p.add_argument("--max-drop", type=float, default=0.0001,
+                   help="largest share of training rows that may be dropped for held-out overlap found here "
+                   "(default 0.0001 = 0.01%%); more is an error")
     p.add_argument("--copy", action="store_true", help="always copy instead of hard-linking")
     args = p.parse_args(argv)
 
@@ -211,7 +227,8 @@ def main(argv=None):
     if len(set(names.values())) != len(names):
         p.error("two directories map to the same output name")
 
-    summary = check(args.slices, codes + variants, args.arm)
+    summary = check(args.slices, codes + variants, args.arm, args.max_drop)
+    drop = set(summary["dropped_training_rows"])
     for s in HELDOUT:
         ids = read_ids(args.slices / "ids" / f"{s}.tsv")
         id_text = "".join(f"{doc}#{row}\n" for row, doc in ids)
@@ -221,8 +238,22 @@ def main(argv=None):
                 place(args.slices / c / f"{s}.txt", d / f"{HELDOUT[s]}.txt", not args.copy)
                 (d / f"{HELDOUT[s]}_ids.txt").write_text(id_text, encoding="utf-8")
     for name, split in args.arm:
+        keep = None
+        if drop:
+            keep = [r not in drop for r, _ in read_ids(args.slices / "ids" / f"{split}.tsv")]
+            summary.setdefault("train_lines_after_drop", {})[name] = sum(keep)
         for c in names:
-            place(args.slices / c / f"{split}.txt", args.out / name / names[c] / "train.txt", not args.copy)
+            dst = args.out / name / names[c] / "train.txt"
+            if keep is None:
+                place(args.slices / c / f"{split}.txt", dst, not args.copy)
+                continue
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            if dst.exists() or dst.is_symlink():
+                dst.unlink()
+            with open(dst, "w", encoding="utf-8", newline="\n") as f:
+                for k, t in zip(keep, iter_text(args.slices / c / f"{split}.txt"), strict=True):
+                    if k:
+                        f.write(t + "\n")
 
     layout = {
         "slices": str(args.slices),
