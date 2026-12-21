@@ -5,6 +5,7 @@
 
 import argparse
 import json
+import os
 import tempfile
 from pathlib import Path
 
@@ -20,6 +21,7 @@ args = p.parse_args()
 
 out = Path(args.out or tempfile.mkdtemp(prefix="scdg-smoke-"))
 dirs = write_toy_corpus(out / "data")
+os.environ["SCDG_ALLOW_UNTAGGED_TEST"] = "1"  # toy corpus: the prereg-v1 test-split guard is for real data
 for lang, d in dirs.items():
     for tok in ("bpe", "byte"):
         run_dir = out / "results" / lang / tok / "seed0"
