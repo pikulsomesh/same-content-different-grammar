@@ -21,8 +21,8 @@ No language is tuned individually.
     \midrule
     Architecture & GPT-2 decoder, LayerNorm, GELU, learned positions, tied embeddings & same \\
     Layers / heads / width & 4 / 4 / 192 (provisional) & 8 / 5 / 320 \\
-    Parameters & about 2.0M (bytes), 2.8M (BPE), incl.\ embeddings & about 9.9M non-embedding, 12.5M with BPE \\
-    Context length & 1,024 positions; one verse per sequence & 512; longer items by sliding window \\
+    Parameters & about 3.0M (bytes; larger position table), 2.8M (BPE), incl.\ embeddings & about 9.9M non-embedding, 12.5M with BPE \\
+    Context length & 1,024 (BPE), 6,144 (bytes); one verse per sequence & 512; longer items by sliding window \\
     Dropout & 0.1 (provisional) & inherited \\
     Tokenizer & BPE 4,096 with byte fallback; bytes (256) & BPE 8,192 \\
     Optimizer & AdamW, cosine decay to 0.1 of peak, linear warmup & inherited \\
@@ -40,8 +40,9 @@ No language is tuned individually.
 \paragraph{Sequences and scoring.} Each verse is one sequence: the single special token
 (\texttt{<|endoftext|>}, EOS), the verse's tokens and EOS again. The opening EOS is context only;
 the closing one is predicted and counted in the verse's bits.
-Batches pad only to the longest verse in the batch, so the 1,024 cap costs no compute; the run log
-records the number of truncated verses, which must be zero. In the scale arms, items longer than the
+Batches pad only to the longest verse in the batch, so the large byte-level cap costs no compute. The
+trainer refuses to start if any training, development or test verse exceeds the context, and
+records the context in each run's metadata. In the scale arms, items longer than the
 context are scored by a sliding window so that every token is predicted exactly once. The trainer
 writes, at every checkpoint, the bits of each held-out item (\path{curve.jsonl}) and the total
 development bits, from which the dev-best checkpoint (a registered secondary) is chosen; the final
