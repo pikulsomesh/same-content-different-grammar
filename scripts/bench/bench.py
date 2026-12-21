@@ -59,17 +59,24 @@ def _backend(fw: str):
 
 
 class _ScdgAdapter:
-    """Times the repository's own trainer (src/scdg, one seed, its own compile setting)."""
+    """Times the repository's own trainer (src/scdg, one seed, its own compile setting).
 
-    def __init__(self, backend: str):
+    ``lengths="sentences"`` feeds it what training really sees: one sentence per row, right-padded to
+    the batch's longest row (rounded up to 64), lengths log-normal around 40 tokens (Bible verses,
+    UN sentences and subtitle lines are all near that; a few long rows per batch). Tokens/s then
+    counts scored tokens only, so padding work is not counted as throughput."""
+
+    def __init__(self, backend: str, lengths: str = "full"):
         self.backend = backend
+        self.lengths = lengths
+        self.tokens_per_step = None  # real (scored) tokens per step when batches are padded
 
     def build(self, size, S, compile_step, seed=0):
         import numpy as np
 
         sys.path.insert(0, str(REPO / "src"))
         from scdg.config import load_config
-        from scdg.data import Batch
+        from scdg.data import Batch, make_batch as pad_batch
         from scdg.train import make_trainer
 
         assert S == 1, "the repository trainer trains one seed per process"
@@ -84,8 +91,17 @@ class _ScdgAdapter:
         rng = np.random.default_rng(seed)
 
         def make_batch(i):
+            if self.lengths == "sentences":
+                lens = np.clip(rng.lognormal(np.log(40), 0.6, size.batch).astype(int), 3, size.ctx + 1)
+                docs = [rng.integers(1, size.vocab, n).astype(np.int32) for n in lens]
+                b = pad_batch(docs, size.ctx, 64, pad_id=0)
+                made.append(float(b.mask.sum()))
+                self.tokens_per_step = sum(made) / len(made)
+                return (b,)
             d = rng.integers(0, size.vocab, (size.batch, size.ctx + 1)).astype(np.int32)
             return (Batch(d[:, :-1].copy(), d[:, 1:].copy(), np.ones((size.batch, size.ctx), np.float32), 0),)
+
+        made = []
 
         def run(batch):
             return tr.train_step(batch)
@@ -116,7 +132,7 @@ def worker(spec: dict) -> dict:
     if spec.get("batch"):
         size = type(size)(**{**size.__dict__, "batch": spec["batch"]})
     fw = spec["fw"]
-    m = _ScdgAdapter(fw.split("-", 1)[1]) if fw.startswith("scdg-") else _backend(fw)
+    m = _ScdgAdapter(fw.split("-", 1)[1], spec.get("lengths", "full")) if fw.startswith("scdg-") else _backend(fw)
     S = spec["seeds"]
     t0 = time.perf_counter()
     run, make_batch, _ = m.build(size, S, spec["compile"], seed=spec.get("seed", 0))
@@ -137,7 +153,7 @@ def worker(spec: dict) -> dict:
         i += 1
     loss_last = float(loss)
     step = statistics.median(times)
-    tokens = S * size.batch * size.ctx
+    tokens = getattr(m, "tokens_per_step", None) or S * size.batch * size.ctx
     tok_s = tokens / step
     return {
         "ok": loss_last == loss_last and loss_last < 1e9,  # finite
@@ -148,6 +164,8 @@ def worker(spec: dict) -> dict:
         "model": size.as_dict(),
         "seeds": S,
         "compile": spec["compile"],
+        "lengths": spec.get("lengths", "full") if fw.startswith("scdg-") else "full",
+        "env": {k: v for k, v in os.environ.items() if k.startswith("SCDG_")},
         "optimizer": getattr(run, "optimizer_kind", "mlx.AdamW"),
         "steps_timed": len(times),
         "step_s_median": step,
@@ -194,7 +212,8 @@ def _collect(p: subprocess.Popen, spec: dict, timeout: float) -> dict:
 
 
 def _label(spec: dict) -> dict:
-    return {"framework": spec["fw"], "size": spec["size"], "seeds": spec["seeds"], "compile": spec["compile"]}
+    return {"framework": spec["fw"], "size": spec["size"], "seeds": spec["seeds"], "compile": spec["compile"],
+            "lengths": spec.get("lengths", "full")}
 
 
 def run_one(spec: dict, timeout: float) -> dict:
@@ -237,6 +256,8 @@ def machine_info() -> dict:
 
 def fmt_row(r: dict) -> str:
     mode = r.get("mode") or (f"{r['seeds']} stacked" if r["seeds"] > 1 else "1 seed")
+    if r.get("lengths") == "sentences":
+        mode += ", sentence batches"
     comp = "yes" if r["compile"] else "no"
     if not r.get("ok"):
         return f"| {r['size']} | {r['framework']} | {comp} | {mode} | failed: {str(r.get('error', ''))[:70]} | | | |"
@@ -299,7 +320,7 @@ def summarize(results: list[dict], meta: dict) -> str:
             if on and off:
                 lines.append(f"  - {fw}: compiling the step gives {on[0]['tokens_per_s'] / off[0]['tokens_per_s']:.2f}x.")
         for r in ok:
-            if r["size"] == size and r["framework"].startswith("scdg-"):
+            if r["size"] == size and r["framework"].startswith("scdg-") and not r.get("mode"):
                 fw = r["framework"].removeprefix("scdg-")
                 ref = max((x["tokens_per_s"] for x in rs if x["framework"] == fw and x["seeds"] == 1), default=0)
                 if ref:
@@ -307,6 +328,26 @@ def summarize(results: list[dict], meta: dict) -> str:
                         f"  - the repository trainer ({fw}) runs at {r['tokens_per_s'] / ref:.0%} of the "
                         f"benchmark model's best single-seed speed."
                     )
+
+    repo = [r for r in ok if r["framework"].startswith("scdg-")]
+    if repo:
+        lines += ["", "## Repository trainer (src/scdg)", ""]
+        for size in dict.fromkeys(r["size"] for r in repo):
+            for fw in dict.fromkeys(r["framework"] for r in repo if r["size"] == size):
+                rows = [r for r in repo if r["size"] == size and r["framework"] == fw]
+                one = next((r for r in rows if not r.get("mode")), None)
+                mem = "" if not one or one["peak_mem_gb"] < 0 else f", peak {one['peak_mem_gb']:.2f} GB"
+                parts = [f"1 process {one['tokens_per_s']:,.0f} tokens/s{mem}"] if one else []
+                for r in rows:
+                    if r.get("mode"):
+                        gain = f" ({r['tokens_per_s'] / one['tokens_per_s']:.2f}x one)" if one else ""
+                        parts.append(f"{r['mode']} {r['tokens_per_s']:,.0f} tokens/s in all{gain}")
+                lines.append(f"- **{size}, {fw}**: " + "; ".join(parts) + ".")
+        best = max(repo, key=lambda r: r["tokens_per_s"])
+        lines.append(
+            f"- Fastest: {best['framework']} {best.get('mode') or '1 process'} "
+            f"({best['tokens_per_s']:,.0f} tokens/s{', scored tokens only' if best.get('lengths') == 'sentences' else ''})."
+        )
 
     main = [r for r in ok if r["size"] == "main" and not r["framework"].startswith("scdg-")]
     if main:
@@ -342,20 +383,28 @@ def plan(args) -> tuple[list[dict], list[dict]]:
     base = dict(warmup=args.warmup, seconds=args.seconds, min_steps=args.min_steps, max_steps=args.max_steps)
     if args.batch:
         base["batch"] = args.batch
+    procs = [int(n) for n in str(args.parallel).split(",") if n.strip()] if not args.no_parallel else []
+    repo = dict(lengths=args.lengths)
     singles, parallel = [], []
     for size in sizes:
-        for fw in fws:
-            for comp in (False, True):
-                if fw == "torch" and comp and args.no_torch_compile:
-                    continue
-                for S in (1, N_SEEDS):
-                    singles.append({**base, "size": size, "fw": fw, "compile": comp, "seeds": S})
-            if size == "main" and not args.no_parallel:
-                parallel.append({**base, "size": size, "fw": fw, "compile": fw == "mlx", "seeds": 1})
+        if not args.repo_only:
+            for fw in fws:
+                for comp in (False, True):
+                    if fw == "torch" and comp and args.no_torch_compile:
+                        continue
+                    for S in (1, N_SEEDS):
+                        singles.append({**base, "size": size, "fw": fw, "compile": comp, "seeds": S})
+                if size == "main":
+                    for n in procs:
+                        parallel.append({**base, "size": size, "fw": fw, "compile": fw == "mlx", "seeds": 1, "procs": n})
         if not args.no_repo_trainer:
             # cross-check: the repository's own trainer at the same size (it compiles MLX itself)
             for fw in fws:
-                singles.append({**base, "size": size, "fw": f"scdg-{fw}", "compile": fw == "mlx", "seeds": 1})
+                singles.append({**base, **repo, "size": size, "fw": f"scdg-{fw}", "compile": fw == "mlx", "seeds": 1})
+                if size == "main" or args.repo_only:
+                    for n in procs:
+                        parallel.append({**base, **repo, "size": size, "fw": f"scdg-{fw}", "compile": fw == "mlx",
+                                         "seeds": 1, "procs": n})
     return singles, parallel
 
 
@@ -371,7 +420,13 @@ def main(argv=None) -> int:
     ap.add_argument("--batch", type=int, default=0, help="override sequences per step per seed")
     ap.add_argument("--timeout", type=float, default=900.0, help="seconds before a configuration is killed")
     ap.add_argument("--cooldown", type=float, default=3.0, help="seconds of rest between configurations")
-    ap.add_argument("--no-parallel", action="store_true", help="skip the 3-processes-at-once comparison")
+    ap.add_argument("--no-parallel", action="store_true", help="skip the processes-at-once comparison")
+    ap.add_argument("--parallel", default=str(N_SEEDS),
+                    help="processes to run at once for the parallel comparison, comma-separated (e.g. 2,3)")
+    ap.add_argument("--repo-only", action="store_true",
+                    help="time only the repository trainer (scdg-*), skipping the benchmark models")
+    ap.add_argument("--lengths", choices=["full", "sentences"], default="full",
+                    help="repository-trainer batches: full-length random rows, or padded sentence-length rows")
     ap.add_argument("--no-torch-compile", action="store_true")
     ap.add_argument("--no-repo-trainer", action="store_true", help="skip timing src/scdg's own trainer")
     ap.add_argument("--quick", action="store_true", help="main size only, 15 s per configuration")
@@ -399,7 +454,7 @@ def main(argv=None) -> int:
         print(f"[{k}/{n}] " + fmt_row(r), flush=True)
         time.sleep(args.cooldown)
     for k, spec in enumerate(parallel, len(singles) + 1):
-        r = run_parallel(spec, N_SEEDS, args.timeout)
+        r = run_parallel(spec, spec["procs"], args.timeout)
         results.append(r)
         print(f"[{k}/{n}] " + fmt_row(r), flush=True)
         time.sleep(args.cooldown)

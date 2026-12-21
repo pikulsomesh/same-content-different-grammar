@@ -12,34 +12,8 @@ import torch.nn.functional as F
 
 from .config import RunConfig
 from .data import lr_at
+from .grouping import length_groups, row_lengths
 from .model_torch import build_model, dropout_noise
-
-
-def length_groups(lengths: np.ndarray, width: int, overhead: float, align: int = 8) -> list[tuple[np.ndarray, int]]:
-    """Split a batch's rows into groups of similar length: ``[(row indices, padded length), ...]``.
-
-    Rows are sorted by length and cut into contiguous runs that minimise the estimated cost
-    ``sum(rows * T * (12 * width + T)) + overhead * groups`` (per-position matmul plus causal
-    attention work, with a fixed cost per forward/backward call); ``T`` is the group's longest row
-    rounded up to ``align``. Exact dynamic programme over at most a few dozen rows."""
-    order = np.argsort(-lengths, kind="stable")
-    L = lengths[order]
-    n = len(L)
-    Ts = [int(-(-max(int(l), 1) // align) * align) for l in L]
-    best = [0.0] + [float("inf")] * n  # best[j]: cheapest split of the j longest rows
-    cut = [0] * (n + 1)
-    for j in range(1, n + 1):
-        for i in range(j):  # rows i..j-1 form the last group; row i is its longest
-            T = Ts[i]
-            c = best[i] + (j - i) * T * (12 * width + T) + overhead
-            if c < best[j]:
-                best[j], cut[j] = c, i
-    groups, j = [], n
-    while j > 0:
-        i = cut[j]
-        groups.append((np.sort(order[i:j]), Ts[i]))
-        j = i
-    return groups[::-1]
 
 
 class TorchTrainer:
@@ -136,8 +110,7 @@ class TorchTrainer:
     def _groups(self, batch, x, y, m):
         """Length groups of the batch's rows: (rows, rows as a tensor, padded length, inputs, targets, mask)."""
         T = x.shape[1]
-        has = batch.mask > 0  # a row's last scored position + 1 is its length (masks end at the row's end)
-        lengths = np.where(has.any(1), T - np.argmax(has[:, ::-1], axis=1), 0)
+        lengths = row_lengths(batch.mask)
         for rows, t in length_groups(lengths, self.cfg.model.n_embd, self.group_overhead):
             t = min(t, T)
             idx = torch.from_numpy(rows).to(self.device)
