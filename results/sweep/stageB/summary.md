@@ -1,0 +1,22 @@
+# Sweep stageB: 48 finished runs
+
+Dev split: Mark (training books only). Score: final dev bits per verse; pooled = mean over languages of log2(score / best in language).
+
+| run | tokenizer | point | params | epochs | pooled_log2_ratio | cmn_final | eng_final | tur_final | cmn_best_epoch | eng_best_epoch | tur_best_epoch | minutes_mean | winner |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| dropout0.3_size4x128_epochs40_lr0.002-75e238 | bpe | {"model.dropout": 0.3, "model.size": "4x128", "train.epochs": 40, "train.lr": 0.002} | 1448704 | 40 | 0.00248 | 124.909 | 150.075 | 150.004 | 40.0 | 36.0 | 38.0 | 19.1 | False |
+| dropout0.2_size4x128_epochs30_lr0.002_weight_decay0.3-abe8dc | bpe | {"model.dropout": 0.2, "model.size": "4x128", "train.epochs": 30, "train.lr": 0.002, "train.weight_decay": 0.3} | 1448704 | 30 | 0.00427 | 125.589 | 150.375 | 149.448 | 30.0 | 30.0 | 30.0 | 23.6 | True |
+| dropout0.2_size4x128_epochs40_lr0.002-ef0886 | bpe | {"model.dropout": 0.2, "model.size": "4x128", "train.epochs": 40, "train.lr": 0.002} | 1448704 | 40 | 0.01169 | 124.728 | 151.368 | 151.817 | 38.0 | 34.0 | 32.0 | 23.3 | False |
+| dropout0.3_size4x192_epochs40_lr0.002-4af185 | bpe | {"model.dropout": 0.3, "model.size": "4x192", "train.epochs": 40, "train.lr": 0.002} | 2762880 | 40 | 0.01498 | 124.961 | 151.651 | 152.29 | 38.0 | 34.0 | 32.0 | 47.3 | False |
+| dropout0.2_size4x128_epochs30_lr0.002_warmup_frac0.05-0aff39 | bpe | {"model.dropout": 0.2, "model.size": "4x128", "train.epochs": 30, "train.lr": 0.002, "train.warmup_frac": 0.05} | 1448704 | 30 | 0.01564 | 125.927 | 151.375 | 151.605 | 30.0 | 30.0 | 30.0 | 13.2 | False |
+| dropout0.2_size4x128_epochs30_lr0.002-7ea6d6 | bpe | {"model.dropout": 0.2, "model.size": "4x128", "train.epochs": 30, "train.lr": 0.002} | 1448704 | 30 | 0.02058 | 127.208 | 151.738 | 151.266 | 30.0 | 27.055900621118013 | 30.0 | 19.6 | False |
+| dropout0.3_size4x128_epochs30_lr0.002-9dd592 | bpe | {"model.dropout": 0.3, "model.size": "4x128", "train.epochs": 30, "train.lr": 0.002} | 1448704 | 30 | 0.02778 | 128.989 | 151.633 | 151.532 | 30.0 | 30.0 | 30.0 | 20.4 | False |
+| dropout0.2_size4x128_batch_size16_epochs30_lr0.002-01847e | bpe | {"model.dropout": 0.2, "model.size": "4x128", "train.batch_size": 16, "train.epochs": 30, "train.lr": 0.002} | 1448704 | 30 | 0.03158 | 128.291 | 152.767 | 152.424 | 29.96904024767802 | 26.972136222910216 | 29.96904024767802 | 22.2 | False |
+| dropout0.3_size4x192_epochs30_lr0.002-b3834e | bpe | {"model.dropout": 0.3, "model.size": "4x192", "train.epochs": 30, "train.lr": 0.002} | 2762880 | 30 | 0.03396 | 129.987 | 152.175 | 151.77 | 30.0 | 30.0 | 28.559006211180126 | 33.4 | False |
+| dropout0.2_size4x128_epochs30_lr0.002_weight_decay0.0-edf2a9 | bpe | {"model.dropout": 0.2, "model.size": "4x128", "train.epochs": 30, "train.lr": 0.002, "train.weight_decay": 0.0} | 1448704 | 30 | 0.03539 | 128.411 | 152.772 | 153.489 | 30.0 | 27.055900621118013 | 27.055900621118013 | 18.1 | False |
+| dropout0.2_size4x128_epochs20_lr0.002-ebeee4 | bpe | {"model.dropout": 0.2, "model.size": "4x128", "train.epochs": 20, "train.lr": 0.002} | 1448704 | 20 | 0.06136 | 133.701 | 154.412 | 153.941 | 20.0 | 20.0 | 20.0 | 7.7 | False |
+| dropout0.2_size4x192_epochs30_lr0.002-b4dd7d | bpe | {"model.dropout": 0.2, "model.size": "4x192", "train.epochs": 30, "train.lr": 0.002} | 2762880 | 30 | 0.07379 | 131.388 | 157.541 | 157.563 | 30.0 | 18.03726708074534 | 21.043478260869566 | 25.2 | False |
+| dropout0.3_size4x192_epochs20_lr0.002-89542b | bpe | {"model.dropout": 0.3, "model.size": "4x192", "train.epochs": 20, "train.lr": 0.002} | 2762880 | 20 | 0.07764 | 138.421 | 153.572 | 154.656 | 20.0 | 20.0 | 19.0 | 13.5 | False |
+| dropout0.2_size4x192_epochs20_lr0.002-2a5ec1 | bpe | {"model.dropout": 0.2, "model.size": "4x192", "train.epochs": 20, "train.lr": 0.002} | 2762880 | 20 | 0.07766 | 136.281 | 154.769 | 155.873 | 20.0 | 17.0 | 18.0 | 18.7 | False |
+| dropout0.3_size4x128_epochs20_lr0.002-c4aa21 | bpe | {"model.dropout": 0.3, "model.size": "4x128", "train.epochs": 20, "train.lr": 0.002} | 1448704 | 20 | 0.08595 | 136.826 | 156.573 | 156.134 | 20.0 | 20.0 | 20.0 | 10.9 | False |
+| dropout0.2_size4x192_epochs40_lr0.002-7cc04d | bpe | {"model.dropout": 0.2, "model.size": "4x192", "train.epochs": 40, "train.lr": 0.002} | 2762880 | 40 | 0.11115 | 130.59 | 163.332 | 165.257 | 32.0 | 18.0 | 18.0 | 39.2 | False |
