@@ -15,7 +15,7 @@ import json
 import sys
 from pathlib import Path
 
-COLS = ["lang", "model_id", "bpb", "bpb_test", "ref_bpb", "gap_bpb", "ratio_bpb", "n_texts", "ref_n_texts", "ref_source"]
+COLS = ["lang", "model_id", "bpb", "bpb_test", "bpb_dev", "ref_bpb", "gap_bpb", "ratio_bpb", "n_texts", "ref_n_texts", "ref_source"]
 
 
 def main(argv=None) -> int:
@@ -33,6 +33,7 @@ def main(argv=None) -> int:
                 "model_id": s.get("model_id") or "",
                 "bpb": a.get("bpb", ""),
                 "bpb_test": s.get("test", {}).get("bpb", ""),
+                "bpb_dev": s.get("dev", {}).get("bpb", ""),
                 "ref_bpb": a.get("ref_bpb", ""),
                 "gap_bpb": a.get("gap_bpb", ""),
                 "ratio_bpb": a.get("ratio_bpb", ""),

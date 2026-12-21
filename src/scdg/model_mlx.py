@@ -15,6 +15,17 @@ import mlx.nn as nn
 from .config import ModelConfig
 
 
+def _drop(module: nn.Dropout, x, keep):
+    """``module(x)``, or the same dropout with a keep-mask drawn ahead of time by ``dropout_masks``.
+
+    ``nn.Dropout`` computes ``(bernoulli(1 - p) * x) * (1 / (1 - p))``; given the slice of a mask that
+    ``dropout_masks`` drew for the whole batch, a forward pass over a subset of rows applies exactly
+    the masks the whole batch would have had (see ``backend_mlx``)."""
+    if keep is None:
+        return module(x)
+    return (keep * x) * (1 / module._p_1)
+
+
 class CausalSelfAttention(nn.Module):
     def __init__(self, cfg: ModelConfig):
         super().__init__()
@@ -24,14 +35,15 @@ class CausalSelfAttention(nn.Module):
         self.c_proj = nn.Linear(cfg.n_embd, cfg.n_embd, bias=cfg.bias)
         self.resid_dropout = nn.Dropout(cfg.dropout)
 
-    def __call__(self, x, mask):
+    def __call__(self, x, keep=None):
         B, T, C = x.shape
         q, k, v = mx.split(self.c_attn(x), 3, axis=-1)
         h, hd = self.n_head, C // self.n_head
         q, k, v = (t.reshape(B, T, h, hd).transpose(0, 2, 1, 3) for t in (q, k, v))
-        y = mx.fast.scaled_dot_product_attention(q, k, v, scale=1.0 / math.sqrt(hd), mask=mask)
+        # "causal": the kernel masks internally, no (T, T) additive mask to build or read
+        y = mx.fast.scaled_dot_product_attention(q, k, v, scale=1.0 / math.sqrt(hd), mask="causal")
         y = y.transpose(0, 2, 1, 3).reshape(B, T, C)
-        return self.resid_dropout(self.c_proj(y))
+        return _drop(self.resid_dropout, self.c_proj(y), keep)
 
 
 class MLP(nn.Module):
@@ -41,9 +53,9 @@ class MLP(nn.Module):
         self.c_proj = nn.Linear(4 * cfg.n_embd, cfg.n_embd, bias=cfg.bias)
         self.dropout = nn.Dropout(cfg.dropout)
 
-    def __call__(self, x):
+    def __call__(self, x, keep=None):
         # GPT-2 uses the tanh approximation of GELU
-        return self.dropout(self.c_proj(nn.gelu_approx(self.c_fc(x))))
+        return _drop(self.dropout, self.c_proj(nn.gelu_approx(self.c_fc(x))), keep)
 
 
 class Block(nn.Module):
@@ -54,9 +66,9 @@ class Block(nn.Module):
         self.ln_2 = nn.LayerNorm(cfg.n_embd, bias=cfg.bias)
         self.mlp = MLP(cfg)
 
-    def __call__(self, x, mask):
-        x = x + self.attn(self.ln_1(x), mask)
-        return x + self.mlp(self.ln_2(x))
+    def __call__(self, x, keep=(None, None)):
+        x = x + self.attn(self.ln_1(x), keep[0])
+        return x + self.mlp(self.ln_2(x), keep[1])
 
 
 class GPT(nn.Module):
@@ -87,12 +99,13 @@ class GPT(nn.Module):
         flat = tree_flatten(self.parameters())
         self.update(tree_unflatten([(k, init(k, v)) for k, v in flat]))
 
-    def __call__(self, idx):
+    def __call__(self, idx, keep=None):
+        """Logits. ``keep``: optional dropout masks from ``dropout_masks`` (sliced to ``idx``'s shape)."""
         B, T = idx.shape
-        mask = nn.MultiHeadAttention.create_additive_causal_mask(T).astype(self.wte.weight.dtype)
-        x = self.drop(self.wte(idx) + self.wpe(mx.arange(T)))
-        for block in self.h:
-            x = block(x, mask)
+        keep = keep or [None] * (1 + 2 * len(self.h))
+        x = _drop(self.drop, self.wte(idx) + self.wpe.weight[:T], keep[0])
+        for i, block in enumerate(self.h):
+            x = block(x, keep[1 + 2 * i : 3 + 2 * i])
         x = self.ln_f(x)
         return self.wte.as_linear(x)  # tied output embedding
 
@@ -122,15 +135,15 @@ class LlamaAttention(nn.Module):
         self.rope = nn.RoPE(hd, traditional=False, base=cfg.rope_base)  # rotate-half layout
         self.resid_dropout = nn.Dropout(cfg.dropout)
 
-    def __call__(self, x, mask):
+    def __call__(self, x, keep=None):
         B, T, C = x.shape
         q, k, v = mx.split(self.c_attn(x), 3, axis=-1)
         h, hd = self.n_head, C // self.n_head
         q, k, v = (t.reshape(B, T, h, hd).transpose(0, 2, 1, 3) for t in (q, k, v))
         q, k = self.rope(q), self.rope(k)
-        y = mx.fast.scaled_dot_product_attention(q, k, v, scale=1.0 / math.sqrt(hd), mask=mask)
+        y = mx.fast.scaled_dot_product_attention(q, k, v, scale=1.0 / math.sqrt(hd), mask="causal")
         y = y.transpose(0, 2, 1, 3).reshape(B, T, C)
-        return self.resid_dropout(self.c_proj(y))
+        return _drop(self.resid_dropout, self.c_proj(y), keep)
 
 
 class SwiGLU(nn.Module):
@@ -144,8 +157,8 @@ class SwiGLU(nn.Module):
         self.c_proj = nn.Linear(hidden, cfg.n_embd, bias=False)
         self.dropout = nn.Dropout(cfg.dropout)
 
-    def __call__(self, x):
-        return self.dropout(self.c_proj(nn.silu(self.w_gate(x)) * self.w_up(x)))
+    def __call__(self, x, keep=None):
+        return _drop(self.dropout, self.c_proj(nn.silu(self.w_gate(x)) * self.w_up(x)), keep)
 
 
 class LlamaBlock(nn.Module):
@@ -156,9 +169,9 @@ class LlamaBlock(nn.Module):
         self.ln_2 = nn.RMSNorm(cfg.n_embd, eps=cfg.norm_eps)
         self.mlp = SwiGLU(cfg)
 
-    def __call__(self, x, mask):
-        x = x + self.attn(self.ln_1(x), mask)
-        return x + self.mlp(self.ln_2(x))
+    def __call__(self, x, keep=(None, None)):
+        x = x + self.attn(self.ln_1(x), keep[0])
+        return x + self.mlp(self.ln_2(x), keep[1])
 
 
 class Llama(nn.Module):
@@ -173,12 +186,12 @@ class Llama(nn.Module):
         self.ln_f = nn.RMSNorm(cfg.n_embd, eps=cfg.norm_eps)
         GPT._init_weights(self)
 
-    def __call__(self, idx):
+    def __call__(self, idx, keep=None):
         B, T = idx.shape
-        mask = nn.MultiHeadAttention.create_additive_causal_mask(T).astype(self.wte.weight.dtype)
-        x = self.drop(self.wte(idx))
-        for block in self.h:
-            x = block(x, mask)
+        keep = keep or [None] * (1 + 2 * len(self.h))
+        x = _drop(self.drop, self.wte(idx), keep[0])
+        for i, block in enumerate(self.h):
+            x = block(x, keep[1 + 2 * i : 3 + 2 * i])
         x = self.ln_f(x)
         return self.wte.as_linear(x)  # tied output embedding
 
@@ -187,6 +200,17 @@ class Llama(nn.Module):
 
         # No position table to subtract: RoPE has no parameters.
         return sum(v.size for _, v in tree_flatten(self.parameters()))
+
+
+def dropout_masks(model: nn.Module, B: int, T: int) -> list | None:
+    """The keep-masks a training forward pass over a ``(B, T)`` batch would draw, in the same order and
+    from the same RNG stream as ``nn.Dropout``: the embedding dropout, then per block the attention
+    output and MLP dropouts. ``None`` when dropout is off (eval mode or p = 0), which draws nothing."""
+    p = model.cfg.dropout
+    if not model.training or p == 0:
+        return None
+    C = model.cfg.n_embd
+    return [mx.random.bernoulli(1 - p, (B, T, C)) for _ in range(1 + 2 * len(model.h))]
 
 
 def build_model(cfg: ModelConfig) -> nn.Module:

@@ -25,6 +25,7 @@ NEUTRAL = "#4d4d4d"
 ORDER = {
     "word_order": ["SVO", "SOV", "VSO", "VOS", "no-dominant"],
     "morphology": ["isolating", "fusional", "agglutinative", "root-and-pattern", "polysynthetic"],
+    "content_type": ["argument", "exhortation", "narrative", "names_lists"],
 }
 LABEL = {"word_order": "Word order", "morphology": "Morphological type"}
 _NOTE: str | None = None
@@ -224,7 +225,8 @@ def counterfactual_forest(eff: pd.DataFrame, out: Path, tokenizer: str = "bpe",
 
 
 H1B_VARIANTS = (  # (variant, label, role); role decides the marker fill
-    ("sov", "SOV (core S/O/V order), H1b", "confirmatory"),
+    ("xov", "verb-final (X-O-V), H1b primary", "confirmatory"),
+    ("sov", "S-O-V-X (core S/O/V order), secondary", "secondary"),
     ("consistent_head_final", "consistently head-final, secondary", "secondary"),
     ("localshuffle", "local shuffle, positive control", "control"),
 )
@@ -310,5 +312,70 @@ def ngram_agreement(seed_sum: pd.DataFrame, languages: pd.DataFrame, out: Path, 
     ax.set_xlabel(f"KN {unit} 5-gram: mean log2 bits per verse")
     ax.set_ylabel(f"Neural ({tokenizer}): mean log2 bits per verse")
     ax.set_title(f"Neural vs n-gram baseline ({arm}), Spearman rho = {rho:.3f}", loc="left", fontsize=9)
+    fig.tight_layout()
+    return _save(fig, out, name)
+
+
+def verse_difficulty(d: dict, out: Path, arm: str = "bible", tokenizer: str = "bpe",
+                     name: str = "fig7_verse_difficulty") -> list[Path]:
+    """Exploratory: (a) cross-language correlation of per-content verse difficulty, languages ordered by family;
+    (b) shared difficulty vs language-specificity per verse; (c) total difficulty vs content length."""
+    _style()
+    R, fam, v = d["R"], d["family"], d["verses"]
+    order = sorted(R.index, key=lambda l: (str(fam.get(l, "")), l))
+    R = R.loc[order, order]
+    fig, axes = plt.subplots(1, 3, figsize=(13.5, 4.4), gridspec_kw=dict(width_ratios=[1.15, 1, 1]))
+    ax = axes[0]
+    vmax = max(0.05, float(np.nanmax(np.abs(R.to_numpy()[~np.eye(len(R), dtype=bool)]))))
+    im = ax.imshow(R.to_numpy(), cmap="RdBu_r", vmin=-vmax, vmax=vmax, interpolation="nearest")
+    fs = 7 if len(R) <= 30 else 5
+    ax.set_xticks(range(len(R)), R.index, rotation=90, fontsize=fs)
+    ax.set_yticks(range(len(R)), R.index, fontsize=fs)
+    ax.grid(False)
+    # family blocks
+    f = [str(fam.get(l, "")) for l in order]
+    edges = [i for i in range(1, len(f)) if f[i] != f[i - 1]]
+    for e in edges:
+        ax.axhline(e - 0.5, color="white", lw=0.8)
+        ax.axvline(e - 0.5, color="white", lw=0.8)
+    cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.02)
+    cb.set_label("Spearman rho, per-content difficulty", fontsize=8)
+    off = R.to_numpy()[~np.eye(len(R), dtype=bool)]
+    ax.set_title(f"(a) Verse difficulty agrees across languages\nmean pairwise rho = {off.mean():.2f} "
+                 f"(ordered by family)", loc="left", fontsize=9)
+
+    colors = _ordered_colors("content_type", v["content_type"].fillna("uncoded"))
+    ax = axes[1]
+    for ct, g in v.groupby(v["content_type"].fillna("uncoded")):
+        ax.scatter(g["mean_S"], g["sd_S_across_langs"], s=12, color=colors[ct], alpha=0.75, edgecolor="none",
+                   label=ct.replace("_", " and "), zorder=2)
+    he = v[v["class"] == "hard_everywhere"]
+    ax.scatter(he["mean_S"], he["sd_S_across_langs"], s=36, facecolor="none", edgecolor=INK, linewidth=0.9,
+               label=f"hard everywhere ({len(he)})", zorder=3)
+    hs = v[v["class"] == "hard_in_some"]
+    ax.scatter(hs["mean_S"], hs["sd_S_across_langs"], s=36, marker="D", facecolor="none", edgecolor=INK_2,
+               linewidth=0.7, label=f"hard in some ({len(hs)})", zorder=3)
+    for r in he.nlargest(4, "mean_S").itertuples():
+        ax.annotate(r.verse_id, (r.mean_S, r.sd_S_across_langs), xytext=(4, 3), textcoords="offset points",
+                    fontsize=6.5, color=INK_2)
+    ax.set_xlabel("Shared difficulty: mean over languages of per-content log2 bits")
+    ax.set_ylabel("Language-specificity: SD across languages")
+    ax.set_title("(b) Hard everywhere vs hard in some languages", loc="left", fontsize=9)
+    ax.legend(fontsize=7, loc="upper left")
+
+    ax = axes[2]
+    for ct, g in v.groupby(v["content_type"].fillna("uncoded")):
+        ax.scatter(g["log2_length"], g["mean_D"], s=12, color=colors[ct], alpha=0.75, edgecolor="none", zorder=2)
+    ok = v[["log2_length", "mean_D"]].dropna()
+    if len(ok) > 2 and ok["log2_length"].std() > 0:
+        b = np.polyfit(ok["log2_length"], ok["mean_D"], 1)
+        xs = np.linspace(ok["log2_length"].min(), ok["log2_length"].max(), 2)
+        ax.plot(xs, np.poly1d(b)(xs), color=NEUTRAL, lw=1, zorder=1)
+        ax.text(0.02, 0.96, f"slope {b[0]:.2f}", transform=ax.transAxes, fontsize=7.5, color=INK_2, va="top")
+    ax.set_xlabel("Content length: centred log2 bytes, mean over languages")
+    ax.set_ylabel("Total difficulty: centred log2 bits, mean over languages")
+    ax.set_title("(c) Length drives total bits", loc="left", fontsize=9)
+    fig.suptitle(f"Exploratory: per-verse difficulty across languages ({arm}, {tokenizer})", x=0.01, ha="left",
+                 fontsize=10)
     fig.tight_layout()
     return _save(fig, out, name)

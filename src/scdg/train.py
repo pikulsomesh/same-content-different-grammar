@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import platform
 import shutil
 import subprocess
@@ -25,7 +26,7 @@ from pathlib import Path
 import numpy as np
 
 from . import __version__
-from .config import load_config
+from .config import apply_tokenizer_context, load_config
 from .data import EpochBatcher, encode_docs, eval_batches, eval_rows, load_split, make_batch, make_eval_batch
 from .tokenizers import build_tokenizer, load_tokenizer
 
@@ -63,12 +64,45 @@ def _git_sha() -> str:
         return "unknown"
 
 
+PREREG_TAG = "prereg-v1"
+ALLOW_UNTAGGED_ENV = "SCDG_ALLOW_UNTAGGED_TEST"  # unit tests and smoke runs only; recorded in meta.json
+
+
+def prereg_tag_present(tag: str = PREREG_TAG) -> bool:
+    """True if the pre-registration tag exists locally or on origin (shallow CI checkouts lack tags)."""
+    repo = ["git", "-C", str(Path(__file__).resolve().parents[2])]
+    try:
+        if subprocess.run([*repo, "rev-parse", "-q", "--verify", f"refs/tags/{tag}"],
+                          capture_output=True).returncode == 0:
+            return True
+        r = subprocess.run([*repo, "ls-remote", "--tags", "origin", f"refs/tags/{tag}"],
+                           capture_output=True, text=True, timeout=30)
+        return r.returncode == 0 and bool(r.stdout.strip())
+    except Exception:
+        return False
+
+
+def check_test_split_allowed(eval_split: str) -> bool:
+    """The prereg forbids scoring held-out test books before the prereg-v1 tag. Returns whether the
+    untagged override was used; raises if the test split is requested without tag or override."""
+    if eval_split != "test":
+        return False
+    if prereg_tag_present():
+        return False
+    if os.environ.get(ALLOW_UNTAGGED_ENV) == "1":
+        return True
+    raise SystemExit(
+        f"refusing --eval-split test: tag {PREREG_TAG} not found (the pre-registration forbids scoring "
+        f"held-out test books before it). Use --eval-split dev for pilots."
+    )
+
+
 def run(args) -> dict:
     overrides = json.loads(args.override) if args.override else {}
     overrides.setdefault("tokenizer", {})["kind"] = args.tokenizer
     if args.backend:
         overrides["backend"] = args.backend
-    cfg = load_config(args.config, overrides)
+    cfg = apply_tokenizer_context(load_config(args.config, overrides))
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     workdir = Path(args.workdir) if args.workdir else out / "_work"
@@ -76,6 +110,7 @@ def run(args) -> dict:
     train = load_split(args.data, "train")
     # Pilots and debugging runs score a dev split carved from the training books: the prereg forbids
     # scoring the held-out test books before it is frozen.
+    untagged_test = check_test_split_allowed(args.eval_split)
     test = load_split(args.data, args.eval_split)
     empty = [vid for vid, t in zip(test.ids, test.texts) if not t.strip()]
     if empty:
@@ -108,6 +143,22 @@ def run(args) -> dict:
     train_docs = encode_docs(tok, train.texts)
     test_docs = encode_docs(tok, test.texts)
     dev_docs = test_docs if dev is test else (encode_docs(tok, dev.texts) if dev else None)
+    # Each verse is one sequence and is never truncated (prereg section 3): fail before training if
+    # any verse is longer than the context, unless truncation is explicitly allowed.
+    T = cfg.model.block_size
+    too_long = {
+        name: [(vid, len(d) - 1) for vid, d in zip(split.ids, docs) if len(d) - 1 > T]
+        for name, split, docs in (("train", train, train_docs), (args.eval_split, test, test_docs),
+                                  ("dev", dev, dev_docs))
+        if docs is not None
+    }
+    if any(too_long.values()) and not args.allow_truncation:
+        detail = "; ".join(f"{name}: {len(v)} (longest {max(n for _, n in v)} tokens, e.g. {v[0][0]})"
+                           for name, v in too_long.items() if v)
+        raise ValueError(
+            f"documents longer than block_size {T} ({cfg.tokenizer.kind} tokenizer) would be truncated: "
+            f"{detail}. Raise model.block_size / model.byte_block_size, or pass --allow-truncation."
+        )
     batcher = EpochBatcher(train_docs, cfg.train.batch_size, seed=args.seed)
     total_steps = args.max_steps or cfg.train.epochs * batcher.steps_per_epoch
     eval_every = max(1, int(round(cfg.train.eval_every_frac * total_steps)))
@@ -115,13 +166,20 @@ def run(args) -> dict:
 
     trainer = make_trainer(cfg, args.seed, total_steps)
 
+    cf_stats_p = Path(args.data) / "cf_stats.json"
+    cf_lossless = ({k: v for k, v in json.loads(cf_stats_p.read_text()).items() if k.endswith("_lossless")}
+                   if cf_stats_p.exists() else None)
     meta = {
+        "cf_lossless": cf_lossless,  # counterfactual build flags (e.g. flexive_lossless; pre-registration PR 103)
         "language": args.lang or Path(args.data).name,
         "tokenizer": cfg.tokenizer.kind,
         "seed": args.seed,
         "backend": trainer.name,
         "device": str(getattr(trainer, "device", trainer.name)),
+        # how a training step runs the batch (same samples and loss either way; see backend_torch)
+        "train_step": getattr(trainer, "step_impl", "padded"),
         "eval_split": args.eval_split,
+        "untagged_test_override": untagged_test,
         "dev_verses": len(dev_docs) if dev_docs else 0,
         "dev_bytes": int(sum(len(t.encode("utf-8")) for t in dev.texts)) if dev else 0,
         "params": trainer.num_params(),
@@ -132,8 +190,11 @@ def run(args) -> dict:
         "train_bytes": int(sum(len(t.encode("utf-8")) for t in train.texts)),
         "test_tokens": int(sum(len(d) - 1 for d in test_docs)),
         "test_bytes": int(sum(len(t.encode("utf-8")) for t in test.texts)),
-        "truncated_train": int(sum(len(d) - 1 > cfg.model.block_size for d in train_docs)),
-        "truncated_test": int(sum(len(d) - 1 > cfg.model.block_size for d in test_docs)),
+        "block_size": cfg.model.block_size,  # effective context of this run (byte_block_size for byte runs)
+        "allow_truncation": bool(args.allow_truncation),
+        "truncated_train": len(too_long["train"]),
+        "truncated_test": len(too_long[args.eval_split]),
+        "truncated_dev": len(too_long.get("dev", [])),
         "steps_per_epoch": batcher.steps_per_epoch,
         "total_steps": total_steps,
         "config": cfg.to_dict(),
@@ -243,6 +304,12 @@ def main(argv=None):
     p.add_argument("--limit-train", type=int, default=None, help="use the first N training verses")
     p.add_argument("--override", default=None, help='JSON config overrides, e.g. {"train": {"lr": 3e-4}}')
     p.add_argument("--keep-checkpoint", action="store_true")
+    p.add_argument(
+        "--allow-truncation",
+        action="store_true",
+        help="train even if some documents exceed the context (cut in training, sliding window in "
+        "evaluation); by default such a run fails before training",
+    )
     p.add_argument(
         "--resume",
         action="store_true",

@@ -16,8 +16,11 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import hashlib
 import json
+import os
 import pickle
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -27,7 +30,7 @@ from .sentence import Sentence, Word, format_conllu, mark_sentence_initial
 STANZA_LANG = {"eng": "en", "hin": "hi", "tur": "tr"}
 PROCESSORS = {"en": "tokenize,mwt,pos,lemma,depparse", "hi": "tokenize,pos,lemma,depparse",
               "tr": "tokenize,mwt,pos,lemma,depparse"}
-SPLITS = ("train", "test")
+SPLITS = ("train", "dev", "test")
 
 
 @contextlib.contextmanager
@@ -38,14 +41,18 @@ def legacy_stanza_checkpoints():
     inside the Stanza resources directory (downloaded by Stanza itself) get the fallback.
     """
     import torch
+    from stanza.resources.common import DEFAULT_MODEL_DIR
 
     orig = torch.load
+    model_dir = Path(DEFAULT_MODEL_DIR).resolve()
 
     def load(f, *args, **kwargs):
         try:
             return orig(f, *args, **kwargs)
         except pickle.UnpicklingError:
-            if "stanza" not in str(f):
+            # only Stanza's own downloads (never an arbitrary pickle): recent torch (2.16)
+            # refuses Stanza's pre-zip checkpoints under weights_only=True (torch 2.9.1 loads them)
+            if not isinstance(f, (str, Path)) or model_dir not in Path(f).resolve().parents:
                 raise
             kwargs["weights_only"] = False
             return orig(f, *args, **kwargs)
@@ -117,6 +124,24 @@ def parse_lines(nlp, lines: list[str], first_index: int = 0, batch_size: int = 6
                 yield stanza_sentence_to_sentence(s, {"line": str(li), "sent": str(k), "text": s.text})
 
 
+def file_sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def git_commit() -> str | None:
+    """Commit of the checkout that holds this code (or $GITHUB_SHA), None outside a git checkout."""
+    try:
+        out = subprocess.run(["git", "rev-parse", "HEAD"], cwd=Path(__file__).resolve().parent,
+                             capture_output=True, text=True, check=True, timeout=30)
+        return out.stdout.strip() or None
+    except (OSError, subprocess.SubprocessError):
+        return os.environ.get("GITHUB_SHA")
+
+
 def parse_file(nlp, src: Path, out: Path, shard: tuple[int, int] = (0, 1)) -> dict:
     lines = src.read_text(encoding="utf-8").split("\n")
     if lines and lines[-1] == "":
@@ -131,13 +156,14 @@ def parse_file(nlp, src: Path, out: Path, shard: tuple[int, int] = (0, 1)) -> di
             f.write(format_conllu(sent))
             f.write("\n")
             count += 1
-    return {"src": str(src), "lines": [lo, hi], "sentences": count, "seconds": round(time.time() - t0, 1)}
+    return {"src": str(src), "src_sha256": file_sha256(src), "lines": [lo, hi], "sentences": count,
+            "seconds": round(time.time() - t0, 1)}
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--lang", required=True, help="ISO 639-3 code (eng, hin) or a Stanza code")
-    ap.add_argument("--src", required=True, type=Path, help="directory with train.txt and test.txt")
+    ap.add_argument("--src", required=True, type=Path, help="directory with train.txt, dev.txt and test.txt")
     ap.add_argument("--out", required=True, type=Path, help="output directory for CoNLL-U files")
     ap.add_argument("--splits", default=",".join(SPLITS))
     ap.add_argument("--shard", default="0/1", help="k/n: parse the k-th of n contiguous line ranges")
@@ -150,9 +176,12 @@ def main(argv: list[str] | None = None) -> int:
     args.out.mkdir(parents=True, exist_ok=True)
     nlp = make_pipeline(args.lang, use_gpu=args.gpu)
     import stanza
+    import torch
 
-    meta = {"lang": args.lang, "stanza": stanza.__version__, "processors": PROCESSORS.get(
-        STANZA_LANG.get(args.lang, args.lang)), "shard": args.shard, "files": []}
+    # stanza, torch and src_sha256 must agree across shards: the builders refuse a mixed parse
+    meta = {"lang": args.lang, "stanza": stanza.__version__, "torch": torch.__version__,
+            "git_commit": git_commit(), "processors": PROCESSORS.get(STANZA_LANG.get(args.lang, args.lang)),
+            "shard": args.shard, "files": []}
     for split in args.splits.split(","):
         suffix = "" if n == 1 else f".{k}-of-{n}"
         out = args.out / f"{split}{suffix}.conllu"

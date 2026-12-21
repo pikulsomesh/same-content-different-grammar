@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -64,7 +66,9 @@ def test_g3_translation_share():
     xt = _runs({"a__t2": [0.2] * 3, "b__t2": [1.0] * 3}, arm="bible-xt")
     g = gates.g3(pd.concat([base, xt]), pd.DataFrame({"lang": ["a", "b", "c"]}))
     v_tr = np.mean([np.var([0.2, 0.0], ddof=1), 0.0])
-    assert g["value"] == pytest.approx(v_tr / (v_tr + 1.0))
+    # variance components: the spread of single-translation language means (1.0) also contains v_tr
+    assert g["value"] == pytest.approx(v_tr / (v_tr + (1.0 - v_tr)))
+    assert g["share_naive"] == pytest.approx(v_tr / (v_tr + 1.0))
     assert g["passed"] is True
     assert gates.g3(base, pd.DataFrame({"lang": ["a"]}))["passed"] is None
 
@@ -92,3 +96,71 @@ def test_gates_on_fake_tree(loaded):
     assert by["G2"]["secondary_opensubtitles"]["n_langs"] == 10
     assert by["G3"]["passed"] and by["G3"]["n_langs_with_extra"] == 7
     assert out["decision"]["outcome"] == "all_pass"
+
+
+def _complete_tree(langs, xt_langs):
+    """Bible arm (3 seeds x 2 tokenizers, perfectly stable) and one extra translation per G3 language."""
+    vals = {l: [float(i)] * 3 for i, l in enumerate(langs)}
+    xt = {f"{l}__t2": [float(langs.index(l)) + 0.01] * 3 for l in xt_langs}
+    return pd.concat([_runs(vals), _runs(vals, tok="byte"), _runs(xt, arm="bible-xt")]).assign(variant=None)
+
+
+def test_registered_sample_from_the_data_tables():
+    reg = gates.registered_sample(Path(__file__).resolve().parents[2])
+    assert len(reg["G1a"]) == 50 and "epo" in reg["G1a"]
+    assert reg["G3"] == sorted(["eng", "spa", "hin", "tam", "vie", "swh", "cmn", "ind"])
+
+
+def test_partial_tree_cannot_pass_the_gate():
+    """A 3-language tree with one extra translation used to give G1a ok, G3 ok and 'all_pass'."""
+    reg = {"G1a": [f"l{i}" for i in range(50)], "G3": [f"l{i}" for i in range(8)]}
+    runs = _complete_tree(["l0", "l1", "l2"], ["l0"])
+    un = pd.concat([_runs({f"u{i}": [i] * 3 for i in range(6)}, a) for a in gates.G2_PRIMARY]).assign(variant=None)
+    out = gates.run_gates(pd.concat([runs, un]), pd.DataFrame({"lang": ["l0", "l1", "l2"]}), n_boot=10,
+                          registered=reg)
+    by = {c["gate"]: c for c in out["checks"]}
+    assert by["G1a"]["status"].startswith("incomplete") and by["G1a"]["passed"] is None
+    assert "3 of 50" in by["G1a"]["status"] and len(by["G1a"]["missing_langs"]) == 47
+    assert by["G3"]["status"].startswith("incomplete") and by["G3"]["passed"] is None
+    assert "1 of 8" in by["G3"]["status"]
+    assert out["decision"]["outcome"] == "incomplete"
+
+
+def test_complete_registered_tree_is_decided():
+    langs = [f"l{i}" for i in range(10)]
+    reg = {"G1a": langs, "G3": langs[:8]}
+    runs = _complete_tree(langs, langs[:8])
+    g1a = gates.g1(runs, expected_langs=reg["G1a"])[0]
+    g3 = gates.g3(runs, pd.DataFrame({"lang": langs}), expected_langs=reg["G3"])
+    assert g1a["status"] == "ok" and g1a["passed"] is True
+    assert g3["status"] == "ok" and g3["passed"] is True
+
+
+def test_decide_never_passes_an_incomplete_check():
+    checks = [dict(gate="G1a", passed=True, status="incomplete: 3 of 50 registered languages"),
+              dict(gate="G2", passed=True, status="ok"), dict(gate="G3", passed=True, status="ok")]
+    assert gates.decide(checks)["outcome"] == "incomplete"
+
+
+def test_residualized_g1a_removes_space_separation():
+    """The registered writing block includes space separation: residualized G1a must remove its effect."""
+    rng = np.random.default_rng(0)
+    n = 24
+    langs = pd.DataFrame({"lang": [f"l{i}" for i in range(n)], "byte_premium": 1 + rng.uniform(0, 0.01, n),
+                          "script_type": ["alphabet", "abugida"] * (n // 2), "space_separated": [0, 0, 1, 1] * (n // 4)})
+    ss = langs.set_index("lang")["space_separated"]
+    vals = {l: [5.0 * ss[l] + e for e in rng.normal(0, 1, 3)] for l in langs["lang"]}  # seeds agree only via spacing
+    runs = pd.concat([_runs(vals), _runs(vals, tok="byte")]).assign(variant=None)
+    r = gates.residualized(runs, langs)
+    assert "space separation" in r["G1a"]["residualized_on"]
+    assert r["G1a"]["value"] < 0.5  # with spacing left in the residuals, every seed pair would agree (rho ~0.8)
+
+
+def test_residualized_g2_space_separation_only_without_singleton_levels():
+    langs = pd.DataFrame({"lang": [f"u{i}" for i in range(6)], "byte_premium": [1.0, 1.1, 1.2, 1.3, 1.4, 1.5],
+                          "script_type": "alphabet", "space_separated": [0, 1, 1, 1, 1, 1]})
+    un = pd.concat([_runs({f"u{i}": [i, i, i] for i in range(6)}, a) for a in gates.G2_PRIMARY]).assign(variant=None)
+    r = gates.residualized(un, langs)["G2"]
+    assert r["residualized_on"].startswith("log byte premium (space separation left out")
+    langs["space_separated"] = [0, 0, 1, 1, 1, 1]
+    assert gates.residualized(un, langs)["G2"]["residualized_on"] == "log byte premium + space separation"

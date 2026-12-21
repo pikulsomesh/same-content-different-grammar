@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import tempfile
 import unicodedata
@@ -16,9 +17,16 @@ from typing import Iterable, Iterator
 HF = "https://huggingface.co"
 
 
+# Same cleaning as the Bible training text (data/bible/prepare_bible.py normalize): invisible layout
+# marks the models never saw in training would otherwise cost bits in Burmese, Thai and RTL scripts.
+_STRIP = dict.fromkeys(map(ord, "\u200b\ufeff\u200e\u200f"))
+_WS = re.compile(r"\s+")
+
+
 def nfc(text: str) -> str:
-    """Every evaluation string is NFC-normalised so byte counts match across sources."""
-    return unicodedata.normalize("NFC", text).strip()
+    """Normalize an evaluation string exactly like the training text: NFC, drop ZWSP/BOM/LRM/RLM,
+    collapse whitespace runs, strip ends."""
+    return _WS.sub(" ", unicodedata.normalize("NFC", text).translate(_STRIP)).strip()
 
 
 def hf_token() -> str | None:

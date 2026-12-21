@@ -94,3 +94,97 @@ def test_dev_bits_logged_every_checkpoint(tmp_path):
     main(base + ["--out", str(out), "--eval-split", "dev"])
     r = json.loads((out / "curve.jsonl").read_text().splitlines()[-1])
     assert r["dev_bits_total"] == r["test_bits_total"]
+
+
+def test_byte_context_and_truncation_guard(tmp_path):
+    pytest.importorskip("torch")
+    d = write_toy_corpus(tmp_path / "data", n_train=64, n_test=8)["toy_svo"]  # verses up to ~95 bytes
+    base = ["--data", str(d), "--config", str(ROOT / "configs/smoke.yaml"), "--backend", "torch",
+            "--max-steps", "2"]
+    short = json.dumps({"model": {"block_size": 64}})
+    with pytest.raises(ValueError, match="would be truncated"):
+        main(base + ["--tokenizer", "byte", "--out", str(tmp_path / "a"), "--override", short])
+    main(base + ["--tokenizer", "byte", "--out", str(tmp_path / "b"), "--override", short, "--allow-truncation"])
+    meta = json.loads((tmp_path / "b" / "meta.json").read_text())
+    assert meta["block_size"] == 64 and meta["truncated_train"] > 0 and meta["truncated_test"] > 0
+
+    ctx = json.dumps({"model": {"block_size": 64, "byte_block_size": 128}})
+    main(base + ["--tokenizer", "byte", "--out", str(tmp_path / "c"), "--override", ctx])
+    meta = json.loads((tmp_path / "c" / "meta.json").read_text())
+    assert meta["block_size"] == meta["config"]["model"]["block_size"] == 128
+    assert meta["truncated_train"] == meta["truncated_test"] == 0
+    main(base + ["--tokenizer", "bpe", "--out", str(tmp_path / "e"), "--override", ctx])
+    assert json.loads((tmp_path / "e" / "meta.json").read_text())["block_size"] == 64  # BPE keeps block_size
+
+
+def test_bible_config_byte_context():
+    from scdg.config import apply_tokenizer_context, load_config
+
+    for path in ("bible.yaml", "robustness_llama.yaml"):
+        bpe = apply_tokenizer_context(load_config(ROOT / "configs" / path, {"tokenizer": {"kind": "bpe"}}))
+        byte = apply_tokenizer_context(load_config(ROOT / "configs" / path, {"tokenizer": {"kind": "byte"}}))
+        assert bpe.model.block_size == 1024 and byte.model.block_size == 6144
+
+
+@pytest.mark.parametrize("backend", ["torch", "mlx"])
+def test_interrupted_run_resumes_to_identical_curve(tmp_path, monkeypatch, backend):
+    """A run that crashes after a checkpoint and resumes gives the same curve as an uninterrupted
+    run, with dropout on (RNG state is checkpointed) and on both backends (MLX resume used to crash)."""
+    pytest.importorskip("mlx.core" if backend == "mlx" else "torch")
+    import scdg.train as train_mod
+
+    d = write_toy_corpus(tmp_path / "data", n_train=64, n_test=8)["toy_svo"]
+    over = json.dumps({"model": {"dropout": 0.1}, "train": {"checkpoint_minutes": 0}})  # checkpoint every step
+    base = ["--data", str(d), "--tokenizer", "byte", "--config", str(ROOT / "configs/smoke.yaml"),
+            "--backend", backend, "--max-steps", "8", "--override", over]
+
+    def curve(out):
+        # train_loss is a mean over the steps since the last evaluation, so it is not compared
+        return [(r["step"], r["test_bits_total"], *r["verse_bits"])
+                for r in map(json.loads, (out / "curve.jsonl").read_text().splitlines())]
+
+    main(base + ["--out", str(tmp_path / "full")])
+
+    real = train_mod.make_trainer
+
+    def crashing(*a, **k):
+        tr = real(*a, **k)
+        step, n = tr.train_step, [0]
+
+        def train_step(batch):
+            n[0] += 1
+            if n[0] == 6:
+                raise KeyboardInterrupt("simulated crash")
+            return step(batch)
+
+        tr.train_step = train_step
+        return tr
+
+    out = tmp_path / "resumed"
+    monkeypatch.setattr(train_mod, "make_trainer", crashing)
+    with pytest.raises(KeyboardInterrupt):
+        main(base + ["--out", str(out)])
+    monkeypatch.setattr(train_mod, "make_trainer", real)
+    assert json.loads((out / "_work" / "checkpoint" / "meta.json").read_text())["step"] == 5
+    main(base + ["--out", str(out)])
+    full, resumed = curve(tmp_path / "full"), curve(out)
+    assert [r[0] for r in resumed] == [r[0] for r in full] == [0, 2, 4, 6, 8]
+    np = pytest.importorskip("numpy")
+    for a, b in zip(full, resumed):
+        assert a[0] == b[0] and np.allclose(a[1:], b[1:], rtol=1e-6, atol=0), (a, b)
+
+
+def test_test_split_guard_without_tag(monkeypatch):
+    import pytest
+    from scdg import train as tr
+
+    monkeypatch.delenv(tr.ALLOW_UNTAGGED_ENV, raising=False)
+    monkeypatch.setattr(tr, "prereg_tag_present", lambda tag=tr.PREREG_TAG: False)
+    with pytest.raises(SystemExit):
+        tr.check_test_split_allowed("test")
+    assert tr.check_test_split_allowed("dev") is False
+    monkeypatch.setattr(tr, "prereg_tag_present", lambda tag=tr.PREREG_TAG: True)
+    assert tr.check_test_split_allowed("test") is False
+    monkeypatch.setattr(tr, "prereg_tag_present", lambda tag=tr.PREREG_TAG: False)
+    monkeypatch.setenv(tr.ALLOW_UNTAGGED_ENV, "1")
+    assert tr.check_test_split_allowed("test") is True

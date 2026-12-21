@@ -159,3 +159,61 @@ def test_corpus_report(tur):
     assert r["verbs_fused"] == 5 and r["verbs_in_scope"] == 5
     assert r["output_types_with_several_sources"] == 0
     assert r["fused_types_also_unchanged"] == 0
+
+
+def test_flexive_classes_round_trip_from_the_surface(tur):
+    from scdg.counterfactual import fusion as F
+
+    assert len(F.CLASS_ENDINGS) == F.FLEXIVE_CLASSES == 3
+    for t in F.CLASS_ENDINGS:  # each class table is a bijection on all bundles
+        assert len(set(t.values())) == len(t) == len(F.ENDINGS)
+    assert F.CLASS_ENDINGS[0] == F.ENDINGS and F.CLASS_ENDINGS[1] != F.ENDINGS
+    st = F.FusionStats()
+    outs = [F.flexivize(s, st) for s in tur]
+    assert st.roundtrip_errors == 0 and st.nouns_fused + st.verbs_fused > 0
+    changed = 0
+    for s, o in zip(tur, outs):
+        for w in o.words:
+            src = s.word(w.orig_id)
+            if w.form != src.form:
+                changed += 1
+                assert F.defuse_flexive(w.form).startswith(src.form)  # class read off the stem; clitic aux merged
+    assert changed
+
+
+def test_flexive_is_registered():
+    from scdg.counterfactual import VARIANTS
+
+    assert VARIANTS["tur-cf-flexive"].tree == ("flexivize",)
+
+
+def test_flexive_classes_use_only_rare_endings():
+    # class k >= 1 used to draw from all 560 endings, including the common word-final ones the ranking
+    # left out: class 1 gel + PROG2.COND.3pl gave "geller", a real Turkish form
+    n = len(F.NOUN_BUNDLES) + len(F.VERB_BUNDLES)
+    common = {r for e in F.ENDING_ORDER[n:] for r in F._realizations(e)}
+    for t in F.CLASS_ENDINGS:
+        assert set(t.values()) == set(F.ENDING_ORDER[:n])
+        assert not common & {r for e in t.values() for r in F._realizations(e)}
+    for b in F.VERB_BUNDLES:
+        for cls in range(F.FLEXIVE_CLASSES):
+            assert F.fuse_word("gel", b, cls=cls) != "geller"
+
+
+def test_flexive_report_is_clean_and_checks_surface_classes(tur, monkeypatch):
+    r = F.corpus_report(tur, flexive=True)
+    for k in ("roundtrip_errors", "output_types_with_several_sources", "fused_types_also_unchanged",
+              "stems_with_several_classes"):
+        assert r[k] == 0, k
+    assert r["surface_stems"] > 0
+    calls = iter(range(10_000))  # a class that is not a function of the stem: alternate on every call
+    monkeypatch.setattr(F, "inflection_class", lambda lemma: next(calls) % F.FLEXIVE_CLASSES)
+    r = F.corpus_report(list(tur) * 2, flexive=True)
+    assert r["roundtrip_errors"] == 0 and r["stems_with_several_classes"] > 0
+def test_flexive_class_is_a_function_of_the_surface_stem():
+    assert F.inflection_class("Ev") == F.inflection_class("ev") == F.inflection_class("ev'")
+    seen = {}
+    for stem in ("ev", "gel", "kitap", "yaz", "İsa'"):
+        seen[stem] = F.inflection_class(stem)
+    word = F.fuse_word("kitap", F.NOUN_BUNDLES[3], cls=seen["kitap"])
+    assert F.defuse_flexive(word) == F.defuse(word, seen["kitap"])

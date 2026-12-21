@@ -253,6 +253,47 @@ def _realizations(template: str) -> list[str]:
 REALIZED: dict[str, Bundle] = {r: b for e, b in BUNDLE_OF.items() for r in _realizations(e)}
 
 
+# ----- flexive variant (second review R1-2): lexically conditioned inflection classes -----------------
+# Every noun and verb lemma belongs, by a hash of its lowercased lemma, to one of FLEXIVE_CLASSES inflection
+# classes. Class 0 uses the fusionalize table above; class k > 0 uses its own bijective table: a fixed
+# seeded permutation of the endings class 0 uses (the rare part of ENDING_ORDER), never the common
+# word-final trigrams the ranking left out (lAr, nIn, dIr, mIş, ...), so no class makes a form that looks
+# like real Turkish (all 560 endings gave e.g. class 1 gel + PROG2.COND.3pl -> "geller"). Three disjoint
+# tables would need 3 x 440 endings of the 560, so the classes share one ending set. The same ending therefore means different
+# bundles in different classes (as Latin -is is dative/ablative plural in one declension and genitive
+# singular in another), and decoding a word needs its lemma's class: information-preserving given the lemma.
+FLEXIVE_CLASSES = 3
+FLEXIVE_SALT = "tur-flexive"
+
+
+def _class_endings(k: int) -> dict[Bundle, str]:
+    if k == 0:
+        return ENDINGS
+    import random
+
+    order = list(ENDING_ORDER[:len(NOUN_BUNDLES) + len(VERB_BUNDLES)])  # the rare part only
+    random.Random(f"{FLEXIVE_SALT}-{k}").shuffle(order)
+    return dict(zip(NOUN_BUNDLES + VERB_BUNDLES, order))
+
+
+CLASS_ENDINGS: list[dict[Bundle, str]] = [_class_endings(k) for k in range(FLEXIVE_CLASSES)]
+CLASS_REALIZED: list[dict[str, Bundle]] = [{r: b for b, e in t.items() for r in _realizations(e)}
+                                           for t in CLASS_ENDINGS]
+
+
+def inflection_class(stem: str) -> int:
+    """Inflection class (0 .. FLEXIVE_CLASSES - 1) of a stem: hash of its lowercased form (apostrophe dropped).
+
+    Keyed on the written stem, not the parser's lemma, so one stem always takes one class (the Bible audit
+    found 144 stems whose parser lemmas differed) and the class can be read off the output word itself:
+    the stem is everything before the 3-letter ending, so :func:`defuse_flexive` needs no lemma.
+    """
+    import hashlib
+
+    h = hashlib.sha256(f"{FLEXIVE_SALT}\x00{tr_lower(stem.rstrip(APOSTROPHES))}".encode()).digest()
+    return int.from_bytes(h[:4], "big") % FLEXIVE_CLASSES
+
+
 # ----- analysis of one word ----------------------------------------------------------------------------
 def _split_apostrophe(form: str) -> tuple[str, str]:
     """``İsa'nın`` -> (``İsa'``, ``nın``): proper-name suffixes are written after an apostrophe."""
@@ -382,30 +423,31 @@ def analyze_verb(form: str, feats: dict[str, str], lemma: str = "_") -> tuple[st
     return form[:len(low) - best[0]], best[2]
 
 
-def fuse_word(stem: str, bundle: Bundle, upper: bool = False) -> str:
-    """``stem`` + the bundle's ending, harmonized with the stem."""
+def fuse_word(stem: str, bundle: Bundle, upper: bool = False, cls: int = 0) -> str:
+    """``stem`` + the bundle's ending in inflection class ``cls`` (0 = the fusionalize table), harmonized."""
     harm = tr_lower(stem.rstrip(APOSTROPHES))
-    ending = harmonize(ENDINGS[bundle], harm)
+    ending = harmonize(CLASS_ENDINGS[cls][bundle], harm)
     assert ending is not None
     return stem + (tr_upper(ending) if upper else ending)
 
 
-def defuse(word: str) -> str:
+def defuse(word: str, cls: int = 0) -> str:
     """Invert :func:`fuse_word` on a single word: restore the regular Turkish chain.
 
-    Words that do not end in a known ending (with the right harmony) are returned unchanged.
+    ``cls`` is the inflection class of the word's lemma (always 0 for fusionalize). Words that do not end
+    in a known ending (with the right harmony) are returned unchanged.
     """
     head, _ = _split_apostrophe(word)
     low = tr_lower(word)
     if len(low) < 4 and not head:
         return word
     tail = low[-3:]
-    b = REALIZED.get(tail)
+    b = CLASS_REALIZED[cls].get(tail)
     if b is None:
         return word
     stem = word[:-3]
     harm = tr_lower(stem.rstrip(APOSTROPHES))
-    if not (last_vowel(harm) or harm in ("d", "y")) or harmonize(ENDINGS[b], harm) != tail:
+    if not (last_vowel(harm) or harm in ("d", "y")) or harmonize(CLASS_ENDINGS[cls][b], harm) != tail:
         return word
     chain = noun_chain(harm, *b.cells) if b.kind == "N" else verb_chain(harm, *b.cells)
     if chain is None:
@@ -424,12 +466,16 @@ class FusionStats:
     roundtrip_errors: int = 0
     bundles: Counter = field(default_factory=Counter)
     uncovered: Counter = field(default_factory=Counter)
+    # flexive: inflection classes seen with each surface stem (the fused word minus its 3-letter ending)
+    stem_classes: dict[str, set[int]] = field(default_factory=dict)
 
     def add(self, other: FusionStats) -> None:
         for k in ("nouns_in_scope", "nouns_fused", "verbs_in_scope", "verbs_fused", "roundtrip_errors"):
             setattr(self, k, getattr(self, k) + getattr(other, k))
         self.bundles.update(other.bundles)
         self.uncovered.update(other.uncovered)
+        for stem, cls in other.stem_classes.items():
+            self.stem_classes.setdefault(stem, set()).update(cls)
 
     def as_dict(self, top: int = 30) -> dict:
         return {
@@ -464,8 +510,11 @@ def _clitic_aux(sent: Sentence, i: int) -> int | None:
     return i + 1
 
 
-def fusionalize(sent: Sentence, stats: FusionStats | None = None) -> Sentence:
-    """Fuse every regular noun and finite-verb suffix chain in ``sent`` (see module docstring)."""
+def fusionalize(sent: Sentence, stats: FusionStats | None = None, flexive: bool = False) -> Sentence:
+    """Fuse every regular noun and finite-verb suffix chain in ``sent`` (see module docstring).
+
+    With ``flexive`` the ending comes from the table of the stem's inflection class (:func:`inflection_class`).
+    """
     st = stats if stats is not None else FusionStats()
     forms: dict[int, str] = {}
     drop: set[int] = set()
@@ -479,7 +528,8 @@ def fusionalize(sent: Sentence, stats: FusionStats | None = None) -> Sentence:
                 st.uncovered[f"N {w.form}"] += 1
                 continue
             stem, b = res
-            new = fuse_word(stem, b, upper=len(w.form) > 1 and w.form.isupper())
+            cls = inflection_class(stem) if flexive else 0
+            new = fuse_word(stem, b, upper=len(w.form) > 1 and w.form.isupper(), cls=cls)
             st.nouns_fused += 1
         elif w.upos == "VERB":
             j = _clitic_aux(sent, i)
@@ -499,22 +549,27 @@ def fusionalize(sent: Sentence, stats: FusionStats | None = None) -> Sentence:
                 st.uncovered[f"V {form}"] += 1
                 continue
             stem, b = res
-            new = fuse_word(stem, b, upper=len(form) > 1 and form.isupper())
+            cls = inflection_class(stem) if flexive else 0
+            new = fuse_word(stem, b, upper=len(form) > 1 and form.isupper(), cls=cls)
             st.verbs_fused += 1
             if j is not None:
                 drop.add(sent.words[j].id)
                 form_orig = form
             else:
                 form_orig = w.form
-            if defuse(new) != form_orig:
+            if defuse(new, cls) != form_orig:
                 st.roundtrip_errors += 1
+            if flexive:
+                st.stem_classes.setdefault(tr_lower(stem), set()).add(cls)
             forms[w.id] = new
             st.bundles[b] += 1
             continue
         else:
             continue
-        if defuse(new) != w.form:
+        if defuse(new, cls) != w.form:
             st.roundtrip_errors += 1
+        if flexive:
+            st.stem_classes.setdefault(tr_lower(stem), set()).add(cls)
         forms[w.id] = new
         st.bundles[b] += 1
     if not forms:
@@ -531,6 +586,16 @@ def fusionalize(sent: Sentence, stats: FusionStats | None = None) -> Sentence:
     return out
 
 
+def defuse_flexive(word: str) -> str:
+    """Invert the flexive transform on one word: the class comes from the stem (all but the last 3 letters)."""
+    return defuse(word, inflection_class(word[:-3])) if len(word) > 3 else word
+
+
+def flexivize(sent: Sentence, stats: FusionStats | None = None) -> Sentence:
+    """Fusionalize with lexically conditioned inflection classes (tur-cf-flexive, second review R1-2)."""
+    return fusionalize(sent, stats, flexive=True)
+
+
 def fusion_stats(sents: Iterable[Sentence]) -> FusionStats:
     st = FusionStats()
     for s in sents:
@@ -538,7 +603,7 @@ def fusion_stats(sents: Iterable[Sentence]) -> FusionStats:
     return st
 
 
-def corpus_report(sents: Iterable[Sentence]) -> dict:
+def corpus_report(sents: Iterable[Sentence], flexive: bool = False) -> dict:
     """Coverage plus a type-level injectivity check over a whole corpus.
 
     ``output_types_with_several_sources`` counts fused word types (lowercased) that come from
@@ -549,7 +614,7 @@ def corpus_report(sents: Iterable[Sentence]) -> dict:
     sources: dict[str, set[str]] = {}
     unchanged: set[str] = set()
     for s in sents:
-        out = fusionalize(s, st)
+        out = fusionalize(s, st, flexive=flexive)
         if out is s:
             unchanged.update(tr_lower(w.form) for w in s.words)
             continue
@@ -572,6 +637,15 @@ def corpus_report(sents: Iterable[Sentence]) -> dict:
     both = sorted(set(sources) & unchanged)
     d["fused_types_also_unchanged"] = len(both)
     d["also_unchanged_examples"] = [[k, sorted(sources[k])] for k in both[:20]]
+    if flexive:
+        # The round-trip check is given the true class (from the lemma, which the text does not show).
+        # The class is recoverable from the surface iff every surface stem (fused word minus its ending,
+        # which always has 3 letters) carries one class in the whole corpus: then stem -> class, read off
+        # the text, plus the class table decodes every fused word.
+        several = sorted(k for k, v in st.stem_classes.items() if len(v) > 1)
+        d["surface_stems"] = len(st.stem_classes)
+        d["stems_with_several_classes"] = len(several)
+        d["several_class_examples"] = [[k, sorted(st.stem_classes[k])] for k in several[:20]]
     return d
 
 
@@ -581,6 +655,22 @@ def table_rows() -> list[tuple[str, str]]:
 
 
 __all__ = [
-    "ENDINGS", "Bundle", "FusionStats", "analyze_noun", "analyze_verb", "corpus_report", "defuse", "fuse_word",
-    "fusion_stats", "fusionalize", "noun_chain", "table_rows", "verb_chain",
+    "CLASS_ENDINGS",
+    "ENDINGS",
+    "FLEXIVE_CLASSES",
+    "Bundle",
+    "FusionStats",
+    "analyze_noun",
+    "analyze_verb",
+    "corpus_report",
+    "defuse",
+    "defuse_flexive",
+    "flexivize",
+    "fuse_word",
+    "fusion_stats",
+    "fusionalize",
+    "inflection_class",
+    "noun_chain",
+    "table_rows",
+    "verb_chain",
 ]

@@ -13,6 +13,7 @@ parallel on GitHub runners. Stages whose code has not landed yet say so and are 
 
 from __future__ import annotations
 
+import os
 import argparse
 import csv
 import importlib.util
@@ -69,11 +70,16 @@ def stage_train(a, arm: str, config: str, data_root: Path, langs: list[str]) -> 
                     "--keep-checkpoint"], a.print)
 
 
+def analysis_cmd(results: Path, languages: str) -> list[str]:
+    """``python -m scdg.analysis build``: tables, gates, registered models, figures and report."""
+    return [PY, "-m", "scdg.analysis", "build", "--results", str(results), "--languages", languages,
+            "--out", str(ROOT / "figures")]
+
+
 def stage_figures(a, results: Path) -> None:
-    for mod in ("scdg.analysis", "scdg.figures"):
-        if importlib.util.find_spec(mod.split(".")[0]) and _has(mod):
-            sh([PY, "-m", mod, "--results", str(results), "--out", str(ROOT / "figures")], a.print)
-            return
+    if importlib.util.find_spec("scdg") and _has("scdg.analysis"):
+        sh(analysis_cmd(results, a.languages), a.print)
+        return
     print("[figures] analysis pipeline not in this checkout yet; skipped")
 
 
@@ -97,6 +103,7 @@ def smoke(a) -> None:
 
     tmp = Path(tempfile.mkdtemp(prefix="scdg-repro-"))
     dirs = write_toy_corpus(tmp / "data")
+    os.environ["SCDG_ALLOW_UNTAGGED_TEST"] = "1"  # toy corpus only; real-data runs stay guarded
     for lang, d in dirs.items():
         for tok in TOKENIZERS:
             sh([PY, "-m", "scdg.train", "--config", str(ROOT / "configs" / "smoke.yaml"), "--data", str(d),
@@ -118,6 +125,9 @@ def main(argv=None) -> int:
     p.add_argument("--seeds", nargs="*", type=int, default=list(SEEDS))
     p.add_argument("--tokenizers", nargs="*", default=list(TOKENIZERS))
     p.add_argument("--backend", default="torch", choices=["torch", "mlx"])
+    p.add_argument("--languages", default="auto",
+                   help="language table for the analysis: a CSV, or 'auto' to build it from typology/data and "
+                        "data/bible/selection.csv")
     p.add_argument("--force", action="store_true", help="retrain runs that are already finished")
     p.add_argument("--print", action="store_true", help="print commands only")
     a = p.parse_args(argv)

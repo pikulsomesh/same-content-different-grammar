@@ -1,7 +1,12 @@
 name: Analysis
 
-# Tests the analysis pipeline (Python + the registered R models) on synthetic results, and rebuilds the
-# real analysis whenever results/ changes on main. Figures, tables and report.md are uploaded as artifacts.
+# Tests the analysis pipeline (Python + the registered R models) on synthetic results in pull requests, and
+# rebuilds the real analysis whenever results/ changes on main: scripts/interim.py runs the unchanged pipeline
+# on the runs eligible so far (trained after the prereg-v1 tag) and publishes interim/INTERIM.md on the
+# `progress` branch, next to results/PROGRESS.md. Figures, tables and reports are also uploaded as artifacts.
+#
+# Kept light for the 15-job hosted-runner cap: one job; on main it skips the tests and the fake build (they ran
+# in the pull request), and a newer push cancels an older interim build.
 
 on:
   pull_request:
@@ -9,13 +14,17 @@ on:
       - "src/scdg/analysis/**"
       - "tests/analysis/**"
       - "scripts/analyze.py"
+      - "scripts/interim.py"
+      - "scripts/progress.py"
       - "typology/data/**"
       - "data/bible/selection.csv"
+      - "configs/expected_runs.yaml"
       - ".github/workflows/analysis.yml"
   push:
     branches: [main]
     paths:
       - "src/scdg/analysis/**"
+      - "scripts/interim.py"
       - "results/**"
       - "typology/data/**"
       - "data/bible/selection.csv"
@@ -25,9 +34,13 @@ on:
         description: "Bootstrap draws (registered value: 2000)"
         default: "2000"
 
+# On main a build of the real results is never cancelled by the next results push: the registered R models take
+# over an hour on the full run list (end-to-end dry run, scripts/dry_run.py), longer than the hourly collection
+# interval, so cancel-in-progress would stop every build before it finished. GitHub keeps at most one pending
+# run per group, so the newest push runs next. Pull requests still cancel superseded runs.
 concurrency:
   group: analysis-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -35,9 +48,13 @@ permissions:
 jobs:
   analysis:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 360   # GitHub-hosted maximum; the full R build takes over an hour (scripts/dry_run.py)
+    permissions:
+      contents: write   # main only: publish interim/ to the progress branch
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # prereg-v1 tag and run commits, to decide which runs count
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -45,6 +62,9 @@ jobs:
           cache-dependency-path: pyproject.toml
       - name: Install R with lme4 and lmerTest (Ubuntu 24.04 packages, versions recorded in the report)
         run: |
+          # The runner image's packages.microsoft.com source can return 403 (unsigned InRelease, Dec 21 2026); R comes
+          # from the Ubuntu archive, so drop third-party sources that would fail the update.
+          sudo rm -f /etc/apt/sources.list.d/*microsoft*
           sudo apt-get update -q
           sudo apt-get install -y -q --no-install-recommends r-base-core r-cran-lme4 r-cran-lmertest r-cran-jsonlite
           Rscript -e 'cat(R.version.string, "lme4", as.character(packageVersion("lme4")), "lmerTest", as.character(packageVersion("lmerTest")), "\n")'
@@ -53,21 +73,50 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev,analysis]"
       - name: Analysis tests
+        if: github.event_name == 'pull_request'
         run: pytest -q tests/analysis
       - name: End-to-end build on fake results
+        if: github.event_name == 'pull_request'
         run: python scripts/analyze.py --fake --n-boot 200
-      - name: Build on real results (if any runs are committed)
+      - name: Interim build on the eligible real runs
+        id: interim
         run: |
-          if ls results/*/*/*/seed* >/dev/null 2>&1; then
-            python scripts/analyze.py --n-boot "${{ inputs.n_boot || '2000' }}"
-          else
-            echo "no runs under results/ yet"
+          python scripts/interim.py --n-boot "${{ inputs.n_boot || '2000' }}" --out build/interim
+          cat build/interim/INTERIM.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish interim/ to the progress branch
+        if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && hashFiles('build/interim/INTERIM.md') != ''
+        run: |
+          stage="$RUNNER_TEMP/interim"
+          rm -rf "$stage" && mkdir -p "$stage"
+          cp build/interim/INTERIM.md build/interim/interim.json build/interim/runs_considered.csv "$stage/"
+          if [ -d build/interim/analysis ]; then
+            mkdir -p "$stage/analysis"
+            cp -r build/interim/analysis/report.md build/interim/analysis/summary.json build/interim/analysis/tables "$stage/analysis/"
+            [ -f build/interim/analysis/confirmatory.json ] && cp build/interim/analysis/confirmatory.json "$stage/analysis/"
+            [ -d build/interim/analysis/figures ] && { mkdir -p "$stage/analysis/figures"; cp build/interim/analysis/figures/*.png "$stage/analysis/figures/" 2>/dev/null || true; }
           fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3 4; do
+            if git fetch -q --depth 1 origin progress; then
+              git switch -q -f -C progress FETCH_HEAD
+            else
+              git switch -q --orphan progress && git clean -fdqx -e build
+            fi
+            rm -rf interim && cp -r "$stage" interim
+            git add -A interim
+            if git diff --cached --quiet -I '^Generated '; then echo "no change"; exit 0; fi
+            git commit -qm "Interim analysis $(date -u +%Y-%m-%dT%H:%MZ) (main ${GITHUB_SHA::10})"
+            git push -q origin HEAD:progress && exit 0
+            echo "push raced with the progress page; retrying ($attempt)"; sleep $((attempt * 5))
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: analysis-build
           path: |
             build/fake-analysis/
-            build/analysis/
+            build/interim/
+            !build/interim/results_included/
           if-no-files-found: ignore

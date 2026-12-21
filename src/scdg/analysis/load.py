@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from . import provenance
 from .schema import RunKey, SchemaError, check_bits, split_lang, validate_jsonl_record
 
 RUN_COLS = ["arm", "lang", "tokenizer", "seed"]
@@ -37,6 +38,23 @@ class Run:
     n_params: float = np.nan
     train_tokens: float = np.nan
     dev_bits: np.ndarray | None = None  # (C,) dev-book bits at each checkpoint, when the trainer logs them
+    nonfinite_loss: bool = False  # a logged training loss is NaN or inf (prereg section 8: a failed run)
+    cf_lossless: dict | None = None  # counterfactual build flags copied by the trainer from cf_stats.json
+
+
+def _nonfinite(v) -> bool:
+    """True for a logged number that is NaN or inf (None means 'not logged')."""
+    if v is None:
+        return False
+    try:
+        return not np.isfinite(float(v))
+    except (TypeError, ValueError):
+        return True
+
+
+def _loss_nonfinite(meta: dict, recs: list[dict]) -> bool:
+    keys = ("train_loss", "final_train_loss", "loss")
+    return any(_nonfinite(meta.get(k)) for k in keys) or any(_nonfinite(r.get("train_loss")) for r in recs)
 
 
 def _read_jsonl_run(path: Path, key: RunKey) -> Run:
@@ -71,15 +89,46 @@ def _read_jsonl_run(path: Path, key: RunKey) -> Run:
         item_curve=curve,
         n_params=float(last.get("n_params", np.nan)),
         train_tokens=float(last.get("tokens_seen", np.nan)),
+        nonfinite_loss=_loss_nonfinite({}, recs),
     )
 
 
-def _read_dir_run(path: Path, key: RunKey) -> Run:
+def _check_provenance(meta: dict, meta_p: Path, key: RunKey, tag: str | None, repo: Path | None) -> None:
+    """Refuse test-book results that the prereg does not allow (sections 3 and 8).
+
+    A run trained under the untagged-test override (``SCDG_ALLOW_UNTAGGED_TEST``, unit tests and smoke runs) never
+    counts. When the ``prereg-v1`` tag exists and the run records a commit id, that commit must descend from the
+    tag (the rule scripts/interim.py applies). Trees without a recorded commit (fake and dry-run data) still load.
+    """
+    split = meta.get("eval_split")
+    if split not in (None, "test"):
+        return
+    if meta.get("untagged_test_override"):
+        raise SchemaError(f"{meta_p}: untagged_test_override is true: test books were scored before the "
+                          f"{provenance.PREREG_TAG} tag existed (tests and smoke runs only, never a result)")
+    sha = str(meta.get("git_sha") or "").strip().lower()
+    if tag is None or repo is None or not provenance.SHA_RE.match(sha):
+        return
+    d = provenance.descends_from(repo, sha, tag)
+    if d is None:
+        raise SchemaError(f"{meta_p}: training commit {sha[:10]} not found in {repo}; cannot check that it "
+                          f"descends from {provenance.PREREG_TAG}")
+    if not d:
+        raise SchemaError(f"{meta_p}: trained from {sha[:10]}, before the {provenance.PREREG_TAG} tag: "
+                          "held-out test-book results count only after the tag")
+
+
+def _read_dir_run(path: Path, key: RunKey, tag: str | None = None, repo: Path | None = None) -> Run:
     meta_p, curve_p, verse_p = path / "meta.json", path / "curve.jsonl", path / "verse_bits.tsv"
     for p in (meta_p, curve_p, verse_p):
         if not p.exists():
             raise SchemaError(f"{path}: missing {p.name} (run unfinished?)")
     meta = json.loads(meta_p.read_text())
+    split = meta.get("eval_split")
+    if split is not None and split != "test" and not key.arm.endswith(f"-{split}"):
+        # a pilot scored on dev must never be read as a test result (arms named <arm>-dev are allowed)
+        raise SchemaError(f"{meta_p}: eval_split={split!r}, not 'test', in arm {key.arm!r}")
+    _check_provenance(meta, meta_p, key, tag, repo)
     total = meta.get("total_steps")
     if not total:
         raise SchemaError(f"{meta_p}: total_steps missing")
@@ -95,7 +144,7 @@ def _read_dir_run(path: Path, key: RunKey) -> Run:
     curve = None
     if all("verse_bits" in r for r in recs):
         for r in recs:
-            check_bits(r["verse_bits"], f"{curve_p}: step {r['step']}")
+            check_bits(r["verse_bits"], f"{curve_p}: step {r['step']}", allow_nonfinite=True)
         curve = np.array([r["verse_bits"] for r in recs], dtype=float)
         if curve.shape[1] != len(ids):
             raise SchemaError(f"{curve_p}: verse_bits length {curve.shape[1]} != {len(ids)} verses in {verse_p.name}")
@@ -103,21 +152,33 @@ def _read_dir_run(path: Path, key: RunKey) -> Run:
         key=key,
         frac=np.array([r["step"] / total for r in recs], dtype=float),
         step=np.array([r["step"] for r in recs]),
-        total_bits=np.array([r["test_bits_total"] for r in recs], dtype=float),
+        total_bits=np.array([np.nan if r["test_bits_total"] is None else r["test_bits_total"] for r in recs],
+                            dtype=float),
         item_ids=ids,
         final_bits=final,
         item_tokens=tokens,
         item_curve=curve,
         n_params=float(meta.get("params", np.nan)),
         train_tokens=float(meta.get("train_tokens", np.nan)),
+        # dev bits only when every checkpoint has a finite value: the trainer logs null without a dev split,
+        # and argmin over NaNs would silently pick the first checkpoint as "dev-best"
         dev_bits=np.array([r["dev_bits_total"] for r in recs], dtype=float)
-        if all("dev_bits_total" in r for r in recs) else None,
+        if all(r.get("dev_bits_total") is not None for r in recs)
+        and np.isfinite([r["dev_bits_total"] for r in recs]).all() else None,
+        nonfinite_loss=_loss_nonfinite(meta, recs),
+        cf_lossless=meta.get("cf_lossless"),
     )
 
 
-def read_run(path: Path, root: Path) -> Run:
+def read_run(path: Path, root: Path, repo: Path | None = provenance.REPO, tag: str | None = None) -> Run:
+    """``repo``: the git repository whose ``prereg-v1`` tag the run's commit is checked against (None: no check).
+    ``tag``: that tag's commit, when the caller already resolved it."""
     key = RunKey.from_path(path, root)
-    return _read_dir_run(path, key) if path.is_dir() else _read_jsonl_run(path, key)
+    if path.is_dir():
+        if tag is None and repo is not None:
+            tag = provenance.tag_commit(repo)
+        return _read_dir_run(path, key, tag, repo)
+    return _read_jsonl_run(path, key)
 
 
 def find_runs(root: Path) -> list[Path]:
@@ -162,20 +223,31 @@ class Results:
         """Runs on unmodified text (no counterfactual variant, no extra translation)."""
         return self.runs[self.runs["variant"].isna()]
 
+    def registered(self) -> "Results":
+        """Only the runs that enter the analysis under the failed-run rule (:func:`registered_runs`)."""
+        runs = registered_runs(self.runs)
+        keys = runs[RUN_COLS]
+        keep = lambda d: d.merge(keys, on=RUN_COLS, how="inner")  # noqa: E731
+        return Results(curves=keep(self.curves), runs=runs.reset_index(drop=True), items=keep(self.items))
+
     def counterfactual(self, arm: str = "bible") -> pd.DataFrame:
         """Counterfactual runs of ``arm`` (stored in ``arm`` or ``arm-cf``)."""
         r = self.runs
         return r[r["variant"].notna() & r["arm"].isin([arm, arm + CF_ARMS_SUFFIX])]
 
 
-def load_results(root: str | Path) -> Results:
+def load_results(root: str | Path, repo: str | Path | None = provenance.REPO) -> Results:
+    """``repo``: git repository holding the ``prereg-v1`` tag (default: this code's checkout); run commits recorded in
+    meta.json must descend from it once it exists. None skips the ancestry check (never for reported results)."""
     root = Path(root)
+    repo = Path(repo) if repo is not None else None
+    tag = provenance.tag_commit(repo) if repo is not None else None
     paths = find_runs(root)
     if not paths:
         raise FileNotFoundError(f"no runs under {root}/<arm>/<lang>/<tokenizer>/seed<k>[.jsonl]")
     curves, runs, items = [], [], []
     for p in paths:
-        r = read_run(p, root)
+        r = read_run(p, root, repo=repo, tag=tag)
         k = dict(zip(RUN_COLS, (r.key.arm, r.key.lang, r.key.tokenizer, r.key.seed)))
         base, variant = split_lang(r.key.lang)
         n = len(r.item_ids)
@@ -183,13 +255,23 @@ def load_results(root: str | Path) -> Results:
         curves.append(pd.DataFrame({**k, "step": r.step, "frac": r.frac, "total_bits": r.total_bits,
                                     "mean_item_bits": mean_bits}))
         log2b = np.log2(np.clip(r.final_bits, 1e-12, None))
-        failed = bool(len(r.total_bits) > 1 and r.frac[0] == 0 and r.total_bits[-1] > r.total_bits[0])
+        # prereg section 8: final surprisal above the run's own first checkpoint (the first trained one, at 5%;
+        # step 0 is the untrained model, which almost any run beats)
+        trained_idx = np.where(r.frac > 0)[0]
+        failed = bool(len(trained_idx) > 1 and r.total_bits[-1] > r.total_bits[trained_idx[0]])
+        # A NaN compares False above, so non-finite results are checked on their own: a training loss that is
+        # not finite, or non-finite test bits at the final checkpoint (total or any verse), is a failed run.
+        final_items = r.item_curve[-1] if r.item_curve is not None else r.final_bits
+        if r.nonfinite_loss or not np.isfinite(r.total_bits[-1]) or not np.isfinite(r.final_bits).all() \
+                or not np.isfinite(final_items).all():
+            failed = True
         runs.append(dict(
             **k, base=base, variant=variant, n_items=n, n_checkpoints=int((r.frac > 0).sum()),
             final_bits=float(r.total_bits[-1]), final_bits_per_item=float(mean_bits[-1]),
             mean_log2_bits=float(log2b.mean()), auc_norm=float(normalized_auc(r.frac, mean_bits)),
             tokens_per_item=float(np.nanmean(r.item_tokens)) if np.isfinite(r.item_tokens).any() else np.nan,
             n_params=r.n_params, train_tokens=r.train_tokens, has_item_curves=r.item_curve is not None,
+            flexive_lossless=(r.cf_lossless or {}).get("flexive_lossless"),
             failed=failed,
         ))
         it = pd.DataFrame({**k, "base": base, "variant": variant, "item": r.item_ids, "bits": r.final_bits, "log2_bits": log2b,
@@ -212,6 +294,42 @@ def load_results(root: str | Path) -> Results:
     )
     _check(res)
     return res
+
+
+def registered_runs(runs: pd.DataFrame) -> pd.DataFrame:
+    """Apply the failed-run rule (prereg section 8) and return the runs that enter the analysis.
+
+    A run whose loss is not finite or whose final test surprisal is above its first checkpoint is rerun once
+    with the next unused seed (3, 4, ...). The replacement takes the failed run's place, so every language keeps
+    the registered number of seeds. That number is set per arm as the most common seed count among run groups
+    (arm, language, tokenizer) without a failed run. In each group the successful runs are taken in seed order up
+    to that number; if too few succeeded, failed runs fill the remaining places and stay flagged (the language
+    is reported as failed and kept, not silently dropped). Extra seeds beyond the registered number are not used.
+    The rule allows one rerun per failed registered seed: the k failed runs among seeds 0 .. n-1 may be replaced
+    by the next k seeds (n, n+1, ...); a failed rerun is not rerun again, so a later seed (e.g. seed 4 after
+    seed 3 failed) is never used and the language is reported as failed.
+
+    Adds ``slot`` (0, 1, ... in seed order among the runs used; the gates pair seeds by slot) and ``rerun``
+    (the run replaces a failed one).
+    """
+    if runs.empty:
+        return runs.assign(slot=pd.Series(dtype=int), rerun=pd.Series(dtype=bool))
+    group = ["arm", "lang", "tokenizer"]
+    clean = runs.groupby(group).filter(lambda g: not g["failed"].any())
+    n_reg = clean.groupby(group)["seed"].nunique().groupby(level="arm").agg(lambda s: int(s.mode().max()))
+    out = []
+    for key, g in runs.groupby(group, sort=False):
+        n = int(n_reg.get(key[0], g["seed"].nunique()))
+        g = g.sort_values("seed")
+        reg = g[g["seed"] < n]
+        # one rerun per failed registered seed, taken from the next seeds in order
+        g = pd.concat([reg, g[g["seed"] >= n].head(int(reg["failed"].sum()))])
+        ok, bad = g[~g["failed"]], g[g["failed"]]
+        used = pd.concat([ok.head(n), bad.head(max(0, n - len(ok)))]).sort_values("seed")
+        # Registered seeds are 0 .. n-1; a successful run with a higher seed is a replacement.
+        used = used.assign(slot=range(len(used)), rerun=(~used["failed"]) & (used["seed"] >= n))
+        out.append(used)
+    return pd.concat(out).sort_index()
 
 
 def _check(res: Results) -> None:

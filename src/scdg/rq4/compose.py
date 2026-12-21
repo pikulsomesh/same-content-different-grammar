@@ -13,6 +13,7 @@ The single-feature transforms come from ``scdg.counterfactual.TRANSFORMS``; RQ4 
 """
 from __future__ import annotations
 
+import hashlib
 import math
 import random
 from dataclasses import dataclass
@@ -23,7 +24,7 @@ from .types import Sentence, Transform
 
 # Mutually exclusive settings of one feature. At most one member of a group may be in a pipeline.
 FEATURE_GROUPS: dict[str, tuple[str, ...]] = {
-    "clause_order": ("svo", "sov", "vso", "vos", "osv", "ovs"),
+    "clause_order": ("svo", "sov", "vso", "vos", "osv", "ovs", "verb_final"),
     "adposition": ("prepositions", "postpositions"),
     "relative_clause": ("relcl_pre", "relcl_post"),
     "head_direction": ("head_initial", "head_final"),
@@ -31,13 +32,14 @@ FEATURE_GROUPS: dict[str, tuple[str, ...]] = {
     "case": ("case", "case_pron"),
     "pro_drop": ("prodrop",),
     "regularity": ("regularize_en",),
-    "positive_control": ("localshuffle",),  # H1b only; never part of an engineered variant
-    "morphological_type": ("fusionalize",),  # Turkish only (H2b); RQ4 builds on English
+    "positive_control": ("localshuffle", "localshuffle_p25", "localshuffle_p10", "parsenoise"),  # H1b controls only
+    "morphological_type": ("fusionalize", "flexivize"),  # Turkish only (H2b); RQ4 builds on English
 }
 
 # Transforms that ``select_features`` must skip: controls, not grammar features. ``build_pipeline`` still accepts
 # them for explicit stacks.
-NOT_SELECTABLE: frozenset[str] = frozenset({"localshuffle", "fusionalize"})
+NOT_SELECTABLE: frozenset[str] = frozenset({"localshuffle", "localshuffle_p25", "localshuffle_p10", "parsenoise",
+                                           "fusionalize", "flexivize"})
 
 # Canonical stacking order. Morphology is added while the tree is still in base order (agreement and case
 # marking read grammatical relations, not positions); pronoun dropping comes next because it removes words;
@@ -49,6 +51,7 @@ CANONICAL_ORDER: tuple[str, ...] = (
     "case",
     "case_pron",
     "fusionalize",
+    "flexivize",
     "prodrop",
     "prepositions",
     "postpositions",
@@ -62,7 +65,11 @@ CANONICAL_ORDER: tuple[str, ...] = (
     "vos",
     "osv",
     "ovs",
+    "verb_final",
     "localshuffle",
+    "localshuffle_p25",
+    "localshuffle_p10",
+    "parsenoise",
 )
 
 # head_final/head_initial are bundles of adposition + relative-clause order; they cannot be stacked with them.
@@ -150,6 +157,11 @@ def _bootstrap_upper(deltas: Sequence[float], n_boot: int, alpha: float, rng: ra
     return means[min(n_boot - 1, math.ceil((1 - alpha) * n_boot) - 1)]
 
 
+def transform_seed(seed: int, name: str) -> int:
+    """Bootstrap seed for one transform: stable across runs and Python versions (no ``hash()``)."""
+    return int.from_bytes(hashlib.sha256(f"{seed}:{name}".encode()).digest()[:8], "big")
+
+
 def select_features(
     effects: Iterable[FeatureEffect],
     *,
@@ -161,19 +173,20 @@ def select_features(
     """Pre-registered rule for the engineered variant.
 
     A transform is *helpful* if the mean per-verse delta is below ``-min_gain`` and the one-sided
-    ``1 - alpha`` upper bootstrap bound (verses resampled, fixed seed) is below zero. From each feature group
+    ``1 - alpha`` upper bootstrap bound (verses resampled; one generator per transform, seeded from ``seed`` and a
+    stable hash of its name, so a transform's bound does not depend on which others are listed or their order) is
+    below zero. From each feature group
     the most helpful transform is kept; bundles (head_final/head_initial) are kept only if they beat the sum of
     their parts' best members. Ties break by canonical order. Returns the chosen pipeline plus a table for the
     paper's appendix.
     """
-    rng = random.Random(seed)
     rows = []
     for e in effects:
         if e.name in NOT_SELECTABLE:
             continue
         d = list(e.per_verse_delta)
         mean = sum(d) / len(d)
-        upper = _bootstrap_upper(d, n_boot, alpha, rng)
+        upper = _bootstrap_upper(d, n_boot, alpha, random.Random(transform_seed(seed, e.name)))
         rows.append({"name": e.name, "group": group_of(e.name), "mean_delta": mean, "upper": upper,
                      "helpful": mean < -min_gain and upper < 0})
     best: dict[str, dict] = {}
@@ -200,7 +213,7 @@ def select_features(
 FIXED_VARIANTS: dict[str, list[str]] = {
     # The typologically "consistent head-final" language: verb-final, postpositions, prenominal relatives,
     # case-marked (the 2 x 2 word order x case cell that typology predicts is easiest for verb-final order).
-    "consistent_head_final": ["case", "head_final", "sov"],
+    "consistent_head_final": ["case_pron", "head_final", "sov"],  # confirmatory case transform (prereg §5 H4)
     # Maximally regular, analytic English: no irregular inflection, no gender, overt pronouns.
     "regular_english": ["regularize_en"],
 }

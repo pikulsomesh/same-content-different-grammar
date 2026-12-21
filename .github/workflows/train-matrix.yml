@@ -31,7 +31,7 @@ on:
         default: "python data/bible/prepare_bible.py all --out data/processed/bible"
       data_key_files:
         description: "Glob(s) whose hash keys the data cache, one per line or comma separated"
-        default: "data/bible/**,counterfactual/**"
+        default: "data/bible/**,counterfactual/**,src/scdg/counterfactual/**,src/scdg/arabic_translit.py"
       runs_on:
         description: "ubuntu-latest or mac-mini"
         default: ubuntu-latest
@@ -58,6 +58,7 @@ on:
 
 permissions:
   contents: read
+  actions: read   # data builds that reuse an earlier run's artifacts (data/un/build_un_hosted.sh <cf run id>)
 
 jobs:
   plan:
@@ -69,6 +70,13 @@ jobs:
       data_key: ${{ steps.key.outputs.key }}
     steps:
       - uses: actions/checkout@v4
+      - name: Pre-registration guard
+        # reported runs score the held-out test books, which the pre-registration forbids before its tag
+        if: ${{ !contains(inputs.arm, 'pilot') }}
+        run: |
+          if ! git ls-remote --exit-code --tags origin prereg-v1 >/dev/null; then
+            echo "::error::tag prereg-v1 does not exist yet: only *pilot* arms (scoring dev) may run"; exit 1
+          fi
       - id: key
         env:
           BUILD: ${{ inputs.data_build }}
@@ -94,6 +102,7 @@ jobs:
         env:
           BUILD: ${{ inputs.data_build }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}   # read-only; Stanza parser models come from Hugging Face
+          GH_TOKEN: ${{ github.token }}       # read-only (actions: read) for builds that download run artifacts
         run: |
           pip install -e .
           bash -c "$BUILD"
@@ -140,9 +149,13 @@ jobs:
       - name: Install (Mac Mini)
         if: inputs.runs_on == 'mac-mini'
         run: |
-          python3 -m venv "$RUNNER_TEMP/venv" && . "$RUNNER_TEMP/venv/bin/activate"
-          pip install -q torch -e ".[mlx]"
-          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          # the Mac's shared environment (scripts/mac/README.md) already has torch and mlx; the system
+          # python3 is Apple's 3.9. Use the checkout's source directly so two runners never race on an install.
+          V="$HOME/scdg/venv/bin"
+          [ -x "$V/python" ] || { echo "::error::$V/python missing; set up the Mac venv first"; exit 1; }
+          "$V/python" -c "import torch, mlx.core, tokenizers, yaml, numpy; print('torch', torch.__version__)"
+          echo "$V" >> "$GITHUB_PATH"
+          echo "PYTHONPATH=$GITHUB_WORKSPACE/src" >> "$GITHUB_ENV"
       - name: Resume checkpoint from an earlier run
         if: inputs.resume_from_run != ''
         continue-on-error: true   # runs that finished or never started have no checkpoint
@@ -168,6 +181,8 @@ jobs:
           if [ -n "$EXTRA" ] && [[ "${{ inputs.arm }}" != *pilot* ]]; then
             echo "::error::extra_args is for pilot arms only (reported runs use the frozen recipe)"; exit 1
           fi
+          # pilots never score the held-out test books (prereg §2); the last --eval-split wins in argparse
+          if [[ "${{ inputs.arm }}" == *pilot* ]]; then EXTRA="$EXTRA --eval-split dev"; fi
           # GNU time logs peak memory ("Maximum resident set size") for sizing runner concurrency
           timer=(); [ -x /usr/bin/time ] && [ "$RUNNER_OS" = Linux ] && timer=(/usr/bin/time -v)
           root="${{ inputs.data_root }}"; root="${root/#\~/$HOME}"   # allow ~/scdg/data/... on the Mac

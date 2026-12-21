@@ -13,7 +13,7 @@ engineered_english:
     alpha: 0.05                    # one-sided bootstrap over verses, 2,000 resamples, seed 0
     min_gain_bits: 0.0
   fixed_variants:                  # trained regardless of results; the list cannot grow after results
-    consistent_head_final: [case, head_final, sov]
+    consistent_head_final: [case_pron, head_final, sov]   # case_pron = confirmatory case (DEVIATIONS Dec 21)
     regular_english: [regularize_en]
 
 creolized_french:

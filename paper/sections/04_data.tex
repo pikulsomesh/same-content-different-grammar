@@ -8,7 +8,7 @@ We train on 50 languages from 18 families in the Glottolog classification (\cref
 \cref{app:languages}). The sample caps Indo-European at 15 languages (30\%), counting Haitian Creole
 and Tok Pisin under their lexifiers as Glottolog does, and covers all major dominant word orders,
 morphology from isolating to polysynthetic (Iñupiaq), and alphabets, abugidas, abjads and
-logographic scripts. The cleanest script contrast is the same Uyghur translation written in two
+logographic scripts. The cleanest encoding contrast is the same Uyghur translation written in two
 scripts; a secondary contrast compares the Arabic text with a deterministic romanization of the
 same text, which holds Semitic grammar fixed (both described below). The sample also contains pairs that are close in most layers but not
 identical, which we analyse as exploratory comparisons rather than controlled contrasts: Hindi and
@@ -63,23 +63,28 @@ the Bible arm uses the New Testament in every language.
 
 We keep only verses present in every chosen translation. A unit is one verse, or a run of
 consecutive verses that any translation combines (for example, verses 16--17 printed as one), which
-is then merged identically in every language. The intersection has 6,853 units covering 7,869 of
-the 7,957 New Testament verses; 813 units span two or more verses. Text is normalized to Unicode
+is then merged identically in every language. Units whose text duplicates another chapter in
+some translation are dropped in every language. The intersection has 6,823 units covering 7,827 of
+the 7,957 New Testament verses; 803 units span two or more verses. Text is normalized to Unicode
 NFC, zero-width spaces are removed (the Burmese edition inserts one between syllables, 22\% of its
 bytes), and whitespace is collapsed; nothing else is changed.
 
 The test set is a set of whole held-out books, identical in every language, so that no test verse
 or its immediate context appears in training. The test books are Galatians, Ephesians,
-Philippians, Colossians, 1 and 2 Thessalonians, James and 1 Peter (685 units, 10.0\%). A
+Philippians, Colossians, 1 and 2 Thessalonians, James and 1 Peter (673 units, 9.9\%). A
 development split of 1 and 2 Timothy, Titus, 2 Peter and Jude (259 units, 3.8\%) is used only for
-RQ4 feature selection and never for H1--H4. The remaining 5,909 units are training data, which
+RQ4 feature selection and never for H1--H4. The remaining 5,891 units are training data, which
 amounts to between 0.66\,MB (Mandarin) and 3.7\,MB (Burmese) of UTF-8 text per language; the spread
 is the byte premium that H3 tests.
 
 \paragraph{Script control.}
 Besides the 50 languages, we train on the same Uyghur translation written in Latin script instead
 of the Arabic-based script, aligned to the same units. The two versions are the same text (138,847
-and 138,824 whitespace-separated tokens), so their difference isolates the writing system. This
+and 138,824 whitespace-separated tokens), so their difference isolates the encoding (glyph set, and two
+UTF-8 bytes per letter against one) with script type held fixed: Uyghur's Arabic-based orthography
+writes every vowel, so both versions are alphabets. The romanized Arabic control is the contrast
+that changes script type, from abjad to alphabet, although the fully vocalized source brings it
+close to an encoding change too. This
 pair replaces the Arabic--Maltese pair lost in the language swaps as the primary script contrast.
 As a secondary script contrast that keeps Semitic grammar, the Arabic text is also trained in a
 deterministic romanization. Neither variant is one of the 50, and both are reported as
@@ -110,14 +115,6 @@ languages against each other: the UN six form the primary scale comparison, and 
 OpenSubtitles languages (with English as the shared anchor) form a secondary one.
 The ten-way OpenSubtitles overlap holds 19.7\,MB of English, so this set uses nested slices of
 5\,MB and $S_{\max} = 15$\,MB (\cref{app:data-opensubs}).
-
-\subsection{Synthetic arm (pre-registered contingency)}
-\label{sec:data-synthetic}
-
-A pre-registered gate (\cref{sec:gate}) decides whether a synthetic, content-identical corpus,
-generated from language-neutral content specifications by one openly licensed model, is needed.
-\result{gate outcome}. The gate's design and the generation protocol are in \cref{app:prereg}. No
-output of the Claude models used for coding and evaluation help enters any training corpus.
 
 \subsection{Evaluation data}
 \label{sec:data-eval}

@@ -1,12 +1,12 @@
-"""Word-order transforms: core argument order (S, O, V) and adposition / relative-clause order.
+"""Word-order transforms: core argument order (S, O, V), verb-final order, adposition / relative-clause order.
 
 These are narrow interventions: clause transforms permute only the S, O and V blocks, and the
 head-direction bundles move only adpositions and relative clauses (not genitives or adjectives).
 
 All reorderings use one recursive linearizer. Each head word and the subtrees of its dependents form
 "units"; an ``arrange`` rule may permute the units of a head, and every subtree is then linearized
-recursively. A rule that changes nothing leaves the sentence untouched (non-projective trees are
-only re-linearized when some rule actually fires).
+recursively. A rule that changes nothing leaves the sentence untouched, and words the rule did not
+move keep their source positions (non-projective subtrees are not made contiguous).
 
 Clause order is in the spirit of Ravfogel, Goldberg and Linzen (2019, "Studying the inductive biases
 of RNNs by generating synthetic variants of natural languages"): within each clause the subject (S),
@@ -38,7 +38,13 @@ WH_TYPES = {"Rel", "Int"}
 
 
 def linearize(sent: Sentence, arrange: Arrange) -> tuple[Sentence, bool]:
-    """Apply ``arrange`` at every head; return (new sentence, whether anything moved)."""
+    """Apply ``arrange`` at every head; return (new sentence, whether anything moved).
+
+    Only what a rule moves changes place. A subtree in which no rule fired keeps its words in source
+    order (so a non-projective subtree is not made contiguous), and below a head whose own units
+    were left in place, a rearranged dependent subtree is written back into the positions its words
+    held, so the words around it, including crossing arcs, stay where they were.
+    """
     cm = sent.children_map()
     submin: dict[int, int] = {}
 
@@ -47,23 +53,32 @@ def linearize(sent: Sentence, arrange: Arrange) -> tuple[Sentence, bool]:
             submin[x] = min([x] + [smin(c) for c in cm[x]])
         return submin[x]
 
-    changed = False
+    def in_place(ids: list[int], kids: list[tuple[list[int], bool]]) -> tuple[list[int], bool]:
+        """Source order of ``ids``, with each rearranged kid's words permuted within its own slots."""
+        out = sorted(ids)
+        pos = {x: i for i, x in enumerate(out)}
+        moved = False
+        for kid, kid_moved in kids:
+            if kid_moved:
+                moved = True
+                for slot, x in zip(sorted(pos[y] for y in kid), kid):
+                    out[slot] = x
+        return out, moved
 
-    def lin(h: int) -> list[int]:
-        nonlocal changed
+    def lin(h: int) -> tuple[list[int], bool]:
         units: list[Unit] = [("H", h)] + [("D", c) for c in cm[h]]
         units.sort(key=lambda u: u[1] if u[0] == "H" else smin(u[1]))
         new = arrange(sent, h, units, cm)
-        if new != units:
-            changed = True
-        out: list[int] = []
-        for kind, x in new:
-            out.extend([x] if kind == "H" else lin(x))
-        return out
+        kids = {x: lin(x) for kind, x in units if kind == "D"}
+        if new != units:  # the rule moved units of this head: write them in the new order
+            out: list[int] = []
+            for kind, x in new:
+                out.extend([x] if kind == "H" else kids[x][0])
+            return out, True
+        return in_place([h] + [y for kid, _ in kids.values() for y in kid], list(kids.values()))
 
-    order: list[int] = []
-    for r in sorted(cm[0], key=smin):
-        order.extend(lin(r))
+    roots = [lin(r) for r in sorted(cm[0], key=smin)]
+    order, changed = in_place([y for kid, _ in roots for y in kid], roots)
     if not changed:
         return sent, False
     return sent.reordered(order), True
@@ -142,6 +157,48 @@ def clause_order(target: str) -> Arrange:
         return units[:first] + middle + units[last + 1:]
 
     return arrange
+
+
+# Dependents that stay after a clause-final verb: coordination, loosely attached material, punctuation.
+VERB_FINAL_STAY = {"punct", "conj", "cc", "parataxis", "discourse", "vocative", "reparandum", "list", "dislocated",
+                   "orphan", "goeswith"}
+
+
+def verb_final_order(sent: Sentence, h: int, units: list[Unit], cm: dict[int, list[int]]) -> list[Unit]:
+    """Verb-final clause (X-O-V): everything after the verb except coordination and punctuation moves before it.
+
+    Result: [material before the verb] + [post-verbal subjects] + [post-verbal X: obliques, adverbials, clausal
+    complements, in source order] + [post-verbal O] + [verb complex: aux, negation, copula, verb] + [stayers].
+    Prepositions are kept, so this is a verb-final but otherwise English order (Turkish/Hindi-type X-O-V word
+    order without the head-final phrase structure; see head_final for that).
+    """
+    roles = clause_roles(sent, h, units, cm)
+    if roles is None:
+        return units
+    vpos = [i for i, r in enumerate(roles) if r == "V"]
+    if not vpos:
+        return units
+    pivot = vpos[0]
+    pre, subj, xs, objs, vblock, stay = [], [], [], [], [], []
+    forward: list[Unit] = []  # introducing function words (case, mark, cc) travel with the unit after them
+    for i, (u, r) in enumerate(zip(units, roles)):
+        if r == "V":
+            vblock.append(u)
+            continue
+        if i < pivot:
+            pre.append(u)
+            continue
+        rel = sent.word(u[1]).base_rel if u[0] == "D" else None  # the head itself (copular predicate) never stays
+        if rel in VERB_FINAL_STAY:
+            stay.extend(forward + [u])
+            forward = []
+        elif rel in FORWARD_RELS:
+            forward.append(u)
+        else:
+            {"S": subj, "O": objs}.get(r, xs).extend(forward + [u])
+            forward = []
+    stay = forward + stay
+    return pre + subj + xs + objs + vblock + stay
 
 
 # ----- head direction ----------------------------------------------------------------------------
@@ -232,6 +289,7 @@ svo = _tf(clause_order("SVO"), "svo")
 sov = _tf(clause_order("SOV"), "sov")
 vso = _tf(clause_order("VSO"), "vso")
 vos = _tf(clause_order("VOS"), "vos")
+verb_final = _tf(verb_final_order, "verb_final")
 osv = _tf(clause_order("OSV"), "osv")
 ovs = _tf(clause_order("OVS"), "ovs")
 postpositions = _tf(adposition_side("post"), "postpositions")

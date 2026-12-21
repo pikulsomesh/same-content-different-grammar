@@ -7,7 +7,7 @@ import json
 import sys
 
 
-def main(argv: list[str] | None = None) -> int:
+def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="python -m scdg.analysis", description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
 
@@ -23,6 +23,9 @@ def main(argv: list[str] | None = None) -> int:
                    help="bootstrap draws (registered value 2000; lower only for quick checks)")
     b.add_argument("--byte-premium", choices=["published", "corpus"], default="published",
                    help="with --languages auto: Arnett et al. (2024) values, or ours from data/bible/covariates.csv")
+    b.add_argument("--verse-meta", default=None,
+                   help="verse metadata CSV (verse_id, proper_noun_density) for the exploratory verse analysis; "
+                        "default: build/verse_meta.csv if present")
     b.add_argument("--no-figures", action="store_true")
     b.add_argument("--no-confirmatory", action="store_true", help="skip the R models")
 
@@ -35,13 +38,22 @@ def main(argv: list[str] | None = None) -> int:
     f.add_argument("--langs", default=None, help="comma-separated subset of language codes")
     f.add_argument("--seed", type=int, default=0)
 
+    vm = sub.add_parser("verse-meta", help="proper-noun density per verse from the English text (exploratory verse "
+                                           "analysis). For --split test, run only after the pre-registration freeze")
+    vm.add_argument("--data", default="data/processed/bible/eng", help="language dir with <split>.txt, <split>_ids.txt")
+    vm.add_argument("--split", default="test", choices=["test", "dev"])
+    vm.add_argument("--out", default="build/verse_meta.csv")
+
     pw = sub.add_parser("power", help="simulate H1/H2 verdict rates on the real language sample")
     pw.add_argument("--repo", default=".")
     pw.add_argument("--out", default="build/power/power.json")
     pw.add_argument("--n-sim", type=int, default=500)
     pw.add_argument("--seed", type=int, default=20261221)
+    return ap
 
-    a = ap.parse_args(argv)
+
+def main(argv: list[str] | None = None) -> int:
+    a = build_parser().parse_args(argv)
     if a.cmd == "power":
         from pathlib import Path
 
@@ -52,11 +64,17 @@ def main(argv: list[str] | None = None) -> int:
         Path(a.out).with_suffix(".md").write_text(md + "\n")
         print(md)
         return 0
+    if a.cmd == "verse-meta":
+        from .verses import build_verse_meta
+
+        df = build_verse_meta(a.data, a.out, a.split)
+        print(f"{len(df)} verses -> {a.out}")
+        return 0
     if a.cmd == "build":
         from .pipeline import run
 
         s = run(a.results, a.languages, a.out, a.arm, a.tokenizer, n_boot=a.n_boot, make_figures=not a.no_figures,
-                confirmatory=not a.no_confirmatory, byte_premium=a.byte_premium)
+                confirmatory=not a.no_confirmatory, byte_premium=a.byte_premium, verse_meta=a.verse_meta)
         conf = s["confirmatory"] or {}
         verdicts = {h: (conf.get(h) or {}).get("verdict") for h in ("H1", "H1b", "H2", "H2b", "H3", "H4")} \
             if conf.get("status") == "ok" else conf.get("status")

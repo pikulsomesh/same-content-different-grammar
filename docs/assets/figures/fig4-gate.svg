@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Figure 4 placeholder: Decision gate G1–G3. Results pending.">
+  <rect x="1" y="1" width="798" height="448" rx="10" fill="#f6f7f9" stroke="#b8bec8" stroke-width="2" stroke-dasharray="10 8"/>
+  <text x="400" y="190" text-anchor="middle" font-family="system-ui, sans-serif" font-size="30" font-weight="600" fill="#4a5361">Figure 4</text>
+  <text x="400" y="235" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" fill="#4a5361">Decision gate G1–G3</text>
+  <text x="400" y="285" text-anchor="middle" font-family="system-ui, sans-serif" font-size="18" fill="#8a2c2c">Placeholder: results pending</text>
+</svg>
