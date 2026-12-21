@@ -36,3 +36,5 @@ jobs:
         run: python scripts/smoke.py --backend torch --out /tmp/smoke-torch
       - name: Smoke run (MLX)
         run: python scripts/smoke.py --backend mlx --out /tmp/smoke-mlx
+      - name: Benchmark smoke (MLX + PyTorch on CPU)
+        run: python scripts/bench/bench.py --smoke --out /tmp/bench
