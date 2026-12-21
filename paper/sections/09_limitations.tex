@@ -1,33 +1,50 @@
 \section{Limitations}
 \label{sec:limitations}
 
-\paragraph{Translated text.}
-Every training corpus is a translation, and in the UN corpus most languages are translated from
-English. Translated text differs from text written natively in the same language, and Bible
-translations vary in how literal they are. We record translation style, measure translation noise
-directly on eight languages (G3), and use natively written Crossmodal-3600 captions as a secondary
-test, but the main results describe learning from translations.
+\paragraph{Content-parallel, not identical.}
+Every Bible text is a separate translation of one source, and in the UN corpus most languages are
+translated from English, so the content is parallel rather than identical. Translations differ in
+era, register and style. In choosing Bible texts we avoided translations made from an English
+Bible; the one exception is Thai. Edition age is unbalanced across the H1 contrast: four SVO texts
+in the confirmatory sample date from 1876 to 1938 (Russian, French, Mandarin, Finnish), while the
+oldest SOV text is from 1961 (Korean). Translation style is a registered control, but era is not.
+\authornote{Register an ``edition before 1950'' sensitivity refit for H1--H3 before the tag, then
+cite it here.} We measure translation noise directly on eight languages (G3) and use natively
+written Crossmodal-3600 captions as a secondary test, but the Bible results describe learning from
+translations.
 
 \paragraph{Domain and scale.}
-The Bible is a single, archaic-register domain of a few megabytes per language, at the scale where
-\citet{arzt2026left} found no word-order preference. The scale arm reaches 500\,MB for only a few
-languages and none of them is in all of our typological cells. Conclusions about models of billions
+The New Testament is a single, often archaic-register domain of at most a few megabytes per
+language, and the test books are all epistles, a genre that differs from much of the training text
+(Gospels, Acts, Revelation). The arm sits at the scale where
+\citet{arzt2026left} found no word-order preference. H1b reaches 500\,MB, but on one language with a
+fixed 10M-parameter model; at that size the model may be capacity-bound, unlike the 125M-parameter
+Goldfish models at which \citet{arzt2026left} observe the gap, and relinearized English is not a
+natural SOV language. Conclusions about models of billions
 of parameters trained on web data do not follow from this study.
 
 \paragraph{Small models.}
-Models have 1 to 30 million parameters. Rankings of languages may change with model size; the 3M
-and 30M check covers six languages with one seed.
+Reported models have about 2 to 10 million parameters. Rankings of languages and the size of
+grammatical effects may change with model size; an exploratory 3M and 30M check covers six
+languages with one seed.
 
 \paragraph{Typological coding.}
 WALS and Grambank codes are categorical and hide gradient variation, such as how strongly a
-language prefers its dominant order. Features are correlated across real languages, and with about
-50 languages in 18 families the cross-language tests have low power, which we registered in
-advance. We therefore make causal claims only from the counterfactual arm.
+language prefers its dominant order. Features are correlated across real languages, and with 49
+natural languages in 17 families the cross-language tests have low power, which we registered in
+advance. We therefore make causal claims only from the counterfactual arm. Some codes are
+disputed among specialists; we report five coding sensitivity analyses: vocalized Syriac as an
+alphabet rather than an abjad, the two creoles as their own group rather than Indo-European,
+Burmese without case, Igbo as nominative--accusative, and Assyrian Neo-Aramaic as
+nominative--accusative rather than split.
 
 \paragraph{Counterfactual transforms.}
-Transforms are applied to only two base languages, depend on an automatic parser, and produce
-patterns that are typologically attested in isolation but may not co-occur with the rest of the
-base language's grammar. The identity control removes parser noise common to all variants but not
+Transforms are applied to only two base languages and depend on an automatic parser. They are
+narrow interventions: the word-order transform permutes only subject, object and verb, the
+adposition and relative-clause flip leaves genitive and adjective order unchanged, English gender
+is artificial, and pro-drop is maximal rather than discourse-conditioned. Each produces a pattern that is attested in isolation but
+does not co-occur with the rest of the base language's grammar, so its effect is not the effect of
+being a different language type. The identity control removes parser noise common to all variants but not
 errors specific to a transform.
 
 \paragraph{Tokenization and compute.}
@@ -36,6 +53,9 @@ persist even under controlled conditions \citep{arnett2025explaining}. Equal epo
 content give token-hungry languages more compute; the per-FLOP view is exploratory.
 
 \paragraph{Language coverage and data quality.}
-Seven languages (Guarani, M\=aori, Uyghur, Khmer, Southern Quechua, Odia and Burmese) carry the
-highest risk of poor or unrepresentative translations; a registered robustness check drops them.
-\tbd{note any language swaps and whether any translation predates modern orthography}.
+Eight languages of the planned sample had no usable open New Testament and were replaced before
+training (\cref{sec:data-languages}), which removed two controlled pairs and three families.
+Several texts are old or non-standard varieties: Greek (1850), Malagasy and M\=aori (19th century,
+M\=aori without macrons), Korean (1961), Caribbean Javanese and Eastern Bolivian Guarani; Thai was
+translated from an English Bible. A registered robustness check refits H1--H3 without the seven highest-risk texts: Greek, Korean,
+Javanese, Malagasy, M\=aori, Zulu and Guarani.

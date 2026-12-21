@@ -40,9 +40,9 @@ information-preserving.
 books into *dev* books (selection) and *test* books (all reported numbers). This needs the Bible split to
 reserve dev books; see Open decisions.
 
-**Fixed comparison variants** (trained whatever RQ3 shows): `consistent_head_final` = case + head-final
-adpositions and relatives + SOV (the typologically harmonic verb-final language; the 2 × 2 word order × case cell
-typology predicts is easiest), and `regular_english` = `regularize_en` alone.
+**Fixed comparison variants** (trained whatever RQ3 shows): `consistent_head_final` = case on nouns and
+pronouns (`case_pron`) + head-final adpositions and relatives + SOV, shared with H4 prediction 2 and UN H1b (the
+typologically harmonic verb-final language; the 2 × 2 word order × case cell typology predicts is easiest), and `regular_english` = `regularize_en` alone.
 
 **Analysis.**
 

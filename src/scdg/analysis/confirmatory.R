@@ -189,6 +189,8 @@ blocks <- lapply(spec$blocks, as.character)
 block_terms <- function(names) unlist(blocks[names])
 risk <- spec$quality_risk_langs
 writing <- blocks$writing
+# Registered writing-block sensitivity refits (prereg section 6): named term lists used in place of `writing`.
+writing_sens <- lapply(spec$writing_sensitivity, as.character)
 # Languages with a "not coded" value on any block feature: dropped in the registered sensitivity analysis.
 not_coded_langs <- if (is.null(lb)) character(0) else
   unique(unlist(lapply(unname(unlist(blocks)), function(c) if (c %in% names(lb)) as.character(lb$lang[as.character(lb[[c]]) == "not coded"]))))
@@ -217,12 +219,13 @@ if (!is.null(vb) && all(c("SOV", "SVO") %in% vb$word_order3)) {
     without_not_coded = if (length(not_coded_langs)) h1_test(drop_langs(vb, not_coded_langs)) else NULL,
     without_pre1950_editions = if (length(spec$pre1950_langs)) h1_test(drop_langs(vb, spec$pre1950_langs)) else NULL,
     exploratory_without_goldfish_bible = if (length(spec$goldfish_bible_langs)) h1_test(drop_langs(vb, spec$goldfish_bible_langs)) else NULL)
+  if (length(writing_sens)) h1$robustness$writing_block <- lapply(writing_sens, function(w) h1_test(vb, w))
   res$H1 <- h1
 } else res$H1 <- list(verdict = "not run", reason = "no Bible bpe data with SOV and SVO languages")
 
 # ---------------------------------------------------------------- H2: agglutinative vs fusional, tokenizer B
-h2_test <- function(d) {
-  m <- fit_lmm(paste("y ~", rhs(c("morphology", writing))), RE_VERSE, d)
+h2_test <- function(d, extra = writing) {
+  m <- fit_lmm(paste("y ~", rhs(c("morphology", extra))), RE_VERSE, d)
   c(tost(coef_row(m$fit, "morphologyagglutinative")), model_info(m))
 }
 if (!is.null(vy) && all(c("agglutinative", "fusional") %in% vy$morphology)) {
@@ -271,6 +274,7 @@ if (!is.null(vy) && all(c("agglutinative", "fusional") %in% vy$morphology)) {
     # Robustness check 5 (prereg PR 30): without the low-confidence morphological-type codings.
     without_low_confidence_morphology = if (length(spec$morph_low_confidence_langs))
       h2_test(drop_langs(vy, spec$morph_low_confidence_langs)) else NULL)
+  if (length(writing_sens)) h2$robustness$writing_block <- lapply(writing_sens, function(w) h2_test(vy, w))
   res$H2 <- h2
 } else res$H2 <- list(verdict = "not run", reason = "no Bible byte data with agglutinative and fusional languages")
 
@@ -330,17 +334,17 @@ r2m_adj <- function(fit, n) {
   }
   1 - (1 - r2) * (n - 1) / (n - p - 1)
 }
-h3_gains <- function(d) {
+h3_gains <- function(d, bl = blocks) {
   n <- nrow(d)
   fit <- function(terms) lang_fit(paste("y ~", rhs(terms)), d)
   r0 <- r2m_adj(fit(character(0)), n)
-  g <- sapply(names(blocks)[lengths(blocks) > 0], function(b) r2m_adj(fit(blocks[[b]]), n) - r0)
+  g <- sapply(names(bl)[lengths(bl) > 0], function(b) r2m_adj(fit(bl[[b]]), n) - r0)
   g
 }
 h3_D <- function(g) unname(g["writing"] - max(g[names(g) != "writing"]))
-h3_run <- function(d, nb) {
-  g <- h3_gains(d)
-  boot <- replicate(nb, tryCatch(h3_D(h3_gains(family_boot(d))), error = function(e) NA_real_))
+h3_run <- function(d, nb, bl = blocks) {
+  g <- h3_gains(d, bl)
+  boot <- replicate(nb, tryCatch(h3_D(h3_gains(family_boot(d), bl)), error = function(e) NA_real_))
   ci <- unname(quantile(boot, c(0.025, 0.975), na.rm = TRUE))
   verdict <- if (ci[1] > 0) "supported" else if (ci[2] < 0) "refuted" else "inconclusive"
   list(delta_adj_r2 = as.list(g), D = h3_D(g), ci95 = ci, n_boot = nb, boot_failed = sum(is.na(boot)),
@@ -359,6 +363,8 @@ if (!is.null(lb) && length(blocks$writing) > 0 && sum(lengths(blocks[names(block
     h3$robustness$without_not_coded <- h3_run(drop_langs(lb, not_coded_langs), max(50, NB %/% 4))
   if (length(spec$bp_from_bible_langs))
     h3$robustness$without_bible_byte_premium <- h3_run(drop_langs(lb, spec$bp_from_bible_langs), max(50, NB %/% 4))
+  if (length(writing_sens))
+    h3$robustness$writing_block <- lapply(writing_sens, function(w) h3_run(lb, max(50, NB %/% 4), modifyList(blocks, list(writing = w))))
   res$H3 <- h3
 } else res$H3 <- list(verdict = "not run", reason = "writing block or grammatical blocks missing from the language table")
 
@@ -498,11 +504,12 @@ if (!is.null(cf_all)) {
     b <- sg$base
     thr <- speed_threshold(cf, b)
     d1 <- pair_data(cf, b, sg$sov)
-    signed$sov_slower_than_identity <- if (is.null(d1)) list(verdict = "not run") else
+    nr <- function(v) list(verdict = "not run", reason = paste0("no ", b, "-cf-", v, " runs in the Bible counterfactual arm"))
+    signed$sov_slower_than_identity <- if (is.null(d1)) nr(sg$sov) else
       c(list(claim = "core SOV English learns slower than identity"),
         one_sided(coef_row(fit_lmm("auc ~ is_v", RE4, d1)$fit, "is_v"), thr, "greater"))
     d2 <- pair_data(cf, b, sg$harmonic, ref = sg$sov)
-    signed$harmonic_no_slower_than_sov <- if (is.null(d2)) list(verdict = "not run") else
+    signed$harmonic_no_slower_than_sov <- if (is.null(d2)) nr(sg$harmonic) else
       c(list(claim = "consistent head-final English learns no slower than core SOV English"),
         one_sided(coef_row(fit_lmm("auc ~ is_v", RE4, d2)$fit, "is_v"), thr, "not_greater"))
     four <- c(spec$identity, sg$sov, sg$case, sg$sov_case)
@@ -513,7 +520,7 @@ if (!is.null(cf_all)) {
       d3$run <- paste(d3$variant, d3$seed)
       signed$case_reduces_sov_cost <- c(list(claim = "case marking reduces the SOV speed cost (negative interaction)"),
         one_sided(coef_row(fit_lmm("auc ~ sov * case", RE4, d3)$fit, "sov:case"), thr, "less"))
-    } else signed$case_reduces_sov_cost <- list(verdict = "not run")
+    } else signed$case_reduces_sov_cost <- nr(paste(setdiff(four, d3$variant), collapse = ", "))
   }
   res$H4 <- list(claim = "At least one information-preserving transform converges within 5% but changes learning speed",
                  data = "Bible counterfactual arm, tokenizer A, each transform vs its parse-and-relinearize identity control",
@@ -633,16 +640,40 @@ if (!is.null(un)) {
   # Positive control (registered): local shuffle vs identity at the largest size. H1b counts as evidence of no
   # word-order cost only if the shuffle's cost there has a 95% CI above +SESOI; otherwise H1b is uninformative.
   un_vs <- function(v, sz) {
-    d <- un_all[un_all$variant %in% c(spec$identity, v) & un_all$size_mb == sz, ]
+    dv <- un_all[un_all$variant %in% c(spec$identity, v), ]
+    d <- dv[dv$size_mb == sz, ]
     if (!all(c(spec$identity, v) %in% d$variant)) return(NULL)
     d$document <- factor(d$document)
     d$seed <- factor(d$seed)
     d$is_v <- as.numeric(d$variant == v)
     d$run <- paste(d$variant, d$seed)
-    re <- if (length(unique(d$seed)) >= 2) c(document = "(1|document)", seed = "(1|seed)", run = "(1|run)") else
-      c(document = "(1|document)")
-    m <- fit_lmm("y ~ is_v", re, d)
-    c(list(size_mb = sz, n_seeds = length(unique(d$seed))), tost(coef_row(m$fit, "is_v")), model_info(m))
+    n_seeds <- length(unique(d$seed))
+    if (n_seeds >= 2) {
+      m <- fit_lmm("y ~ is_v", c(document = "(1|document)", seed = "(1|seed)", run = "(1|run)"), d)
+      return(c(list(size_mb = sz, n_seeds = n_seeds, provisional = FALSE), tost(coef_row(m$fit, "is_v")), model_info(m)))
+    }
+    # One seed at this size (UN 500 MB for now): a single run per variant cannot estimate run-to-run variance, so,
+    # as for the SOV contrast, take the contrast from a joint model across sizes that borrows the run-level
+    # variance from the multi-seed tiers (prereg H1b, single seed at 500 MB). Without other tiers the CI is
+    # document-level only and understates uncertainty.
+    multi <- tapply(dv$seed, dv$size_mb, function(s) length(unique(s)))
+    if (any(multi >= 2) && length(unique(dv$size_mb)) > 1) {
+      dv$document <- factor(dv$document)
+      dv$seed <- factor(dv$seed)
+      dv$is_v <- as.numeric(dv$variant == v)
+      dv$size_f <- factor(dv$size_mb)
+      dv$run <- paste(dv$variant, dv$seed, dv$size_mb)
+      dv$seed_size <- paste(dv$seed, dv$size_mb)
+      m <- fit_lmm("y ~ 0 + size_f + size_f:is_v",
+                   c(document = "(1|document)", seed = "(1|seed_size)", run = "(1|run)"), dv)
+      return(c(list(size_mb = sz, n_seeds = 1L, provisional = TRUE,
+                    note = "one seed at this size: contrast from the joint model across sizes"),
+               tost(coef_row(m$fit, paste0("size_f", sz, ":is_v"))), model_info(m)))
+    }
+    m <- fit_lmm("y ~ is_v", c(document = "(1|document)"), d)
+    c(list(size_mb = sz, n_seeds = 1L, provisional = TRUE,
+           note = "one seed and no multi-seed tier: document-level CI only, no seed or run variance"),
+      tost(coef_row(m$fit, "is_v")), model_info(m))
   }
   pc_name <- if (is.null(spec$positive_control)) "localshuffle" else spec$positive_control
   pc <- un_vs(pc_name, max(sizes))
@@ -652,7 +683,6 @@ if (!is.null(un)) {
   } else {
     pc$variant <- pc_name
     pc$pass <- pc$ci95[1] > S
-    if (pc$n_seeds < 2) pc$note <- "one seed: document-level CI only, no seed or run variance"
     res$H1b$positive_control <- pc
     res$H1b$informative <- pc$pass
     if (!pc$pass && identical(res$H1b$verdict, "supported")) res$H1b$verdict <- "uninformative"

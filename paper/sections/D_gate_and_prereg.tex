@@ -1,15 +1,20 @@
 \section{Pre-registration and decision gate}
 \label{app:prereg}
 
-The pre-registration (\texttt{prereg/PREREGISTRATION.md} in the repository) was frozen at the git
+The pre-registration (\path{prereg/PREREGISTRATION.md} in the repository) was frozen at the git
 tag \texttt{prereg-v1} \tbd{date and SHA-256 hash of the file} before any held-out book was scored.
 It fixes the hypotheses, models, tests, thresholds, exclusion rules and the gate script. Changes
-after the tag are listed with their dates and reasons in \texttt{prereg/DEVIATIONS.md}; every
+after the tag are listed with their dates and reasons in \path{prereg/DEVIATIONS.md}; every
 deviation is reported here.
 
 \paragraph{Verdict rules.} For H1 and H2: supported if the 90\% CI of the contrast lies inside
 $\pm0.070$; refuted if the 95\% CI excludes 0 and the point estimate lies outside the bounds;
-inconclusive otherwise. For H3: supported if the bootstrap 95\% CI of the difference in $\Delta R^2$
+inconclusive otherwise. H1b: supported if TOST passes at all three sizes, refuted if at any size the
+95\% CI excludes 0 and the estimate lies outside $\pm0.070$, inconclusive otherwise; a supported
+H1b counts as evidence of no word-order cost only if the local-shuffle positive control costs more
+than the bounds at 500\,MB (95\% CI above $+0.070$), and is reported as uninformative otherwise. While
+the 500\,MB tier has one seed, the H1b verdict is provisional. H2b: as H1, on Turkish fusionalized
+minus Turkish identity under both tokenizers. For H3: supported if the bootstrap 95\% CI of the difference in $\Delta R^2$
 lies above 0, refuted if below, inconclusive otherwise. For H4: supported if at least one
 confirmatory transform passes both steps; refuted if every transform converges and none changes
 speed; inconclusive otherwise.
@@ -24,5 +29,63 @@ distinct values: with six languages, one swap of two languages two ranks apart g
 and fails. We therefore report the bootstrap distribution of $\rho$ over seeds beside the gate
 value, and add four OpenSubtitles languages as a separate, secondary scale comparison.
 
-\paragraph{Deviations.} \tbd{list every deviation from the registered plan, with date and whether
-it was made before or after the affected results were seen}.
+\paragraph{Synthetic contingency.} If the gate fails, each document of a synthetic corpus is first
+written as a language-neutral content specification (participants, events, their order and the
+discourse point, with concepts identified by Concepticon IDs \citep{list2026concepticon} rather
+than English words), and one openly licensed model realizes each specification natively in every
+language. Realizations are filtered by a round-trip check that extracts the specification back from
+the text, by language identification with GlotLID \citep{kargaran2023glotlid}, and by script and
+length checks.
+
+\subsection{Deviations log}
+\label{app:deviations}
+
+\Cref{tab:deviations} lists every change to the pre-registration, condensed from
+\path{prereg/DEVIATIONS.md}, oldest first. All were made before the \texttt{prereg-v1} tag and
+before any registered result existed, except where the last column says otherwise. Changes that came
+from simulations used synthetic data only.
+
+{\footnotesize
+\begin{longtable}{@{}p{1.2cm}>{\raggedright\arraybackslash}p{9.3cm}>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\caption{Changes to the pre-registration before the freeze. ``Seen'': whether any result affected
+by the change had been seen when it was made.}
+\label{tab:deviations}\\
+\toprule
+Date & Change & Reason; seen \\
+\midrule
+\endfirsthead
+\toprule
+Date & Change & Reason; seen \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Dec 20 & Hindi gender removal moved from confirmatory to exploratory; adding gender to English stays confirmatory. & Removal deletes information; no. \\
+Dec 20 & G2 computed on the six UN languages only (5 vs 500\,MB); OpenSubtitles reported separately, never pooled. & Corpora not the same content; no. \\
+Dec 20 & RQ4 selection rule registered as exploratory but fixed; selection on development books only. & Avoids double dipping; no. \\
+Dec 20 & Context 256 $\to$ 1,024 positions; one verse per sequence, never truncated. & Byte-level abugida verses reach about 480 bytes; no. \\
+Dec 20 & Bible split aligned with the data code: NT only, 6,853 units; test GAL--1PE (685); development 1TI 2TI TIT 2PE JUD; ROM, 1CO, HEB move to training. & One split for code and registration; no. \\
+Dec 20 & Esperanto excluded from H1--H3 (49 languages), kept for RQ4. & Constructed outlier by design; no. \\
+Dec 20 & Language list follows the final selection; robustness check 4 drops the seven high-risk editions. & Eight languages swapped for availability; no. \\
+Dec 21 & Text normalization also removes U+200B, U+FEFF, U+200E, U+200F (keeps ZWNJ, ZWJ). & Burmese ZWSP was 22\% of its bytes; no. \\
+Dec 21 & Feature-coding rule: all features coded before the tag; gender and case as present/absent; ``not coded'' level plus sensitivity analysis. & Missing counts for 6--7 languages; no. \\
+Dec 21 & H4 models add a run-level random intercept. & Simulation: intervals ten times too narrow without it; no. \\
+Dec 21 & H1 and H2 primary models adjust for the writing-system block; unadjusted models secondary. & Simulation: unadjusted H1 ``refuted'' a true null; no. \\
+Dec 21 & New confirmatory H1b: SOV vs identity on UN English at 5/50/500\,MB. & The Bible and UN six cannot test the SOV penalty where it was reported; no UN run scored. \\
+Dec 21 & Paired comparisons registered as exploratory (Uyghur scripts primary; Hindi--Bengali, Turkish--Azerbaijani, Semitic, creoles descriptive); tone as covariate; creoles-as-own-family check. & Linguist review; no. \\
+Dec 21 & Transform labels narrowed (core S/O/V order, partial head direction, NP-level case including pronouns, agreement on all auxiliaries; pro-drop and IPA relabelled); failing transforms move to exploratory before training. & Linguist review; no. \\
+Dec 21 & Arabic vs romanized Arabic added as a secondary script pair; three coding sensitivity refits registered. & Reviewer disagreement on codings; no. \\
+Dec 21 & OpenSubtitles $S_{\max} = 15$\,MB; all ten languages kept. & Measured ten-way overlap 19.7\,MB; no. \\
+Dec 21 & Confirmatory case transform is \texttt{case\_pron}; nouns-only case becomes exploratory. & Case must be consistent across nominals; no. \\
+Dec 21 & UN 500\,MB tier and H1b at 500\,MB run seed 0 first; verdicts provisional until 3 seeds. & Mac Mini compute; no. \\
+Dec 21 & Internal-review changes: H2 stated as expected inconclusive; new H2b Turkish fusionalize; H1b positive control and capacity arm; H4 speed SESOI (2\% of identity AUC) and three signed predictions; residualized G1a/G2; family cluster bootstrap; KN 5-gram baseline; dev-best checkpoint; pre-1950 editions; Bible-derived byte premiums; ``content-parallel'' wording; Software Heritage archive. & Review items; no. \\
+Dec 21 & H2 continuous secondary fixed as Grambank flexivity; Guarani recoded agglutinative. & Typology review; no. \\
+Dec 21 & Character KN 5-gram added and used for the refit; byte 5-gram not script-neutral. & Development books only; no. \\
+Dec 21 & Power for H1 filled in; if the writing-adjusted residual SD exceeds 0.07, H1 and H2 are labelled low-powered. & Simulation; no. \\
+Dec 21 & Development books also select each run's dev-best checkpoint. & Needed for the registered secondary; no. \\
+Dec 21 & \textbf{Disclosure.} A three-job pipeline pilot (23:48 UTC, Dec 20; provisional configuration, byte tokenizer, seed 0) ran before the trainer's development-split guard existed and scored the test books. One value was read (Mandarin, 278 bits per verse); no cross-language comparison was made; outputs are excluded; no registered choice changed in response. & Found by the run schedule; \textbf{partially}: one single-language test value. \\
+\end{longtable}
+}
+
+\paragraph{Deviations after the freeze.} \tbd{list every deviation after the tag, with date and
+whether it was made before or after the affected results were seen; none so far}.

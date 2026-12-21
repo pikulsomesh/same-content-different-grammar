@@ -5,7 +5,7 @@
 set -euo pipefail
 ROOT=${1:-data/processed/bible}
 LANGS=${CF_LANGS:-"eng hin tur"}
-pip install -q torch --index-url https://download.pytorch.org/whl/cpu  # keep Stanza off the CUDA wheel
+pip install -q "torch==2.9.1" --index-url https://download.pytorch.org/whl/cpu  # CPU wheel; Stanza 1.15 models need torch < 2.16
 pip install -q -e ".[counterfactual]"
 [ -d "$ROOT/eng" ] || python data/bible/prepare_bible.py all --out "$ROOT"
 export SCDG_THREADS=2 OMP_NUM_THREADS=2   # parses run side by side on a 4-core runner

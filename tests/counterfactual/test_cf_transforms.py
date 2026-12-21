@@ -289,15 +289,17 @@ def test_localshuffle_is_fixed_and_invertible(eng):
     assert run(eng, "localshuffle") != [s.meta["text"] for s in eng]
 
 
-def test_consistent_head_final_is_a_bible_variant(eng):
-    # H4 signed prediction 2 compares it with eng-cf-sov on the Bible arm: same stack as UN (H1b) and RQ4.
+def test_consistent_head_final_is_one_stack_everywhere(eng):
+    from scdg.counterfactual import VARIANTS
     from scdg.counterfactual.slices import H1B_VARIANTS
-    from scdg.rq4.compose import FIXED_VARIANTS, build_pipeline
+    from scdg.rq4.compose import FIXED_VARIANTS
 
-    v = VARIANTS["eng-cf-consistent_head_final"]
-    assert v.tree == H1B_VARIANTS["consistent_head_final"]
-    assert list(v.tree) == build_pipeline(FIXED_VARIANTS["consistent_head_final"])
-    assert run(eng, *v.tree) != run(eng, "sov")
+    stack = ("case_pron", "head_final", "sov")
+    assert VARIANTS["eng-cf-consistent_head_final"].tree == stack
+    assert H1B_VARIANTS["consistent_head_final"] == stack
+    assert tuple(FIXED_VARIANTS["consistent_head_final"]) == stack
+    s = next(s for s in eng if render(s).startswith("She did not see"))
+    assert render(apply(s, list(stack))) == "Sheka whoka came the womanri did not see."
 
 
 def test_reorder_keeps_unchanged_subtrees_in_source_order():

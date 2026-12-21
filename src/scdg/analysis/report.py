@@ -40,6 +40,10 @@ def _tost_line(name: str, t: dict) -> str:
             + (", singular fit" if t.get("singular") else "") + ".")
 
 
+WRITING_LABELS = {"plus_grapheme_inventory": "primary block + log2 grapheme inventory",
+                  "continuous_block": "log byte premium + log2 grapheme inventory + space separation (no script type)"}
+
+
 def _robust(r: dict | None) -> list[str]:
     if not r:
         return []
@@ -61,6 +65,8 @@ def _robust(r: dict | None) -> list[str]:
     if r.get("exploratory_without_goldfish_bible"):
         L.append(_tost_line("Exploratory (not registered), without languages whose Goldfish model may have seen Bible text",
                             r["exploratory_without_goldfish_bible"]))
+    for key, s in (r.get("writing_block") or {}).items():
+        L.append(_tost_line(f"Sensitivity, writing block: {WRITING_LABELS.get(key, key)}", s))
     return L
 
 
@@ -183,6 +189,9 @@ def hypotheses_section(conf: dict) -> list[str]:
             if s:
                 L.append(f"- Sensitivity, {lab} ({s['n_langs']} languages): D = {_f(s['D'])}, 95% CI {_f(s['ci95'])} → "
                          f"{s['verdict']}.")
+        for key, s in ((h.get("robustness") or {}).get("writing_block") or {}).items():
+            L.append(f"- Sensitivity, writing block: {WRITING_LABELS.get(key, key)}: D = {_f(s['D'])}, "
+                     f"95% CI {_f(s['ci95'])} → {s['verdict']}.")
     else:
         L.append(f"Not run: {h.get('reason')}")
 
@@ -256,14 +265,13 @@ def write(out: Path, summary: dict, ranks: pd.DataFrame, eff: pd.DataFrame, arm:
              "(prereg section 4). A ranking orders languages by mean log2 bits per verse. Learning speed is the area "
              "under the mean-surprisal curve over the 20 checkpoints divided by the final surprisal.\n")
     if summary.get("failed_runs"):
-        L.append("**Failed runs and reruns** (prereg section 8: a run whose loss is not finite, that did not finish, or whose "
-                 "final surprisal is above its first checkpoint is rerun once with the next unused seed; if the rerun also "
-                 "fails the language is reported as failed). Only runs marked `ok` or `rerun replacing ...` enter the "
-                 "gates and models.\n")
-        L.append(_table(summary["failed_runs"]))
-    if summary.get("failed_languages"):
-        L.append("**Failed languages** (rerun also failed; kept in the tables, left out of the gates and models): "
-                 + ", ".join(f"{d['lang']} ({d['arm']}, {d['tokenizer']})" for d in summary["failed_languages"]) + "\n")
+        L.append(f"**Failed runs** (final surprisal above the first checkpoint; rerun with the next seed): "
+                 f"{summary['failed_runs']}\n")
+        if summary.get("replacement_runs"):
+            L.append(f"Replacement runs used in their place: {summary['replacement_runs']}\n")
+        if summary.get("failed_runs_kept"):
+            L.append(f"Failed runs kept because no successful replacement exists (language reported as failed): "
+                     f"{summary['failed_runs_kept']}\n")
 
     L.append("## Decision gate (prereg section 6)\n")
     rows = [dict(check=c["gate"], question=c.get("question"), value=c.get("value"), threshold=c.get("threshold"),
@@ -327,15 +335,10 @@ def write(out: Path, summary: dict, ranks: pd.DataFrame, eff: pd.DataFrame, arm:
     if not rk.empty:
         wide, lo, hi = (rk.pivot(index="lang", columns="tokenizer", values=v) for v in ("rank", "rank_lo", "rank_hi"))
         key = tok if tok in wide else wide.columns[0]
-        # failed languages (prereg section 8) stay visible in the table, marked failed
-        failed = {(d["lang"], d["tokenizer"]) for d in summary.get("failed_languages") or [] if d["arm"] == arm}
-        langs = list(wide.index) + sorted({l for l, _ in failed} - set(wide.index))
-        wide, lo, hi = (x.reindex(langs) for x in (wide, lo, hi))
-        tab = pd.DataFrame({"lang": langs})
+        tab = pd.DataFrame({"lang": wide.index})
         for t in wide.columns:
-            tab[f"rank ({t})"] = ["failed" if (l, t) in failed else "—" if pd.isna(wide.loc[l, t]) else
-                                  f"{wide.loc[l, t]:.0f} [{lo.loc[l, t]:.0f}–{hi.loc[l, t]:.0f}]" for l in langs]
-        tab["_k"] = wide[key].fillna(float("inf")).to_numpy()
+            tab[f"rank ({t})"] = [f"{wide.loc[l, t]:.0f} [{lo.loc[l, t]:.0f}–{hi.loc[l, t]:.0f}]" for l in wide.index]
+        tab["_k"] = wide[key].to_numpy()
         L.append(_table(tab.sort_values("_k").drop(columns="_k")))
 
     if not eff.empty:

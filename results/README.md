@@ -37,3 +37,6 @@ python scripts/analyze.py --fake          # the same on synthetic results with k
 `build/analysis/` holds `report.md` (gate G1a–G3, H1–H4 verdicts, robustness checks, rankings),
 `summary.json`, `confirmatory.json` (R output), `tables/*.csv`, `model_data/` (the exact inputs to the R
 models) and `figures/` (PNG and PDF).
+- Runs longer than one hosted job chain: the training step stops at `train_timeout_minutes` (325), the job uploads its
+  checkpoint (saved every 30 min) as `ckpt-<run>`, and a re-dispatch with `resume_from_run=<run id>` continues from it.
+  Let the collector commit the finished runs first, so the re-dispatch plans only the unfinished ones.

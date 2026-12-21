@@ -106,6 +106,7 @@ CF_EFFECTS = {
     "eng-cf-case_pron": (0.03, 1.10),
     "eng-cf-gender_add": (0.03, 1.00),
     "eng-cf-sov_case": (0.04, 1.35),
+    "eng-cf-sov_case_pron": (0.03, 1.33),
     "eng-cf-prodrop": (-0.04, 1.00),
     "eng-cf-consistent_head_final": (0.03, 1.12),
     "tur-cf-identity": (0.01, 1.00),
@@ -115,7 +116,6 @@ CF_EFFECTS = {
     "hin-cf-gender_remove": (-0.01, 1.00),
     "hin-cf-romanize": (0.01, 1.00),
     "hin-cf-ipa": (0.06, 1.10),
-    "eng-cf-sov_case_pron": (0.04, 1.32),  # 2 x 2 cell with the confirmatory case transform (H4 signed prediction 3)
 }
 # UN-only variants: the local-shuffle positive control has a clear final cost (0.25 nats ~ 0.36 log2 bits).
 UN_CF_EFFECTS = {"eng-cf-localshuffle": (0.25, 1.40)}
@@ -172,6 +172,10 @@ def language_table(rng: np.random.Generator | int = 0) -> pd.DataFrame:
     df["morphology_alt"] = [swap.get(l, m) for l, m in zip(df["lang"], df["morphology"])]
     df["flexivity"] = np.where(df["morphology"] == "fusional", 0.6, np.where(df["morphology"] == "agglutinative", 0.2, 0.3))
     df.loc[df["lang"].isin(["deu", "spa"]), "flexivity"] = np.nan
+    # Writing-system covariates (typology/data/writing_system.csv): no effect in the fake truth beyond byte premium.
+    df["space_separated"] = (~df["lang"].isin(["cmn", "jpn", "tha", "mya", "khm"])).astype(int)
+    inv = df["script_type"].map({"alphabet": 5.0, "abjad": 6.5, "abugida": 8.5, "logographic": 10.5}).fillna(10.0)
+    df["log2_grapheme_inventory"] = (inv + rng.normal(0, 0.2, len(df))).round(3)
     return df
 
 

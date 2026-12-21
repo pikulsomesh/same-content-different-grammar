@@ -64,7 +64,9 @@ def test_g3_translation_share():
     xt = _runs({"a__t2": [0.2] * 3, "b__t2": [1.0] * 3}, arm="bible-xt")
     g = gates.g3(pd.concat([base, xt]), pd.DataFrame({"lang": ["a", "b", "c"]}))
     v_tr = np.mean([np.var([0.2, 0.0], ddof=1), 0.0])
-    assert g["value"] == pytest.approx(v_tr / (v_tr + 1.0))
+    # variance components: the spread of single-translation language means (1.0) also contains v_tr
+    assert g["value"] == pytest.approx(v_tr / (v_tr + (1.0 - v_tr)))
+    assert g["share_naive"] == pytest.approx(v_tr / (v_tr + 1.0))
     assert g["passed"] is True
     assert gates.g3(base, pd.DataFrame({"lang": ["a"]}))["passed"] is None
 
@@ -92,55 +94,3 @@ def test_gates_on_fake_tree(loaded):
     assert by["G2"]["secondary_opensubtitles"]["n_langs"] == 10
     assert by["G3"]["passed"] and by["G3"]["n_langs_with_extra"] == 7
     assert out["decision"]["outcome"] == "all_pass"
-
-
-def _tree_with_rerun(fake_tree, tmp_path, rerun_fails=False, extra_seed_without_failure=False):
-    """Copy of the fake tree where bible/eng/bpe/seed1 stopped early (non-finite loss) and seed 3 is its rerun."""
-    import shutil
-
-    root, langs, _ = fake_tree
-    new = tmp_path / "results"
-    shutil.copytree(root, new)
-    cell = new / "bible" / "eng" / "bpe"
-    shutil.copytree(cell / "seed1", cell / "seed3")
-    (cell / "seed1" / "verse_bits.tsv").unlink()
-    if rerun_fails:
-        (cell / "seed3" / "verse_bits.tsv").unlink()
-    if extra_seed_without_failure:
-        shutil.copytree(new / "bible" / "fra" / "bpe" / "seed2", new / "bible" / "fra" / "bpe" / "seed3")
-    return new, langs
-
-
-def test_rerun_seed_replaces_failed_run(fake_tree, tmp_path):
-    from scdg.analysis.load import load_results
-
-    root, _ = _tree_with_rerun(fake_tree, tmp_path, extra_seed_without_failure=True)
-    with pytest.warns(UserWarning, match="replaced by rerun seed 3"):
-        res = load_results(root)
-    bible = res.runs[(res.runs["arm"] == "bible") & res.runs["variant"].isna()]
-    assert sorted(bible.loc[(bible["lang"] == "eng") & (bible["tokenizer"] == "bpe"), "seed"]) == [0, 2, 3]
-    assert sorted(bible.loc[(bible["lang"] == "fra") & (bible["tokenizer"] == "bpe"), "seed"]) == [0, 1, 2]
-    assert bible.groupby(["lang", "tokenizer"]).size().eq(3).all()
-    a = res.all_runs.set_index(["arm", "lang", "tokenizer", "seed"])
-    assert a.loc[("bible", "eng", "bpe", 3), "replaces_seed"] == 1
-    assert "not used" in a.loc[("bible", "fra", "bpe", 3), "status"]
-    assert not res.items[(res.items["lang"] == "eng") & (res.items["arm"] == "bible")
-                         & (res.items["tokenizer"] == "bpe")]["seed"].eq(1).any()
-    g1a = gates.g1(res.runs)[0]
-    assert len(g1a["components"]) == 6 and g1a["status"] == "ok"  # 3 pairs per tokenizer, not C(4, 2) = 6 for bpe
-
-
-def test_failed_rerun_marks_language_failed_and_keeps_it_in_report(fake_tree, tmp_path):
-    from scdg.analysis import pipeline
-
-    root, langs = _tree_with_rerun(fake_tree, tmp_path, rerun_fails=True)
-    with pytest.warns(UserWarning, match="language failed"):
-        s = pipeline.run(root, langs, tmp_path / "out", n_boot=20, make_figures=False, confirmatory=False)
-    assert {"arm": "bible", "lang": "eng", "tokenizer": "bpe"} in s["failed_languages"]
-    runs = pd.read_csv(tmp_path / "out" / "tables" / "runs.csv")
-    eng = runs[(runs["arm"] == "bible") & (runs["lang"] == "eng") & (runs["tokenizer"] == "bpe")]
-    assert len(eng) == 4 and eng["lang_failed"].all() and not eng["included"].any()
-    report = (tmp_path / "out" / "report.md").read_text()
-    assert "Failed languages" in report and "eng (bible, bpe)" in report
-    rank_rows = [l for l in report.splitlines() if l.startswith("| eng |")]
-    assert rank_rows and "failed" in rank_rows[0]

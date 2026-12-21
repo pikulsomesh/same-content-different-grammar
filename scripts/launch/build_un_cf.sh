@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # H1b scale counterfactual on the Mac Mini (or any machine with Hugging Face access for Stanza models).
 # Parses the UN English 500 MB slice + valid + test in N parallel shards with the pinned parser, then
-# writes data/processed/un/eng-cf-{identity,sov,consistent_head_final}/{train_5MB,train_50MB,train_500MB,valid,test}.txt
+# writes data/processed/un/eng-cf-{identity,sov,consistent_head_final,localshuffle}/{train_5MB,train_50MB,train_500MB,valid,test}.txt
 # plus cf_stats.json and the 100-sentence hand-check sample (eng-cf-handcheck/). Same code path as the
 # Bible counterfactuals and as .github/workflows/un-counterfactual.yml.
 #
@@ -25,3 +25,6 @@ status=0
 for p in "${pids[@]}"; do wait "$p" || status=1; done
 [ $status -eq 0 ] || { tail -n 20 "$PARSED"/shard*.log; exit 1; }
 python -m scdg.counterfactual.slices --src "$UN/en" --ids "$UN/ids" --parsed "$PARSED" --out-root "$UN"
+# Trainer directories data/processed/un/<un-5mb|un-50mb|un-500mb>/<arb..spa | eng-cf-*>/ (checks leaks and alignment)
+python data/nway/layout_arms.py --slices "$UN" --out "$UN" \
+  --arm un-5mb=train_5MB --arm un-50mb=train_50MB --arm un-500mb=train_500MB

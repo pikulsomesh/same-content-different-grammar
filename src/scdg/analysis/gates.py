@@ -7,7 +7,7 @@ and over seeds where stated). The gate output is accepted as is.
 | G1a seed stability      | Spearman rho for each pair of seeds (3 pairs) under tokenizer A and B; minimum of the 6 | min >= 0.90 |
 | G1b tokenizer agreement | Spearman rho of seed-averaged rankings under A vs B                                    | reported, not a gate |
 | G2 scale stability      | Spearman rho of seed-averaged UN rankings at 5 MB vs 500 MB (6 languages, gate); OpenSubtitles 5 MB vs S_max (10 languages) reported beside it; each with a seed-bootstrap distribution | rho >= 0.80 |
-| G3 translation noise    | between-translation variance / (between-translation + between-language variance), using extra translations for about 8 languages | share < 0.20 |
+| G3 translation noise    | between-translation variance / (between-translation + between-language variance), as variance components (seed noise removed; the language component excludes the translation variance that single-translation means also carry), using extra translations for about 8 languages | share < 0.20 |
 
 Outcomes: all pass -> no large-scale generation; only G2 fails -> synthetic data for about 20
 languages; G1a or G3 fails -> the full 50-language synthetic corpus.
@@ -41,16 +41,16 @@ def _natural(runs: pd.DataFrame) -> pd.Series:
     return runs["variant"].isna() if "variant" in runs else pd.Series(True, index=runs.index)
 
 
-def _seed_col(runs: pd.DataFrame) -> str:
-    # A rerun (prereg section 8) stands in for the failed seed it replaces, so seed pairs line up across languages.
-    return "seed_slot" if "seed_slot" in runs else "seed"
-
-
 def _rho(a: pd.Series, b: pd.Series) -> float:
     j = pd.concat([a, b], axis=1, join="inner").dropna()
     if len(j) < 3:
         return float("nan")
     return float(stats.spearmanr(j.iloc[:, 0], j.iloc[:, 1]).statistic)
+
+
+def _seed_col(d: pd.DataFrame) -> str:
+    # After the failed-run rule a replacement seed takes the failed run's slot, so seeds pair by slot.
+    return "slot" if "slot" in d else "seed"
 
 
 def g1(runs: pd.DataFrame, arm: str = "bible") -> list[dict]:
@@ -130,7 +130,8 @@ def g3(runs: pd.DataFrame, languages: pd.DataFrame, arm: str = "bible") -> dict:
     out = dict(gate="G3", question="Translation noise is small relative to language differences",
                threshold=THRESHOLDS["G3"],
                statistic="between-translation variance / (between-translation + between-language variance)")
-    base = runs[(runs["arm"] == arm) & (runs["tokenizer"] == PRIMARY_TOK) & _natural(runs)].groupby("lang")[RANK_VALUE].mean()
+    nat = runs[(runs["arm"] == arm) & (runs["tokenizer"] == PRIMARY_TOK) & _natural(runs)]
+    base = nat.groupby("lang")[RANK_VALUE].mean()
     xt = runs[(runs["arm"] == XT_ARM) & (runs["tokenizer"] == PRIMARY_TOK)].copy()
     if base.empty:
         out.update(status="no Bible runs", value=None, passed=None)
@@ -144,15 +145,27 @@ def g3(runs: pd.DataFrame, languages: pd.DataFrame, arm: str = "bible") -> dict:
             if b in base.index:
                 vals = np.append(g.to_numpy(), base[b])
                 within[b] = float(np.var(vals, ddof=1))
-        v_tr = float(np.mean(list(within.values()))) if within else np.nan
-        v_lang = float(np.var(base.to_numpy(), ddof=1))
-        share = v_tr / (v_tr + v_lang)
+        # Variance components (method of moments). Each value is a mean over seeds, so it carries seed noise
+        # (pooled within-translation seed variance / seeds per translation). The spread of the 50 single-translation
+        # language means contains language, translation and seed variance; the between-language component is what
+        # is left after removing the other two. The naive ratio (raw variances) is reported beside it.
+        seed_var = pd.concat([nat, xt]).groupby("lang")[RANK_VALUE].var(ddof=1).dropna()
+        n_seeds = pd.concat([nat, xt]).groupby("lang")["seed"].nunique()
+        k = float(n_seeds.median()) if len(n_seeds) else 1.0
+        v_seed = float(seed_var.mean() / k) if len(seed_var) else 0.0
+        w_raw = float(np.mean(list(within.values()))) if within else np.nan
+        v_lang_raw = float(np.var(base.to_numpy(), ddof=1))
+        v_tr = max(0.0, w_raw - v_seed)
+        v_lang = max(0.0, v_lang_raw - v_tr - v_seed)
+        share = v_tr / (v_tr + v_lang) if (v_tr + v_lang) > 0 else np.nan
         years = languages.set_index("lang")["edition_year"] if "edition_year" in languages else pd.Series(dtype=float)
         out["languages_used"] = [dict(lang=b, extra_translations=sorted(xm.loc[b].index.tolist()),
                                       main_edition_year=None if pd.isna(years.get(b)) else int(years.get(b)))
                                  for b in sorted(within)]
         out.update(status="ok", value=share, passed=bool(share < THRESHOLDS["G3"]), n_langs_with_extra=len(within),
-                   var_between_translation=v_tr, var_between_language=v_lang, per_language_variance=within)
+                   var_between_translation=v_tr, var_between_language=v_lang, var_seed_in_means=v_seed,
+                   share_naive=w_raw / (w_raw + v_lang_raw),
+                   per_language_variance=within)
     # The brief's original version, still reported: share of variance explained by the style covariate.
     if "translation_style" in languages and not base.empty:
         m = base.rename("y").reset_index().merge(languages[["lang", "translation_style"]], on="lang").dropna()

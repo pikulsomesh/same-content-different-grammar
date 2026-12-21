@@ -29,6 +29,7 @@ python typology/scripts/code_features.py --data typology/data
 | `data/brief_evidence.csv` | The brief's provisional values side by side with the database evidence. |
 | `CHANGELOG.md` | Every change to coded values, with the reason. |
 | `docs/discrepancies.md` | Every disagreement between the brief and the databases, coverage gaps, and decisions still needed. |
+| `data/writing_system.csv` | Writing-system covariates per language: script, script type, bytes per character, word spacing, grapheme inventory, vowel pointing. Hand-coded part in `config/writing_system.csv`; measured part built by `scripts/writing_covariates.py` from the processed Bible text. Rules in `docs/writing_system.md`. |
 | `scripts/byte_premium_corpus.py` | Recomputes byte premium on our own aligned verses (one source for all 50). |
 
 ## Features coded
@@ -37,7 +38,7 @@ python typology/scripts/code_features.py --data typology/data
 | --- | --- | --- |
 | 1. Syntax | 81A, 81B, 82A, 83A, 85A, 86A, 87A, 88A, 89A, 90A, 143A | GB130–GB134, GB136 (order fixed?) |
 | 2. Morphology | 20A, 21A, 22A, 26A, 30A, 31A, 32A, 37A, 38A, 44A, 49A, 51A, 98A, 100A | GB030, GB051–GB053, GB170, GB171, GB321, GB070–GB072, GB409, GB079, GB080 |
-| 3. Writing system | — (script type and byte premium from Arnett et al. 2024) | — |
+| 3. Writing system | — (script type and byte premium from Arnett et al. 2024; bytes per character, spacing and grapheme inventory measured on our text, `docs/writing_system.md`) | — |
 | 4. Pragmatics | 101A, 45A, 77A, 78A | GB522 (pro-drop), GB415 (politeness) |
 
 Orthographic depth is not in any of these sources and is not coded yet.

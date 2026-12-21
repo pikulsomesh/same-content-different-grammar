@@ -49,6 +49,7 @@ shared by both sides of the comparison.
 | `eng-cf-sov_case_pron` | core argument order × case | the 2 × 2 cell with the confirmatory case transform |
 | `eng-cf-consistent_head_final` | consistent head-final order | `case` + `head_final` + `sov` (the UN/RQ4 stack); H4 signed prediction 2 compares it with `eng-cf-sov` |
 | `eng-cf-sov_case`, `eng-cf-vso_case` | core argument order × case | 2 × 2 with identity, sov, case |
+| `eng-cf-consistent_head_final` | harmonic head-final bundle (H4 prediction 2) | `case_pron` + postpositions + prenominal relatives + SOV; the same stack as RQ4's fixed variant and the UN H1b secondary |
 | `eng-cf-prodrop` | maximal pro-drop (101A) | upper bound: every personal subject pronoun deleted (natural pro-drop is discourse-conditioned) |
 | `hin-cf-identity` | control | nothing |
 | `hin-cf-svo`, `hin-cf-vso` | core argument order | as above |
@@ -198,21 +199,6 @@ gold features for 99.6% (IMST) and 95.7% (BOUN) of fused verbs. Parse-and-render
 treebank text for 99.9% / 99.2% of sentences. Stanza's accuracy on these sets and coverage on the
 parsed Bible come from the workflow (artifact `tur-fusion-report`).
 
-## Coverage on gold UD trees (dev sets)
-
-From `scripts/cf_ud_check.py`; the share of sentences each variant changes.
-
-| Variant | English EWT (2,001) | Hindi HDTB (1,659) |
-| --- | --- | --- |
-| sov / svo | 59% | 75% |
-| vso | 61% | 97% |
-| postpositions / prepositions | 49% | 97% |
-| relcl_pre / relcl_post | 10% | 2% |
-| head_final / head_initial | 51% | 97% |
-| gender_add / gender_remove | 74% | 57% |
-| case | 51% | n/a |
-| prodrop | 38% | 19% |
-
 ## Parser accuracy and gold-vs-parsed agreement
 
 Gold trees isolate transform behaviour; the corpora are built from Stanza parses. `python -m
@@ -220,7 +206,35 @@ scdg.counterfactual.parser_check` (workflow **Counterfactual parser check**, dis
 UD dev sets with the pinned Stanza on gold tokens and reports UPOS/UAS/LAS and, per variant, coverage on gold and
 on parsed trees plus *agreement*: the share of sentences whose output from the parsed tree equals the output from
 the gold tree (also restricted to sentences the variant changes). Gold tokenization makes these upper bounds.
-Results: artifact `cf-parser-check` (`report.md`).
+Full table: [results/counterfactual/ud_parser_check.md](../results/counterfactual/ud_parser_check.md)
+(run 50707336635, Stanza 1.15.1, UD r2.15 dev). Parser accuracy: English EWT UPOS 96.8%, UAS 90.9%, LAS 88.3%
+(25,149 words); Hindi HDTB UPOS 97.9%, UAS 95.7%, LAS 92.9% (35,217 words).
+
+| Variant | Coverage EWT (gold / parsed) | Agreement EWT (all / changed) | Coverage HDTB (gold / parsed) | Agreement HDTB (all / changed) |
+| --- | --- | --- | --- | --- |
+| sov / svo | 59.0 / 59.5 | 82.4 / 72.7 | 74.9 / 72.6 | 69.2 / 62.3 |
+| vso | 61.0 / 60.9 | 87.9 / 81.3 | 97.0 / 96.6 | 67.4 / 66.9 |
+| postpositions / prepositions | 49.4 / 50.0 | 88.0 / 77.1 | 96.7 / 96.7 | 77.6 / 76.9 |
+| relcl_pre / relcl_post | 9.6 / 10.2 | 95.9 / 69.3 | 2.0 / 2.5 | 98.9 / 78.8 |
+| head_final / head_initial | 51.4 / 52.1 | 86.3 / 75.1 | 96.8 / 96.9 | 77.0 / 76.3 |
+| gender_add / gender_remove | 73.7 / 73.4 | 86.5 / 82.3 | 56.8 / 56.9 | 94.5 / 90.8 |
+| case (nouns only) | 51.2 / 51.3 | 91.2 / 85.5 | n/a | n/a |
+| case_pron (confirmatory H4) | 68.4 / 68.2 | 88.7 / 84.4 | n/a | n/a |
+| sov_case_pron | 69.0 / 69.0 | 78.3 / 69.5 | n/a | n/a |
+| prodrop | 37.9 / 38.1 | 98.4 / 97.2 | 19.7 / 19.3 | 98.3 / 93.6 |
+| romanize, ipa | n/a | n/a | 100 / 100 | 100 / 100 |
+
+Coverage on parsed trees matches gold within 2.3 points everywhere, so parser errors do not bias how much of
+the corpus a transform touches. Agreement is a strict whole-sentence exact match: one misattached dependent
+anywhere moves a word and counts the sentence as different. Reorderings, which depend on every attachment,
+agree least (Hindi clause order about 2/3 of sentences, English 73-81% of changed sentences); local
+morphology (case, gender, pro-drop) agrees on 82-97% of changed sentences. Each sentence is parsed once and every variant of a
+language reads the same parse, so errors are deterministic and shared across variants; they make each variant a
+slightly noisier instance of its intended grammar rather than adding run-to-run randomness.
+Gold tokenization makes these upper bounds for the Bible and UN pipelines.
+
+**Torch pin.** Stanza ships legacy-format (non-zip) checkpoints and loads them with `torch.load(weights_only=True)`;
+torch 2.16 refuses that combination ("not in the zipfile format"). Parse jobs pin `torch==2.9.1`.
 
 ## UN English scale counterfactual (prereg H1b)
 
@@ -231,7 +245,7 @@ as the Bible variants, applied to the nested UN English slices from `data/un/pre
 | --- | --- | --- |
 | `eng-cf-identity` | none (parse + render) | control |
 | `eng-cf-sov` | `sov` (core argument order) | confirmatory H1b variant |
-| `eng-cf-consistent_head_final` | `case`, `head_final`, `sov` (RQ4's fixed stack) | secondary |
+| `eng-cf-consistent_head_final` | `case_pron`, `head_final`, `sov` (RQ4's fixed stack) | secondary |
 | `eng-cf-localshuffle` | `localshuffle`: words shuffled within fixed 3-word windows, one seed for every sentence (Kallini et al. 2024 style, word-level) | positive control (reviewer C4) |
 
 Each directory holds `train_5MB.txt`, `train_50MB.txt`, `train_500MB.txt`, `valid.txt` and `test.txt`

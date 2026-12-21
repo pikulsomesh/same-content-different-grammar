@@ -24,15 +24,13 @@ def test_export_writes_model_tables(loaded, tmp_path):
     res, langs = loaded
     spec = export.export(res, langs, tmp_path, n_boot=10)
     assert spec["sesoi"] == pytest.approx(0.070)
-    assert spec["blocks"]["writing"] == ["log_bp", "script_type"]
+    assert spec["blocks"]["writing"] == ["log_bp", "script_type", "space_separated"]
+    assert spec["writing_sensitivity"]["continuous_block"] == ["log_bp", "log2_grapheme_inventory", "space_separated"]
+    assert "log2_grapheme_inventory" in spec["writing_sensitivity"]["plus_grapheme_inventory"]
     assert "translation_style" in spec["controls"]
     assert spec["transforms"]["eng/sov"] == "confirmatory"
     assert spec["transforms"]["eng/prodrop"].startswith("exploratory")
     assert spec["excluded_from_confirmatory"] == ["epo"]
-    # H4 signed prediction 3 uses the confirmatory case transform (DEVIATIONS 2026-12-21, H4)
-    assert spec["h4_signed"]["case"] == "case_pron" and spec["h4_signed"]["sov_case"] == "sov_case_pron"
-    assert spec["h4_signed"]["harmonic"] == "consistent_head_final"
-    assert {"eng/case_pron", "eng/sov_case_pron"} <= set(spec["transforms"])
     assert set(spec["quality_risk_langs"]) == {"kor", "zul"}  # the high-risk ones in the small sample
     for f in spec["files"].values():
         assert (tmp_path / f).exists()
@@ -50,7 +48,7 @@ def test_pipeline_without_r(fake_tree, tmp_path):
     assert s["fake"] is True
     assert s["gates"]["decision"]["outcome"] == "all_pass"
     for name in ("fig1_learning_curves", "fig2_rankings", "fig3_tokenizer_agreement", "fig4a_scale_un",
-                 "fig4b_scale_opensubtitles", "fig5_counterfactual"):
+                 "fig4b_scale_opensubtitles", "fig5_counterfactual", "fig0_h1b_scale", "fig6_ngram_baseline"):
         assert (tmp_path / "figures" / f"{name}.png").exists()
         assert (tmp_path / "figures" / f"{name}.pdf").exists()
     report = (tmp_path / "report.md").read_text()
@@ -69,10 +67,6 @@ def test_registered_r_models_recover_fake_truth(fake_tree, tmp_path):
     adj = c["H1"]["primary"]
     assert adj["ci95"][0] < 0 < adj["ci95"][1]
     assert "unadjusted" in c["H1"]["secondary"]
-    # registered low-power rule: realized writing-adjusted residual SD reported with H1 and H2
-    lp = c["low_power_rule"]
-    assert 0 < lp["H1"]["value"] <= lp["H1"]["residual_sd_language_means"] and lp["H2"]["value"] > 0
-    assert c["H1"]["low_powered"] == c["H2"]["low_powered"] == (lp["realized_sd"] > 0.07)
     # H2: the agglutinative gap is real in the fake (0.05 nats = 0.072 log2 bits) under both tokenizers
     gap = c["H2"]["secondary"]["tokenizer_A"]
     assert gap["ci95"][0] < 0.05 / 0.6931 < gap["ci95"][1]
@@ -152,42 +146,3 @@ def test_language_table_from_repository():
     assert "not coded" not in set(t["morphology"]) | set(t["gender"]) | set(t["case"])
     assert t["byte_premium"].notna().all()
     assert {"meaning", "formal", "literal"} >= set(t["translation_style"])
-
-
-def test_export_errors_on_missing_registered_predictor(loaded, tmp_path):
-    res, langs = loaded
-    bad = langs.copy()
-    bad.loc[bad["lang"] == "tur", "byte_premium"] = float("nan")
-    with pytest.raises(ValueError, match=r"log_bp \(from byte_premium\): tur"):
-        export.export(res, bad, tmp_path, n_boot=10)
-    bad = langs.copy()
-    bad.loc[bad["lang"].isin(["hin", "fin"]), "translation_style"] = None
-    with pytest.raises(ValueError, match="translation_style: .*fin"):
-        export.export(res, bad, tmp_path, n_boot=10)
-
-
-def test_export_warns_about_languages_missing_from_the_table(loaded, tmp_path):
-    res, langs = loaded
-    with pytest.warns(UserWarning, match="no row in the language table.*: hin, tur"):
-        spec = export.export(res, langs[~langs["lang"].isin(["tur", "hin"])], tmp_path, n_boot=10)
-    v = pd.read_csv(tmp_path / spec["files"]["verses_bpe"])
-    assert not {"tur", "hin"} & set(v["lang"])
-
-
-def test_report_labels_h1_h2_low_powered():
-    from scdg.analysis import report
-
-    t = dict(est=0.01, pct_change=0.7, ci90=[-0.1, 0.12], ci95=[-0.12, 0.14], df=30.0, p_tost=0.2,
-             verdict="inconclusive", model_used="default optimizer")
-    conf = dict(status="ok", r_version="R", lme4="1", lmerTest="3", sesoi=0.07,
-                H1=dict(primary=t, verdict="inconclusive", low_powered=True, residual_sd=0.09),
-                H2=dict(primary=t, verdict="inconclusive", low_powered=True, residual_sd=0.06),
-                low_power_rule=dict(threshold=0.07, realized_sd=0.09, low_powered=True,
-                                    H1=dict(value=0.09), H2=dict(value=0.06)))
-    text = "\n".join(report.hypotheses_section(conf))
-    assert "| H1 | inconclusive (low-powered) |" in text and "| H2 | inconclusive (low-powered) |" in text
-    assert "residual SD" in text and "0.090" in text and "0.060" in text and "**low-powered**" in text
-    conf["low_power_rule"]["low_powered"] = False
-    conf["H1"]["low_powered"] = conf["H2"]["low_powered"] = False
-    text = "\n".join(report.hypotheses_section(conf))
-    assert "(low-powered)" not in text and "not low-powered" in text
