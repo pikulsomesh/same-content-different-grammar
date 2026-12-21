@@ -110,3 +110,14 @@ GitHub), and every citing sentence was checked against the source. No entry was 
   UD, EWT, IMST, BOUN) and FineWeb-2 now cites its COLM 2025 version.
 - PARALLEL-10 has no separate publication: Yang et al. (EMNLP 2026) cite it as forthcoming work.
 
+
+## Scoop-check additions (Dec 21, 2026)
+
+Eight references from `SCOOP-CHECK.md` (PR 134) were added after re-reading each landing page or PDF.
+Corrections to the suggested text:
+- **Xu et al. (TACL 2026):** the significance tests pool GPT-2 small and LTG-BERT. Each final-perplexity test uses six scores (2 architectures × 3 seeds), and each trajectory test pools 12 epochs. The `<V,O>` "loose" boundary moves objects, prepositional objects and phrases, and clausal and VP complements.
+- **Deng et al. (CoNLL 2026):** about 184M tokens of OpenSubtitles English, one seed. Natural rules reached about 0.85 rule mastery and inverse rules about 0.68.
+- **Jia et al.:** the GPT-2 and shuffle details come from the HTML full text, not the abstract (Qwen2.5 up to 14B; the NondeterministicShuffle gap grows with scale).
+- **Popadich & Steinert-Threlkeld:** November 2023 English Wikipedia dump, 100M tokens, OPT models at 52M, 110M and 350M, 5 seeds.
+- **Koplenig et al. 2025:** citation taken from the IDS press release (idw). The PLOS page was rate-limited, and the 2023 preprint lists only three authors.
+- The PARALLEL-10 OSF page (https://osf.io/qdw42/overview) is still unread.
