@@ -2,7 +2,7 @@
 
 > **Provisional.** Conclusions here are interim looks at an incomplete study. No gate verdict, ranking or hypothesis result is final until every run of its arm is in (see *Arm completeness*). Interim looks do not change the registered plan: this page runs the frozen pipeline (`scripts/analyze.py`, `src/scdg/analysis/`) unchanged on the eligible runs.
 
-Generated 2026-12-21 16:32 UTC by `scripts/interim.py` from `results/` at main `d235704e89`.
+Generated 2026-12-21 18:41 UTC by `scripts/interim.py` from `results/` at main `7690b74e57`.
 
 Pre-registration tag `prereg-v1`: `3c66f094a4`. Only runs trained from that commit or later are included (held-out test-book results exist only after the tag).
 
