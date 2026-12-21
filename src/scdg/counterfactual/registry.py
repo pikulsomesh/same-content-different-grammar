@@ -85,6 +85,8 @@ VARIANTS: dict[str, Variant] = {v.dirname: v for v in [
     _v("eng", "sov_case_pron", "core argument order x case marking", ["sov", "case_pron"], note="2 x 2 cell with the confirmatory case transform"),
     _v("eng", "sov_case", "core argument order x case marking", ["sov", "case"]),
     _v("eng", "vso_case", "core argument order x case marking", ["vso", "case"]),
+    _v("eng", "consistent_head_final", "harmonic head-final bundle", ["case_pron", "head_final", "sov"],
+       note="prereg H4 prediction 2 and H1b secondary: case (confirmatory case_pron) + postpositions + prenominal relatives + SOV; same stack as RQ4 and UN"),
     _v("eng", "prodrop", "maximal pro-drop", ["prodrop"], note="upper bound: every personal subject pronoun deleted, not discourse-conditioned"),
     _v("tur", "identity", "control"),
     _v("tur", "fusionalize", "morphological type (agglutinative -> fusional)", ["fusionalize"],

@@ -48,6 +48,7 @@ shared by both sides of the comparison.
 | `eng-cf-case_pron` | case marking (**confirmatory for H4**) | as `case`, and pronouns take the role suffix too (one case system) |
 | `eng-cf-sov_case_pron` | core argument order × case | the 2 × 2 cell with the confirmatory case transform |
 | `eng-cf-sov_case`, `eng-cf-vso_case` | core argument order × case | 2 × 2 with identity, sov, case |
+| `eng-cf-consistent_head_final` | harmonic head-final bundle (H4 prediction 2) | `case_pron` + postpositions + prenominal relatives + SOV; the same stack as RQ4's fixed variant and the UN H1b secondary |
 | `eng-cf-prodrop` | maximal pro-drop (101A) | upper bound: every personal subject pronoun deleted (natural pro-drop is discourse-conditioned) |
 | `hin-cf-identity` | control | nothing |
 | `hin-cf-svo`, `hin-cf-vso` | core argument order | as above |
@@ -237,7 +238,7 @@ as the Bible variants, applied to the nested UN English slices from `data/un/pre
 | --- | --- | --- |
 | `eng-cf-identity` | none (parse + render) | control |
 | `eng-cf-sov` | `sov` (core argument order) | confirmatory H1b variant |
-| `eng-cf-consistent_head_final` | `case`, `head_final`, `sov` (RQ4's fixed stack) | secondary |
+| `eng-cf-consistent_head_final` | `case_pron`, `head_final`, `sov` (RQ4's fixed stack) | secondary |
 | `eng-cf-localshuffle` | `localshuffle`: words shuffled within fixed 3-word windows, one seed for every sentence (Kallini et al. 2024 style, word-level) | positive control (reviewer C4) |
 
 Each directory holds `train_5MB.txt`, `train_50MB.txt`, `train_500MB.txt`, `valid.txt` and `test.txt`
