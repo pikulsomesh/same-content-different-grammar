@@ -7,6 +7,7 @@ variant, RoPE layout, target shift, padding leak or sliding-window bookkeeping s
 """
 
 import math
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -91,11 +92,14 @@ def _hf_bits(hf, d, start=0, end=None, score_from=0):
 class _Scorer:
     """``TorchTrainer.doc_nats`` on a given model, as ``train.evaluate`` calls it."""
 
-    def __init__(self, model):
+    def __init__(self, model, grouped=True):
         from scdg.backend_torch import TorchTrainer
 
         self.model, self.device = model, torch.device("cpu")
+        self.cfg = SimpleNamespace(model=model.cfg)
+        self.grouped, self.group_overhead = grouped, TorchTrainer.group_overhead  # as in a run
         self._tensors = TorchTrainer._tensors.__get__(self)
+        self._groups = TorchTrainer._groups.__get__(self)
         self.doc_nats = TorchTrainer.doc_nats.__get__(self)
 
 
@@ -128,8 +132,9 @@ def test_logits_and_loss_match_transformers(arch):
     assert abs(our_loss - hf_loss) < 1e-5
 
 
+@pytest.mark.parametrize("grouped", [True, False])
 @pytest.mark.parametrize("arch", ["gpt2", "llama"])
-def test_verse_bits_match_per_verse_reference(arch):
+def test_verse_bits_match_per_verse_reference(arch, grouped):
     """train.evaluate (length-sorted, right-padded batches) == each verse scored alone by HF:
     no leakage across verses or from padding, first token and closing separator both scored."""
     import scdg.train as tr
@@ -138,12 +143,13 @@ def test_verse_bits_match_per_verse_reference(arch):
     docs = _docs(300, [0, 1, 2, 5, 31, 32, 33, 64, 100, 126, 127, 7])  # 127 + 1 targets = full context
     rc = RunConfig()
     rc.model, rc.train.eval_batch_size, rc.train.length_bucket = cfg, 5, 32
-    ours = tr.evaluate(_Scorer(m), docs, rc)
+    ours = tr.evaluate(_Scorer(m, grouped), docs, rc)
     ref = np.array([_hf_bits(hf, d) for d in docs])
     assert np.allclose(ours, ref, rtol=1e-5, atol=1e-3), np.abs(ours - ref).max()
 
 
-def test_sliding_window_bits_match_reference():
+@pytest.mark.parametrize("grouped", [True, False])
+def test_sliding_window_bits_match_reference(grouped):
     """Verses longer than the context: each target is scored once, in the first window that holds it."""
     import scdg.train as tr
     from scdg.data import eval_rows
@@ -153,7 +159,7 @@ def test_sliding_window_bits_match_reference():
     docs = _docs(97, [10, 31, 32, 33, 50, 100, 141])
     rc = RunConfig()
     rc.model, rc.train.eval_batch_size, rc.train.length_bucket = cfg, 3, 16
-    ours = tr.evaluate(_Scorer(m), docs, rc)
+    ours = tr.evaluate(_Scorer(m, grouped), docs, rc)
     for d, got in zip(docs, ours):
         n, stride = len(d) - 1, T // 2
         starts = [0]
