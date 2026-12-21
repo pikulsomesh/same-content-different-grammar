@@ -125,7 +125,7 @@ jobs:
           python -m scdg.train --config ${{ matrix.base }} --data data/processed/pilot-${{ matrix.scope }}/${{ matrix.lang }} \
             --lang ${{ matrix.lang }} --tokenizer ${{ matrix.tokenizer }} --seed ${{ matrix.seed }} \
             --out "$out" --workdir /tmp/work --override "$OVERRIDE" --eval-split dev
-          rm -rf "$out/_work"
+          rm -rf "$out/_work" "$out/verse_bits.tsv"   # curves and metadata only
       - uses: actions/upload-artifact@v4
         with:
           name: sweep-${{ needs.plan.outputs.stage }}-${{ matrix.run }}-${{ matrix.lang }}-${{ matrix.tokenizer }}-s${{ matrix.seed }}
