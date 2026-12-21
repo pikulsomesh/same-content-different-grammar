@@ -287,3 +287,14 @@ def test_localshuffle_is_fixed_and_invertible(eng):
         assert sorted(w.form for w in out) == sorted(w.form for w in s)
         assert unshuffle([w.form for w in out]) == [w.form for w in s]
     assert run(eng, "localshuffle") != [s.meta["text"] for s in eng]
+
+
+def test_consistent_head_final_is_a_bible_variant(eng):
+    # H4 signed prediction 2 compares it with eng-cf-sov on the Bible arm: same stack as UN (H1b) and RQ4.
+    from scdg.counterfactual.slices import H1B_VARIANTS
+    from scdg.rq4.compose import FIXED_VARIANTS, build_pipeline
+
+    v = VARIANTS["eng-cf-consistent_head_final"]
+    assert v.tree == H1B_VARIANTS["consistent_head_final"]
+    assert list(v.tree) == build_pipeline(FIXED_VARIANTS["consistent_head_final"])
+    assert run(eng, *v.tree) != run(eng, "sov")

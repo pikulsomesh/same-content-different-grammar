@@ -47,6 +47,7 @@ shared by both sides of the comparison.
 | `eng-cf-case` | case marking (49A) | overt NP case on subject, object and indirect-object noun heads, added to English's existing pronoun case |
 | `eng-cf-case_pron` | case marking (**confirmatory for H4**) | as `case`, and pronouns take the role suffix too (one case system) |
 | `eng-cf-sov_case_pron` | core argument order × case | the 2 × 2 cell with the confirmatory case transform |
+| `eng-cf-consistent_head_final` | consistent head-final order | `case` + `head_final` + `sov` (the UN/RQ4 stack); H4 signed prediction 2 compares it with `eng-cf-sov` |
 | `eng-cf-sov_case`, `eng-cf-vso_case` | core argument order × case | 2 × 2 with identity, sov, case |
 | `eng-cf-prodrop` | maximal pro-drop (101A) | upper bound: every personal subject pronoun deleted (natural pro-drop is discourse-conditioned) |
 | `hin-cf-identity` | control | nothing |
