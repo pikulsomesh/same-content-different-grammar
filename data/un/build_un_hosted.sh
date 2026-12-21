@@ -6,7 +6,9 @@
 #
 # Usage: data/un/build_un_hosted.sh [CF_RUN_ID]
 #   CF_RUN_ID  id of a successful un-counterfactual.yml run; its un-eng-cf-variants artifact adds
-#              eng-cf-{identity,sov,consistent_head_final,localshuffle}. The variants are accepted
+#              eng-cf-<variant> for every variant in scdg.counterfactual.slices.H1B_VARIANTS (identity,
+#              xov, sov, consistent_head_final, localshuffle, localshuffle_p25, localshuffle_p10,
+#              parsenoise). The variants are accepted
 #              only if that run's English slices are byte-identical to the ones cut here (sha256 of
 #              every split in both manifests). Needs GH_TOKEN with actions:read. Without it, the six
 #              natural languages only.

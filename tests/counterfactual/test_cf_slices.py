@@ -206,3 +206,11 @@ def test_parse_records_torch_commit_and_source_hash(tmp_path, monkeypatch):
     meta = json.loads((tmp_path / "out" / "parse_meta.1-of-2.json").read_text())
     assert meta["torch"] == "2.9.1" and meta["stanza"] == "1.15.0" and "git_commit" in meta
     assert meta["files"][0]["src_sha256"] == P.file_sha256(src / "valid.txt")
+
+
+def test_hosted_build_header_lists_current_variants():
+    from conftest import ROOT
+
+    header = (ROOT / "data" / "un" / "build_un_hosted.sh").read_text().split("set -euo")[0]
+    for name in H1B_VARIANTS:
+        assert name in header, name

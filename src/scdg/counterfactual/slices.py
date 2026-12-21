@@ -35,9 +35,9 @@ from .build import render_variant
 from .registry import TRANSFORMS, Variant
 from .sentence import Sentence, read_conllu
 
-# H1b: SOV relinearization vs the parse-relinearize identity control (confirmatory), plus the RQ4
-# consistent_head_final stack (secondary), and the local-shuffle positive control (PR 30).
-# Names and stacks are fixed here so they cannot drift.
+# H1b: verb-final X-O-V relinearization vs the parse-relinearize identity control (confirmatory primary),
+# S-O-V-X and the consistent_head_final stack (secondary), the graded local-shuffle positive control
+# (p = 1, 0.25, 0.1) and the parse-noise control. Names and stacks are fixed here so they cannot drift.
 H1B_VARIANTS: dict[str, tuple[str, ...]] = {
     "identity": (),
     "xov": ("verb_final",),  # H1b primary (second review C1): verb-final X-O-V
