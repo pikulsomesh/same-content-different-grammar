@@ -50,7 +50,7 @@ def run(
     tables.mkdir(parents=True, exist_ok=True)
     fake = is_fake(Path(results))
 
-    res = load_results(results)
+    res = load_results(results, require_test_split=True)
     if str(languages) == "auto":
         langs = languages_mod.build(repo, byte_premium=byte_premium)
         languages = "built from typology/data/features_coded.csv + data/bible/selection.csv"
@@ -62,7 +62,8 @@ def run(
     seed_sum = pd.concat([metrics.seed_summary(runs, v)
                           for v in ("mean_log2_bits", "final_bits_per_item", "auc_norm")], ignore_index=True)
     ranks = metrics.rankings(runs, n_boot=n_boot)
-    runs.to_csv(tables / "runs.csv", index=False)
+    # every run found, with its prereg section 8 status (failed, rerun, failed language), not only the ones used
+    res.all_runs.to_csv(tables / "runs.csv", index=False)
     curves.to_csv(tables / "curves_seed_mean.csv", index=False)
     seed_sum.to_csv(tables / "seed_summary.csv", index=False)
     ranks.to_csv(tables / "rankings.csv", index=False)
@@ -93,7 +94,10 @@ def run(
         results=str(results), languages=str(languages), fake=fake,
         n_runs=int(len(runs)), arms=res.arms,
         n_langs={a: int(runs.loc[runs["arm"] == a, "lang"].nunique()) for a in res.arms},
-        failed_runs=runs.loc[runs["failed"], ["arm", "lang", "tokenizer", "seed"]].to_dict("records"),
+        failed_runs=res.all_runs.loc[res.all_runs["status"] != "ok", ["arm", "lang", "tokenizer", "seed", "status"]]
+        .to_dict("records"),
+        failed_languages=res.all_runs.loc[res.all_runs["lang_failed"], ["arm", "lang", "tokenizer"]]
+        .drop_duplicates().to_dict("records"),
         gates=gate, confirmatory=conf, model_spec=spec, not_coded=languages_mod.coverage(langs),
         byte_premium_source=str(langs["byte_premium_source"].iloc[0]) if "byte_premium_source" in langs else None,
         morphology_source=str(langs["morphology_source"].iloc[0]) if "morphology_source" in langs else None,

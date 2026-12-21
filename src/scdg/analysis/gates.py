@@ -41,6 +41,11 @@ def _natural(runs: pd.DataFrame) -> pd.Series:
     return runs["variant"].isna() if "variant" in runs else pd.Series(True, index=runs.index)
 
 
+def _seed_col(runs: pd.DataFrame) -> str:
+    # A rerun (prereg section 8) stands in for the failed seed it replaces, so seed pairs line up across languages.
+    return "seed_slot" if "seed_slot" in runs else "seed"
+
+
 def _rho(a: pd.Series, b: pd.Series) -> float:
     j = pd.concat([a, b], axis=1, join="inner").dropna()
     if len(j) < 3:
@@ -52,7 +57,7 @@ def g1(runs: pd.DataFrame, arm: str = "bible") -> list[dict]:
     d = runs[(runs["arm"] == arm) & _natural(runs)]
     pairs = {}
     for tok in (PRIMARY_TOK, CONTROL_TOK):
-        w = d[d["tokenizer"] == tok].pivot(index="lang", columns="seed", values=RANK_VALUE)
+        w = d[d["tokenizer"] == tok].pivot(index="lang", columns=_seed_col(d), values=RANK_VALUE)
         for a, b in combinations(sorted(w.columns), 2):
             pairs[f"{tok}: seed {a} vs {b}"] = _rho(w[a], w[b])
     vals = [v for v in pairs.values() if np.isfinite(v)]
@@ -193,7 +198,7 @@ def residualized(runs: pd.DataFrame, languages: pd.DataFrame, arm: str = "bible"
     d = runs[(runs["arm"] == arm) & _natural(runs)]
     pairs = {}
     for tok in (PRIMARY_TOK, CONTROL_TOK):
-        w = d[d["tokenizer"] == tok].pivot_table(index="lang", columns="seed", values=RANK_VALUE)
+        w = d[d["tokenizer"] == tok].pivot_table(index="lang", columns=_seed_col(d), values=RANK_VALUE)
         r = {k: _writing_residuals(w[k], languages, "log_bp + C(script_type)") for k in w.columns}
         for a, b in combinations(sorted(w.columns), 2):
             pairs[f"{tok}: seed {a} vs {b}"] = _rho(r[a], r[b])

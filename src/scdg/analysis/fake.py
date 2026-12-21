@@ -115,6 +115,7 @@ CF_EFFECTS = {
     "hin-cf-gender_remove": (-0.01, 1.00),
     "hin-cf-romanize": (0.01, 1.00),
     "hin-cf-ipa": (0.06, 1.10),
+    "eng-cf-sov_case_pron": (0.04, 1.32),  # 2 x 2 cell with the confirmatory case transform (H4 signed prediction 3)
 }
 # UN-only variants: the local-shuffle positive control has a clear final cost (0.25 nats ~ 0.36 log2 bits).
 UN_CF_EFFECTS = {"eng-cf-localshuffle": (0.25, 1.40)}

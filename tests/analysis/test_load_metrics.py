@@ -66,14 +66,24 @@ def test_jsonl_format_and_validation(tmp_path):
         load_results(root)
 
 
-def test_unfinished_run_directory_is_rejected(tmp_path):
+def test_unfinished_run_directory_is_a_failed_run(tmp_path, write_run):
+    # e.g. stopped by a non-finite loss: scdg.train raises before the final evaluation, so no verse_bits.tsv
     d = tmp_path / "results" / "bible" / "eng" / "bpe" / "seed0"
     d.mkdir(parents=True)
     (d / "meta.json").write_text(json.dumps({"total_steps": 100}))
     (d / "curve.jsonl").write_text(json.dumps({"step": 0, "test_bits_total": 5.0}) + "\n")
     (d / "verse_bits.tsv").write_text("verse_id\tbits\ttokens\tbytes\nv1\t5.0\t3\t9\n")
-    with pytest.raises(SchemaError, match="unfinished"):
-        load_results(tmp_path / "results")
+    write_run(tmp_path / "results", seed=1, finished=False)
+    write_run(tmp_path / "results", seed=2, totals=(100.0, float("nan"), 30.0, 20.0))
+    write_run(tmp_path / "results", lang="fra")
+    with pytest.warns(UserWarning, match="incomplete"):
+        res = load_results(tmp_path / "results")
+    a = res.all_runs.set_index(["lang", "seed"])
+    assert a.loc[("eng", 0), "fail_reason"].startswith("incomplete")
+    assert a.loc[("eng", 1), "fail_reason"].startswith("incomplete")
+    assert a.loc[("eng", 2), "fail_reason"].startswith("non-finite")
+    assert a.loc["eng", "failed"].all() and "pending" in a.loc[("eng", 0), "status"]
+    assert list(res.runs["lang"]) == ["fra"] and set(res.items["lang"]) == {"fra"}
 
 
 def test_seed_ci():
@@ -91,3 +101,49 @@ def test_rankings_order_and_intervals(loaded):
     assert (g["rank_lo"] <= g["rank"]).all() and (g["rank"] <= g["rank_hi"]).all()
     means = res.runs[(res.runs["arm"] == "bible") & (res.runs["tokenizer"] == "bpe")].groupby("lang")["mean_log2_bits"].mean()
     assert g["rank"].idxmin() == means.idxmin()
+
+
+def test_failed_run_rule_compares_with_first_trained_checkpoint(tmp_path, write_run):
+    root = tmp_path / "results"
+    # untrained 100 bits, first trained checkpoint 20, final 30: worse than the first checkpoint (prereg section 8)
+    write_run(root, seed=0, totals=(100.0, 20.0, 25.0, 30.0), final=(12.0, 18.0))
+    write_run(root, seed=1, totals=(100.0, 40.0, 30.0, 20.0), final=(8.0, 12.0))
+    with pytest.warns(UserWarning):
+        runs = load_results(root).all_runs.set_index("seed")
+    assert bool(runs.loc[0, "failed"]) and not bool(runs.loc[1, "failed"])
+
+
+@pytest.mark.parametrize("dev", [[None] * 4, [50.0, None, 40.0, 45.0], [50.0, float("nan"), 40.0, 45.0]])
+def test_dev_best_needs_finite_dev_bits_at_every_checkpoint(tmp_path, dev, write_run):
+    root = tmp_path / "results"
+    write_run(root, dev=dev)
+    res = load_results(root)
+    assert res.items["log2_bits_devbest"].isna().all()
+    assert "devbest_frac" not in res.runs or res.runs["devbest_frac"].isna().all()
+
+
+def test_dev_best_picks_lowest_dev_checkpoint(tmp_path, write_run):
+    root = tmp_path / "results"
+    write_run(root, dev=[50.0, 45.0, 30.0, 35.0])
+    res = load_results(root)
+    assert res.runs.loc[0, "devbest_frac"] == pytest.approx(2 / 3)
+    assert res.items["log2_bits_devbest"].notna().all()
+
+
+@pytest.mark.parametrize("split, ok", [(None, True), ("test", True), ("dev", False)])
+def test_confirmatory_load_rejects_runs_scored_on_another_split(tmp_path, split, ok, write_run):
+    root = tmp_path / "results"
+    write_run(root, meta_extra={} if split is None else {"eval_split": split})
+    if ok:
+        assert len(load_results(root).runs) == 1
+    else:
+        with pytest.raises(SchemaError, match="eval_split='dev'"):
+            load_results(root)
+        assert len(load_results(root, require_test_split=False).runs) == 1
+
+
+def test_dev_split_runs_are_allowed_in_a_dev_arm(tmp_path, write_run):
+    root = tmp_path / "results"
+    write_run(root)
+    write_run(root, arm="bible-ngram-dev", tok="byte", meta_extra={"eval_split": "dev"})
+    assert set(load_results(root).runs["arm"]) == {"bible", "bible-ngram-dev"}

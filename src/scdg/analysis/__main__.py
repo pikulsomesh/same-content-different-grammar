@@ -7,7 +7,7 @@ import json
 import sys
 
 
-def main(argv: list[str] | None = None) -> int:
+def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="python -m scdg.analysis", description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
 
@@ -40,8 +40,11 @@ def main(argv: list[str] | None = None) -> int:
     pw.add_argument("--out", default="build/power/power.json")
     pw.add_argument("--n-sim", type=int, default=500)
     pw.add_argument("--seed", type=int, default=20261221)
+    return ap
 
-    a = ap.parse_args(argv)
+
+def main(argv: list[str] | None = None) -> int:
+    a = build_parser().parse_args(argv)
     if a.cmd == "power":
         from pathlib import Path
 

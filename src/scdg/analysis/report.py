@@ -64,6 +64,19 @@ def _robust(r: dict | None) -> list[str]:
     return L
 
 
+def _low_power_line(conf: dict, h: str) -> str | None:
+    """Registered low-power rule (DEVIATIONS 2026-12-21, section 5 H1, H2)."""
+    pw = conf.get("low_power_rule") or {}
+    if not pw or h not in conf or "primary" not in conf[h]:
+        return None
+    sd = (pw.get(h) or {}).get("value")
+    lp = bool(pw.get("low_powered"))
+    return (f"- Realized writing-adjusted residual SD (language level, as in the power simulation): {_f(sd)} for this "
+            f"model; rule value {_f(pw.get('realized_sd'))} vs threshold {_f(pw.get('threshold'), 2)} → "
+            + ("**low-powered**: an inconclusive verdict is expected, not evidence; the word-order claim rests on H1b and "
+               "the Bible SOV counterfactual, the morphology claim on H2b." if lp else "not low-powered."))
+
+
 def hypotheses_section(conf: dict) -> list[str]:
     L = ["## Registered hypothesis tests (R, lme4 + lmerTest)\n"]
     if conf.get("status") != "ok":
@@ -73,13 +86,17 @@ def hypotheses_section(conf: dict) -> list[str]:
         return L
     L.append(f"{conf['r_version']}, lme4 {conf['lme4']}, lmerTest {conf['lmerTest']}. SESOI ±{conf['sesoi']} log2 bits "
              f"(about 5%). Verdicts: supported / refuted / inconclusive, as defined in prereg section 5.\n")
-    rows = [dict(hypothesis=h, verdict=conf.get(h, {}).get("verdict", "n/a")) for h in ("H1", "H1b", "H2", "H2b", "H3", "H4")]
+    rows = [dict(hypothesis=h, verdict=conf.get(h, {}).get("verdict", "n/a")
+                 + (" (low-powered)" if conf.get(h, {}).get("low_powered") else ""))
+            for h in ("H1", "H1b", "H2", "H2b", "H3", "H4")]
     L.append(_table(rows))
 
     h = conf.get("H1", {})
     L.append(f"\n### H1: {h.get('claim', 'word order')}\n")
     if "primary" in h:
         L.append(_tost_line("Primary (SOV − SVO, adjusted for writing system)", h["primary"]))
+        if _low_power_line(conf, "H1"):
+            L.append(_low_power_line(conf, "H1"))
         L.append(f"- VIF of word order in the primary model: {_f(h.get('vif'), 2)}")
         for k, v in (h.get("secondary") or {}).items():
             L.append(_tost_line(f"Secondary, {k.replace('_', ' ')}", v))
@@ -113,6 +130,8 @@ def hypotheses_section(conf: dict) -> list[str]:
     L.append(f"\n### H2: {h.get('claim', 'morphology')}\n")
     if "primary" in h:
         L.append(_tost_line("Primary (agglutinative − fusional, bytes, adjusted for writing system)", h["primary"]))
+        if _low_power_line(conf, "H2"):
+            L.append(_low_power_line(conf, "H2"))
         sec = h.get("secondary") or {}
         if sec.get("tokenizer_A"):
             L.append(_tost_line("Secondary, tokenizer A", sec["tokenizer_A"]))
@@ -237,8 +256,14 @@ def write(out: Path, summary: dict, ranks: pd.DataFrame, eff: pd.DataFrame, arm:
              "(prereg section 4). A ranking orders languages by mean log2 bits per verse. Learning speed is the area "
              "under the mean-surprisal curve over the 20 checkpoints divided by the final surprisal.\n")
     if summary.get("failed_runs"):
-        L.append(f"**Failed runs** (final surprisal above the first checkpoint; rerun with the next seed): "
-                 f"{summary['failed_runs']}\n")
+        L.append("**Failed runs and reruns** (prereg section 8: a run whose loss is not finite, that did not finish, or whose "
+                 "final surprisal is above its first checkpoint is rerun once with the next unused seed; if the rerun also "
+                 "fails the language is reported as failed). Only runs marked `ok` or `rerun replacing ...` enter the "
+                 "gates and models.\n")
+        L.append(_table(summary["failed_runs"]))
+    if summary.get("failed_languages"):
+        L.append("**Failed languages** (rerun also failed; kept in the tables, left out of the gates and models): "
+                 + ", ".join(f"{d['lang']} ({d['arm']}, {d['tokenizer']})" for d in summary["failed_languages"]) + "\n")
 
     L.append("## Decision gate (prereg section 6)\n")
     rows = [dict(check=c["gate"], question=c.get("question"), value=c.get("value"), threshold=c.get("threshold"),
@@ -302,10 +327,15 @@ def write(out: Path, summary: dict, ranks: pd.DataFrame, eff: pd.DataFrame, arm:
     if not rk.empty:
         wide, lo, hi = (rk.pivot(index="lang", columns="tokenizer", values=v) for v in ("rank", "rank_lo", "rank_hi"))
         key = tok if tok in wide else wide.columns[0]
-        tab = pd.DataFrame({"lang": wide.index})
+        # failed languages (prereg section 8) stay visible in the table, marked failed
+        failed = {(d["lang"], d["tokenizer"]) for d in summary.get("failed_languages") or [] if d["arm"] == arm}
+        langs = list(wide.index) + sorted({l for l, _ in failed} - set(wide.index))
+        wide, lo, hi = (x.reindex(langs) for x in (wide, lo, hi))
+        tab = pd.DataFrame({"lang": langs})
         for t in wide.columns:
-            tab[f"rank ({t})"] = [f"{wide.loc[l, t]:.0f} [{lo.loc[l, t]:.0f}–{hi.loc[l, t]:.0f}]" for l in wide.index]
-        tab["_k"] = wide[key].to_numpy()
+            tab[f"rank ({t})"] = ["failed" if (l, t) in failed else "—" if pd.isna(wide.loc[l, t]) else
+                                  f"{wide.loc[l, t]:.0f} [{lo.loc[l, t]:.0f}–{hi.loc[l, t]:.0f}]" for l in langs]
+        tab["_k"] = wide[key].fillna(float("inf")).to_numpy()
         L.append(_table(tab.sort_values("_k").drop(columns="_k")))
 
     if not eff.empty:

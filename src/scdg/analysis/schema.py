@@ -24,8 +24,8 @@ Conventions (see ``prereg/PREREGISTRATION.md``)
   and ``os-5mb`` / ``os-smax`` (OpenSubtitles multi-way set, reported beside G2).
 - Tokenizers: ``bpe`` (tokenizer A, primary) and ``byte`` (tokenizer B).
 - Bits, never nats; total bits per verse, never per token. Checkpoint 0 (untrained model) may
-  be present; it is used for the failed-run rule but not for learning-curve area, which uses the
-  20 checkpoints at 5%, 10%, ..., 100% of training.
+  be present; it is used neither for the failed-run rule (final vs the first checkpoint, at 5%)
+  nor for learning-curve area, which uses the 20 checkpoints at 5%, 10%, ..., 100% of training.
 """
 
 from __future__ import annotations
