@@ -151,6 +151,8 @@ Each hypothesis has one primary test, one decision rule and three possible verdi
 
 *Statement:* With content identical, relinearizing English to SOV changes final surprisal by less than 5% at every data size up to 500 MB.
 
+The SOV variant is a core subject–object–verb permutation (adverbials, obliques and adpositions keep their order), not a typologically complete SOV language, and results are described that way.
+
 - **Data:** UN English slices of 5, 50 and 500 MB (the nested slices used by the UN arm, same held-out test documents). Two variants: SOV clause relinearization and the parse-relinearize identity control, built with the same pinned parser and code as the Bible counterfactual arm.
 - **Models:** about 10M parameters at every size (fixed, not scaled), tokenizer A trained per variant, 3 seeds, same recipe as the UN arm.
 - **Test:** at each size, TOST on log₂ *b* of SOV minus identity, with bounds ±0.070, using the H4 random structure (1 | document) + (1 | seed) + (1 | variant:seed). Also the slope of the SOV penalty over log₂(size), reported with its 95% CI.
@@ -191,6 +193,8 @@ Each hypothesis has one primary test, one decision rule and three possible verdi
 - **Data:** Bible counterfactual arm, tokenizer A. **\[Proposed\]** 5 seeds per variant instead of 3, since seed noise dominates learning-curve shape and Bible-scale runs take minutes.
 - **Control:** for each base language, an *identity* variant: parsed and relinearized in the original order with the same parser and code path.
 - **Confirmatory transforms (information-preserving):** clause reorder (SVO, SOV, VSO), head-direction flip, add gender agreement (English), add case marking, lossless romanization of Hindi. **Exploratory (lossy):** pro-drop, IPA transcription, removing gender agreement from Hindi (verb agreement is often the only marker of a subject’s gender, as with first-person or dropped subjects, so removing it deletes information).
+
+  **Validity conditions (linguist review, December 21, 2026):** clause reorder is described as a core S/O/V permutation, and head-direction flip as a partial manipulation (adpositions and relative clauses only; Hindi correlatives reported as unchanged if not transformed). Added case marking is applied at noun-phrase level, on pronouns as well as nouns. Added English gender is artificial noun-class gender with agreement on every auxiliary, copula, verb and predicative adjective. A confirmatory transform that fails these conditions in unit tests moves to exploratory before training, and the move is logged. Pro-drop here deletes all personal subject pronouns, an extreme deletion rather than natural discourse pro-drop; IPA is approximate phonemic IPA.
 - **Step 1 (convergence):** for each transform, TOST on final log₂ *b* versus identity, bounds ±0.070.
 - **Step 2 (speed):** for each transform that passes step 1, test the difference in normalized AUC (§4) with an LMM: AUC \~ variant + (1 | verse) + (1 | seed) + (1 | variant:seed), where the run-level term (variant:seed) keeps verses from acting as independent replicates of one run; the same random structure is used for the step-1 TOST. Holm correction across the transforms tested.
 - **Verdict:** supported if at least one transform passes both steps; refuted if every transform passes step 1 and none passes step 2; inconclusive otherwise (including if no transform converges).
@@ -254,6 +258,19 @@ All confirmatory models are linear mixed-effects models (LMMs) on log₂ verse b
 3. The same models on tokenizer B (for H1, H3) and A (for H2).
 4. Dropping every language marked high-risk in data/bible/selection.csv: Greek, Korean, Javanese, Malagasy, Māori, Zulu and Guarani (archaic, regional or unidentified editions).
 5. H2 rerun without the 8 languages whose morphological type is coded with low confidence in typology/data/features\_coded.csv (Bengali, Odia, Persian, Burmese, Hausa, Igbo, Dholuo, Guarani).
+
+**Paired comparisons (exploratory):**
+
+| Pair | Status | What it isolates | Named confounds |
+| --- | --- | --- | --- |
+| Uyghur Arabic script (uigara) vs the same translation in Latin script (uiglat), verse for verse | Controlled, primary script pair | Script only | None beyond script |
+| Hindi (Devanagari) vs Urdu (Perso-Arabic) | Near-matched | Script | Different translations; lexical differences |
+| Turkish vs Azerbaijani | Near-matched, not identical | Small grammatical and orthographic differences | Dialect, morphology, translation |
+| Hindi vs Bengali | Gender pair | Grammatical gender | Script (Devanagari vs Bengali–Assamese) and case system (Hindi oblique case and split ergativity) |
+| Arabic, Hebrew, Assyrian Neo-Aramaic | Descriptive only | Semitic grammar across three scripts | Different translations and varieties |
+| Haitian Creole vs Tok Pisin | Descriptive only | French- vs English-lexifier creoles | Different grammars |
+
+Supplementary synthetic experiments: romanized Arabic (script) and tone-stripped Vietnamese (written tone). Tone enters the models as a covariate; there is no controlled tone pair. A further robustness check groups the two creoles as their own family instead of Glottolog Indo-European.
 
 **Exploratory analyses (labelled as such):** learning-curve figures coloured by word order and by morphological type; mediation through tokens per verse; dominance analysis of the four blocks; individual WALS features; UN-arm scale trends; Llama-style and 30M-scale robustness; RQ4 engineered variant and the content-spec “language”; compute-normalized comparisons.
 
