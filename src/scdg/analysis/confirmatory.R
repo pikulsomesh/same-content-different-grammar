@@ -189,6 +189,8 @@ blocks <- lapply(spec$blocks, as.character)
 block_terms <- function(names) unlist(blocks[names])
 risk <- spec$quality_risk_langs
 writing <- blocks$writing
+# Registered writing-block sensitivity refits (prereg section 6): named term lists used in place of `writing`.
+writing_sens <- lapply(spec$writing_sensitivity, as.character)
 # Languages with a "not coded" value on any block feature: dropped in the registered sensitivity analysis.
 not_coded_langs <- if (is.null(lb)) character(0) else
   unique(unlist(lapply(unname(unlist(blocks)), function(c) if (c %in% names(lb)) as.character(lb$lang[as.character(lb[[c]]) == "not coded"]))))
@@ -217,12 +219,13 @@ if (!is.null(vb) && all(c("SOV", "SVO") %in% vb$word_order3)) {
     without_not_coded = if (length(not_coded_langs)) h1_test(drop_langs(vb, not_coded_langs)) else NULL,
     without_pre1950_editions = if (length(spec$pre1950_langs)) h1_test(drop_langs(vb, spec$pre1950_langs)) else NULL,
     exploratory_without_goldfish_bible = if (length(spec$goldfish_bible_langs)) h1_test(drop_langs(vb, spec$goldfish_bible_langs)) else NULL)
+  if (length(writing_sens)) h1$robustness$writing_block <- lapply(writing_sens, function(w) h1_test(vb, w))
   res$H1 <- h1
 } else res$H1 <- list(verdict = "not run", reason = "no Bible bpe data with SOV and SVO languages")
 
 # ---------------------------------------------------------------- H2: agglutinative vs fusional, tokenizer B
-h2_test <- function(d) {
-  m <- fit_lmm(paste("y ~", rhs(c("morphology", writing))), RE_VERSE, d)
+h2_test <- function(d, extra = writing) {
+  m <- fit_lmm(paste("y ~", rhs(c("morphology", extra))), RE_VERSE, d)
   c(tost(coef_row(m$fit, "morphologyagglutinative")), model_info(m))
 }
 if (!is.null(vy) && all(c("agglutinative", "fusional") %in% vy$morphology)) {
@@ -271,6 +274,7 @@ if (!is.null(vy) && all(c("agglutinative", "fusional") %in% vy$morphology)) {
     # Robustness check 5 (prereg PR 30): without the low-confidence morphological-type codings.
     without_low_confidence_morphology = if (length(spec$morph_low_confidence_langs))
       h2_test(drop_langs(vy, spec$morph_low_confidence_langs)) else NULL)
+  if (length(writing_sens)) h2$robustness$writing_block <- lapply(writing_sens, function(w) h2_test(vy, w))
   res$H2 <- h2
 } else res$H2 <- list(verdict = "not run", reason = "no Bible byte data with agglutinative and fusional languages")
 
@@ -288,17 +292,17 @@ r2m_adj <- function(fit, n) {
   }
   1 - (1 - r2) * (n - 1) / (n - p - 1)
 }
-h3_gains <- function(d) {
+h3_gains <- function(d, bl = blocks) {
   n <- nrow(d)
   fit <- function(terms) lang_fit(paste("y ~", rhs(terms)), d)
   r0 <- r2m_adj(fit(character(0)), n)
-  g <- sapply(names(blocks)[lengths(blocks) > 0], function(b) r2m_adj(fit(blocks[[b]]), n) - r0)
+  g <- sapply(names(bl)[lengths(bl) > 0], function(b) r2m_adj(fit(bl[[b]]), n) - r0)
   g
 }
 h3_D <- function(g) unname(g["writing"] - max(g[names(g) != "writing"]))
-h3_run <- function(d, nb) {
-  g <- h3_gains(d)
-  boot <- replicate(nb, tryCatch(h3_D(h3_gains(family_boot(d))), error = function(e) NA_real_))
+h3_run <- function(d, nb, bl = blocks) {
+  g <- h3_gains(d, bl)
+  boot <- replicate(nb, tryCatch(h3_D(h3_gains(family_boot(d), bl)), error = function(e) NA_real_))
   ci <- unname(quantile(boot, c(0.025, 0.975), na.rm = TRUE))
   verdict <- if (ci[1] > 0) "supported" else if (ci[2] < 0) "refuted" else "inconclusive"
   list(delta_adj_r2 = as.list(g), D = h3_D(g), ci95 = ci, n_boot = nb, boot_failed = sum(is.na(boot)),
@@ -317,6 +321,8 @@ if (!is.null(lb) && length(blocks$writing) > 0 && sum(lengths(blocks[names(block
     h3$robustness$without_not_coded <- h3_run(drop_langs(lb, not_coded_langs), max(50, NB %/% 4))
   if (length(spec$bp_from_bible_langs))
     h3$robustness$without_bible_byte_premium <- h3_run(drop_langs(lb, spec$bp_from_bible_langs), max(50, NB %/% 4))
+  if (length(writing_sens))
+    h3$robustness$writing_block <- lapply(writing_sens, function(w) h3_run(lb, max(50, NB %/% 4), modifyList(blocks, list(writing = w))))
   res$H3 <- h3
 } else res$H3 <- list(verdict = "not run", reason = "writing block or grammatical blocks missing from the language table")
 
@@ -456,11 +462,12 @@ if (!is.null(cf_all)) {
     b <- sg$base
     thr <- speed_threshold(cf, b)
     d1 <- pair_data(cf, b, sg$sov)
-    signed$sov_slower_than_identity <- if (is.null(d1)) list(verdict = "not run") else
+    nr <- function(v) list(verdict = "not run", reason = paste0("no ", b, "-cf-", v, " runs in the Bible counterfactual arm"))
+    signed$sov_slower_than_identity <- if (is.null(d1)) nr(sg$sov) else
       c(list(claim = "core SOV English learns slower than identity"),
         one_sided(coef_row(fit_lmm("auc ~ is_v", RE4, d1)$fit, "is_v"), thr, "greater"))
     d2 <- pair_data(cf, b, sg$harmonic, ref = sg$sov)
-    signed$harmonic_no_slower_than_sov <- if (is.null(d2)) list(verdict = "not run") else
+    signed$harmonic_no_slower_than_sov <- if (is.null(d2)) nr(sg$harmonic) else
       c(list(claim = "consistent head-final English learns no slower than core SOV English"),
         one_sided(coef_row(fit_lmm("auc ~ is_v", RE4, d2)$fit, "is_v"), thr, "not_greater"))
     four <- c(spec$identity, sg$sov, sg$case, sg$sov_case)
@@ -471,7 +478,7 @@ if (!is.null(cf_all)) {
       d3$run <- paste(d3$variant, d3$seed)
       signed$case_reduces_sov_cost <- c(list(claim = "case marking reduces the SOV speed cost (negative interaction)"),
         one_sided(coef_row(fit_lmm("auc ~ sov * case", RE4, d3)$fit, "sov:case"), thr, "less"))
-    } else signed$case_reduces_sov_cost <- list(verdict = "not run")
+    } else signed$case_reduces_sov_cost <- nr(paste(setdiff(four, d3$variant), collapse = ", "))
   }
   res$H4 <- list(claim = "At least one information-preserving transform converges within 5% but changes learning speed",
                  data = "Bible counterfactual arm, tokenizer A, each transform vs its parse-and-relinearize identity control",

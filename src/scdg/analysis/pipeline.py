@@ -80,6 +80,7 @@ def run(
     figs = []
     if make_figures:
         figures.set_note("SIMULATED RESULTS (fake data for pipeline testing)" if fake else None)
+        figs += figures.h1b_scale(runs, figdir)
         figs += figures.learning_curves(curves, langs, figdir, arm, tokenizer)
         figs += figures.ranking_forest(seed_sum, langs, figdir, arm)
         g1b = next(c for c in gate["checks"] if c["gate"] == "G1b")
@@ -90,6 +91,7 @@ def run(
                                      "OpenSubtitles ten (reported beside G2)")
         if not eff.empty:
             figs += figures.counterfactual_forest(eff, figdir, tokenizer)
+        figs += figures.ngram_agreement(seed_sum, langs, figdir, arm, tokenizer)
 
     summary = _jsonable(dict(
         results=str(results), languages=str(languages), fake=fake,

@@ -22,6 +22,23 @@ equivalence tests fixed in a pre-registration, tokenizer-independent comparisons
 between the two morphology findings, and a counterfactual arm and a larger-scale arm that neither
 design included.
 
+Other large-scale studies measure difficulty with compressors or count-based models on parallel
+text. \citet{gerz2018relation} compared n-gram and neural LMs on 50 typologically diverse languages
+and found that a coarse morphological typology predicts performance, with fusion and inflectional
+synthesis producing rare forms that models learn poorly. \citet{bentz2017entropy} estimated word
+entropies for 1,259 languages from Europarl, the Parallel Bible Corpus and the Universal
+Declaration of Human Rights and found them in narrow, single-peaked distributions (mean unigram
+entropy 9.14 bits per word). \citet{koplenig2023large} compressed more than 6,500 documents in
+2,069 languages with PPM and found that languages ranked as more complex in one corpus tend to rank
+the same in another, against the idea that all languages are equally complex.
+\citet{koplenig2023languages} trained compressors, including a Transformer-XL-based one, on 1,293
+languages and on parallel New Testament text in 504 languages, and found that languages with more
+speakers tend to be harder to learn. These studies establish that difficulty varies on parallel
+text; they do not separate grammar from writing system and translation, and they do not intervene
+on grammar. A compression baseline on our own data would show how much our neural rankings add to
+these text statistics. \authornote{The internal review recommends a registered n-gram or PPM
+baseline; cite its result here once it exists.}
+
 \paragraph{Morphology and tokenization.}
 \citet{arnett2025why} tested three explanations for why agglutinative languages receive higher
 perplexity than fusional ones: how well tokenizers align with morpheme boundaries, tokenization
@@ -40,6 +57,14 @@ pre-tokenization. These results motivate our choice of a metric that does not de
 our byte-level tokenizer control.
 
 \paragraph{Word order.}
+Two efficiency accounts predict which orders should be easier to process. \citet{futrell2015large}
+found that total dependency length in treebanks of 37 languages from 10 families is shorter than in
+random baselines, in every language. \citet{hahn2020universals} optimized counterfactual grammars for
+51 languages for a mix of parseability and predictability and recovered all eight Greenberg
+word-order correlations jointly; the optimized grammars also had shorter dependencies, although
+dependency length was not optimized. Both accounts predict that orders which lengthen dependencies,
+such as SOV with prepositions, should cost more than consistently head-final orders, which our
+core S/O/V and consistently head-final variants can test directly.
 \citet{ravfogel2019studying} reordered parsed English into SOV and other orders, with and without
 overt case, and trained recurrent networks to predict verb agreement. Agreement was learned better
 in SVO than in SOV, and overt case marking made it much easier regardless of order.
@@ -85,8 +110,9 @@ semantic representation with a grammar-engineering toolkit, crossing clause orde
 other features, and trained GPT-2 small on each; models learned typologically common alignment
 pairings more easily, scored by minimal pairs rather than by learning efficiency. That design is
 the synthetic analogue of our conditional synthetic arm. We use GPT-2 for direct comparability with
-\citet{kallini2024mission} and \citet{arzt2026left}, but our edits stay within attested typological
-variation: each transform produces a pattern that some natural language uses.
+\citet{kallini2024mission} and \citet{arzt2026left}, but our edits aim to stay within attested
+typological variation: each transform produces a pattern that some natural language uses, although
+the resulting combination of features may not occur in any one language.
 
 \paragraph{Monolingual baselines and small models.}
 Goldfish \citep{chang2026goldfish} provides more than 1,000 monolingual models of 125M parameters

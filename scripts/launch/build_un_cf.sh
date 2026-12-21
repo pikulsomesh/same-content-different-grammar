@@ -25,3 +25,6 @@ status=0
 for p in "${pids[@]}"; do wait "$p" || status=1; done
 [ $status -eq 0 ] || { tail -n 20 "$PARSED"/shard*.log; exit 1; }
 python -m scdg.counterfactual.slices --src "$UN/en" --ids "$UN/ids" --parsed "$PARSED" --out-root "$UN"
+# Trainer directories data/processed/un/<un-5mb|un-50mb|un-500mb>/<arb..spa | eng-cf-*>/ (checks leaks and alignment)
+python data/nway/layout_arms.py --slices "$UN" --out "$UN" \
+  --arm un-5mb=train_5MB --arm un-50mb=train_50MB --arm un-500mb=train_500MB

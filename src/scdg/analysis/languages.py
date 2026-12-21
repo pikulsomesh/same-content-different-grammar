@@ -102,6 +102,13 @@ def build(repo: str | Path = ".", byte_premium: str = "published") -> pd.DataFra
     if "morph_type_prereg_alt" in coded:
         out["morphology_alt"] = coded["morph_type_prereg_alt"].where(coded["morph_type_prereg_alt"].notna(),
                                                                      out["morphology"])
+    # Writing-system covariates measured on the processed Bible text (typology/data/writing_system.csv, PR 65):
+    # space separation is in the primary writing block; log2 grapheme inventory enters the registered refits.
+    ws = repo / "typology/data/writing_system.csv"
+    if ws.exists():
+        w = pd.read_csv(ws).set_index("lang")
+        out["space_separated"] = L.map(w["space_separated"]).astype("Int64")
+        out["log2_grapheme_inventory"] = L.map(w["log2_grapheme_inventory"]).astype(float)
     # H2 continuous secondary (prereg PR 30): Grambank flexivity, only where at least 10 features are coded.
     if "grambank_flexivity" in coded:
         out["flexivity"] = coded["grambank_flexivity"].where(coded["grambank_flexivity_n"].fillna(0) >= 10)

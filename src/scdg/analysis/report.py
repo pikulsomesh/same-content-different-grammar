@@ -40,6 +40,10 @@ def _tost_line(name: str, t: dict) -> str:
             + (", singular fit" if t.get("singular") else "") + ".")
 
 
+WRITING_LABELS = {"plus_grapheme_inventory": "primary block + log2 grapheme inventory",
+                  "continuous_block": "log byte premium + log2 grapheme inventory + space separation (no script type)"}
+
+
 def _robust(r: dict | None) -> list[str]:
     if not r:
         return []
@@ -61,6 +65,8 @@ def _robust(r: dict | None) -> list[str]:
     if r.get("exploratory_without_goldfish_bible"):
         L.append(_tost_line("Exploratory (not registered), without languages whose Goldfish model may have seen Bible text",
                             r["exploratory_without_goldfish_bible"]))
+    for key, s in (r.get("writing_block") or {}).items():
+        L.append(_tost_line(f"Sensitivity, writing block: {WRITING_LABELS.get(key, key)}", s))
     return L
 
 
@@ -164,6 +170,9 @@ def hypotheses_section(conf: dict) -> list[str]:
             if s:
                 L.append(f"- Sensitivity, {lab} ({s['n_langs']} languages): D = {_f(s['D'])}, 95% CI {_f(s['ci95'])} → "
                          f"{s['verdict']}.")
+        for key, s in ((h.get("robustness") or {}).get("writing_block") or {}).items():
+            L.append(f"- Sensitivity, writing block: {WRITING_LABELS.get(key, key)}: D = {_f(s['D'])}, "
+                     f"95% CI {_f(s['ci95'])} → {s['verdict']}.")
     else:
         L.append(f"Not run: {h.get('reason')}")
 
