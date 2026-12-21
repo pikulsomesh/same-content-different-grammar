@@ -1,0 +1,6 @@
+# UN 500 MB tier (un-500mb, incl. its H1b variants): the scale recipe with the registered 2-epoch budget
+# (prereg §3 "UN arm", decided December 21, 2026: 10 epochs at 5 and 50 MB, 2 at 500 MB). Nothing else differs.
+# The analysis loader refuses un-500mb runs that recorded a different number of epochs (scdg.analysis.recipe).
+base: scale.yaml
+train:
+  epochs: 2
