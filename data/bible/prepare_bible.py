@@ -53,6 +53,7 @@ REPO = HERE.parents[1]
 DEFAULT_SELECTION = HERE / "selection.csv"
 DEFAULT_TEST_BOOKS = HERE / "test_books.txt"
 DEFAULT_DEV_BOOKS = HERE / "dev_books.txt"
+DEFAULT_EXTRAS = HERE / "extras.csv"
 DEFAULT_RAW = REPO / "data" / "raw" / "bible"
 DEFAULT_OUT = REPO / "data" / "processed" / "bible"
 
@@ -146,6 +147,19 @@ def read_selection(path: Path) -> list[dict]:
     return rows
 
 
+def read_extras(args) -> list[dict]:
+    """Extra controlled variants (e.g. a same-text script control). They are aligned to the units
+    of the main sample and never change them; they are not part of the 50-language sample."""
+    if not getattr(args, "extras", "") or not Path(args.extras).exists():
+        return []
+    rows = read_selection(Path(args.extras))
+    main = {r["lang"] for r in read_selection(Path(args.selection))}
+    clash = sorted(main & {r["lang"] for r in rows})
+    if clash:
+        raise SystemExit(f"extras reuse main-sample language codes: {clash}")
+    return rows
+
+
 def sha256(path: Path) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as fh:
@@ -222,7 +236,7 @@ def cmd_fetch(args) -> None:
     vref = read_vref(vref_path)
     aligned = raw / "aligned"
     aligned.mkdir(parents=True, exist_ok=True)
-    for row in read_selection(Path(args.selection)):
+    for row in read_selection(Path(args.selection)) + read_extras(args):
         lang, src, fname = row["lang"], row["source"], row["file"]
         if src == "ebible":
             path = download(f"{EBIBLE_RAW}/corpus/{fname}", raw / "ebible" / fname)
@@ -312,6 +326,23 @@ def build_units(
     return kept, report
 
 
+def extra_unit_texts(lines: list[str], vref: list[str], units: list[dict]) -> tuple[list[str], list[str]]:
+    """Text of an extra variant for each fixed unit, and the ids of units it cannot fill.
+
+    A unit cannot be filled if the variant lacks a verse of it, or if the unit's first verse is
+    ``<range>`` in the variant (its text then sits in the previous unit)."""
+    index = {r: i for i, r in enumerate(vref)}
+    texts, missing = [], []
+    for u in units:
+        vals = [lines[index[v]] for v in u["verses"]]
+        if any(not t for t in vals) or vals[0] == RANGE:
+            missing.append(unit_id(u["verses"]))
+            texts.append("")
+        else:
+            texts.append(normalize(" ".join(t for t in vals if t != RANGE)))
+    return texts, missing
+
+
 def unit_id(verses: list[str]) -> str:
     first, last = verses[0], verses[-1]
     if first == last:
@@ -358,6 +389,26 @@ def cmd_align(args) -> None:
             "whitespace_tokens": len(body.split()),
         }
     report["per_language"] = stats
+    extras = {}
+    for row in read_extras(args):
+        lang = row["lang"]
+        lines = (raw / "aligned" / f"{lang}.txt").read_text(encoding="utf-8").split("\n")[: len(vref)]
+        twin = row.get("same_text_as", "")
+        if twin:
+            # Same translation in another script: a verse empty here but merged (<range>) in the
+            # twin is the same merge left unmarked in this file.
+            lines = [RANGE if not t and texts[twin][i] == RANGE else t for i, t in enumerate(lines)]
+        texts_x, missing = extra_unit_texts(lines, vref, units)
+        if missing:
+            raise SystemExit(
+                f"extra {lang} cannot fill {len(missing)} units (first: {missing[:5]}); "
+                "extras must cover every unit of the main sample"
+            )
+        (out / "aligned" / f"{lang}.txt").write_text("\n".join(texts_x) + "\n", encoding="utf-8")
+        body = "\n".join(texts_x)
+        extras[lang] = {"chars": len(body), "utf8_bytes": len(body.encode("utf-8")),
+                        "whitespace_tokens": len(body.split())}
+    report["extras"] = extras
     (out / "align_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
     print(
         f"scope={scope} kept {report['kept_units']}/{report['candidate_units']} units "
@@ -405,6 +456,7 @@ def cmd_split(args) -> None:
         if not split_ids[s]:
             raise SystemExit(f"{s} split is empty; check the book lists against the scope")
     langs = sorted(p.stem for p in (out / "aligned").glob("*.txt"))
+    extras = set(json.loads((out / "align_report.json").read_text()).get("extras", {}))
     manifest = {
         "test_books": sorted(test_books),
         "dev_books": sorted(dev_books),
@@ -412,6 +464,7 @@ def cmd_split(args) -> None:
         **{f"{s}_ids_sha256": hashlib.sha256("\n".join(split_ids[s]).encode()).hexdigest()
            for s in SPLITS},
         "languages": {},
+        "extras": {},
     }
     for lang in langs:
         lines = (out / "aligned" / f"{lang}.txt").read_text(encoding="utf-8").split("\n")[: len(ids)]
@@ -426,7 +479,7 @@ def cmd_split(args) -> None:
             (d / f"{s}_ids.txt").write_text("\n".join(split_ids[s]) + "\n", encoding="utf-8")
             entry[f"{s}_sha256"] = sha256(d / f"{s}.txt")
             entry[f"{s}_utf8_bytes"] = (d / f"{s}.txt").stat().st_size
-        manifest["languages"][lang] = entry
+        manifest["extras" if lang in extras else "languages"][lang] = entry
     (out / "split_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     n = len(ids)
     print(" ".join(f"{s} {len(split_ids[s])} units ({len(split_ids[s]) / n:.1%})" for s in SPLITS),
@@ -442,6 +495,8 @@ def main(argv=None) -> None:
         p.add_argument("--raw", default=str(DEFAULT_RAW))
         p.add_argument("--out", default=str(DEFAULT_OUT))
         p.add_argument("--scope", choices=["auto", "nt", "full"], default="auto")
+        p.add_argument("--extras", default=str(DEFAULT_EXTRAS),
+                       help="extra controlled variants aligned to the main units; '' for none")
         p.add_argument("--test-books", default=str(DEFAULT_TEST_BOOKS))
         p.add_argument("--dev-books", default=str(DEFAULT_DEV_BOOKS),
                        help="book list for the dev split; pass an empty string for no dev split")
