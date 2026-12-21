@@ -45,7 +45,7 @@ compared in bits per verse, never per byte. \tbd{confirm the Arabic romanization
 Gate G3 measures translation noise directly by training a second translation of eight languages
 (\cref{tab:g3}). The rule, fixed before training, takes for each language the first eBible
 translation that is openly licensed (public domain, CC BY or CC BY-SA), is a different translation
-rather than the same text in another script, and covers every unit of the main arm, so that the main
+rather than the same text in another script, and covers all 6,823 units, so that the main
 intersection does not change. Each extra translation is trained with the BPE tokenizer and 3 seeds
 (24 runs, arm \texttt{bible-xt}). The gate value is the between-translation share of variance
 (\cref{sec:gate}); the registered report also lists each pair's edition years, since several extra

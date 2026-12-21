@@ -143,7 +143,10 @@ def worker(spec: dict) -> dict:
     first_step_s = time.perf_counter() - first
     for i in range(spec["warmup"]):
         run(*batches[(i + 1) % 4])
+    if spec.get("barrier"):  # parallel run: every process starts its timed window together
+        _barrier(Path(spec["barrier"]), spec["procs"], spec.get("seed", 0))
     times = []
+    wall0 = time.time()
     deadline = time.perf_counter() + spec["seconds"]
     i = 0
     while (time.perf_counter() < deadline or i < spec["min_steps"]) and i < spec["max_steps"]:
@@ -152,6 +155,7 @@ def worker(spec: dict) -> dict:
         times.append(time.perf_counter() - t)
         i += 1
     loss_last = float(loss)
+    wall1 = time.time()
     step = statistics.median(times)
     tokens = getattr(m, "tokens_per_step", None) or S * size.batch * size.ctx
     tok_s = tokens / step
@@ -180,7 +184,19 @@ def worker(spec: dict) -> dict:
         "peak_mem_gb": m.peak_bytes() / 1e9,
         "loss_first": loss0,
         "loss_last": loss_last,
+        "window": [wall0, wall1],  # wall-clock timed window, to check that parallel processes overlapped
+        "tokens_timed": tokens * len(times),
     }
+
+
+def _barrier(d: Path, n: int, me: int, timeout: float = 1800.0) -> None:
+    """Wait until all ``n`` processes have built and warmed up, so their timed windows coincide."""
+    (d / f"ready-{me}").touch()
+    t0 = time.time()
+    while len(list(d.glob("ready-*"))) < n:
+        if time.time() - t0 > timeout:
+            raise TimeoutError("parallel processes never all became ready")
+        time.sleep(0.05)
 
 
 # --------------------------------------------------------------------------- driver
@@ -221,21 +237,37 @@ def run_one(spec: dict, timeout: float) -> dict:
 
 
 def run_parallel(spec: dict, n: int, timeout: float) -> dict:
-    """n single-seed processes at once; aggregate throughput."""
-    procs = [_launch({**spec, "seed": k}) for k in range(n)]
-    res = [_collect(p, spec, timeout) for p in procs]
+    """n single-seed processes at once; aggregate throughput over their common timed window.
+
+    The processes wait for each other after warm-up and then time the same wall-clock window. The
+    total counts every process's timed tokens over the span from the first start to the last end,
+    and the run is reported as failed if the windows overlap for less than 80% of that span (a
+    summed rate over windows that did not overlap would overstate parallel throughput)."""
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as bar:
+        procs = [_launch({**spec, "seed": k, "procs": n, "barrier": bar}) for k in range(n)]
+        res = [_collect(p, spec, timeout) for p in procs]
     if not all(r.get("ok") for r in res):
         errs = [r.get("error", "not finite") for r in res if not r.get("ok")]
         return {**_label(spec), "mode": f"{n} processes", "ok": False, "error": errs[0]}
+    start = min(r["window"][0] for r in res)
+    end = max(r["window"][1] for r in res)
+    common = min(r["window"][1] for r in res) - max(r["window"][0] for r in res)
+    overlap = common / (end - start) if end > start else 0.0
     agg = dict(res[0])
     agg["mode"] = f"{n} processes"
     agg["seeds"] = n
-    agg["tokens_per_s"] = sum(r["tokens_per_s"] for r in res)
+    agg["overlap"] = overlap
+    agg["tokens_per_s"] = sum(r["tokens_timed"] for r in res) / (end - start)
     agg["tokens_per_s_per_seed"] = agg["tokens_per_s"] / n
-    agg["tflops"] = sum(r["tflops"] for r in res)
+    agg["tflops"] = agg["tokens_per_s"] * res[0]["tflops"] / res[0]["tokens_per_s"]
     agg["step_s_median"] = max(r["step_s_median"] for r in res)
     mems = [r["peak_mem_gb"] for r in res if r["peak_mem_gb"] >= 0]
     agg["peak_mem_gb"] = sum(mems) if mems else -1.0
+    if overlap < 0.8:
+        agg["ok"] = False
+        agg["error"] = f"timed windows overlapped for only {overlap:.0%} of the span"
     return agg
 
 

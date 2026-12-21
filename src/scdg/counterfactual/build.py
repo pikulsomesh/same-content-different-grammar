@@ -125,7 +125,7 @@ def build_variant(variant: Variant, src: Path, parsed: dict[str, dict[int, list[
 
         stats["fusion"] = {split: corpus_report(s for ss in parsed[split].values() for s in ss)
                            for split in SPLITS}
-    if "flexivize" in variant.tree:  # R1-2: must be as injective as fusionalize (checked below)
+    if "flexivize" in variant.tree:  # R1-2: class keyed on the surface stem, so as injective as fusionalize
         from .fusion import corpus_report
 
         stats["flexive"] = {split: corpus_report((s for ss in parsed[split].values() for s in ss), flexive=True)

@@ -35,49 +35,63 @@ We address this by estimating causal effects of grammar with content held fixed,
 how those effects change with data. The headline test (H1b) takes one corpus, the English side of
 the United Nations (UN) Parallel Corpus \citep{ziemski2016united}, at 5\,MB, 50\,MB and 500\,MB, and
 trains GPT-2 (Generative Pre-trained Transformer 2) models \citep{radford2019language} of about 10
-million parameters on three versions of it: a copy whose subject, object and verb are reordered to
-SOV, a consistently head-final copy, and an identity control that passes through the same parser
-and relinearizer without changing anything. The content, the model and the recipe are the same;
-only the order differs. If the SOV penalty that \citet{arzt2026left} observe across natural
-languages is a property of word order, it should appear, and grow with data, in this comparison.
+million parameters on versions of it that differ only in order: an identity control that passes
+through the same parser and relinearizer without changing anything; a verb-final copy in which
+subject, objects, obliques and adverbials all precede the verb (X-O-V, the order type of Hindi,
+Turkish or Japanese, though with English prepositions and noun phrases); a consistently head-final
+copy that adds case marking, postpositions and prenominal relative clauses; and, as a secondary, a
+copy that moves only the object before the verb (S-O-V-X, a rare subtype of SOV found mainly in
+West Africa \citep{dryer2013order}). A word-shuffled positive control, applied to 10\%, 25\% or all
+sentences, shows how large an order cost the comparison can detect. If the SOV penalty that \citet{arzt2026left} observe across natural languages
+is a property of word order, it should appear, and grow with data, in this comparison. The
+500\,MB tier trains for 2 epochs instead of 10 and first runs one seed, so its result is
+provisional until three seeds are complete.
 
 Correlational comparisons across real languages cannot separate one typological feature from the
 features it travels with. Verb-final languages, for example, usually also have postpositions and
 case marking \citep{dryer2013wals}. On the New Testament we therefore follow
 \citet{ravfogel2019studying} and \citet{kallini2024mission} in editing a natural corpus: we parse the
-English and Hindi texts and produce copies in which one feature (core word order, adposition and
-relative-clause order, gender agreement, case marking, pronoun dropping or script) is changed by a
-deterministic rule, then train on each copy under the same recipe and compare it with its identity
-control. These are narrow interventions on two corpora, not conversions into other language types,
+English, Hindi and Turkish texts and produce copies in which one feature (core word order,
+adposition and relative-clause order, gender agreement, case marking, fusional morphology, pronoun
+dropping or script) is changed by a deterministic rule, then train on each copy under the same
+recipe and compare it with its identity control. These are narrow interventions on three corpora, not conversions into other language types,
 and we report them as effect sizes on final quality and on learning speed.
 
 As a descriptive backdrop, we train small monolingual GPT-2 models from scratch on the New
-Testament in 50 languages from 18 families, restricted to verses present in every chosen
-translation, with one architecture, one recipe and one evaluation set. The texts are
+Testament in 49 natural languages from 17 families, plus Esperanto as an exploratory reference,
+restricted to verses present in every chosen translation, with one architecture, one recipe and
+one evaluation set. The texts are
 content-parallel rather than identical: they are separate translations of one source, made in
 different eras and styles. Because every model encodes the same held-out verses, the total bits
 per verse is comparable across languages, scripts and tokenizers, unlike per-token perplexity. The
-confirmatory tests on this arm use the 49 natural languages, in 17 families, and ask how much of
-the spread between languages the writing system accounts for, and whether SOV versus SVO order
-(H1) or agglutinative versus fusional morphology (H2) changes surprisal by 5\% or more. With about
-one megabyte per language, this arm sits where \citet{arzt2026left} found no word-order preference,
-and with 49 languages its cross-language tests have limited power, which we registered in advance.
+confirmatory tests on this arm ask how much of the spread between languages the writing system
+accounts for (H3), and whether SOV versus SVO order (H1) or agglutinative versus fusional morphology
+(H2) changes surprisal by 5\% or more. With about one megabyte per language, this arm sits where
+\citet{arzt2026left} found no word-order preference. With 49 languages, and with word order and
+morphology entangled with script and family, H1 and H2 have little power: at a plausible residual
+spread between languages, the registered simulation gives a 6--9\% chance of a ``supported''
+verdict when the true effect is zero. They can bound these effects, not settle them, and the
+causal arms carry the word-order and morphology claims.
 
-The hypotheses, the statistical tests and their equivalence margins were pre-registered before any
-held-out text was scored (\cref{app:prereg}). Analyses outside the pre-registration are labelled
+The hypotheses, the statistical tests and their equivalence margins were registered before any
+reported run was trained. One pipeline pilot, run before the trainer had a guard against it, scored
+the test books once under a provisional configuration; we disclose what was seen in
+\cref{app:prereg}. Analyses outside the pre-registration are labelled
 exploratory.
 
 \paragraph{Contributions.}
 \begin{enumerate}
-  \item A causal estimate of the cost of SOV order at fixed content, model and recipe, at 5, 50 and
-        500\,MB, tested for equivalence within 5\% at each size and for growth with data (H1b).
+  \item A causal estimate of the cost of verb-final order at fixed content, model and
+        recipe, at 5, 50 and 500\,MB, tested for equivalence within 5\% at each size and for growth
+        with data, with a positive control that calibrates what the design can detect (H1b).
         \result{the SOV effect at each size and its slope over data size}.
-  \item Effect sizes of single-feature edits to the English and Hindi New Testament, separating
-        effects on final quality from effects on learning speed (H4). \result{largest effects}.
+  \item Effect sizes of single-feature edits to the English, Hindi and Turkish New Testament,
+        separating effects on final quality from effects on learning speed (H2b, H4), with three
+        signed predictions registered in advance. \result{largest effects}.
   \item Learning curves for 50 languages on content-parallel text under one recipe, a block-wise
         estimate of how much of the cross-language spread the writing system accounts for (H3),
-        and pre-registered equivalence tests for word order (H1) and morphology (H2).
-        \result{share explained by the writing system; H1 and H2 verdicts}.
+        and registered tests for word order (H1) and morphology (H2) that our sample can only
+        bound. \result{share explained by the writing system; bounds from H1 and H2}.
   \item Released code, models, per-checkpoint metrics, the typological codebook and the
         pre-registration with its deviations log.
 \end{enumerate}
