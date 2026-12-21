@@ -19,9 +19,9 @@ and one seed on 12 languages from 10 families: English, Russian, Hindi, Turkish,
 Mandarin, Thai, Tamil, Arabic, Swahili and Tagalog.
 
 \paragraph{Tokenizers.}
-The primary tokenizer is byte-pair encoding (BPE) \citep{sennrich2016neural} with byte fallback,
+The primary tokenizer is byte-pair encoding (BPE) \citep{sennrich2016neural} over bytes, as in GPT-2 \citep{radford2019language},
 trained from scratch for each language on that language's training text only, with a vocabulary of
-4,096 for the Bible arm and 8,192 for the larger arms. Byte fallback guarantees that every string,
+4,096 for the Bible arm and 8,192 for the larger arms. Starting from the 256 bytes guarantees that every string,
 including rare Han characters in Mandarin and Japanese, can be encoded, so bits are always defined.
 The control tokenizer is raw UTF-8 bytes (256 symbols), used for all 50 languages in the Bible arm
 and for 12 languages in the larger arms.
