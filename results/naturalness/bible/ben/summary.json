@@ -1,0 +1,36 @@
+{
+  "lang": "ben",
+  "model_id": "goldfish-models/ben_beng_1000mb",
+  "revision": "d533b4c06c9a89b3e66e9cf68a9c1d26ee09a9e3",
+  "test": {
+    "n_texts": 685,
+    "n_bytes": 269709,
+    "bpb": 0.5022743412813535,
+    "bpb_median": 0.5101241052678201,
+    "bpc": 1.3357515043104469,
+    "tokens_per_byte": 0.0783881887515804
+  },
+  "train": {
+    "n_texts": 1000,
+    "n_bytes": 356432,
+    "bpb": 0.5004493106057423,
+    "bpb_median": 0.5024660569161843,
+    "bpc": 1.3241099564842995,
+    "tokens_per_byte": 0.08278998518651524
+  },
+  "ref_source": "fineweb2:ben_Beng",
+  "all": {
+    "n_texts": 1685,
+    "n_bytes": 626141,
+    "bpb": 0.5012354389673868,
+    "bpb_median": 0.5052746897158416,
+    "bpc": 1.3291099389342294,
+    "tokens_per_byte": 0.0808939200595393,
+    "ref_n_texts": 2000,
+    "ref_bpb": 0.5233466668472712,
+    "ref_bpb_median": 0.5217780101964375,
+    "gap_bpb": -0.0221112278798844,
+    "ratio_bpb": 0.9577503225288772
+  },
+  "seconds": 113.0
+}

@@ -1,0 +1,36 @@
+{
+  "lang": "jpn",
+  "model_id": "goldfish-models/jpn_jpan_1000mb",
+  "revision": "bbda9a8aa6ab7c6b0967b2f8382fe089e948360e",
+  "dev": {
+    "n_texts": 259,
+    "n_bytes": 57958,
+    "bpb": 1.1414022532229782,
+    "bpb_median": 1.1517732849668985,
+    "bpc": 3.41489736693668,
+    "tokens_per_byte": 0.16285931191552502
+  },
+  "train": {
+    "n_texts": 1000,
+    "n_bytes": 194967,
+    "bpb": 1.116290359830864,
+    "bpb_median": 1.1248867311565331,
+    "bpc": 3.3404414621758636,
+    "tokens_per_byte": 0.16359691640123714
+  },
+  "ref_source": "fineweb2:jpn_Jpan",
+  "all": {
+    "n_texts": 1259,
+    "n_bytes": 252925,
+    "bpb": 1.1220447736579675,
+    "bpb_median": 1.1320276346292582,
+    "bpc": 3.357505760159023,
+    "tokens_per_byte": 0.16342789364436097,
+    "ref_n_texts": 2000,
+    "ref_bpb": 1.132851535644491,
+    "ref_bpb_median": 1.109260359380999,
+    "gap_bpb": -0.010806761986523528,
+    "ratio_bpb": 0.9904605664144901
+  },
+  "seconds": 169.5
+}

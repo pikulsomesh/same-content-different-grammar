@@ -1,0 +1,36 @@
+{
+  "lang": "hin",
+  "model_id": "goldfish-models/hin_deva_1000mb",
+  "revision": "9eb81c2de47865d1a377c8c3a2e217d4cbc6c717",
+  "test": {
+    "n_texts": 685,
+    "n_bytes": 262073,
+    "bpb": 0.5567652531405747,
+    "bpb_median": 0.558240123630799,
+    "bpc": 1.4322199882832558,
+    "tokens_per_byte": 0.09165385217096
+  },
+  "train": {
+    "n_texts": 1000,
+    "n_bytes": 353883,
+    "bpb": 0.549002026635624,
+    "bpb_median": 0.548488715641293,
+    "bpc": 1.4063460241039945,
+    "tokens_per_byte": 0.09657429150312391
+  },
+  "ref_source": "fineweb2:hin_Deva",
+  "all": {
+    "n_texts": 1685,
+    "n_bytes": 615956,
+    "bpb": 0.5523050743530452,
+    "bpb_median": 0.5532968004764114,
+    "bpc": 1.4173282243515466,
+    "tokens_per_byte": 0.09448077460078318,
+    "ref_n_texts": 2000,
+    "ref_bpb": 0.5548253719397785,
+    "ref_bpb_median": 0.5407847215992988,
+    "gap_bpb": -0.0025202975867333333,
+    "ratio_bpb": 0.995457493989646
+  },
+  "seconds": 218.1
+}

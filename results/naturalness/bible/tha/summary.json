@@ -1,0 +1,36 @@
+{
+  "lang": "tha",
+  "model_id": "goldfish-models/tha_thai_1000mb",
+  "revision": "99162f3639ba373349352b8c4db6e5f55d28f759",
+  "dev": {
+    "n_texts": 259,
+    "n_bytes": 121713,
+    "bpb": 0.528999074619816,
+    "bpb_median": 0.5358079461490407,
+    "bpc": 1.5637174103024083,
+    "tokens_per_byte": 0.06471781978917618
+  },
+  "train": {
+    "n_texts": 1000,
+    "n_bytes": 381285,
+    "bpb": 0.5382598979602833,
+    "bpb_median": 0.5485992215578477,
+    "bpc": 1.5911432141738573,
+    "tokens_per_byte": 0.0689746515074026
+  },
+  "ref_source": "fineweb2:tha_Thai",
+  "all": {
+    "n_texts": 1259,
+    "n_bytes": 502998,
+    "bpb": 0.5360190091471304,
+    "bpb_median": 0.5451656780411712,
+    "bpc": 1.584506691210453,
+    "tokens_per_byte": 0.06794460415349564,
+    "ref_n_texts": 2000,
+    "ref_bpb": 0.5764564789003502,
+    "ref_bpb_median": 0.562884609122237,
+    "gap_bpb": -0.040437469753219824,
+    "ratio_bpb": 0.929851651888173
+  },
+  "seconds": 166.2
+}

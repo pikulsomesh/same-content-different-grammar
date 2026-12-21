@@ -1,0 +1,36 @@
+{
+  "lang": "jav",
+  "model_id": "goldfish-models/jav_latn_100mb",
+  "revision": "ec7e872fb89062ec79f864268d9b3cf3a5af9056",
+  "dev": {
+    "n_texts": 259,
+    "n_bytes": 69463,
+    "bpb": 1.2994824647783312,
+    "bpb_median": 1.310569936578924,
+    "bpc": 1.3662996163063788,
+    "tokens_per_byte": 0.20606653902077365
+  },
+  "train": {
+    "n_texts": 1000,
+    "n_bytes": 189832,
+    "bpb": 1.3340125815988646,
+    "bpb_median": 1.3341594065024402,
+    "bpc": 1.4117341100232226,
+    "tokens_per_byte": 0.20731488895444392
+  },
+  "ref_source": "fineweb2:jav_Latn",
+  "all": {
+    "n_texts": 1259,
+    "n_bytes": 259295,
+    "bpb": 1.3247622470196991,
+    "bpb_median": 1.3307534494707662,
+    "bpc": 1.3995046867184073,
+    "tokens_per_byte": 0.20698046626429356,
+    "ref_n_texts": 2000,
+    "ref_bpb": 1.5728992796050527,
+    "ref_bpb_median": 1.571522431810833,
+    "gap_bpb": -0.24813703258535358,
+    "ratio_bpb": 0.8422422619154231
+  },
+  "seconds": 245.1
+}

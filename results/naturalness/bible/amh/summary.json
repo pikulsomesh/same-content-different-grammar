@@ -1,0 +1,36 @@
+{
+  "lang": "amh",
+  "model_id": "goldfish-models/amh_ethi_1000mb",
+  "revision": "58a5399909e5ec9628bac1f689d04a425ae5d0f6",
+  "dev": {
+    "n_texts": 259,
+    "n_bytes": 59827,
+    "bpb": 0.8659320159054636,
+    "bpb_median": 0.8639393893155185,
+    "bpc": 2.291798925705648,
+    "tokens_per_byte": 0.11817406856436058
+  },
+  "train": {
+    "n_texts": 1000,
+    "n_bytes": 189483,
+    "bpb": 0.81438232641275,
+    "bpb_median": 0.8145634231239941,
+    "bpc": 2.1394430151769397,
+    "tokens_per_byte": 0.12120348527308518
+  },
+  "ref_source": "fineweb2:amh_Ethi",
+  "all": {
+    "n_texts": 1259,
+    "n_bytes": 249310,
+    "bpb": 0.8267527217971332,
+    "bpb_median": 0.8265864196436365,
+    "bpc": 2.175798263218799,
+    "tokens_per_byte": 0.12047651518190206,
+    "ref_n_texts": 2000,
+    "ref_bpb": 0.8332144982130316,
+    "ref_bpb_median": 0.8295392222232647,
+    "gap_bpb": -0.0064617764158984015,
+    "ratio_bpb": 0.9922447623874083
+  },
+  "seconds": 145.9
+}

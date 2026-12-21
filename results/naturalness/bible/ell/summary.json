@@ -1,0 +1,36 @@
+{
+  "lang": "ell",
+  "model_id": "goldfish-models/ell_grek_1000mb",
+  "revision": "dae3da03c76cf79c697a7e71bf24d31e9ab06d81",
+  "test": {
+    "n_texts": 685,
+    "n_bytes": 171098,
+    "bpb": 1.070815420583845,
+    "bpb_median": 1.0977228338068181,
+    "bpc": 1.9472661426648954,
+    "tokens_per_byte": 0.17463675788144806
+  },
+  "train": {
+    "n_texts": 1000,
+    "n_bytes": 242322,
+    "bpb": 1.0798382837451366,
+    "bpb_median": 1.1072462025407337,
+    "bpc": 1.9599467641915762,
+    "tokens_per_byte": 0.17886943818555476
+  },
+  "ref_source": "fineweb2:ell_Grek",
+  "all": {
+    "n_texts": 1685,
+    "n_bytes": 413420,
+    "bpb": 1.0761040816233942,
+    "bpb_median": 1.1029250103494395,
+    "bpc": 1.9547046056378128,
+    "tokens_per_byte": 0.177117701127183,
+    "ref_n_texts": 2000,
+    "ref_bpb": 0.7539524258446021,
+    "ref_bpb_median": 0.7161637178584549,
+    "gap_bpb": 0.3221516557787921,
+    "ratio_bpb": 1.4272837976718589
+  },
+  "seconds": 181.8
+}

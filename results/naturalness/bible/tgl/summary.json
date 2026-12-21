@@ -1,0 +1,36 @@
+{
+  "lang": "tgl",
+  "model_id": "goldfish-models/tgl_latn_1000mb",
+  "revision": "84df7bbb4870395a7d172641f986c5b09e8eadb1",
+  "dev": {
+    "n_texts": 259,
+    "n_bytes": 50574,
+    "bpb": 0.9561747730747069,
+    "bpb_median": 0.9531714219313402,
+    "bpc": 0.957348411733454,
+    "tokens_per_byte": 0.19863961719460593
+  },
+  "train": {
+    "n_texts": 1000,
+    "n_bytes": 167346,
+    "bpb": 0.9153574078838104,
+    "bpb_median": 0.9205881019934219,
+    "bpc": 0.922024129506694,
+    "tokens_per_byte": 0.20471358741768553
+  },
+  "ref_source": "fineweb2:fil_Latn",
+  "all": {
+    "n_texts": 1259,
+    "n_bytes": 217920,
+    "bpb": 0.9248301383682285,
+    "bpb_median": 0.9276911163330078,
+    "bpc": 0.930260070497786,
+    "tokens_per_byte": 0.20330396475770926,
+    "ref_n_texts": 2000,
+    "ref_bpb": 1.2963942258877168,
+    "ref_bpb_median": 1.287928697616748,
+    "gap_bpb": -0.37156408751948833,
+    "ratio_bpb": 0.7133864991838754
+  },
+  "seconds": 230.4
+}
