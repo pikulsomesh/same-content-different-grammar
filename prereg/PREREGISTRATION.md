@@ -277,7 +277,7 @@ All confirmatory models are linear mixed-effects models (LMMs) on log₂ verse b
 
 **Registered secondary outcomes (reported beside every H1–H3 result):**
 
-- **Compression baseline:** a Kneser–Ney-smoothed byte 5-gram model per language, trained on the same training books and scored on the same test verses. Reported: Spearman’s rho between baseline and neural rankings, and H1–H3 refit on neural bits minus baseline bits. If the neural ranking matches the n-gram ranking, the paper says so.
+- **Compression baseline:** two Kneser–Ney-smoothed 5-gram models per language, trained on the same training books and scored on the same test verses: a character 5-gram (unseen characters escaped at 8 bits per UTF-8 byte; scdg.ngram --unit char) and a byte 5-gram. The byte model is not script-neutral (in 3-byte scripts it sees under 2 characters of context; on the same Uyghur text it gives 517 bits per verse in Arabic script against 365 in Latin), so the character model is the one used for the refit. Reported: Spearman’s rho between each baseline’s ranking and the neural ranking, and H1–H3 refit on neural bits minus character-baseline bits. If the neural ranking matches the n-gram ranking, the paper says so.
 - **Dev-best checkpoint:** test bits at the checkpoint with the lowest dev-book bits for each run, so a language that has started to overfit at the final epoch is not penalized.
 - **Edition age:** H1–H3 refit without editions published before 1950 (translation year is unbalanced across the H1 contrast).
 - **Circular byte premiums:** H3 refit without the 6 languages whose byte premium was computed from the Bible text itself (jav, quy, gug, quc, ipk, aii).
