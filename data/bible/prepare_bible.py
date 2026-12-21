@@ -230,6 +230,41 @@ def bible_corpus_to_vref(xml_text: str, vref: list[str], strip_headings: bool = 
     return lines
 
 
+# Deterministic, lossless transforms that derive an extra from another language's text, keyed by
+# the ``file`` column of an extras row whose ``source`` is ``derived``.
+DERIVED_TRANSFORMS = {"translit:arabic-latin": ("scdg.arabic_translit", "romanize", "deromanize")}
+
+
+def derive_lines(row: dict, aligned: Path) -> list[str]:
+    """Lines of a derived extra: the twin's fetched lines (``same_text_as``) passed through a
+    registered lossless transform. ``<range>`` and empty verses are kept as they are, so the
+    extra has exactly the twin's verses and merges. Every line is checked to invert exactly."""
+    import importlib
+
+    if row["file"] not in DERIVED_TRANSFORMS:
+        raise SystemExit(f"{row['lang']}: unknown derived transform {row['file']!r}")
+    if not row.get("same_text_as"):
+        raise SystemExit(f"{row['lang']}: a derived extra needs same_text_as")
+    mod_name, fwd_name, inv_name = DERIVED_TRANSFORMS[row["file"]]
+    if str(REPO / "src") not in sys.path:
+        sys.path.insert(0, str(REPO / "src"))  # stdlib-only module; no install needed
+    mod = importlib.import_module(mod_name)
+    fwd, inv = getattr(mod, fwd_name), getattr(mod, inv_name)
+    src = (aligned / f"{row['same_text_as']}.txt").read_text(encoding="utf-8").split("\n")
+    if src and src[-1] == "":
+        src.pop()
+    out = []
+    for i, t in enumerate(src):
+        if not t or t == RANGE:
+            out.append(t)
+            continue
+        y = fwd(t)
+        if inv(y) != t or normalize(y) != y:
+            raise SystemExit(f"{row['lang']}: line {i + 1} does not invert exactly")
+        out.append(y)
+    return out
+
+
 def cmd_fetch(args) -> None:
     raw = Path(args.raw)
     vref_path = download(f"{EBIBLE_RAW}/metadata/vref.txt", raw / "ebible" / "vref.txt")
@@ -249,6 +284,8 @@ def cmd_fetch(args) -> None:
         elif src == "bible-corpus":
             path = download(f"{BIBLE_CORPUS_RAW}/bibles/{fname}", raw / "bible-corpus" / fname)
             lines = bible_corpus_to_vref(path.read_text(encoding="utf-8"), vref)
+        elif src == "derived":
+            lines = derive_lines(row, aligned)
         else:
             raise SystemExit(f"{lang}: unknown source {src!r}")
         (aligned / f"{lang}.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")

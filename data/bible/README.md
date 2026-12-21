@@ -23,7 +23,7 @@ data/processed/bible/split_manifest.json                # SHA-256 of every split
 | `selection.csv` | One translation per language: source, file, license, translation style (covariate), status, notes |
 | `prepare_bible.py` | `fetch` / `align` / `split` / `all` |
 | `test_books.txt` | Test books (registered in `prereg/PREREGISTRATION.md`): GAL EPH PHP COL 1TH 2TH JAS 1PE |
-| `extras.csv` | Extra controlled variants outside the 50 (now: `uig-latn`), aligned to the same units and splits |
+| `extras.csv` | Extra controlled variants outside the 50 (now: `uig-latn`, `arb-latn`), aligned to the same units and splits |
 | `dev_books.txt` | Dev books for RQ4 feature selection only: 1TI 2TI TIT 2PE JUD |
 
 `lang` is the project's language code (it matches `typology/` and `data/eval/`). `text_iso639_3` is
@@ -91,9 +91,46 @@ publishers and should be checked by a speaker.
   the units of the 50 and are listed under `extras` (not `languages`) in `split_manifest.json`
   and `align_report.json`. Where the Latin file leaves a merge unmarked (one verse, PHP 2:3), the
   Arabic twin's merge is used (`same_text_as`).
+- **Extra variant `arb-latn` (built by default; secondary script pair):** the Arabic text (`arb`)
+  romanized by `scdg.arabic_translit`, written to `data/processed/bible/arb-latn/` with the same
+  unit ids and splits. `source` is `derived`: nothing is downloaded, the transform runs on the
+  fetched Arabic verses, and every verse is checked to convert back exactly. See
+  [Arabic romanization](#arabic-romanization-arb-latn) below.
 - **Other same-text script controls (not built):** Urdu Geo Version exists in Perso-Arabic (chosen),
   Devanagari (`urdgvh`) and Latin; Uyghur Mukeddes Kalam in Arabic (chosen), Latin and Cyrillic.
   eBible's `urd-urd` is Urdu in Devanagari and must not be used as "Urdu".
+
+## Arabic romanization (`arb-latn`)
+
+The control has to change the script and nothing else, so the romanization must be **lossless**:
+the Latin text holds exactly the information of the Arabic text. Standard romanizations are not:
+DIN 31635 and ALA-LC write all hamza seats as one ʾ, drop sukun, write shadda as a doubled letter
+(ambiguous next to a real double consonant, as in مددت *madadtu*) and render tanwin like a
+vowel plus n. On this edition (fully vowelled) a DIN-style letter-by-letter scheme merges 73 distinct Arabic word types
+and 7 verses. Buckwalter is lossless but uses ASCII symbols ($ * < > | } ~ `) as letters, which
+the BPE pre-tokenizer would cut out of words, so it would also change tokenization.
+
+The scheme (`scdg-arabic-latin-v1`) therefore maps each Arabic code point to exactly one Latin
+code point:
+
+- consonants take DIN 31635 / ISO 233 values (b t ṯ ǧ ḥ ḫ d ḏ r z s š ṣ ḍ ṭ ẓ ʿ ġ f q k l m n h w y),
+  ta marbuta ẗ and alif maqsura ỳ (ISO 233), alif ā;
+- hamza ʾ, with its seats each a distinct letter: أ â, إ ạ, آ ã, ؤ ŵ, ئ ŷ; alif wasla ȧ;
+- vowel marks as written: fatha a, damma u, kasra i, tanwin á ú í, sukun ᵒ, shadda ː (in the
+  order the text stores them; Unicode NFC puts the vowel before shadda), dagger alif ᵃ;
+- ، ؛ ؟ become , ; ? and Arabic-Indic digits become ASCII digits.
+
+Every output character is a single NFC-stable Unicode letter, so the pre-tokenizer splits the
+romanized text into exactly the same pieces as the Arabic (126,415 pre-tokens in train for both).
+`romanize` refuses input that already contains an output character or an unmapped Arabic
+character, so `deromanize(romanize(x)) == x` holds for every accepted input. Example (GAL 1:1):
+مِنْ بُولُسَ، وَهُوَ رَسُولٌ → *minᵒ buwlusa, wahuwa rasuwlú*.
+
+On the processed corpus all 6,853 units convert back byte for byte and no two word types merge
+(`python -m scdg.arabic_translit check data/processed/bible/arb data/processed/bible/arb-latn`).
+Character counts and whitespace words are identical; UTF-8 size falls from 1.67 to 1.20 MB in
+train (Arabic letters take 2 bytes, most Latin ones 1), so compare the pair in bits per verse,
+not per byte or token. The choice of scheme is marked open in the paper.
 
 ## Licenses
 

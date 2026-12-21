@@ -175,3 +175,32 @@ def test_committed_extras_do_not_reuse_sample_codes():
     rows = pb.read_selection(ROOT / "data" / "bible" / "extras.csv")
     main = {r["lang"] for r in pb.read_selection(ROOT / "data" / "bible" / "selection.csv")}
     assert rows and all(r["lang"] not in main and r["same_text_as"] in main for r in rows)
+
+
+def test_derived_extra_is_lossless_romanization_of_its_twin(tmp_path):
+    from scdg.arabic_translit import deromanize
+
+    ar = ["قَالَ: «سَلامٌ»،" if i % 2 else "مِنْ بُولُسَ." for i in range(len(VREF))]
+    ar[VREF.index("MAT 1:3")] = R
+    texts = {"arb": ar, "bbb": lines()}
+    raw = tmp_path / "raw"
+    out = run_pipeline(tmp_path, texts, ["ROM"], ["1TI"])
+    ex = tmp_path / "extras.csv"
+    ex.write_text("lang,same_text_as,source,file\narb-latn,arb,derived,translit:arabic-latin\n")
+    common = ["--selection", str(tmp_path / "selection.csv"), "--raw", str(raw), "--out", str(out),
+              "--extras", str(ex)]
+    row = pb.read_selection(ex)[0]
+    derived = pb.derive_lines(row, raw / "aligned")
+    assert derived[VREF.index("MAT 1:3")] == R and derived[0] == "minᵒ buwlusa."
+    (raw / "aligned" / "arb-latn.txt").write_text("\n".join(derived) + "\n", encoding="utf-8")
+    pb.main(["align", *common])
+    pb.main(["split", *common, "--test-books", str(tmp_path / "test.txt"),
+             "--dev-books", str(tmp_path / "dev.txt")])
+    for s in ("train", "dev", "test"):
+        assert (out / "arb-latn" / f"{s}_ids.txt").read_text() == (out / "arb" / f"{s}_ids.txt").read_text()
+        latin = (out / "arb-latn" / f"{s}.txt").read_text(encoding="utf-8")
+        assert deromanize(latin) == (out / "arb" / f"{s}.txt").read_text(encoding="utf-8")
+
+    ex.write_text("lang,same_text_as,source,file\narb-latn,arb,derived,translit:nope\n")
+    with pytest.raises(SystemExit):
+        pb.derive_lines(pb.read_selection(ex)[0], raw / "aligned")
