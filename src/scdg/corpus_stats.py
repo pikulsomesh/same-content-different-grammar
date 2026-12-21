@@ -21,9 +21,9 @@ Columns (one row per language):
 * ``bytes_per_verse``, ``chars_per_verse``: means over training units
   (one unit = one line; a few units are merged verse ranges).
   ``format_byte_share`` = share of bytes that are invisible Unicode format
-  characters (category Cf, e.g. U+200B zero-width space). The Burmese edition
-  puts U+200B between syllables, which is ~20% of its bytes; it inflates its
-  byte counts and splits its BPE pre-tokens at every syllable.
+  characters (category Cf). A check on normalization: the Burmese edition puts
+  U+200B between syllables (22% of its bytes), which prepare_bible.py strips
+  since PR 28; ZWNJ/ZWJ are kept because Persian and Aramaic spell with them.
 * ``byte_tokens_per_verse``: tokens per unit under the byte tokenizer (equal
   to bytes; EOS separators are not counted).
 * ``bpe_tokens_per_verse``, ``bpe_bytes_per_token``: under a BPE tokenizer
