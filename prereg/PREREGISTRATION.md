@@ -170,7 +170,7 @@ The SOV variant is a core subject–object–verb permutation (adverbials, obliq
 - **Data:** UN English slices of 5, 50 and 500 MB (the nested slices used by the UN arm, same held-out test documents). Two variants: SOV clause relinearization and the parse-relinearize identity control, built with the same pinned parser and code as the Bible counterfactual arm.
 - **Models:** about 10M parameters at every size (fixed, not scaled), tokenizer A trained per variant, 3 seeds, same recipe as the UN arm.
 - **Test:** at each size, TOST on log₂ *b* of SOV minus identity, with bounds ±0.070, using the H4 random structure (1 | document) + (1 | seed) + (1 | variant:seed). Also the slope of the SOV penalty over log₂(size), reported with its 95% CI.
-- **Verdict:** supported if all three sizes pass TOST; refuted if at any size the 95% CI excludes 0 and the estimate lies outside ±0.070; inconclusive otherwise.
+- **Verdict:** supported if all three sizes pass TOST; refuted if at any size the 95% CI excludes 0 and the estimate lies outside ±0.070; inconclusive otherwise. A refutation is further described by the registered slope: a positive slope (cost grows with size) is the pattern Arzt et al. report; a flat or negative slope refutes H1b without supporting their scale claim. Power (analytic, registered before the tag): H1b can be supported only if the run-level SD of log₂ b is below about 0.03 with 3 seeds, and below about 0.02 at the single-seed 500 MB tier; the realized run-level SD is reported with the verdict.
 - **Secondary:** a consistently head-final variant (case marking with the confirmatory case\_pron + SOV + postpositions + prenominal relatives, as in RQ4’s consistent\_head\_final and the Bible H4 variant; parser pinned to Stanza 1.15.1) at the same sizes, and the natural OpenSubtitles Turkish and Persian results against English as a looser, non-counterfactual complement.
 - **Limits:** relinearized English is not natural SOV language (no case marking, no head-final morphology); parser errors at scale are reported as the share of sentences changed and a 100-sentence hand check per size.
 - **Order:** built and registered before any UN run is scored.
@@ -196,7 +196,7 @@ The SOV variant is a core subject–object–verb permutation (adverbials, obliq
 *Statement:* Merging Turkish agglutinative suffix sequences into portmanteau forms changes final surprisal by less than 5%.
 
 - **Data:** Bible arm, Turkish base, tokenizer A and B, 5 seeds. The transform merges case+number and person+tense suffix sequences into single portmanteau forms through a fixed bijective table (information-preserving), against a Turkish parse-relinearize identity control; parser pinned (Stanza Turkish model, version recorded).
-- **Test:** TOST on final log₂ *b*, bounds ±0.070, H4 random structure. Verdict rules as H1. Together with English case\_pron this gives a causal morphology contrast in both directions.
+- **Test:** TOST on final log₂ *b*, bounds ±0.070, H4 random structure. Verdict rules as H1. Tokenizer A (BPE) gives the H2b verdict; tokenizer B (bytes) is reported beside it, and if the two verdicts differ the result is described as tokenizer-dependent. Together with English case\_pron this gives a causal morphology contrast in both directions.
 - **Order:** built and unit-tested before training, like the other counterfactuals.
 
 ### H3: Writing system explains more variance than any grammatical layer
