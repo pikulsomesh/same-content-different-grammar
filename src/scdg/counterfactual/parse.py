@@ -47,9 +47,8 @@ def legacy_stanza_checkpoints():
         try:
             return orig(f, *args, **kwargs)
         except pickle.UnpicklingError:
-            # only Stanza's own downloads (never an arbitrary pickle); torch >= 2.6 refuses any
-            # pre-zip checkpoint with weights_only=True whatever its content, so pinning an older
-            # 2.x torch would not help the Turkish MWT model
+            # only Stanza's own downloads (never an arbitrary pickle): recent torch (2.16)
+            # refuses Stanza's pre-zip checkpoints under weights_only=True (torch 2.9.1 loads them)
             if not isinstance(f, (str, Path)) or model_dir not in Path(f).resolve().parents:
                 raise
             kwargs["weights_only"] = False
