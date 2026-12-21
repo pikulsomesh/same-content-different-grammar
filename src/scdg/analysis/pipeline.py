@@ -83,7 +83,7 @@ def run(
                           for v in ("mean_log2_bits", "final_bits_per_item", "auc_norm")], ignore_index=True)
     # Rankings order languages: counterfactual variants (e.g. the UN English variants in un-*) are not languages.
     ranks = metrics.rankings(runs[runs["variant"].isna()], n_boot=n_boot)
-    res.runs.drop(columns="recipe", errors="ignore").to_csv(tables / "runs.csv", index=False)
+    res.runs.drop(columns=["recipe", "data_sha"], errors="ignore").to_csv(tables / "runs.csv", index=False)
     curves.to_csv(tables / "curves_seed_mean.csv", index=False)
     seed_sum.to_csv(tables / "seed_summary.csv", index=False)
     ranks.to_csv(tables / "rankings.csv", index=False)

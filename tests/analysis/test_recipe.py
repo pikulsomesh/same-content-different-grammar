@@ -93,3 +93,17 @@ def test_scale_configs_match_registered_epochs():
     small = load_config("configs/scale.yaml")
     big.train.epochs = small.train.epochs
     assert big.to_dict() == small.to_dict()
+
+
+def test_one_language_must_use_one_data_build(tmp_path):
+    from scdg.analysis.load import SchemaError, load_results
+
+    a = {"train": "a" * 64, "test": "b" * 64}
+    _run(tmp_path, lang="eng-cf-sov", seed=0, data_sha256=a)
+    _run(tmp_path, lang="eng-cf-sov", tok="byte", seed=0, data_sha256=a)
+    _run(tmp_path, lang="eng-cf-identity", seed=0, data_sha256={"train": "c" * 64, "test": "b" * 64})
+    _run(tmp_path, lang="eng-cf-sov", seed=2)  # no hash recorded: not compared
+    assert len(load_results(tmp_path, repo=None).runs) == 4
+    _run(tmp_path, lang="eng-cf-sov", seed=1, data_sha256={"train": "d" * 64, "test": "b" * 64})
+    with pytest.raises(SchemaError, match="different data builds"):
+        load_results(tmp_path, repo=None)
