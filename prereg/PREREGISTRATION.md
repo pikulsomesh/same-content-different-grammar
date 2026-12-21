@@ -264,13 +264,16 @@ All confirmatory models are linear mixed-effects models (LMMs) on log₂ verse b
 | Pair | Status | What it isolates | Named confounds |
 | --- | --- | --- | --- |
 | Uyghur Arabic script (uigara) vs the same translation in Latin script (uiglat), verse for verse | Controlled, primary script pair | Script only | None beyond script |
+| Arabic vs romanized-Arabic counterfactual | Controlled, secondary script pair | Script, with Semitic grammar fixed | Romanization scheme is synthetic |
 | Hindi (Devanagari) vs Urdu (Perso-Arabic) | Near-matched | Script | Different translations; lexical differences |
-| Turkish vs Azerbaijani | Near-matched, not identical | Small grammatical and orthographic differences | Dialect, morphology, translation |
-| Hindi vs Bengali | Gender pair | Grammatical gender | Script (Devanagari vs Bengali–Assamese) and case system (Hindi oblique case and split ergativity) |
+| Turkish vs Azerbaijani | Closely related, near-matched | Small grammatical and orthographic differences | Dialect, Persian-influenced syntax, translation |
+| Hindi vs Bengali | Gender pair | Grammatical gender | Script; case system; alignment (Hindi split-ergative in the perfective, Bengali nominative-accusative); Bengali numeral classifiers |
 | Arabic, Hebrew, Assyrian Neo-Aramaic | Descriptive only | Semitic grammar across three scripts | Different translations and varieties |
 | Haitian Creole vs Tok Pisin | Descriptive only | French- vs English-lexifier creoles | Different grammars |
 
-Supplementary synthetic experiments: romanized Arabic (script) and tone-stripped Vietnamese (written tone). Tone enters the models as a covariate; there is no controlled tone pair. A further robustness check groups the two creoles as their own family instead of Glottolog Indo-European.
+Supplementary counterfactual: tone-stripped Vietnamese (written tone). Tone enters the models as a covariate; there is no controlled tone pair.
+
+**Coding sensitivity analyses (registered, from two linguist reviews that disagreed):** H1–H3 are refit once per alternative coding, each changed alone: creoles (Haitian Creole, Tok Pisin) as their own family instead of Glottolog Indo-European; vocalized Syriac as alphabet instead of abjad; Burmese case as none; Igbo alignment as nominative-accusative; Assyrian Neo-Aramaic alignment as nominative-accusative instead of split. A result whose verdict changes under any of these is reported as coding-sensitive.
 
 **Exploratory analyses (labelled as such):** learning-curve figures coloured by word order and by morphological type; mediation through tokens per verse; dominance analysis of the four blocks; individual WALS features; UN-arm scale trends; Llama-style and 30M-scale robustness; RQ4 engineered variant and the content-spec “language”; compute-normalized comparisons.
 
