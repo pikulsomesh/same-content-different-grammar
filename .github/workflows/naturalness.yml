@@ -4,6 +4,7 @@ name: Naturalness
 #              artifact) and run a real-model smoke test. Runs on PRs that touch the naturalness code.
 # covariates:  score one arm's text with every language's Goldfish model and commit
 #              results/naturalness/<arm>/ (per-language summaries + naturalness.csv). Dispatch only.
+#              `prior_run` reuses a cancelled or partial run's per-language artifacts.
 #              `data_cmd` must build <data_dir>/<lang>/{train,test}.txt (the Bible data contract).
 
 on:
@@ -29,6 +30,9 @@ on:
       langs:
         description: Space-separated study codes, or "all"
         default: all
+      prior_run:
+        description: Optional run id whose naturalness artifacts are reused (languages already scored there are skipped)
+        default: ""
 
 concurrency:
   group: naturalness-${{ github.ref }}-${{ github.event.inputs.mode || 'check' }}
@@ -36,6 +40,7 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
 
 env:
   HF_HUB_DISABLE_PROGRESS_BARS: "1"
@@ -90,15 +95,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: p
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           langs="${{ github.event.inputs.langs }}"
           if [ "$langs" = "all" ]; then
             langs=$(python -c "import csv;print(' '.join(r['lang'] for r in csv.DictReader(open('configs/goldfish_models.csv')) if r['model_id']))")
           fi
+          prior="${{ github.event.inputs.prior_run }}"
+          if [ -n "$prior" ]; then
+            done=$(gh api "repos/${{ github.repository }}/actions/runs/$prior/artifacts?per_page=100" \
+              --jq '.artifacts[].name | select(startswith("naturalness-${{ github.event.inputs.arm }}-")) | sub("naturalness-${{ github.event.inputs.arm }}-"; "")' | tr '\n' ' ')
+            echo "Reusing from run $prior: $done"
+            langs=$(python -c "import sys;d=set(sys.argv[2].split());print(' '.join(l for l in sys.argv[1].split() if l not in d))" "$langs" "$done")
+          fi
           echo "langs=$(python -c "import json,sys;print(json.dumps(sys.argv[1].split()))" "$langs")" >> "$GITHUB_OUTPUT"
 
   score:
     needs: plan
+    if: needs.plan.outputs.langs != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -136,6 +151,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -143,6 +159,14 @@ jobs:
           pattern: naturalness-${{ github.event.inputs.arm }}-*
           path: nat-out
           merge-multiple: true
+      - uses: actions/download-artifact@v4
+        if: github.event.inputs.prior_run != ''
+        with:
+          pattern: naturalness-${{ github.event.inputs.arm }}-*
+          path: nat-out
+          merge-multiple: true
+          run-id: ${{ github.event.inputs.prior_run }}
+          github-token: ${{ github.token }}
       - name: Summarize and commit to results/naturalness/
         run: |
           arm="${{ github.event.inputs.arm }}"
