@@ -4,6 +4,9 @@ Reads ``release/bible_licenses.csv`` (column ``release`` = ``weights+metrics`` o
 no-derivatives licences (CC BY-ND / NC-ND) stay metrics-only, because public-repo artifacts are downloadable.
 Until that table exists, a fixed metrics-only list (open-release thread, Dec 20 2026) is used; unknown
 languages default to ``false``.
+
+An optional second argument names the arm. OpenSubtitles arms (``os-*``) are always metrics-only: OPUS
+grants no license for that text, so weights trained on it are not published (``scdg.release.licenses``).
 """
 
 import csv
@@ -14,7 +17,12 @@ TABLE = Path("release/bible_licenses.csv")
 METRICS_ONLY = set("urd tur azj tha jav amh aii som quy gug tpi quc ipk zul".split())  # zul pending
 
 
-def allowed(lang: str) -> bool:
+NO_LICENSE_ARM_PREFIXES = ("os-",)
+
+
+def allowed(lang: str, arm: str = "") -> bool:
+    if arm.startswith(NO_LICENSE_ARM_PREFIXES):
+        return False
     if TABLE.exists():
         with open(TABLE, encoding="utf-8", newline="") as f:
             for row in csv.DictReader(f):
@@ -30,4 +38,4 @@ def allowed(lang: str) -> bool:
 
 
 if __name__ == "__main__":
-    print("true" if allowed(sys.argv[1]) else "false")
+    print("true" if allowed(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "") else "false")
