@@ -74,9 +74,11 @@ def localshuffle_dose(p: float, salt: str = "localshuffle-dose"):
 localshuffle_p10 = localshuffle_dose(0.10)
 localshuffle_p25 = localshuffle_dose(0.25)
 
-# Share of sentences that get a constituent swap: 1 - agreement over all UD EWT dev sentences for the H1b primary
-# (eng xov) in the parser check (results/counterfactual/ud_parser_check.md). Set from that run; see README.
-PARSE_NOISE_RATE = 0.18
+# Target: the share of UD EWT dev sentences whose xov output from the Stanza parse differs from the output from
+# the gold parse, 1 - 78.5% = 21.5% (parser check run 50716048187, results/counterfactual/ud_parser_check.md).
+# Sentences with no head of two non-punctuation dependents cannot be swapped, so the selection rate is set
+# higher: 0.25 gives 21.4% of UD EWT dev sentences changed.
+PARSE_NOISE_RATE = 0.25
 NOISE_STAY = {"punct"}
 
 

@@ -216,28 +216,34 @@ UD dev sets with the pinned Stanza on gold tokens and reports UPOS/UAS/LAS and, 
 on parsed trees plus *agreement*: the share of sentences whose output from the parsed tree equals the output from
 the gold tree (also restricted to sentences the variant changes). Gold tokenization makes these upper bounds.
 Full table: [results/counterfactual/ud_parser_check.md](../results/counterfactual/ud_parser_check.md)
-(run 50707336635, Stanza 1.15.1, UD r2.15 dev). Parser accuracy: English EWT UPOS 96.8%, UAS 90.9%, LAS 88.3%
+(run 50716048187, Stanza 1.15.1, UD r2.15 dev). Parser accuracy: English EWT UPOS 96.8%, UAS 90.9%, LAS 88.3%
 (25,149 words); Hindi HDTB UPOS 97.9%, UAS 95.7%, LAS 92.9% (35,217 words).
 
 | Variant | Coverage EWT (gold / parsed) | Agreement EWT (all / changed) | Coverage HDTB (gold / parsed) | Agreement HDTB (all / changed) |
 | --- | --- | --- | --- | --- |
-| sov / svo | 59.0 / 59.5 | 82.4 / 72.7 | 74.9 / 72.6 | 69.2 / 62.3 |
-| vso | 61.0 / 60.9 | 87.9 / 81.3 | 97.0 / 96.6 | 67.4 / 66.9 |
-| postpositions / prepositions | 49.4 / 50.0 | 88.0 / 77.1 | 96.7 / 96.7 | 77.6 / 76.9 |
-| relcl_pre / relcl_post | 9.6 / 10.2 | 95.9 / 69.3 | 2.0 / 2.5 | 98.9 / 78.8 |
-| head_final / head_initial | 51.4 / 52.1 | 86.3 / 75.1 | 96.8 / 96.9 | 77.0 / 76.3 |
+| sov / svo | 59.0 / 59.5 | 83.1 / 73.9 | 74.9 / 72.6 | 70.2 / 63.6 |
+| xov (H1b primary) | 69.4 / 69.6 | 78.5 / 70.2 | n/a | n/a |
+| vso | 61.0 / 60.9 | 89.0 / 83.0 | 97.0 / 96.6 | 68.1 / 67.6 |
+| postpositions / prepositions | 49.4 / 50.0 | 89.4 / 80.1 | 96.7 / 96.7 | 81.4 / 80.8 |
+| relcl_pre / relcl_post | 9.6 / 10.2 | 96.1 / 71.9 | 2.0 / 2.5 | 99.0 / 81.8 |
+| head_final / head_initial | 51.4 / 52.1 | 87.3 / 77.0 | 96.8 / 96.9 | 80.7 / 80.1 |
 | gender_add / gender_remove | 73.7 / 73.4 | 86.5 / 82.3 | 56.8 / 56.9 | 94.5 / 90.8 |
 | case (nouns only) | 51.2 / 51.3 | 91.2 / 85.5 | n/a | n/a |
 | case_pron (confirmatory H4) | 68.4 / 68.2 | 88.7 / 84.4 | n/a | n/a |
-| sov_case_pron | 69.0 / 69.0 | 78.3 / 69.5 | n/a | n/a |
+| sov_case_pron | 69.0 / 69.0 | 78.7 / 70.1 | n/a | n/a |
+| consistent_head_final | 74.9 / 75.0 | 73.2 / 64.8 | n/a | n/a |
 | prodrop | 37.9 / 38.1 | 98.4 / 97.2 | 19.7 / 19.3 | 98.3 / 93.6 |
 | romanize, ipa | n/a | n/a | 100 / 100 | 100 / 100 |
 
 Coverage on parsed trees matches gold within 2.3 points everywhere, so parser errors do not bias how much of
 the corpus a transform touches. Agreement is a strict whole-sentence exact match: one misattached dependent
 anywhere moves a word and counts the sentence as different. Reorderings, which depend on every attachment,
-agree least (Hindi clause order about 2/3 of sentences, English 73-81% of changed sentences); local
-morphology (case, gender, pro-drop) agrees on 82-97% of changed sentences. Each sentence is parsed once and every variant of a
+agree least (Hindi clause order about 2/3 of sentences, English 70-83% of changed sentences, the stacked
+consistent_head_final 65%); local morphology (case, gender, pro-drop) agrees on 82-97% of changed sentences.
+The H1b primary xov agrees on 70.2% of changed sentences (78.5% of all), just above the registered 70% bar
+for staying primary. Its disagreement over all sentences, 21.5% (coverage x (1 - agreement on changed) =
+20.7%), sets the parse-noise control: `eng-cf-parsenoise` swaps two constituents in 21.4% of UD EWT dev
+sentences. Each sentence is parsed once and every variant of a
 language reads the same parse, so errors are deterministic and shared across variants; they make each variant a
 slightly noisier instance of its intended grammar rather than adding run-to-run randomness.
 Gold tokenization makes these upper bounds for the Bible and UN pipelines.
