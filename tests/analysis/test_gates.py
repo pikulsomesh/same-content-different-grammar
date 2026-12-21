@@ -79,7 +79,7 @@ def test_gates_on_fake_tree(loaded):
     out = gates.run_gates(res.runs, langs, n_boot=50)
     by = {c["gate"]: c for c in out["checks"]}
     assert by["G1a"]["passed"] and by["G1a"]["value"] > 0.9
-    assert by["G2"]["status"] == "ok" and by["G2"]["n_langs"] == 6
+    assert by["G2"]["status"] == "ok" and by["G2"]["n_langs"] == 6  # eng-cf-* runs in un-* are not languages
     assert by["G2"]["secondary_opensubtitles"]["n_langs"] == 10
     assert by["G3"]["passed"] and by["G3"]["n_langs_with_extra"] == 7
     assert out["decision"]["outcome"] == "all_pass"

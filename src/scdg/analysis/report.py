@@ -51,7 +51,9 @@ def _robust(r: dict | None) -> list[str]:
                  f"{_f(b['lofo_range'])}; families that move the result across a bound or zero: "
                  f"{', '.join(b['lofo_flagged']) if b['lofo_flagged'] else 'none'}.")
     if r.get("without_quality_risk"):
-        L.append(_tost_line("Robustness, without the 7 quality-risk languages", r["without_quality_risk"]))
+        L.append(_tost_line("Robustness, without the high-risk editions", r["without_quality_risk"]))
+    if r.get("without_not_coded"):
+        L.append(_tost_line("Sensitivity, without languages that have any `not coded` feature", r["without_not_coded"]))
     return L
 
 
@@ -64,24 +66,36 @@ def hypotheses_section(conf: dict) -> list[str]:
         return L
     L.append(f"{conf['r_version']}, lme4 {conf['lme4']}, lmerTest {conf['lmerTest']}. SESOI ±{conf['sesoi']} log2 bits "
              f"(about 5%). Verdicts: supported / refuted / inconclusive, as defined in prereg section 5.\n")
-    rows = [dict(hypothesis=h, verdict=conf.get(h, {}).get("verdict", "n/a")) for h in ("H1", "H2", "H3", "H4")]
+    rows = [dict(hypothesis=h, verdict=conf.get(h, {}).get("verdict", "n/a")) for h in ("H1", "H1b", "H2", "H3", "H4")]
     L.append(_table(rows))
 
     h = conf.get("H1", {})
     L.append(f"\n### H1: {h.get('claim', 'word order')}\n")
     if "primary" in h:
-        L.append(_tost_line("Primary (SOV − SVO)", h["primary"]))
-        L.append(f"- VIF of word order with morphology and writing blocks: {_f(h.get('vif'), 2)}")
+        L.append(_tost_line("Primary (SOV − SVO, adjusted for writing system)", h["primary"]))
+        L.append(f"- VIF of word order in the primary model: {_f(h.get('vif'), 2)}")
         for k, v in (h.get("secondary") or {}).items():
             L.append(_tost_line(f"Secondary, {k.replace('_', ' ')}", v))
         L += _robust(h.get("robustness"))
     else:
         L.append(f"Not run: {h.get('reason')}")
 
+    h = conf.get("H1b", {})
+    L.append(f"\n### H1b: {h.get('claim', 'word order across UN data sizes')}\n")
+    if "per_size" in h:
+        for r in h["per_size"]:
+            L.append(_tost_line(f"{r['size_mb']} MB (SOV − identity)", r))
+        s = h.get("slope_per_doubling") or {}
+        if "est" in s:
+            L.append(f"- Change in the SOV penalty per doubling of data: {_f(s['est'], 4)} log2 bits, 95% CI {_f(s['ci95'], 4)}.")
+        L.append(f"- Verdict: **{h['verdict']}**.")
+    else:
+        L.append(f"Not run: {h.get('reason')}")
+
     h = conf.get("H2", {})
     L.append(f"\n### H2: {h.get('claim', 'morphology')}\n")
     if "primary" in h:
-        L.append(_tost_line("Primary (agglutinative − fusional, bytes)", h["primary"]))
+        L.append(_tost_line("Primary (agglutinative − fusional, bytes, adjusted for writing system)", h["primary"]))
         sec = h.get("secondary") or {}
         if sec.get("tokenizer_A"):
             L.append(_tost_line("Secondary, tokenizer A", sec["tokenizer_A"]))
@@ -111,6 +125,10 @@ def hypotheses_section(conf: dict) -> list[str]:
         if h.get("secondary"):
             s = h["secondary"]["tokenizer_B"]
             L.append(f"- Secondary, tokenizer B: D = {_f(s['D'])}, 95% CI {_f(s['ci95'])} → {s['verdict']}.")
+        if (h.get("robustness") or {}).get("without_not_coded"):
+            s = h["robustness"]["without_not_coded"]
+            L.append(f"- Sensitivity, without languages that have any `not coded` feature ({s['n_langs']} languages): "
+                     f"D = {_f(s['D'])}, 95% CI {_f(s['ci95'])} → {s['verdict']}.")
     else:
         L.append(f"Not run: {h.get('reason')}")
 
@@ -120,21 +138,14 @@ def hypotheses_section(conf: dict) -> list[str]:
         rows = []
         for t in h["transforms"]:
             s1, s2 = t.get("step1", {}), t.get("step2") or {}
-            r1, r2 = t.get("robust_step1") or {}, t.get("robust_step2") or {}
             rows.append(dict(base=t["base"], transform=t["variant"], cls=t["class"], final_diff=s1.get("est"),
                              ci90=s1.get("ci90"), converges=t["converges"], auc_diff=s2.get("est"), p=s2.get("p"),
-                             p_holm=s2.get("p_holm"), speed_effect=t.get("speed_effect"),
-                             run_level_ci90=r1.get("ci90"), run_level_p_holm=r2.get("p_holm")))
+                             p_holm=s2.get("p_holm"), speed_effect=t.get("speed_effect")))
         L.append(_table(rows))
         L.append(f"\n{h['n_pass_both']} of {h['n_confirmatory']} confirmatory transforms converge and change speed "
                  f"(Holm-adjusted) → **{h['verdict']}**. Step 2 is tested only for transforms that pass step 1; "
                  "exploratory transforms show unadjusted values.")
-        rb = h.get("robustness_run_level") or {}
-        if rb:
-            L.append(f"\nRobustness (not registered): with a run-level intercept, (1|variant:seed), {rb['n_pass_both']} "
-                     f"transforms pass both steps → {rb['verdict']}. The registered model treats verses as replicates of "
-                     "a run, so its intervals ignore run-to-run noise; the `run_level_*` columns show the effect of "
-                     "counting runs instead.")
+        L.append("Both steps use (1|verse) + (1|seed) + (1|variant:seed), so runs, not verses, are the replicates.")
     else:
         L.append(f"Not run: {h.get('reason')}")
     L.append(f"\n_R models took {_f(conf.get('seconds'), 0)} s._\n")

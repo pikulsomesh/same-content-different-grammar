@@ -106,6 +106,16 @@ def export(res, languages: pd.DataFrame, out: Path, arm: str = "bible", n_boot: 
             if v != IDENTITY:
                 transforms[f"{b}/{v}"] = transform_class(b, v)
 
+    # H1b (prereg section 5): English SOV relinearization vs identity in the UN scale arm, per data size.
+    un = items[items["arm"].str.match(r"^un-\d+mb$") & items["variant"].isin([IDENTITY, "sov"])
+               & (items["base"] == "eng") & (items["tokenizer"] == "bpe")]
+    if not un.empty and un["variant"].nunique() == 2:
+        un = un.assign(size_mb=un["arm"].str.extract(r"^un-(\d+)mb$", expand=False).astype(int))
+        un = un[["size_mb", "variant", "seed", "item", "log2_bits"]].rename(columns={"item": "document", "log2_bits": "y"})
+        p = out / "un_counterfactual_documents.csv"
+        un.to_csv(p, index=False)
+        files["un_cf"] = p.name
+
     risk = languages.loc[languages.get("high_risk", pd.Series(False, index=languages.index)).fillna(False).astype(bool),
                          "lang"].tolist()
     spec = dict(

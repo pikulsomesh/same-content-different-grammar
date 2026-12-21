@@ -42,7 +42,7 @@ def main(argv: list[str] | None = None) -> int:
         s = run(a.results, a.languages, a.out, a.arm, a.tokenizer, n_boot=a.n_boot, make_figures=not a.no_figures,
                 confirmatory=not a.no_confirmatory, byte_premium=a.byte_premium)
         conf = s["confirmatory"] or {}
-        verdicts = {h: (conf.get(h) or {}).get("verdict") for h in ("H1", "H2", "H3", "H4")} \
+        verdicts = {h: (conf.get(h) or {}).get("verdict") for h in ("H1", "H1b", "H2", "H3", "H4")} \
             if conf.get("status") == "ok" else conf.get("status")
         print(json.dumps({"gate": s["gates"]["decision"], "hypotheses": verdicts, "seconds": s["seconds"]}, indent=2))
         print(f"report: {a.out}/report.md")
