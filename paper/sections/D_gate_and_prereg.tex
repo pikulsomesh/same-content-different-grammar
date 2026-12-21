@@ -64,7 +64,7 @@ Dec 20 & Hindi gender removal moved from confirmatory to exploratory; adding gen
 Dec 20 & G2 computed on the six UN languages only (5 vs 500\,MB); OpenSubtitles reported separately, never pooled. & Corpora not the same content; no. \\
 Dec 20 & RQ4 selection rule registered as exploratory but fixed; selection on development books only. & Avoids double dipping; no. \\
 Dec 20 & Context 256 $\to$ 1,024 positions; one verse per sequence, never truncated. & Byte-level abugida verses reach about 480 bytes; no. \\
-Dec 20 & Bible split aligned with the data code: NT only, 6,853 units; test GAL--1PE (685); development 1TI 2TI TIT 2PE JUD; ROM, 1CO, HEB move to training. & One split for code and registration; no. \\
+Dec 20 & Bible split aligned with the data code: NT only, 6,853 units (6,823 after the Dec 21 repeated-chapter rule); test GAL--1PE (685); development 1TI 2TI TIT 2PE JUD; ROM, 1CO, HEB move to training. & One split for code and registration; no. \\
 Dec 20 & Esperanto excluded from H1--H3 (49 languages), kept for RQ4. & Constructed outlier by design; no. \\
 Dec 20 & Language list follows the final selection; robustness check 4 drops the seven high-risk editions. & Eight languages swapped for availability; no. \\
 Dec 21 & Text normalization also removes U+200B, U+FEFF, U+200E, U+200F (keeps ZWNJ, ZWJ). & Burmese ZWSP was 22\% of its bytes; no. \\
@@ -84,6 +84,15 @@ Dec 21 & Character KN 5-gram added and used for the refit; byte 5-gram not scrip
 Dec 21 & Power for H1 filled in; if the writing-adjusted residual SD exceeds 0.07, H1 and H2 are labelled low-powered. & Simulation; no. \\
 Dec 21 & Development books also select each run's dev-best checkpoint. & Needed for the registered secondary; no. \\
 Dec 21 & \textbf{Disclosure.} A three-job pipeline pilot (23:48 UTC, Dec 20; provisional configuration, byte tokenizer, seed 0) ran before the trainer's development-split guard existed and scored the test books. One value was read (Mandarin, 278 bits per verse); no cross-language comparison was made; outputs are excluded; no registered choice changed in response. & Found by the run schedule; \textbf{partially}: one single-language test value. \\
+Dec 21 & Context made tokenizer-specific: 1,024 for BPE, 6,144 for bytes; the trainer refuses any truncation in reported runs. Byte models grow to about 3.0M parameters. & The no-truncation rule had been violated for byte runs (43 of 50 languages have units over 1,024 bytes); no. \\
+Dec 21 & Chapters that repeat another chapter in any language are dropped in every language (Zulu: 30 units); test 685 $\to$ 673, train 5,909 $\to$ 5,891, total 6,823. & Not content-parallel; no. \\
+Dec 21 & Portuguese and Thai epistle subscriptions cut. & Added text with no parallel; no. \\
+Dec 21 & G3 languages and second translations fixed (\cref{tab:g3}). & Not listed before; no. \\
+Dec 21 & Writing-system block gains space separation; two sensitivity refits (grapheme inventory; continuous block). & Script type misses unsegmented scripts; no. \\
+Dec 21 & Consistent head-final stack is \texttt{case\_pron} + head-final + SOV everywhere, and is built on the Bible arm too. & Case must be one system; H4 prediction 2 needs it on the Bible; no. \\
+Dec 21 & Word-order transforms move only what a rule moves (non-projective parses kept); Hindi romanization made lossless; fusionalize build fails on any round-trip error; every variant gets the development split. & Audit; no. \\
+Dec 21 & Statistical-review clarifications: G3 variances are method-of-moments components; H4 step 2 uses per-verse normalized AUC. & Independent review; no. \\
+Dec 21 & Evaluation text cleaned like training text; Goldfish scoring uses development books until the tag. & Invisible marks inflated surprisal; no. \\
 \end{longtable}
 }
 

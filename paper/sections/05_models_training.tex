@@ -7,8 +7,9 @@ normalization, Gaussian error linear unit (GELU) activations, learned absolute p
 and input and output embeddings tied, implemented following nanoGPT \citep{karpathy2022nanogpt}. No
 pretrained weights and no pretrained tokenizer are used. Bible-arm models have about 2 to 3 million
 parameters (4 layers, 4 attention heads, width 192); scale-arm and synthetic-arm models have about
-10 million (8 layers, width 320). The Bible arm uses a context of 1,024 tokens, long enough for
-the longest verse under byte-level input in abugida scripts. \tbd{frozen sizes after the pooled
+10 million (8 layers, width 320). The Bible arm uses a context of 1,024 positions with BPE and
+6,144 with bytes, long enough that no verse is ever truncated (the longest byte-level unit, in
+Tamil, has 5,146 positions). \tbd{frozen sizes after the pooled
 pilot sweep}. As a robustness check, a Llama-style variant \citep{touvron2023llama} replaces layer normalization
 with root mean square layer normalization (RMSNorm) \citep{zhang2019root}, the feed-forward layer
 with SwiGLU \citep{shazeer2020glu}, and learned positions with rotary position embeddings (RoPE)

@@ -63,16 +63,16 @@ the Bible arm uses the New Testament in every language.
 
 We keep only verses present in every chosen translation. A unit is one verse, or a run of
 consecutive verses that any translation combines (for example, verses 16--17 printed as one), which
-is then merged identically in every language. The intersection has 6,853 units covering 7,869 of
-the 7,957 New Testament verses; 813 units span two or more verses. Text is normalized to Unicode
+is then merged identically in every language. The intersection has 6,823 units covering 7,827 of
+the 7,957 New Testament verses; 803 units span two or more verses. Text is normalized to Unicode
 NFC, zero-width spaces are removed (the Burmese edition inserts one between syllables, 22\% of its
 bytes), and whitespace is collapsed; nothing else is changed.
 
 The test set is a set of whole held-out books, identical in every language, so that no test verse
 or its immediate context appears in training. The test books are Galatians, Ephesians,
-Philippians, Colossians, 1 and 2 Thessalonians, James and 1 Peter (685 units, 10.0\%). A
+Philippians, Colossians, 1 and 2 Thessalonians, James and 1 Peter (673 units, 9.9\%). A
 development split of 1 and 2 Timothy, Titus, 2 Peter and Jude (259 units, 3.8\%) is used only for
-RQ4 feature selection and never for H1--H4. The remaining 5,909 units are training data, which
+RQ4 feature selection and never for H1--H4. The remaining 5,891 units are training data, which
 amounts to between 0.66\,MB (Mandarin) and 3.7\,MB (Burmese) of UTF-8 text per language; the spread
 is the byte premium that H3 tests.
 
