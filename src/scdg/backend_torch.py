@@ -64,7 +64,7 @@ class TorchTrainer:
         self.model.eval()
         x, y, m = self._tensors(batch)
         ce = F.cross_entropy(self.model(x).flatten(0, 1), y.flatten(), reduction="none").view_as(m)
-        return (ce * m).sum(dim=1).double().cpu().numpy()
+        return (ce * m).sum(dim=1).cpu().double().numpy()  # MPS has no float64
 
     def save(self, ckpt_dir: Path, meta: dict) -> None:
         ckpt_dir.mkdir(parents=True, exist_ok=True)
