@@ -231,3 +231,32 @@ def test_select_features_skips_positive_control():
     assert sel.chosen == ["sov"]
     assert "localshuffle" not in {r["name"] for r in sel.table}
     assert "localshuffle" in compose.build_pipeline(["localshuffle", "sov"])
+
+
+def test_rq4_build_variant_writes_one_line_per_verse(tmp_path):
+    """Sentences of one verse share a line (as in scdg.counterfactual.build); a verse with no parse stays blank."""
+    import importlib.util
+    from pathlib import Path
+
+    from scdg.counterfactual.build import render_variant
+    from scdg.counterfactual.registry import TRANSFORMS, VARIANTS
+    from scdg.counterfactual.sentence import read_conllu
+
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("rq4_build", root / "scripts" / "rq4_build.py")
+    rq4_build = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rq4_build)
+    fixture = root / "tests" / "fixtures" / "counterfactual" / "eng.conllu"
+    out = tmp_path / "sov.txt"
+    assert rq4_build.main(["variant", "--conllu", str(fixture), "--pipeline", "sov", "--out", str(out)]) == 0
+    sents = list(read_conllu(fixture))
+    verses = [[s for s in sents if s.meta["line"] == str(i)] for i in range(3)]
+    want = [render_variant(v, VARIANTS["eng-cf-sov"], TRANSFORMS) for v in verses]
+    assert out.read_text(encoding="utf-8") == "\n".join(want) + "\n"
+    assert want[1] == "She the woman who came did not see. He good was."
+
+    gap = tmp_path / "gap.conllu"  # verse 1 has no parse (blank line in the base corpus)
+    gap.write_text(fixture.read_text(encoding="utf-8").replace("# line = 1\n", "# line = 3\n")
+                   .replace("# line = 2\n", "# line = 4\n"), encoding="utf-8")
+    assert rq4_build.main(["variant", "--conllu", str(gap), "--pipeline", "sov", "--out", str(out)]) == 0
+    assert out.read_text(encoding="utf-8").split("\n") == [want[0], "", "", want[1], want[2], ""]
