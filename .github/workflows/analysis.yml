@@ -29,6 +29,11 @@ on:
       - "data/bible/verse_meta.csv"
       - "typology/data/**"
       - "data/bible/selection.csv"
+  # The hourly collector merges results PRs with GITHUB_TOKEN, and pushes made with GITHUB_TOKEN never trigger
+  # `push` workflows, so collected runs would not rebuild the interim page. The schedule picks them up; it skips
+  # the build when interim/ on `progress` was already built from a main commit with the same inputs.
+  schedule:
+    - cron: "47 * * * *"
   workflow_dispatch:
     inputs:
       n_boot:
@@ -56,12 +61,29 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0   # prereg-v1 tag and run commits, to decide which runs count
+      - name: Skip a scheduled build when the interim page is current
+        id: fresh
+        if: github.event_name == 'schedule'
+        run: |
+          last=""
+          if git fetch -q origin progress 2>/dev/null; then
+            last=$(git show FETCH_HEAD:interim/interim.json 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin).get("main_sha",""))' 2>/dev/null || true)
+          fi
+          if [ -n "$last" ] && git cat-file -e "$last^{commit}" 2>/dev/null \
+             && git diff --quiet "$last" HEAD -- results src/scdg/analysis scripts/interim.py data/bible/verse_meta.csv typology/data data/bible/selection.csv configs/expected_runs.yaml; then
+            echo "Interim page already built from $last with the same inputs; skipping."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Interim page built from '${last:-none}'; inputs changed since, rebuilding."
+          fi
       - uses: actions/setup-python@v5
+        if: steps.fresh.outputs.skip != 'true'
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: pyproject.toml
       - name: Install R with lme4 and lmerTest (Ubuntu 24.04 packages, versions recorded in the report)
+        if: steps.fresh.outputs.skip != 'true'
         run: |
           # The runner image's packages.microsoft.com source can return 403 (unsigned InRelease, Dec 21 2026); R comes
           # from the Ubuntu archive, so drop third-party sources that would fail the update.
@@ -70,6 +92,7 @@ jobs:
           sudo apt-get install -y -q --no-install-recommends r-base-core r-cran-lme4 r-cran-lmertest r-cran-jsonlite
           Rscript -e 'cat(R.version.string, "lme4", as.character(packageVersion("lme4")), "lmerTest", as.character(packageVersion("lmerTest")), "\n")'
       - name: Install Python package with analysis extras
+        if: steps.fresh.outputs.skip != 'true'
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev,analysis]"
@@ -81,11 +104,12 @@ jobs:
         run: python scripts/analyze.py --fake --n-boot 200
       - name: Interim build on the eligible real runs
         id: interim
+        if: steps.fresh.outputs.skip != 'true'
         run: |
           python scripts/interim.py --n-boot "${{ inputs.n_boot || '2000' }}" --out build/interim
           cat build/interim/INTERIM.md >> "$GITHUB_STEP_SUMMARY"
       - name: Publish interim/ to the progress branch
-        if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && hashFiles('build/interim/INTERIM.md') != ''
+        if: always() && steps.fresh.outputs.skip != 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && hashFiles('build/interim/INTERIM.md') != ''
         run: |
           stage="$RUNNER_TEMP/interim"
           rm -rf "$stage" && mkdir -p "$stage"
@@ -113,7 +137,7 @@ jobs:
           done
           exit 1
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.fresh.outputs.skip != 'true'
         with:
           name: analysis-build
           path: |
