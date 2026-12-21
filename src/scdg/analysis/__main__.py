@@ -21,6 +21,8 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--tokenizer", default="bpe", help="primary tokenizer")
     b.add_argument("--n-boot", type=int, default=2000,
                    help="bootstrap draws (registered value 2000; lower only for quick checks)")
+    b.add_argument("--byte-premium", choices=["published", "corpus"], default="published",
+                   help="with --languages auto: Arnett et al. (2024) values, or ours from data/bible/covariates.csv")
     b.add_argument("--no-figures", action="store_true")
     b.add_argument("--no-confirmatory", action="store_true", help="skip the R models")
 
@@ -38,7 +40,7 @@ def main(argv: list[str] | None = None) -> int:
         from .pipeline import run
 
         s = run(a.results, a.languages, a.out, a.arm, a.tokenizer, n_boot=a.n_boot, make_figures=not a.no_figures,
-                confirmatory=not a.no_confirmatory)
+                confirmatory=not a.no_confirmatory, byte_premium=a.byte_premium)
         conf = s["confirmatory"] or {}
         verdicts = {h: (conf.get(h) or {}).get("verdict") for h in ("H1", "H2", "H3", "H4")} \
             if conf.get("status") == "ok" else conf.get("status")

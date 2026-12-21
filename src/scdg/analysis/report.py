@@ -184,6 +184,8 @@ def write(out: Path, summary: dict, ranks: pd.DataFrame, eff: pd.DataFrame, arm:
     L.append("\n## Coding notes\n")
     if spec.get("excluded_from_confirmatory"):
         L.append(f"- Left out of the confirmatory H1–H3 models (prereg section 2): {', '.join(spec['excluded_from_confirmatory'])}.")
+    if summary.get("byte_premium_source"):
+        L.append(f"- Byte premium source: {summary['byte_premium_source']}.")
     if summary.get("morphology_source"):
         L.append(f"- Morphological type source: {summary['morphology_source']}.")
     if spec.get("quality_risk_langs"):
