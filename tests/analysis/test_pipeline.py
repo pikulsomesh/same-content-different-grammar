@@ -148,3 +148,34 @@ def test_language_table_from_repository():
     assert "not coded" not in set(t["morphology"]) | set(t["gender"]) | set(t["case"])
     assert t["byte_premium"].notna().all()
     assert {"meaning", "formal", "literal"} >= set(t["translation_style"])
+
+
+def _small_fake(tmp_path):
+    from scdg.analysis import fake
+
+    root = tmp_path / "results"
+    fake.generate(root, n_items=20, seeds=3, n_checkpoints=4, langs=["eng", "deu", "tur", "hin", "fin"],
+                  scale=False, counterfactual=False, extra_translations=False, seed=3)
+    return root, tmp_path / "languages.csv"
+
+
+def test_unknown_primary_arm_language_is_not_dropped_silently(tmp_path):
+    import shutil
+    from pathlib import Path
+
+    root, langs = _small_fake(tmp_path)
+    shutil.copytree(root / "bible" / "eng", root / "bible" / "xyz")  # in neither the table nor extras.csv
+    with pytest.raises(ValueError, match="xyz"):
+        pipeline.run(root, langs, tmp_path / "out", n_boot=10, make_figures=False, confirmatory=False,
+                     repo=Path(__file__).resolve().parents[2])
+
+
+def test_registered_script_control_is_kept_apart(tmp_path):
+    import shutil
+    from pathlib import Path
+
+    root, langs = _small_fake(tmp_path)
+    shutil.copytree(root / "bible" / "tur", root / "bible" / "uig-latn")  # listed in data/bible/extras.csv
+    s = pipeline.run(root, langs, tmp_path / "out", n_boot=10, make_figures=False, confirmatory=False,
+                     repo=Path(__file__).resolve().parents[2])
+    assert s["script_controls"] == ["uig-latn"] and s["n_langs"]["bible"] == 5

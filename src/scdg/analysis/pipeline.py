@@ -13,6 +13,8 @@ from . import counterfactual, export, figures, gates, metrics, normalization, re
 from . import languages as languages_mod
 from .load import load_languages, load_results
 
+EXTRAS_CSV = "data/bible/extras.csv"  # same-text script controls, outside the 50-language sample
+
 
 def _jsonable(o):
     if isinstance(o, dict):
@@ -60,10 +62,19 @@ def run(
     else:
         langs = load_languages(languages)
     langs.to_csv(tables / "languages_used.csv", index=False)
-    # Natural-language runs of the primary arm whose language is not in the language table (the same-text script
-    # controls of data/bible/extras.csv, e.g. uig-latn) are not part of the sample: they enter no gate, ranking,
-    # figure or model, and are compared with their twin language in their own table.
-    is_extra = (res.runs["arm"] == arm) & res.runs["variant"].isna() & ~res.runs["lang"].isin(set(langs["lang"]))
+    # The same-text script controls of data/bible/extras.csv (e.g. uig-latn) are not part of the sample: they enter
+    # no gate, ranking, figure or model, and are compared with their twin language in their own table. Any other
+    # natural-language run of the primary arm must be in the language table: it is never dropped silently.
+    nat_primary = (res.runs["arm"] == arm) & res.runs["variant"].isna()
+    outside = nat_primary & ~res.runs["lang"].isin(set(langs["lang"]))
+    extras_csv = Path(repo) / EXTRAS_CSV
+    known_extras = set(pd.read_csv(extras_csv, dtype=str)["lang"].dropna()) if extras_csv.exists() else set()
+    unknown = sorted(set(res.runs.loc[outside & ~res.runs["lang"].isin(known_extras), "lang"]))
+    if unknown:
+        raise ValueError(f"{arm} runs for languages in neither the language table ({languages}) nor "
+                         f"{EXTRAS_CSV}: {unknown}. Add them to the table or remove the runs; they are not dropped "
+                         "silently.")
+    is_extra = outside
     extras = res.runs[is_extra]
     runs = res.runs[~is_extra].reset_index(drop=True)
     extra_keys = set(map(tuple, extras[["arm", "lang"]].to_numpy()))
