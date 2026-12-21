@@ -42,6 +42,9 @@ on:
       train_timeout_minutes:
         description: "Training step limit; keep ~25 min below job_timeout_minutes so the checkpoint can be uploaded"
         default: "325"   # byte runs in long-verse scripts take 2h+; hosted jobs stop at 6h
+      backend:
+        description: "Override the config's backend: torch or mlx (Mac 10M runs use mlx); empty keeps the config"
+        default: ""
       resume_from_run:
         description: "Run id of an earlier dispatch whose timed-out jobs left ckpt-* artifacts to resume from"
         default: ""
@@ -167,8 +170,10 @@ jobs:
           fi
           # GNU time logs peak memory ("Maximum resident set size") for sizing runner concurrency
           timer=(); [ -x /usr/bin/time ] && [ "$RUNNER_OS" = Linux ] && timer=(/usr/bin/time -v)
-          "${timer[@]}" python -m scdg.train --config "${{ inputs.config }}" \
-            --data "${{ inputs.data_root }}/${{ matrix.lang }}" --lang "${{ matrix.lang }}" \
+          root="${{ inputs.data_root }}"; root="${root/#\~/$HOME}"   # allow ~/scdg/data/... on the Mac
+          backend=(); [ -n "${{ inputs.backend }}" ] && backend=(--backend "${{ inputs.backend }}")
+          "${timer[@]}" python -m scdg.train --config "${{ inputs.config }}" "${backend[@]}" \
+            --data "$root/${{ matrix.lang }}" --lang "${{ matrix.lang }}" \
             --tokenizer "${{ matrix.tokenizer }}" --seed "${{ matrix.seed }}" \
             --out "${{ matrix.out }}" --workdir "$RUNNER_TEMP/work" --keep-checkpoint $EXTRA
       - name: Export release weights (licence-gated)
