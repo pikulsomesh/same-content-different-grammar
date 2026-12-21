@@ -148,3 +148,23 @@ def test_language_table_from_repository():
     assert "not coded" not in set(t["morphology"]) | set(t["gender"]) | set(t["case"])
     assert t["byte_premium"].notna().all()
     assert {"meaning", "formal", "literal"} >= set(t["translation_style"])
+
+
+def test_export_errors_on_missing_registered_predictor(loaded, tmp_path):
+    res, langs = loaded
+    bad = langs.copy()
+    bad.loc[bad["lang"] == "tur", "byte_premium"] = float("nan")
+    with pytest.raises(ValueError, match=r"log_bp \(from byte_premium\): tur"):
+        export.export(res, bad, tmp_path, n_boot=10)
+    bad = langs.copy()
+    bad.loc[bad["lang"].isin(["hin", "fin"]), "translation_style"] = None
+    with pytest.raises(ValueError, match="translation_style: .*fin"):
+        export.export(res, bad, tmp_path, n_boot=10)
+
+
+def test_export_warns_about_languages_missing_from_the_table(loaded, tmp_path):
+    res, langs = loaded
+    with pytest.warns(UserWarning, match="no row in the language table.*: hin, tur"):
+        spec = export.export(res, langs[~langs["lang"].isin(["tur", "hin"])], tmp_path, n_boot=10)
+    v = pd.read_csv(tmp_path / spec["files"]["verses_bpe"])
+    assert not {"tur", "hin"} & set(v["lang"])

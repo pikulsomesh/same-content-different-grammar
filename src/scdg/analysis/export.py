@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -101,14 +102,24 @@ def language_predictors(languages: pd.DataFrame) -> tuple[pd.DataFrame, dict, li
         lt["log_bp"] = np.log(lt["byte_premium"].astype(float))
     lt["word_order3"] = np.where(lt["word_order"].isin(["SOV", "SVO"]), lt["word_order"], "other")
     kinds, skipped = {}, []
+    # A registered predictor with a missing value would otherwise be dropped from every model without notice;
+    # missing codings must be explicit ("not coded" level, prereg section 7). Absent columns are skipped and listed.
+    used = lt[~lt["lang"].isin(EXCLUDE_CONFIRMATORY)]
+    missing = {c: used.loc[used[c].isna(), "lang"].tolist()
+               for c in [*(c for cols in BLOCKS.values() for c in cols), *CONTROLS] if c in used and used[c].isna().any()}
+    if missing:
+        raise ValueError("registered predictors have missing values (code them, e.g. as 'not coded', instead of "
+                         "dropping the predictor): " + "; ".join(
+                             f"{c}{' (from byte_premium)' if c == 'log_bp' else ''}: {', '.join(map(str, l))}"
+                             for c, l in missing.items()))
     for cols in BLOCKS.values():
         for c in cols:
-            if c not in lt or lt[c].isna().any() or lt[c].nunique() < 2:
+            if c not in lt or lt[c].nunique() < 2:
                 skipped.append(c)
             else:
                 kinds[c] = "num" if pd.api.types.is_numeric_dtype(lt[c]) else "cat"
     for c in CONTROLS:
-        if c in lt and lt[c].notna().all() and lt[c].nunique() > 1:
+        if c in lt and lt[c].nunique() > 1:
             kinds[c] = "cat"
         else:
             skipped.append(c)
@@ -142,6 +153,10 @@ def export(res, languages: pd.DataFrame, out: Path, arm: str = "bible", n_boot: 
             columns={"item": "verse", "log2_bits": "y", "log2_bits_devbest": "y_devbest"})
         if d["y_devbest"].isna().all():
             d = d.drop(columns="y_devbest")
+        dropped = sorted(set(d["lang"]) - set(lt["lang"]))
+        if dropped:
+            warnings.warn(f"{arm}/{tok}: languages with results but no row in the language table are left out of the "
+                          f"model tables: {', '.join(dropped)}", stacklevel=2)
         d = d.merge(lt, on="lang", how="inner")
         for col, b in baselines.items():
             d = d.merge(b, on=["lang", "verse"], how="left")
