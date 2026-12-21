@@ -96,7 +96,7 @@ def run_pipeline(tmp_path, texts, test_books, dev_books):
     (tmp_path / "test.txt").write_text("\n".join(test_books) + "\n")
     (tmp_path / "dev.txt").write_text("# comment\n" + "\n".join(dev_books) + "\n")
     out = tmp_path / "out"
-    pb.main(["align", "--selection", str(sel), "--raw", str(raw), "--out", str(out)])
+    pb.main(["align", "--selection", str(sel), "--raw", str(raw), "--out", str(out), "--extras", ""])
     pb.main(["split", "--out", str(out), "--test-books", str(tmp_path / "test.txt"),
              "--dev-books", str(tmp_path / "dev.txt")])
     return out
@@ -136,3 +136,36 @@ def test_committed_selection_and_book_lists():
     assert not test & dev
     assert (test | dev) <= set(pb.NT_BOOKS)
     assert "MRK" not in test | dev  # Mark is the hyperparameter-tuning book
+
+
+def test_extra_variant_follows_main_units_without_changing_them(tmp_path):
+    texts = {"aaa": lines(MAT_1_3=R), "bbb": lines()}
+    extra = lines(MAT_1_3="")  # same text as aaa, but the merge is left unmarked
+    raw = tmp_path / "raw"
+    out = run_pipeline(tmp_path, texts, ["ROM"], ["1TI"])
+    (raw / "aligned" / "aaa-x.txt").write_text("\n".join(extra) + "\n")
+    ex = tmp_path / "extras.csv"
+    ex.write_text("lang,same_text_as,source,file\naaa-x,aaa,ebible,aaa-x.txt\n")
+    before = (out / "units.tsv").read_text()
+    common = ["--selection", str(tmp_path / "selection.csv"), "--raw", str(raw), "--out", str(out),
+              "--extras", str(ex)]
+    pb.main(["align", *common])
+    pb.main(["split", *common, "--test-books", str(tmp_path / "test.txt"),
+             "--dev-books", str(tmp_path / "dev.txt")])
+    assert (out / "units.tsv").read_text() == before
+    manifest = json.loads((out / "split_manifest.json").read_text())
+    assert list(manifest["extras"]) == ["aaa-x"] and "aaa-x" not in manifest["languages"]
+    for s in ("train", "dev", "test"):
+        assert (out / "aaa-x" / f"{s}_ids.txt").read_text() == (out / "aaa" / f"{s}_ids.txt").read_text()
+    assert (out / "aaa-x" / "train.txt").read_text() == (out / "aaa" / "train.txt").read_text()
+
+    # Without the twin, the unmarked merge leaves a unit unfilled: that must fail loudly.
+    ex.write_text("lang,same_text_as,source,file\naaa-x,,ebible,aaa-x.txt\n")
+    with pytest.raises(SystemExit):
+        pb.main(["align", *common])
+
+
+def test_committed_extras_do_not_reuse_sample_codes():
+    rows = pb.read_selection(ROOT / "data" / "bible" / "extras.csv")
+    main = {r["lang"] for r in pb.read_selection(ROOT / "data" / "bible" / "selection.csv")}
+    assert rows and all(r["lang"] not in main and r["same_text_as"] in main for r in rows)
