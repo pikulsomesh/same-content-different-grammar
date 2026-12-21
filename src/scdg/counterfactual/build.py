@@ -157,6 +157,9 @@ def main(argv: list[str] | None = None) -> int:
             ap.error(f"unknown variants for {args.lang}: {sorted(unknown)}")
         variants = [v for v in variants if v.name in wanted]
 
+    from .slices import check_parse_meta  # one parser version and the same source text in every shard
+
+    check_parse_meta(args.parsed, SPLITS, args.src)
     parsed = {split: load_parsed(args.parsed, split) for split in SPLITS}
     tree_fns = dict(TRANSFORMS)
     if any("gender_remove" in v.tree for v in variants):

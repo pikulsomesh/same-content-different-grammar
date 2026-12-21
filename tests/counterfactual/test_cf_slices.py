@@ -133,3 +133,76 @@ def test_empty_source_line_may_lack_a_parse(tmp_path, eng):
     stats = build(src, ids, parsed, tmp_path / "out", handcheck_n=0)
     assert stats["identity"]["splits"]["test"]["lines_missing_parse"] == 1
     assert (tmp_path / "out" / "eng-cf-sov" / "test.txt").read_text().split("\n")[2] == ""
+
+
+# ----- parse_meta: one parser version and one source text across shards ------------------------------
+def _write_meta(parsed, src, shards, stanza="1.15.0", torch="2.9.1", sha=None):
+    from scdg.counterfactual.parse import file_sha256
+
+    for k in range(shards):
+        files = [{"src": str(src / f"{s}.txt"), "src_sha256": sha or file_sha256(src / f"{s}.txt")}
+                 for s in ("train_500MB", "valid", "test")]
+        meta = {"lang": "eng", "stanza": stanza, "torch": torch, "git_commit": "abc", "shard": f"{k}/{shards}",
+                "files": files}
+        name = "parse_meta.json" if shards == 1 else f"parse_meta.{k}-of-{shards}.json"
+        (parsed / name).write_text(json.dumps(meta))
+
+
+def test_parse_meta_matching_shards_pass(tmp_path, eng):
+    src, ids, parsed, _ = _layout(tmp_path, eng, shards=2)
+    _write_meta(parsed, src, 2)
+    stats = build(src, ids, parsed, tmp_path / "out", handcheck_n=0)
+    assert stats["sov"]["parser"]["torch"] == "2.9.1" and stats["sov"]["parser"]["stanza"] == "1.15.0"
+
+
+@pytest.mark.parametrize("field,value,match", [("torch", "2.16.0", "mix torch"), ("stanza", "1.16.0", "mix stanza"),
+                                               ("src_sha256", "0" * 64, "different source")])
+def test_parse_meta_mixed_shards_fail(tmp_path, eng, field, value, match):
+    src, ids, parsed, _ = _layout(tmp_path, eng, shards=2)
+    _write_meta(parsed, src, 2)
+    f = parsed / "parse_meta.1-of-2.json"
+    meta = json.loads(f.read_text())
+    if field == "src_sha256":
+        meta["files"][1]["src_sha256"] = value
+    else:
+        meta[field] = value
+    f.write_text(json.dumps(meta))
+    with pytest.raises(ValueError, match=match):
+        build(src, ids, parsed, tmp_path / "out", handcheck_n=0)
+
+
+def test_parse_meta_missing_for_a_shard_or_source_changed_fails(tmp_path, eng):
+    src, ids, parsed, _ = _layout(tmp_path, eng, shards=2)
+    _write_meta(parsed, src, 2, sha="1" * 64)
+    with pytest.raises(ValueError, match="not the file that was parsed"):
+        build(src, ids, parsed, tmp_path / "out", handcheck_n=0)
+    _write_meta(parsed, src, 2)
+    (parsed / "parse_meta.0-of-2.json").unlink()
+    with pytest.raises(ValueError, match="parse_meta missing"):
+        build(src, ids, parsed, tmp_path / "out", handcheck_n=0)
+
+
+def test_no_parse_meta_warns(tmp_path, eng):
+    src, ids, parsed, _ = _layout(tmp_path, eng)
+    with pytest.warns(UserWarning, match="no parse_meta"):
+        build(src, ids, parsed, tmp_path / "out", handcheck_n=0)
+
+
+def test_parse_records_torch_commit_and_source_hash(tmp_path, monkeypatch):
+    import sys
+    import types
+
+    from scdg.counterfactual import parse as P
+
+    monkeypatch.setitem(sys.modules, "stanza", types.SimpleNamespace(__version__="1.15.0"))
+    monkeypatch.setitem(sys.modules, "torch", types.SimpleNamespace(__version__="2.9.1"))
+    monkeypatch.setattr(P, "make_pipeline", lambda *a, **k: None)
+    monkeypatch.setattr(P, "parse_lines", lambda nlp, lines, first_index=0: iter(()))
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "valid.txt").write_text("a\nb\n")
+    assert P.main(["--lang", "eng", "--src", str(src), "--out", str(tmp_path / "out"), "--splits", "valid",
+                   "--shard", "1/2"]) == 0
+    meta = json.loads((tmp_path / "out" / "parse_meta.1-of-2.json").read_text())
+    assert meta["torch"] == "2.9.1" and meta["stanza"] == "1.15.0" and "git_commit" in meta
+    assert meta["files"][0]["src_sha256"] == P.file_sha256(src / "valid.txt")

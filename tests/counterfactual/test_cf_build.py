@@ -119,3 +119,27 @@ def test_build_fails_on_duplicate_parse_across_shards(tmp_path, hin):
     with pytest.raises(ValueError, match="duplicate parse"):
         build_main(["--lang", "hin", "--src", str(src), "--parsed", str(parsed),
                     "--out-root", str(tmp_path / "out"), "--variants", "romanize"])
+
+
+def test_bible_build_refuses_mixed_parser_versions(tmp_path, hin):
+    import pytest
+
+    from scdg.counterfactual.parse import file_sha256
+
+    src, parsed, _ = _make_corpus(tmp_path, "hin", hin)
+    for split in ("train", "dev", "test"):
+        (parsed / f"{split}.conllu").rename(parsed / f"{split}.0-of-2.conllu")
+        (parsed / f"{split}.1-of-2.conllu").write_text("", encoding="utf-8")
+    for k, torch in ((0, "2.9.1"), (1, "2.16.0")):
+        files = [{"src": str(src / f"{s}.txt"), "src_sha256": file_sha256(src / f"{s}.txt")}
+                 for s in ("train", "dev", "test")]
+        (parsed / f"parse_meta.{k}-of-2.json").write_text(json.dumps(
+            {"stanza": "1.15.0", "torch": torch, "shard": f"{k}/2", "files": files}))
+    args = ["--lang", "hin", "--src", str(src), "--parsed", str(parsed), "--out-root", str(tmp_path / "out"),
+            "--variants", "romanize"]
+    with pytest.raises(ValueError, match="mix torch"):
+        build_main(args)
+    meta = json.loads((parsed / "parse_meta.1-of-2.json").read_text())
+    meta["torch"] = "2.9.1"
+    (parsed / "parse_meta.1-of-2.json").write_text(json.dumps(meta))
+    assert build_main(args) == 0

@@ -26,6 +26,7 @@ import json
 import random
 import re
 import sys
+import warnings
 from collections.abc import Iterator
 from contextlib import ExitStack
 from pathlib import Path
@@ -65,6 +66,63 @@ def conllu_files(parsed_dir: Path, split: str) -> list[Path]:
     if len(totals) != 1 or len(shards) != totals.pop():
         raise FileNotFoundError(f"incomplete shard set for {split!r} in {parsed_dir}: {[p.name for p in shards]}")
     return shards
+
+
+PARSER_KEYS = ("stanza", "torch")  # must be equal in every shard's parse_meta
+
+
+def _shard_of(p: Path) -> str:
+    m = _SHARD.search(p.name)
+    return f"{m.group(1)}/{m.group(2)}" if m else "0/1"
+
+
+def check_parse_meta(parsed_dir: Path, splits: tuple[str, ...] | list[str], src: Path | None = None) -> dict:
+    """Refuse a parse whose shards were made by different parser versions or from different source text.
+
+    Every shard of every split needs its ``parse_meta[.k-of-n].json`` (written by
+    :mod:`scdg.counterfactual.parse`); the Stanza and torch versions must be the same in all of them,
+    and so must the sha256 of each split's source file, which must also equal ``src/<split>.txt``
+    when ``src`` is given. A parse with no parse_meta at all (hand-made fixtures) is allowed with a
+    warning. Returns a summary for cf_stats.json.
+    """
+    metas: dict[str, dict] = {}
+    for p in sorted(parsed_dir.glob("parse_meta*.json")):
+        m = json.loads(p.read_text(encoding="utf-8"))
+        metas[m.get("shard", "0/1")] = m
+    if not metas:
+        warnings.warn(f"no parse_meta*.json in {parsed_dir}: parser versions and source hashes not checked",
+                      stacklevel=2)
+        return {"checked": False}
+    needed = {_shard_of(f) for split in splits for f in conllu_files(parsed_dir, split)}
+    missing = sorted(needed - set(metas))
+    if missing:
+        raise ValueError(f"parse_meta missing for shards {missing} in {parsed_dir}")
+    used = [metas[k] for k in sorted(needed)]
+    summary: dict = {"checked": True}
+    for key in PARSER_KEYS:
+        vals = {m.get(key) for m in used}
+        if len(vals) > 1:
+            raise ValueError(f"parse shards in {parsed_dir} mix {key} versions: {sorted(map(str, vals))}")
+        summary[key] = vals.pop()
+    summary["git_commits"] = sorted({m.get("git_commit") or "unknown" for m in used})
+    summary["src_sha256"] = {}
+    for split in splits:
+        shas = {f.get("src_sha256") for m in used for f in m.get("files", []) if Path(f["src"]).name == f"{split}.txt"}
+        if len(shas) > 1:
+            raise ValueError(f"parse shards of {split} were made from different source files: {sorted(map(str, shas))}")
+        sha = shas.pop() if shas else None
+        if sha is None:
+            raise ValueError(f"parse_meta in {parsed_dir} has no src_sha256 for {split}: parse it again")
+        if src is not None:
+            from .parse import file_sha256
+
+            if file_sha256(src / f"{split}.txt") != sha:
+                raise ValueError(f"{src / f'{split}.txt'} is not the file that was parsed (sha256 differs)")
+        summary["src_sha256"][split] = sha
+    for key in PARSER_KEYS:
+        if summary[key] is None:
+            raise ValueError(f"parse_meta in {parsed_dir} does not record the {key} version: parse it again")
+    return summary
 
 
 def iter_lines(files: list[Path]) -> Iterator[tuple[int, list[Sentence]]]:
@@ -121,6 +179,7 @@ def build(src: Path, ids_dir: Path, parsed: Path, out_root: Path, lang: str = "e
         unknown = [t for t in stack if t not in TRANSFORMS]
         if unknown:
             raise KeyError(f"unknown transforms {unknown}")
+    parser = check_parse_meta(parsed, (largest, *heldout), src)
     vobjs = {name: Variant(name, lang, "h1b", tree=stack) for name, stack in variants.items()}
     out_dirs = {name: out_root / f"{lang}-cf-{name}" for name in variants}
     for d in out_dirs.values():
@@ -139,7 +198,8 @@ def build(src: Path, ids_dir: Path, parsed: Path, out_root: Path, lang: str = "e
         members[s] = set(lines)
 
     stats = {name: {"variant": name, "lang": lang, "tree_transforms": list(stack),
-                    "parser_and_code": "scdg.counterfactual (same path as the Bible arm)", "splits": {}}
+                    "parser_and_code": "scdg.counterfactual (same path as the Bible arm)", "parser": parser,
+                    "splits": {}}
              for name, stack in variants.items()}
     all_splits = [largest, *smaller, *heldout]
     split_lines: dict[str, list[int]] = {largest: big_src, **{s: read_source_lines(ids_dir / f"{s}.tsv")
