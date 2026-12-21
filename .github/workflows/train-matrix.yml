@@ -32,6 +32,9 @@ on:
       data_key_files:
         description: "Glob(s) whose hash keys the data cache, one per line or comma separated"
         default: "data/bible/**,counterfactual/**,src/scdg/counterfactual/**,src/scdg/arabic_translit.py"
+      data_cache_arm:
+        description: "Arm name used in the data cache key (default: arm). Lets a *pilot* dispatch reuse or pre-fill the cache of a reported arm, e.g. bible-cf or un-50mb"
+        default: ""
       runs_on:
         description: "ubuntu-latest or mac-mini"
         default: ubuntu-latest
@@ -85,7 +88,7 @@ jobs:
           # hash the build command plus every file matched by the key globs
           shopt -s globstar nullglob
           h=$( { echo "$BUILD"; for g in ${KEYFILES//,/ }; do for f in $g; do [ -f "$f" ] && sha256sum "$f"; done; done; } | sha256sum | cut -c1-20)
-          echo "key=data-${{ inputs.arm }}-$h" >> "$GITHUB_OUTPUT"
+          echo "key=data-${{ inputs.data_cache_arm || inputs.arm }}-$h" >> "$GITHUB_OUTPUT"
       - name: Restore corpus cache
         if: inputs.data_build != '' && inputs.runs_on == 'ubuntu-latest'
         id: cache
