@@ -1,147 +1,154 @@
 # Run progress
 
-Generated 2026-12-21 17:00 UTC by `scripts/progress.py` from `configs/expected_runs.yaml` and `results/` on main. Running and failed states come from Train matrix jobs of the last 14 days.
+Generated 2026-12-21 23:39 UTC by `scripts/progress.py` from `configs/expected_runs.yaml` and `results/` on main. Running and failed states come from Train matrix jobs of the last 14 days.
 
 Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not committed yet · 🔄 running or queued · ❌ last job failed · ⚠️ partial results committed (job died) · `·` not started
 
-**Required runs: 100 of 759 done (13%)**, 48 finished awaiting commit, 294 running, 0 failed, 317 not started.
+**Required runs: 318 of 759 done (42%)**, 2 finished awaiting commit, 355 running, 2 failed, 82 not started.
 
 | Group | Arm | Tokenizers | Seeds | Expected | Done | Awaiting commit | Running | Failed | Missing | Done % |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Bible, 50 languages](#bible-50-languages) | bible | bpe, byte | 0,1,2 | 300 | 0 | 44 | 256 | 0 | 0 | 0% |
-| [Bible extras (script controls)](#bible-extras-script-controls) | bible | bpe, byte | 0,1,2 | 12 | 0 | 0 | 12 | 0 | 0 | 0% |
-| [Bible extra translations (G3)](#bible-extra-translations-g3) | bible-xt | bpe | 0,1,2 | 24 | 0 | 0 | 0 | 0 | 24 | 0% |
-| [Bible counterfactual, English (H4)](#bible-counterfactual-english-h4) | bible-cf | bpe | 0,1,2,3,4 | 75 | 0 | 0 | 0 | 0 | 75 | 0% |
-| [Bible counterfactual, Hindi](#bible-counterfactual-hindi) | bible-cf | bpe | 0,1,2,3,4 | 50 | 0 | 0 | 0 | 0 | 50 | 0% |
-| [Bible counterfactual, Turkish fusion (H2b)](#bible-counterfactual-turkish-fusion-h2b) | bible-cf | bpe, byte | 0,1,2,3,4 | 30 | 0 | 0 | 0 | 0 | 30 | 0% |
+| [Bible, 50 languages](#bible-50-languages) | bible | bpe, byte | 0,1,2 | 300 | 180 | 0 | 120 | 0 | 0 | 60% |
+| [Bible extras (script controls)](#bible-extras-script-controls) | bible | bpe, byte | 0,1,2 | 12 | 6 | 0 | 6 | 0 | 0 | 50% |
+| [Bible extra translations (G3)](#bible-extra-translations-g3) | bible-xt | bpe | 0,1,2 | 24 | 0 | 0 | 24 | 0 | 0 | 0% |
+| [Bible counterfactual, English (H4)](#bible-counterfactual-english-h4) | bible-cf | bpe | 0,1,2,3,4 | 75 | 15 | 2 | 58 | 0 | 0 | 20% |
+| [Bible counterfactual, Hindi](#bible-counterfactual-hindi) | bible-cf | bpe | 0,1,2,3,4 | 50 | 0 | 0 | 50 | 0 | 0 | 0% |
+| [Bible counterfactual, Turkish fusion (H2b)](#bible-counterfactual-turkish-fusion-h2b) | bible-cf | bpe, byte | 0,1,2,3,4 | 30 | 5 | 0 | 25 | 0 | 0 | 17% |
 | [N-gram baseline, byte 5-gram](#n-gram-baseline-byte-5-gram) | bible-ngram | byte | 0 | 50 | 50 | 0 | 0 | 0 | 0 | 100% |
 | [N-gram baseline, char 5-gram (registered refit)](#n-gram-baseline-char-5-gram-registered-refit) | bible-ngram-char | byte | 0 | 50 | 50 | 0 | 0 | 0 | 0 | 100% |
-| [Llama-style robustness (12 languages)](#llama-style-robustness-12-languages) | bible-llama | bpe | 0 | 12 | 0 | 0 | 0 | 0 | 12 | 0% |
-| [UN 5 MB (G2)](#un-5-mb-g2) | un-5mb | bpe | 0,1,2 | 18 | 0 | 0 | 0 | 0 | 18 | 0% |
+| [Llama-style robustness (12 languages)](#llama-style-robustness-12-languages) | bible-llama | bpe | 0 | 12 | 0 | 0 | 12 | 0 | 0 | 0% |
+| [UN 5 MB (G2)](#un-5-mb-g2) | un-5mb | bpe | 0,1,2 | 18 | 0 | 0 | 18 | 0 | 0 | 0% |
 | [UN 50 MB](#un-50-mb) | un-50mb | bpe | 0,1,2 | 18 | 0 | 0 | 0 | 0 | 18 | 0% |
 | [UN 500 MB (G2), seed 0](#un-500-mb-g2-seed-0) | un-500mb | bpe | 0 | 6 | 0 | 0 | 0 | 0 | 6 | 0% |
-| [UN H1b + positive control, 5/50 MB](#un-h1b--positive-control-550-mb) | un-5mb, un-50mb | bpe | 0,1,2 | 48 | 0 | 0 | 0 | 0 | 48 | 0% |
-| [UN H1b + positive control, 500 MB seed 0](#un-h1b--positive-control-500-mb-seed-0) | un-500mb | bpe | 0 | 6 | 0 | 0 | 0 | 0 | 6 | 0% |
-| [OpenSubtitles 5 MB / S_max (G2 secondary)](#opensubtitles-5-mb--s_max-g2-secondary) | os-5mb, os-smax | bpe | 0,1,2 | 60 | 0 | 4 | 26 | 0 | 30 | 0% |
+| [UN H1b + positive control, 5/50 MB](#un-h1b--positive-control-550-mb) | un-5mb, un-50mb | bpe | 0,1,2 | 48 | 0 | 0 | 24 | 0 | 24 | 0% |
+| [UN H1b + positive control, 500 MB seed 0](#un-h1b--positive-control-500-mb-seed-0) | un-500mb | bpe | 0 | 6 | 0 | 0 | 0 | 2 | 4 | 0% |
+| [OpenSubtitles 5 MB / S_max (G2 secondary)](#opensubtitles-5-mb--s_max-g2-secondary) | os-5mb, os-smax | bpe | 0,1,2 | 60 | 12 | 0 | 18 | 0 | 30 | 20% |
 | [UN 500 MB seeds 1-2 (later)](#un-500-mb-seeds-1-2-later) *(later)* | un-500mb | bpe | 1,2 | 22 | 0 | 0 | 0 | 0 | 22 | 0% |
+
+## Failed runs
+
+Re-dispatch the Train matrix workflow for these (it skips finished runs).
+
+- `un-500mb/eng-cf-identity/bpe/seed0`
+- `un-500mb/eng-cf-xov/bpe/seed0`
 
 ## Bible, 50 languages
 
 | Language | bpe s0 | bpe s1 | bpe s2 | byte s0 | byte s1 | byte s2 | Done |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | ---: |
-| eng | 📦 | 📦 | 📦 | 📦 | 📦 | 🔄 | 0/6 |
-| deu | 📦 | 📦 | 📦 | 🔄 | 📦 | 🔄 | 0/6 |
-| spa | 📦 | 📦 | 📦 | 🔄 | 🔄 | 🔄 | 0/6 |
-| por | 📦 | 📦 | 📦 | 🔄 | 🔄 | 🔄 | 0/6 |
-| fra | 📦 | 📦 | 📦 | 🔄 | 🔄 | 🔄 | 0/6 |
-| rus | 📦 | 📦 | 📦 | 🔄 | 🔄 | 🔄 | 0/6 |
-| pol | 📦 | 📦 | 📦 | 🔄 | 🔄 | 🔄 | 0/6 |
-| ell | 📦 | 📦 | 📦 | 🔄 | 🔄 | 🔄 | 0/6 |
-| hin | 📦 | 📦 | 📦 | 🔄 | 🔄 | 🔄 | 0/6 |
-| urd | 📦 | 📦 | 📦 | 🔄 | 🔄 | 🔄 | 0/6 |
-| ben | 📦 | 📦 | 📦 | 🔄 | 🔄 | 🔄 | 0/6 |
-| ory | 📦 | 📦 | 📦 | 🔄 | 🔄 | 🔄 | 0/6 |
-| pes | 📦 | 📦 | 📦 | 🔄 | 🔄 | 🔄 | 0/6 |
-| tam | 🔄 | 📦 | 📦 | 🔄 | 🔄 | 🔄 | 0/6 |
-| tel | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| mal | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| tur | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| azj | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| uig | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| fin | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| hun | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| jpn | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| kor | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| cmn | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| mya | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| tha | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| vie | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| ind | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| jav | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| tgl | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| plt | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| mri | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| arb | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| heb | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| amh | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| aii | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| som | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| hau | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| swh | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| zul | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| yor | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| ibo | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| quy | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| gug | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| hat | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| tpi | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| quc | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| luo | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| ipk | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| epo | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| eng | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
+| deu | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
+| spa | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
+| por | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
+| fra | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
+| rus | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
+| pol | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
+| ell | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
+| hin | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
+| urd | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
+| ben | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| ory | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| pes | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| tam | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| tel | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| mal | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| tur | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| azj | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| uig | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| fin | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| hun | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| jpn | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| kor | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| cmn | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| mya | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| tha | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| vie | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| ind | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| jav | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| tgl | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| plt | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| mri | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| arb | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| heb | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| amh | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| aii | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| som | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| hau | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| swh | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| zul | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| yor | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| ibo | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| quy | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| gug | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| hat | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| tpi | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| quc | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| luo | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| ipk | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| epo | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
 
 ## Bible extras (script controls)
 
 | Language | bpe s0 | bpe s1 | bpe s2 | byte s0 | byte s1 | byte s2 | Done |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | ---: |
-| uig-latn | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
-| arb-latn | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/6 |
+| uig-latn | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| arb-latn | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
 
 ## Bible extra translations (G3)
 
 | Language | bpe s0 | bpe s1 | bpe s2 | Done |
 | --- | :-: | :-: | :-: | ---: |
-| eng__engwebp | · | · | · | 0/3 |
-| spa__spaRV1909 | · | · | · | 0/3 |
-| hin__hin2017 | · | · | · | 0/3 |
-| tam__tam2017 | · | · | · | 0/3 |
-| vie__vie1934 | · | · | · | 0/3 |
-| swh__swhulb | · | · | · | 0/3 |
-| cmn__cmnfeb | · | · | · | 0/3 |
-| ind__indags | · | · | · | 0/3 |
+| eng__engwebp | 🔄 | 🔄 | 🔄 | 0/3 |
+| spa__spaRV1909 | 🔄 | 🔄 | 🔄 | 0/3 |
+| hin__hin2017 | 🔄 | 🔄 | 🔄 | 0/3 |
+| tam__tam2017 | 🔄 | 🔄 | 🔄 | 0/3 |
+| vie__vie1934 | 🔄 | 🔄 | 🔄 | 0/3 |
+| swh__swhulb | 🔄 | 🔄 | 🔄 | 0/3 |
+| cmn__cmnfeb | 🔄 | 🔄 | 🔄 | 0/3 |
+| ind__indags | 🔄 | 🔄 | 🔄 | 0/3 |
 
 ## Bible counterfactual, English (H4)
 
 | Language | bpe s0 | bpe s1 | bpe s2 | bpe s3 | bpe s4 | Done |
 | --- | :-: | :-: | :-: | :-: | :-: | ---: |
-| eng-cf-identity | · | · | · | · | · | 0/5 |
-| eng-cf-sov | · | · | · | · | · | 0/5 |
-| eng-cf-vso | · | · | · | · | · | 0/5 |
-| eng-cf-postpositions | · | · | · | · | · | 0/5 |
-| eng-cf-relcl_pre | · | · | · | · | · | 0/5 |
-| eng-cf-head_final | · | · | · | · | · | 0/5 |
-| eng-cf-gender_add | · | · | · | · | · | 0/5 |
-| eng-cf-case | · | · | · | · | · | 0/5 |
-| eng-cf-case_pron | · | · | · | · | · | 0/5 |
-| eng-cf-sov_case_pron | · | · | · | · | · | 0/5 |
-| eng-cf-sov_case | · | · | · | · | · | 0/5 |
-| eng-cf-vso_case | · | · | · | · | · | 0/5 |
-| eng-cf-prodrop | · | · | · | · | · | 0/5 |
-| eng-cf-consistent_head_final | · | · | · | · | · | 0/5 |
-| eng-cf-xov | · | · | · | · | · | 0/5 |
+| eng-cf-identity | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
+| eng-cf-sov | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
+| eng-cf-vso | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
+| eng-cf-postpositions | 📦 | 📦 | 🔄 | 🔄 | 🔄 | 0/5 |
+| eng-cf-relcl_pre | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/5 |
+| eng-cf-head_final | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/5 |
+| eng-cf-gender_add | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/5 |
+| eng-cf-case | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/5 |
+| eng-cf-case_pron | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/5 |
+| eng-cf-sov_case_pron | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/5 |
+| eng-cf-sov_case | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/5 |
+| eng-cf-vso_case | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/5 |
+| eng-cf-prodrop | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/5 |
+| eng-cf-consistent_head_final | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/5 |
+| eng-cf-xov | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/5 |
 
 ## Bible counterfactual, Hindi
 
 | Language | bpe s0 | bpe s1 | bpe s2 | bpe s3 | bpe s4 | Done |
 | --- | :-: | :-: | :-: | :-: | :-: | ---: |
-| hin-cf-identity | · | · | · | · | · | 0/5 |
-| hin-cf-svo | · | · | · | · | · | 0/5 |
-| hin-cf-vso | · | · | · | · | · | 0/5 |
-| hin-cf-prepositions | · | · | · | · | · | 0/5 |
-| hin-cf-relcl_post | · | · | · | · | · | 0/5 |
-| hin-cf-head_initial | · | · | · | · | · | 0/5 |
-| hin-cf-gender_remove | · | · | · | · | · | 0/5 |
-| hin-cf-prodrop | · | · | · | · | · | 0/5 |
-| hin-cf-romanize | · | · | · | · | · | 0/5 |
-| hin-cf-ipa | · | · | · | · | · | 0/5 |
+| hin-cf-identity | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/5 |
+| hin-cf-svo | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/5 |
+| hin-cf-vso | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/5 |
+| hin-cf-prepositions | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/5 |
+| hin-cf-relcl_post | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/5 |
+| hin-cf-head_initial | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/5 |
+| hin-cf-gender_remove | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/5 |
+| hin-cf-prodrop | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/5 |
+| hin-cf-romanize | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/5 |
+| hin-cf-ipa | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/5 |
 
 ## Bible counterfactual, Turkish fusion (H2b)
 
 | Language | bpe s0 | bpe s1 | bpe s2 | bpe s3 | bpe s4 | byte s0 | byte s1 | byte s2 | byte s3 | byte s4 | Done |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | ---: |
-| tur-cf-identity | · | · | · | · | · | · | · | · | · | · | 0/10 |
-| tur-cf-fusionalize | · | · | · | · | · | · | · | · | · | · | 0/10 |
-| tur-cf-flexive | · | · | · | · | · | · | · | · | · | · | 0/10 |
+| tur-cf-identity | ✅ | ✅ | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 5/10 |
+| tur-cf-fusionalize | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/10 |
+| tur-cf-flexive | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 🔄 | 0/10 |
 
 ## N-gram baseline, byte 5-gram
 
@@ -257,29 +264,29 @@ Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not c
 
 | Language | bpe s0 | Done |
 | --- | :-: | ---: |
-| eng | · | 0/1 |
-| rus | · | 0/1 |
-| hin | · | 0/1 |
-| tur | · | 0/1 |
-| fin | · | 0/1 |
-| jpn | · | 0/1 |
-| cmn | · | 0/1 |
-| tha | · | 0/1 |
-| tam | · | 0/1 |
-| arb | · | 0/1 |
-| swh | · | 0/1 |
-| tgl | · | 0/1 |
+| eng | 🔄 | 0/1 |
+| rus | 🔄 | 0/1 |
+| hin | 🔄 | 0/1 |
+| tur | 🔄 | 0/1 |
+| fin | 🔄 | 0/1 |
+| jpn | 🔄 | 0/1 |
+| cmn | 🔄 | 0/1 |
+| tha | 🔄 | 0/1 |
+| tam | 🔄 | 0/1 |
+| arb | 🔄 | 0/1 |
+| swh | 🔄 | 0/1 |
+| tgl | 🔄 | 0/1 |
 
 ## UN 5 MB (G2)
 
 | Language | bpe s0 | bpe s1 | bpe s2 | Done |
 | --- | :-: | :-: | :-: | ---: |
-| arb | · | · | · | 0/3 |
-| cmn | · | · | · | 0/3 |
-| eng | · | · | · | 0/3 |
-| fra | · | · | · | 0/3 |
-| rus | · | · | · | 0/3 |
-| spa | · | · | · | 0/3 |
+| arb | 🔄 | 🔄 | 🔄 | 0/3 |
+| cmn | 🔄 | 🔄 | 🔄 | 0/3 |
+| eng | 🔄 | 🔄 | 🔄 | 0/3 |
+| fra | 🔄 | 🔄 | 🔄 | 0/3 |
+| rus | 🔄 | 🔄 | 🔄 | 0/3 |
+| spa | 🔄 | 🔄 | 🔄 | 0/3 |
 
 ## UN 50 MB
 
@@ -307,21 +314,21 @@ Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not c
 
 | Language | un-5mb bpe s0 | un-5mb bpe s1 | un-5mb bpe s2 | un-50mb bpe s0 | un-50mb bpe s1 | un-50mb bpe s2 | Done |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | ---: |
-| eng-cf-identity | · | · | · | · | · | · | 0/6 |
-| eng-cf-xov | · | · | · | · | · | · | 0/6 |
-| eng-cf-sov | · | · | · | · | · | · | 0/6 |
-| eng-cf-consistent_head_final | · | · | · | · | · | · | 0/6 |
-| eng-cf-localshuffle | · | · | · | · | · | · | 0/6 |
-| eng-cf-localshuffle_p25 | · | · | · | · | · | · | 0/6 |
-| eng-cf-localshuffle_p10 | · | · | · | · | · | · | 0/6 |
-| eng-cf-parsenoise | · | · | · | · | · | · | 0/6 |
+| eng-cf-identity | 🔄 | 🔄 | 🔄 | · | · | · | 0/6 |
+| eng-cf-xov | 🔄 | 🔄 | 🔄 | · | · | · | 0/6 |
+| eng-cf-sov | 🔄 | 🔄 | 🔄 | · | · | · | 0/6 |
+| eng-cf-consistent_head_final | 🔄 | 🔄 | 🔄 | · | · | · | 0/6 |
+| eng-cf-localshuffle | 🔄 | 🔄 | 🔄 | · | · | · | 0/6 |
+| eng-cf-localshuffle_p25 | 🔄 | 🔄 | 🔄 | · | · | · | 0/6 |
+| eng-cf-localshuffle_p10 | 🔄 | 🔄 | 🔄 | · | · | · | 0/6 |
+| eng-cf-parsenoise | 🔄 | 🔄 | 🔄 | · | · | · | 0/6 |
 
 ## UN H1b + positive control, 500 MB seed 0
 
 | Language | bpe s0 | Done |
 | --- | :-: | ---: |
-| eng-cf-identity | · | 0/1 |
-| eng-cf-xov | · | 0/1 |
+| eng-cf-identity | ❌ | 0/1 |
+| eng-cf-xov | ❌ | 0/1 |
 | eng-cf-sov | · | 0/1 |
 | eng-cf-consistent_head_final | · | 0/1 |
 | eng-cf-localshuffle | · | 0/1 |
@@ -331,10 +338,10 @@ Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not c
 
 | Language | os-5mb bpe s0 | os-5mb bpe s1 | os-5mb bpe s2 | os-smax bpe s0 | os-smax bpe s1 | os-smax bpe s2 | Done |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | ---: |
-| arb | 📦 | 📦 | 📦 | · | · | · | 0/6 |
-| cmn | 📦 | 🔄 | 🔄 | · | · | · | 0/6 |
-| eng | 🔄 | 🔄 | 🔄 | · | · | · | 0/6 |
-| fra | 🔄 | 🔄 | 🔄 | · | · | · | 0/6 |
+| arb | ✅ | ✅ | ✅ | · | · | · | 3/6 |
+| cmn | ✅ | ✅ | ✅ | · | · | · | 3/6 |
+| eng | ✅ | ✅ | ✅ | · | · | · | 3/6 |
+| fra | ✅ | ✅ | ✅ | · | · | · | 3/6 |
 | rus | 🔄 | 🔄 | 🔄 | · | · | · | 0/6 |
 | spa | 🔄 | 🔄 | 🔄 | · | · | · | 0/6 |
 | tur | 🔄 | 🔄 | 🔄 | · | · | · | 0/6 |
