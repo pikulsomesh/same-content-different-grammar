@@ -1,10 +1,17 @@
 {
+ "data_sha256": {
+  "train": "4d2f6667aefed1d60deec90a31ab81ea5a6b7f878085f13981ceb92423bacc23",
+  "dev": "a8648b695c30b664e3fa221d3dc1d0bde5a15842a5dcab9d0d423d06d96f5012"
+ },
+ "cf_lossless": null,
  "language": "cmn",
  "tokenizer": "bpe",
  "seed": 0,
  "backend": "torch",
  "device": "cpu",
+ "train_step": "length-grouped",
  "eval_split": "dev",
+ "untagged_test_override": false,
  "dev_verses": 673,
  "dev_bytes": 61897,
  "params": 1448704,
@@ -15,8 +22,11 @@
  "train_bytes": 505532,
  "test_tokens": 13941,
  "test_bytes": 61897,
+ "block_size": 1024,
+ "allow_truncation": false,
  "truncated_train": 0,
  "truncated_test": 0,
+ "truncated_dev": 0,
  "steps_per_epoch": 161,
  "total_steps": 6440,
  "config": {
@@ -24,6 +34,7 @@
    "arch": "gpt2",
    "vocab_size": 4096,
    "block_size": 1024,
+   "byte_block_size": 6144,
    "n_layer": 4,
    "n_head": 4,
    "n_embd": 128,
@@ -46,7 +57,8 @@
    "eval_every_frac": 0.05,
    "checkpoint_minutes": 30.0,
    "length_bucket": 64,
-   "eval_batch_size": 64
+   "eval_batch_size": 64,
+   "allow_truncation": false
   },
   "tokenizer": {
    "kind": "bpe",
@@ -55,7 +67,7 @@
   "backend": "torch"
  },
  "code_version": "0.1.0",
- "git_sha": "51b955acb267a49ecfe9f8b07ee2a53a15de3598",
+ "git_sha": "6eaeee699c5c5512cc46940a3c7b6b87f74c5897",
  "python": "3.12.16",
  "machine": "x86_64"
 }
