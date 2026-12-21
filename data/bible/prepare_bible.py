@@ -117,9 +117,16 @@ _WS = re.compile(r"\s+")
 _LEADING_HEADING = re.compile(r"^\s*\[[^\]]{1,200}\]\s*")
 
 
+# Invisible layout characters with no linguistic content. The Burmese edition puts U+200B between every
+# syllable (22% of its bytes) and Thai uses it as a word-break hint; left in, they inflate byte counts
+# and make the BPE pre-tokenizer split at every syllable. ZWNJ/ZWJ (U+200C/U+200D) are kept: Persian,
+# Urdu and the Indic scripts use them to choose letter forms.
+_STRIP = dict.fromkeys(map(ord, "\u200b\ufeff\u200e\u200f"))
+
+
 def normalize(text: str) -> str:
-    """NFC-normalize and collapse whitespace (tabs and newlines included) to single spaces."""
-    return _WS.sub(" ", unicodedata.normalize("NFC", text)).strip()
+    """NFC-normalize, drop invisible layout marks (ZWSP, BOM, LRM, RLM) and collapse whitespace."""
+    return _WS.sub(" ", unicodedata.normalize("NFC", text).translate(_STRIP)).strip()
 
 
 def book_of(ref: str) -> str:

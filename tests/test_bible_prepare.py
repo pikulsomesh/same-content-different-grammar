@@ -138,6 +138,12 @@ def test_committed_selection_and_book_lists():
     assert "MRK" not in test | dev  # Mark is the hyperparameter-tuning book
 
 
+def test_normalize_drops_invisible_layout_marks_keeps_zwnj():
+    normalize = pb.normalize
+    assert normalize("က\u200bခ \u200cپ\ufeff  x\u200e\u200f") == "ကခ \u200cپ x"
+    assert normalize("می\u200cروم") == "می\u200cروم"  # Persian ZWNJ is orthographic
+
+
 def test_extra_variant_follows_main_units_without_changing_them(tmp_path):
     texts = {"aaa": lines(MAT_1_3=R), "bbb": lines()}
     extra = lines(MAT_1_3="")  # same text as aaa, but the merge is left unmarked
