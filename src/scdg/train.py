@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 
 from . import __version__
-from .config import load_config
+from .config import apply_tokenizer_context, load_config
 from .data import EpochBatcher, encode_docs, eval_batches, eval_rows, load_split, make_batch, make_eval_batch
 from .tokenizers import build_tokenizer, load_tokenizer
 
@@ -68,7 +68,7 @@ def run(args) -> dict:
     overrides.setdefault("tokenizer", {})["kind"] = args.tokenizer
     if args.backend:
         overrides["backend"] = args.backend
-    cfg = load_config(args.config, overrides)
+    cfg = apply_tokenizer_context(load_config(args.config, overrides))
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     workdir = Path(args.workdir) if args.workdir else out / "_work"
@@ -108,6 +108,22 @@ def run(args) -> dict:
     train_docs = encode_docs(tok, train.texts)
     test_docs = encode_docs(tok, test.texts)
     dev_docs = test_docs if dev is test else (encode_docs(tok, dev.texts) if dev else None)
+    # Each verse is one sequence and is never truncated (prereg section 3): fail before training if
+    # any verse is longer than the context, unless truncation is explicitly allowed.
+    T = cfg.model.block_size
+    too_long = {
+        name: [(vid, len(d) - 1) for vid, d in zip(split.ids, docs) if len(d) - 1 > T]
+        for name, split, docs in (("train", train, train_docs), (args.eval_split, test, test_docs),
+                                  ("dev", dev, dev_docs))
+        if docs is not None
+    }
+    if any(too_long.values()) and not args.allow_truncation:
+        detail = "; ".join(f"{name}: {len(v)} (longest {max(n for _, n in v)} tokens, e.g. {v[0][0]})"
+                           for name, v in too_long.items() if v)
+        raise ValueError(
+            f"documents longer than block_size {T} ({cfg.tokenizer.kind} tokenizer) would be truncated: "
+            f"{detail}. Raise model.block_size / model.byte_block_size, or pass --allow-truncation."
+        )
     batcher = EpochBatcher(train_docs, cfg.train.batch_size, seed=args.seed)
     total_steps = args.max_steps or cfg.train.epochs * batcher.steps_per_epoch
     eval_every = max(1, int(round(cfg.train.eval_every_frac * total_steps)))
@@ -132,8 +148,11 @@ def run(args) -> dict:
         "train_bytes": int(sum(len(t.encode("utf-8")) for t in train.texts)),
         "test_tokens": int(sum(len(d) - 1 for d in test_docs)),
         "test_bytes": int(sum(len(t.encode("utf-8")) for t in test.texts)),
-        "truncated_train": int(sum(len(d) - 1 > cfg.model.block_size for d in train_docs)),
-        "truncated_test": int(sum(len(d) - 1 > cfg.model.block_size for d in test_docs)),
+        "block_size": cfg.model.block_size,  # effective context of this run (byte_block_size for byte runs)
+        "allow_truncation": bool(args.allow_truncation),
+        "truncated_train": len(too_long["train"]),
+        "truncated_test": len(too_long[args.eval_split]),
+        "truncated_dev": len(too_long.get("dev", [])),
         "steps_per_epoch": batcher.steps_per_epoch,
         "total_steps": total_steps,
         "config": cfg.to_dict(),
@@ -243,6 +262,12 @@ def main(argv=None):
     p.add_argument("--limit-train", type=int, default=None, help="use the first N training verses")
     p.add_argument("--override", default=None, help='JSON config overrides, e.g. {"train": {"lr": 3e-4}}')
     p.add_argument("--keep-checkpoint", action="store_true")
+    p.add_argument(
+        "--allow-truncation",
+        action="store_true",
+        help="train even if some documents exceed the context (cut in training, sliding window in "
+        "evaluation); by default such a run fails before training",
+    )
     p.add_argument(
         "--resume",
         action="store_true",

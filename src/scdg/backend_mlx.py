@@ -44,8 +44,12 @@ class MLXTrainer:
             [_decay],
         )
         self.opt.init(self.model.trainable_parameters())
+        self._compile()
 
-        model, opt, clip = self.model, self.opt, t.grad_clip
+    def _compile(self) -> None:
+        """Build the compiled train and eval functions. They capture the current model, optimizer
+        and RNG state objects, so this must run again whenever one of them is replaced (``load``)."""
+        model, opt, clip = self.model, self.opt, self.cfg.train.grad_clip
 
         def loss_fn(x, y, m):
             ce = nn.losses.cross_entropy(model(x), y, reduction="none")
@@ -86,10 +90,19 @@ class MLXTrainer:
         ckpt_dir.mkdir(parents=True, exist_ok=True)
         self.model.save_weights(str(ckpt_dir / "model.safetensors"))
         mx.save_safetensors(str(ckpt_dir / "optimizer.safetensors"), dict(tree_flatten(self.opt.state)))
+        # RNG state too, so a resumed run draws the same dropout masks as an uninterrupted one
+        mx.eval(mx.random.state)
+        mx.save_safetensors(str(ckpt_dir / "rng.safetensors"), {"key": mx.random.state[0]})
         (ckpt_dir / "meta.json").write_text(json.dumps(meta))
 
     def load(self, ckpt_dir: Path) -> dict:
         self.model.load_weights(str(ckpt_dir / "model.safetensors"))
         self.opt.state = tree_unflatten(list(mx.load(str(ckpt_dir / "optimizer.safetensors")).items()))
-        mx.eval(self.model.parameters(), self.opt.state)
+        rng = ckpt_dir / "rng.safetensors"
+        if rng.exists():  # absent in checkpoints written before RNG state was saved
+            hi, lo = (int(v) for v in mx.load(str(rng))["key"].tolist())
+            mx.random.seed((hi << 32) | lo)  # key(seed) is [seed >> 32, seed & 0xffffffff]
+        mx.eval(self.model.parameters(), self.opt.state, mx.random.state)
+        # the compiled step closed over the replaced optimizer state; rebuild it on the new objects
+        self._compile()
         return json.loads((ckpt_dir / "meta.json").read_text())

@@ -180,7 +180,8 @@ def test_committed_extras_do_not_reuse_sample_codes():
 def test_derived_extra_is_lossless_romanization_of_its_twin(tmp_path):
     from scdg.arabic_translit import deromanize
 
-    ar = ["قَالَ: «سَلامٌ»،" if i % 2 else "مِنْ بُولُسَ." for i in range(len(VREF))]
+    # distinct verses (repeated text across chapters would be dropped as a duplicated chapter)
+    ar = [("قَالَ: «سَلامٌ»،" if i % 2 else "مِنْ بُولُسَ.") + " سَلامٌ" * (i // 2) for i in range(len(VREF))]
     ar[VREF.index("MAT 1:3")] = R
     texts = {"arb": ar, "bbb": lines()}
     raw = tmp_path / "raw"
@@ -233,3 +234,44 @@ def test_extras_accept_several_files_and_check_translation_codes(tmp_path):
     two.write_text("lang,source,translation_id,file\naaa-x,ebible,a2,aaa-a2.txt\n")
     with pytest.raises(SystemExit):
         pb.read_extras(args)
+def _chapters_vref():
+    return [f"ROM {c}:{v}" for c in (1, 2, 3) for v in range(1, 6)] + [f"EPH 1:{v}" for v in range(1, 4)]
+
+
+def test_duplicated_chapter_is_dropped_in_every_language():
+    vref = _chapters_vref()
+    clean = [f"verse {r}" for r in vref]
+    dup = list(clean)
+    for v in range(1, 5):  # ROM 3:1-4 repeat ROM 2:1-4 (4/5 verses, like Zulu EPH 3 = EPH 2)
+        dup[vref.index(f"ROM 3:{v}")] = clean[vref.index(f"ROM 2:{v}")]
+    units, report = pb.build_units({"aaa": clean, "zzz": dup}, vref, pb.NT_BOOKS)
+    kept = [u["verses"][0] for u in units]
+    assert not any(r.startswith("ROM 3:") for r in kept)  # the copy goes, in every language
+    assert sum(r.startswith("ROM 2:") for r in kept) == 5  # the original stays
+    assert len(units) == len(vref) - 5
+    assert report["duplicate_chapters"] == {"zzz": [{"chapter": "ROM 3", "copy_of": "ROM 2",
+                                                     "identical_verses": 4, "verses": 5, "share": 0.8}]}
+    assert report["duplicate_chapter_dropped_units"] == [f"ROM 3:{v}" for v in range(1, 6)]
+    # a couple of shared verses (synoptic parallels) is not a duplicated chapter
+    par = list(clean)
+    par[vref.index("ROM 3:1")] = clean[vref.index("ROM 2:1")]
+    par[vref.index("ROM 3:2")] = clean[vref.index("ROM 2:2")]
+    units, report = pb.build_units({"aaa": clean, "zzz": par}, vref, pb.NT_BOOKS)
+    assert len(units) == len(vref) and report["duplicate_chapters"] == {}
+
+
+def test_epistle_subscriptions_stripped_for_por_and_tha_only():
+    vref = ["ROM 16:26", "ROM 16:27", "GAL 6:17", "GAL 6:18", "PHP 4:23", "JAS 5:20"]
+    por = ["Amém. Escrita no meio", "para todo o sempre! Amém! Escrita de Corinto aos Romanos, e enviada por Febe.",
+           "x", "irmãos. Amém!Escrita de Roma para os Gálatas",
+           "com todos vós. Amém! Para os filipenses. Escrita de Roma, enviada por Epafrodito",
+           "pecados. Amém! Escrita"]
+    out, changed = pb.strip_subscriptions("por", por, vref)
+    assert changed == ["ROM 16:27", "GAL 6:18", "PHP 4:23"]
+    assert out[1] == "para todo o sempre! Amém!" and out[3] == "irmãos. Amém!" and out[4] == "com todos vós. Amém!"
+    assert out[0] == por[0] and out[5] == por[5]  # not a book-final epistle verse: untouched
+    tha = ["ก [เขียน]", "เอเมน [เขียนถึงชาวโรมจากเมืองโครินธ์]", "x", "ท่าน [หมายเหตุ]", "เอเมน [เขียนถึงชาวฟีลิปปีจากกรุงโรม]", "y"]
+    out, changed = pb.strip_subscriptions("tha", tha, vref)
+    assert changed == ["ROM 16:27", "PHP 4:23"] and out[1] == "เอเมน" and out[4] == "เอเมน"
+    assert out[3] == tha[3]  # a bracket that does not say "written" stays
+    assert pb.strip_subscriptions("eng", por, vref) == (por, [])
