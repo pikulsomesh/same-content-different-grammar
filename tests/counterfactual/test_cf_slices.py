@@ -91,3 +91,45 @@ def test_shards_sort_numerically(tmp_path):
     for k in range(11):
         (tmp_path / f"x.{k}-of-11.conllu").write_text("")
     assert [p.name for p in conllu_files(tmp_path, "x")][9:] == ["x.9-of-11.conllu", "x.10-of-11.conllu"]
+
+
+def test_shard_missing_a_line_fails(tmp_path, eng):
+    # a shard that lost a line must not give an empty line in every variant
+    src, ids, parsed, _ = _layout(tmp_path, eng, shards=2)
+    f = parsed / "valid.1-of-2.conllu"
+    blocks = [b for b in f.read_text(encoding="utf-8").split("\n\n") if b.strip()]
+    f.write_text("".join(b + "\n\n" for b in blocks if "# line = 2\n" not in b), encoding="utf-8")
+    with pytest.raises(ValueError, match="has no parse"):
+        build(src, ids, parsed, tmp_path / "out", handcheck_n=0)
+
+
+def test_shard_repeating_a_boundary_line_fails(tmp_path, eng):
+    # shard 1 also parsed shard 0's last line: iter_lines must not write that sentence twice
+    src, ids, parsed, _ = _layout(tmp_path, eng, shards=2)
+    first = (parsed / "test.0-of-2.conllu").read_text(encoding="utf-8")
+    second = parsed / "test.1-of-2.conllu"
+    second.write_text(first + second.read_text(encoding="utf-8"), encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate parse"):
+        build(src, ids, parsed, tmp_path / "out", handcheck_n=0)
+
+
+def test_parse_text_must_match_source(tmp_path, eng):
+    src, ids, parsed, _ = _layout(tmp_path, eng)
+    f = src / "valid.txt"
+    lines = f.read_text(encoding="utf-8").splitlines()
+    lines[1] = lines[1] + " Extra words."
+    f.write_text("".join(x + "\n" for x in lines), encoding="utf-8")
+    with pytest.raises(ValueError, match="does not match the source"):
+        build(src, ids, parsed, tmp_path / "out", handcheck_n=0)
+
+
+def test_empty_source_line_may_lack_a_parse(tmp_path, eng):
+    src, ids, parsed, _ = _layout(tmp_path, eng)
+    f = parsed / "test.conllu"
+    blocks = [b for b in f.read_text(encoding="utf-8").split("\n\n") if b.strip()]
+    f.write_text("".join(b + "\n\n" for b in blocks if "# line = 2\n" not in b), encoding="utf-8")
+    lines = (src / "test.txt").read_text(encoding="utf-8").splitlines()
+    (src / "test.txt").write_text("".join(x + "\n" for x in lines[:2]) + "\n", encoding="utf-8")
+    stats = build(src, ids, parsed, tmp_path / "out", handcheck_n=0)
+    assert stats["identity"]["splits"]["test"]["lines_missing_parse"] == 1
+    assert (tmp_path / "out" / "eng-cf-sov" / "test.txt").read_text().split("\n")[2] == ""

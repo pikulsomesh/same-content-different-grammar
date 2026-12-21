@@ -52,7 +52,10 @@ def load_parsed(parsed_dir: Path, split: str) -> dict[int, list[Sentence]]:
     by_line: dict[int, list[tuple[int, Sentence]]] = defaultdict(list)
     for f in files:
         for s in read_conllu(f):
-            by_line[int(s.meta["line"])].append((int(s.meta.get("sent", 0)), s))
+            li, k = int(s.meta["line"]), int(s.meta.get("sent", 0))
+            if any(k == j for j, _ in by_line[li]):  # e.g. two shards that both parsed a boundary line
+                raise ValueError(f"duplicate parse of line {li} sentence {k} in {f}")
+            by_line[li].append((k, s))
     return {li: [s for _, s in sorted(v, key=lambda x: x[0])] for li, v in by_line.items()}
 
 

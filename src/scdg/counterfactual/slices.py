@@ -68,11 +68,19 @@ def conllu_files(parsed_dir: Path, split: str) -> list[Path]:
 
 
 def iter_lines(files: list[Path]) -> Iterator[tuple[int, list[Sentence]]]:
-    """Stream (line, sentences) groups; sentences of one line are consecutive in the parse."""
-    cur, group = None, []
+    """Stream (line, sentences) groups; sentences of one line are consecutive in the parse.
+
+    A (line, sent) pair that occurs twice (e.g. two shards that both parsed a boundary line) fails:
+    the sentence would otherwise be written twice into its line.
+    """
+    cur, group, sents = None, [], set()
     for f in files:
         for s in read_conllu(f):
             li = int(s.meta["line"])
+            k = int(s.meta.get("sent", 0))
+            if (li, k) in sents:
+                raise ValueError(f"duplicate parse of line {li} sentence {k} in {f}")
+            sents.add((li, k))
             if li != cur:
                 if group:
                     yield cur, group
@@ -82,6 +90,18 @@ def iter_lines(files: list[Path]) -> Iterator[tuple[int, list[Sentence]]]:
             group.append(s)
     if group:
         yield cur, group
+
+
+def _squash(text: str) -> str:
+    return "".join(text.split())
+
+
+def check_parse_text(i: int, text: str, sents: list[Sentence], split: str) -> None:
+    """The parsed sentences of a line must cover exactly the source line (whitespace aside)."""
+    parsed = "".join(_squash(s.meta.get("text", "")) for s in sents)
+    if parsed != _squash(text):
+        raise ValueError(f"{split} line {i}: parsed sentence text does not match the source line "
+                         f"(parse {parsed[:80]!r}, source {_squash(text)[:80]!r})")
 
 
 def read_source_lines(ids_tsv: Path) -> list[int]:
@@ -135,7 +155,7 @@ def build(src: Path, ids_dir: Path, parsed: Path, out_root: Path, lang: str = "e
             c = counts[t]
             c["lines"] += 1
             if rendered is None:
-                c["missing_parse"] += 1
+                c["missing_parse"] += 1  # empty source line (parse.py skips it); otherwise build fails above
             for name in variants:
                 writers[t][name].write((rendered or {}).get(name, "") + "\n")
                 if name != "identity" and rendered is not None and rendered[name] != rendered["identity"]:
@@ -154,8 +174,12 @@ def build(src: Path, ids_dir: Path, parsed: Path, out_root: Path, lang: str = "e
                 text = src_text.readline().rstrip("\n")
                 rendered = None
                 if nxt is not None and nxt[0] == i:
+                    check_parse_text(i, text, nxt[1], split)
                     rendered = {name: render_variant(nxt[1], v, TRANSFORMS) for name, v in vobjs.items()}
                     nxt = next(groups, None)
+                elif text.strip():  # only an empty source line may lack a parse (parse.py skips those)
+                    raise ValueError(f"{split} line {i} (source line {srcline}) has no parse; "
+                                     "a shard is missing lines")
                 targets = [split] + ([s for s in smaller if srcline in members[s]] if split == largest else [])
                 emit(targets, srcline, text, rendered, writers)
             if src_text.readline():

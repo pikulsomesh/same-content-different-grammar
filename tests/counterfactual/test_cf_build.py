@@ -102,3 +102,20 @@ def test_build_fails_on_fusion_collisions(tmp_path):
         f.write_text(f.read_text(encoding="utf-8").replace("\tAdam\tadam\t", "\tEvbiç\tevbiç\t"), encoding="utf-8")
     with pytest.raises(ValueError, match="not injective"):
         build_main(args)
+
+
+def test_build_fails_on_duplicate_parse_across_shards(tmp_path, hin):
+    # two shards that both parsed a boundary line would put its sentence twice into the verse
+    import pytest
+
+    src, parsed, _ = _make_corpus(tmp_path, "hin", hin)
+    for split in ("train", "dev", "test"):
+        f = parsed / f"{split}.conllu"
+        text = f.read_text(encoding="utf-8")
+        first = text.split("\n\n")[0] + "\n\n"
+        (parsed / f"{split}.0-of-2.conllu").write_text(text, encoding="utf-8")
+        (parsed / f"{split}.1-of-2.conllu").write_text(first, encoding="utf-8")
+        f.unlink()
+    with pytest.raises(ValueError, match="duplicate parse"):
+        build_main(["--lang", "hin", "--src", str(src), "--parsed", str(parsed),
+                    "--out-root", str(tmp_path / "out"), "--variants", "romanize"])
