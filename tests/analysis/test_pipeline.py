@@ -29,6 +29,10 @@ def test_export_writes_model_tables(loaded, tmp_path):
     assert spec["transforms"]["eng/sov"] == "confirmatory"
     assert spec["transforms"]["eng/prodrop"].startswith("exploratory")
     assert spec["excluded_from_confirmatory"] == ["epo"]
+    # H4 signed prediction 3 uses the confirmatory case transform (DEVIATIONS 2026-12-21, H4)
+    assert spec["h4_signed"]["case"] == "case_pron" and spec["h4_signed"]["sov_case"] == "sov_case_pron"
+    assert spec["h4_signed"]["harmonic"] == "consistent_head_final"
+    assert {"eng/case_pron", "eng/sov_case_pron"} <= set(spec["transforms"])
     assert set(spec["quality_risk_langs"]) == {"kor", "zul"}  # the high-risk ones in the small sample
     for f in spec["files"].values():
         assert (tmp_path / f).exists()

@@ -33,8 +33,9 @@ H1B_EXTRA = ["sov", "consistent_head_final", "localshuffle"]
 POSITIVE_CONTROL = "localshuffle"
 # H2b (prereg PR 30): Turkish fusionalized vs Turkish identity, a separate claim from H4.
 H2B = ("tur", "fusionalize")
-# H4 signed predictions (prereg PR 30), on English.
-H4_SIGNED = dict(base="eng", sov="sov", harmonic="consistent_head_final", case="case", sov_case="sov_case")
+# H4 signed predictions (prereg PR 30), on English. Prediction 3 (2 x 2 word order x case) uses the confirmatory
+# case transform case_pron and its cell sov_case_pron (DEVIATIONS 2026-12-21, H4); plain case / sov_case are exploratory.
+H4_SIGNED = dict(base="eng", sov="sov", harmonic="consistent_head_final", case="case_pron", sov_case="sov_case_pron")
 SPEED_SESOI_FRAC = 0.02
 # baseline column -> arm suffix (results/<arm>-ngram-char/...). y_ngram_char (character KN 5-gram) is the registered
 # refit; y_ngram (byte 5-gram) is reported but not script-neutral.
