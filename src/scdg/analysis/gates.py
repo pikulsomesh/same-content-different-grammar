@@ -247,7 +247,42 @@ def baseline_agreement(runs: pd.DataFrame, arm: str = "bible") -> dict:
     return out
 
 
-def run_gates(runs: pd.DataFrame, languages: pd.DataFrame, n_boot: int = 2000) -> dict:
+def architecture_agreement(runs: pd.DataFrame, arm: str = "bible", robust_arm: str = "bible-llama") -> dict:
+    """Llama-style robustness (prereg section 2, exploratory): Spearman rho of the Llama-style ranking against the
+    GPT-2 ranking of the same languages, seed means under each tokenizer the robustness arm was run with."""
+    nat = _natural(runs)
+    out = {}
+    for tok in sorted(runs.loc[runs["arm"] == robust_arm, "tokenizer"].unique()):
+        r = runs[(runs["arm"] == robust_arm) & (runs["tokenizer"] == tok) & nat].groupby("lang")[RANK_VALUE].mean()
+        m = runs[(runs["arm"] == arm) & (runs["tokenizer"] == tok) & nat].groupby("lang")[RANK_VALUE].mean()
+        if not r.empty and not m.empty:
+            out[f"{robust_arm} vs {arm} ({tok})"] = dict(rho=_rho(r, m), n_langs=int(len(set(r.index) & set(m.index))))
+    return out
+
+
+def script_controls(extras: pd.DataFrame, runs: pd.DataFrame, arm: str = "bible") -> list[dict]:
+    """Same-text script pairs (data/bible/extras.csv: ``uig-latn`` vs ``uig``, ``arb-latn`` vs ``arb``).
+
+    The extras are not in the 50-language sample, so they enter no gate, ranking or model; they are compared with
+    their same-text twin in bits per verse (seed means, final checkpoint). Bytes differ between scripts, bits per
+    verse do not depend on the encoding."""
+    out = []
+    nat = runs[(runs["arm"] == arm) & _natural(runs)]
+    for (lang, tok), g in extras.groupby(["lang", "tokenizer"], sort=True):
+        twin = lang.split("-")[0]
+        t = nat[(nat["lang"] == twin) & (nat["tokenizer"] == tok)]
+        if t.empty:
+            continue
+        a, b = g["final_bits_per_item"].mean(), t["final_bits_per_item"].mean()
+        out.append(dict(lang=lang, twin=twin, tokenizer=tok, n_seeds=int(g["seed"].nunique()),
+                        bits_per_verse=float(a), twin_bits_per_verse=float(b), diff=float(a - b),
+                        log2_ratio=float(np.log2(a / b))))
+    return out
+
+
+def run_gates(runs: pd.DataFrame, languages: pd.DataFrame, n_boot: int = 2000,
+              extras: pd.DataFrame | None = None) -> dict:
     checks = [*g1(runs), g2(runs, n_boot=n_boot), g3(runs, languages)]
     return dict(checks=checks, decision=decide(checks), residualized=residualized(runs, languages),
-                baseline_agreement=baseline_agreement(runs))
+                baseline_agreement=baseline_agreement(runs), architecture_agreement=architecture_agreement(runs),
+                script_controls=script_controls(extras, runs) if extras is not None and len(extras) else [])

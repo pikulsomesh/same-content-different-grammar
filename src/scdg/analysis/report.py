@@ -255,12 +255,18 @@ def hypotheses_section(conf: dict) -> list[str]:
     return L
 
 
+def _arm_counts(n_langs: int, n_variants: int) -> str:
+    parts = [f"{n_langs} languages"] * bool(n_langs) + [f"{n_variants} counterfactual variants"] * bool(n_variants)
+    return ", ".join(parts) or "no runs"
+
+
 def write(out: Path, summary: dict, ranks: pd.DataFrame, eff: pd.DataFrame, arm: str, tok: str) -> Path:
     L = ["# Analysis report\n"]
     if summary.get("fake"):
         L.append("> **Simulated results.** These numbers come from `scdg.analysis.fake`, not from trained models.\n")
     L.append(f"Results `{summary['results']}` · language table `{summary['languages']}` · {summary['n_runs']} runs · "
-             f"arms: " + ", ".join(f"{a} ({n} languages)" for a, n in summary["n_langs"].items()) + "\n")
+             f"arms: " + ", ".join(f"{a} ({_arm_counts(n, (summary.get('n_variants') or {}).get(a, 0))})"
+                                   for a, n in summary["n_langs"].items()) + "\n")
     L.append("Primary outcome: log2 of the total bits needed to encode each held-out verse at the final checkpoint "
              "(prereg section 4). A ranking orders languages by mean log2 bits per verse. Learning speed is the area "
              "under the mean-surprisal curve over the 20 checkpoints divided by the final surprisal.\n")
@@ -311,6 +317,15 @@ def write(out: Path, summary: dict, ranks: pd.DataFrame, eff: pd.DataFrame, arm:
     if ba:
         L.append("Neural vs n-gram compression baseline rankings (Spearman rho): "
                  + "; ".join(f"{k} {_f(v['rho'])} ({v['n_langs']} languages)" for k, v in ba.items()) + ".\n")
+
+    aa = summary["gates"].get("architecture_agreement") or {}
+    if aa:
+        L.append("Llama-style robustness (exploratory): Spearman rho of the Llama-style ranking against the GPT-2 ranking: "
+                 + "; ".join(f"{k} {_f(v['rho'])} ({v['n_langs']} languages)" for k, v in aa.items()) + ".\n")
+    sc = summary["gates"].get("script_controls") or []
+    if sc:
+        L.append("Same-text script controls (outside the sample; bits per verse, seed means, final checkpoint):\n")
+        L.append(_table(sc))
 
     L += hypotheses_section(summary.get("confirmatory") or {})
 
