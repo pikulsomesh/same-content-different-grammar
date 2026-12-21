@@ -77,7 +77,14 @@ def run(
     seed_sum.to_csv(tables / "seed_summary.csv", index=False)
     ranks.to_csv(tables / "rankings.csv", index=False)
 
-    gate = gates.run_gates(runs, langs, n_boot=n_boot, extras=extras)
+    # Every gate needs its registered languages (data/bible/selection.csv, extra_translations.csv) before it can be
+    # decided; a fake tree registers the languages it was generated with.
+    if fake:
+        from .fake import XT_LANGS
+        registered = {"G1a": sorted(langs["lang"]), "G3": [l for l in XT_LANGS if l in set(langs["lang"])]}
+    else:
+        registered = gates.registered_sample(repo)
+    gate = gates.run_gates(runs, langs, n_boot=n_boot, extras=extras, registered=registered)
     eff = counterfactual.effects(runs, arm)
     eff.to_csv(tables / "counterfactual_descriptive.csv", index=False)
 
