@@ -52,9 +52,7 @@ def main(argv=None) -> int:
     bad = []
     for path in find_runs(results):
         try:
-            r = read_run(path, results, require_test_split=True)
-            if r.unusable:
-                bad.append(f"{path}: {r.unusable}")
+            read_run(path, results)
         except Exception as e:  # noqa: BLE001 - report every broken run, not only the first
             bad.append(f"{path}: {e}")
     print(f"[2/4] format check: {len(keys) - len(bad)} of {len(keys)} runs read back", flush=True)

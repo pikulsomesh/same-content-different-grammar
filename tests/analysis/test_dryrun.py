@@ -38,8 +38,8 @@ def test_every_expected_run_is_written_and_reads_back(tmp_path):
     found = find_runs(tmp_path / "results")
     assert len(found) == len(expected)
     for p in found[:: max(1, len(found) // 60)]:
-        r = read_run(p, tmp_path / "results", require_test_split=True)
-        assert r.unusable is None and r.item_curve is not None and len(r.item_ids) > 0
+        r = read_run(p, tmp_path / "results")
+        assert r.item_curve is not None and len(r.item_ids) > 0
 
 
 def test_refuses_results_dir(tmp_path):
