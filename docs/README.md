@@ -1,0 +1,10 @@
+# docs/
+
+- `index.html`, `assets/`: the static project page, served by GitHub Pages from this folder
+  (Settings > Pages > Deploy from a branch > `main` / `/docs`). No build step, no external requests.
+- `naturalness.md`, `statistical-review.md`: method notes.
+
+**Replacing the placeholder figures.** `assets/figures/fig*.svg` are placeholders. When the real figures exist,
+export them as SVG or PNG to the same folder, point the `<img>` tags in `index.html` at them, update the alt text
+and captions to state the result, and fill the "Result" column of the hypotheses table. Keep `.nojekyll`
+so the page is served as is.
