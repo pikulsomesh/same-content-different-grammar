@@ -34,9 +34,13 @@ on:
         description: "Bootstrap draws (registered value: 2000)"
         default: "2000"
 
+# On main a build of the real results is never cancelled by the next results push: the registered R models take
+# over an hour on the full run list (end-to-end dry run, scripts/dry_run.py), longer than the hourly collection
+# interval, so cancel-in-progress would stop every build before it finished. GitHub keeps at most one pending
+# run per group, so the newest push runs next. Pull requests still cancel superseded runs.
 concurrency:
   group: analysis-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -44,7 +48,7 @@ permissions:
 jobs:
   analysis:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 360   # GitHub-hosted maximum; the full R build takes over an hour (scripts/dry_run.py)
     permissions:
       contents: write   # main only: publish interim/ to the progress branch
     steps:
