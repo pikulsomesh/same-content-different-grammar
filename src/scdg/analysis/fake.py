@@ -106,6 +106,7 @@ CF_EFFECTS = {
     "eng-cf-case_pron": (0.03, 1.10),
     "eng-cf-gender_add": (0.03, 1.00),
     "eng-cf-sov_case": (0.04, 1.35),
+    "eng-cf-sov_case_pron": (0.03, 1.33),
     "eng-cf-prodrop": (-0.04, 1.00),
     "eng-cf-consistent_head_final": (0.03, 1.12),
     "tur-cf-identity": (0.01, 1.00),

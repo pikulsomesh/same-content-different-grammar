@@ -456,11 +456,12 @@ if (!is.null(cf_all)) {
     b <- sg$base
     thr <- speed_threshold(cf, b)
     d1 <- pair_data(cf, b, sg$sov)
-    signed$sov_slower_than_identity <- if (is.null(d1)) list(verdict = "not run") else
+    nr <- function(v) list(verdict = "not run", reason = paste0("no ", b, "-cf-", v, " runs in the Bible counterfactual arm"))
+    signed$sov_slower_than_identity <- if (is.null(d1)) nr(sg$sov) else
       c(list(claim = "core SOV English learns slower than identity"),
         one_sided(coef_row(fit_lmm("auc ~ is_v", RE4, d1)$fit, "is_v"), thr, "greater"))
     d2 <- pair_data(cf, b, sg$harmonic, ref = sg$sov)
-    signed$harmonic_no_slower_than_sov <- if (is.null(d2)) list(verdict = "not run") else
+    signed$harmonic_no_slower_than_sov <- if (is.null(d2)) nr(sg$harmonic) else
       c(list(claim = "consistent head-final English learns no slower than core SOV English"),
         one_sided(coef_row(fit_lmm("auc ~ is_v", RE4, d2)$fit, "is_v"), thr, "not_greater"))
     four <- c(spec$identity, sg$sov, sg$case, sg$sov_case)
@@ -471,7 +472,7 @@ if (!is.null(cf_all)) {
       d3$run <- paste(d3$variant, d3$seed)
       signed$case_reduces_sov_cost <- c(list(claim = "case marking reduces the SOV speed cost (negative interaction)"),
         one_sided(coef_row(fit_lmm("auc ~ sov * case", RE4, d3)$fit, "sov:case"), thr, "less"))
-    } else signed$case_reduces_sov_cost <- list(verdict = "not run")
+    } else signed$case_reduces_sov_cost <- nr(paste(setdiff(four, d3$variant), collapse = ", "))
   }
   res$H4 <- list(claim = "At least one information-preserving transform converges within 5% but changes learning speed",
                  data = "Bible counterfactual arm, tokenizer A, each transform vs its parse-and-relinearize identity control",
