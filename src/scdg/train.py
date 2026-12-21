@@ -82,6 +82,13 @@ def run(args) -> dict:
         # an empty line is a verse missing in this translation; scoring it as just a separator would
         # make the language look easier. The data build must drop such verses in every language.
         raise ValueError(f"{len(empty)} empty {args.eval_split} verses, e.g. {empty[:5]}")
+    # Pre-registered secondary (dev-best checkpoint): when the main eval is the test split and the
+    # data has dev books, score them at every eval too. Dev never influences training.
+    dev = None
+    if args.eval_split != "dev" and not args.no_dev and (Path(args.data) / "dev.txt").exists():
+        dev = load_split(args.data, "dev")
+        if any(not t.strip() for t in dev.texts):
+            raise ValueError("empty dev verses")
     if args.limit_train:
         train.texts, train.ids = train.texts[: args.limit_train], train.ids[: args.limit_train]
 
@@ -97,6 +104,7 @@ def run(args) -> dict:
 
     train_docs = encode_docs(tok, train.texts)
     test_docs = encode_docs(tok, test.texts)
+    dev_docs = encode_docs(tok, dev.texts) if dev else None
     batcher = EpochBatcher(train_docs, cfg.train.batch_size, seed=args.seed)
     total_steps = args.max_steps or cfg.train.epochs * batcher.steps_per_epoch
     eval_every = max(1, int(round(cfg.train.eval_every_frac * total_steps)))
@@ -115,6 +123,8 @@ def run(args) -> dict:
         "vocab_size": tok.vocab_size,
         "train_verses": len(train_docs),
         "test_verses": len(test_docs),
+        "dev_verses": len(dev_docs) if dev_docs else 0,
+        "dev_bytes": int(sum(len(t.encode("utf-8")) for t in dev.texts)) if dev else 0,
         "train_tokens": int(sum(len(d) - 1 for d in train_docs)),
         "train_bytes": int(sum(len(t.encode("utf-8")) for t in train.texts)),
         "test_tokens": int(sum(len(d) - 1 for d in test_docs)),
@@ -174,6 +184,10 @@ def run(args) -> dict:
             # bits per held-out verse, in verse_bits.tsv order: per-verse learning curves for H4 (prereg section 5)
             "verse_bits": [round(float(b), 3) for b in bits],
         }
+        if dev_docs:
+            dbits = evaluate(trainer, dev_docs, cfg)
+            rec["dev_bits_total"] = float(dbits.sum())
+            rec["dev_bits_per_verse"] = float(dbits.mean())
         with open(curve_path, "a") as f:
             f.write(json.dumps(rec) + "\n")
         print(json.dumps(rec), flush=True)
@@ -219,6 +233,7 @@ def main(argv=None):
         default="test",
         help="split scored during training (<name>.txt in --data); pilots must use a dev split, not test",
     )
+    p.add_argument("--no-dev", action="store_true", help="do not score dev.txt alongside the test split")
     p.add_argument("--backend", choices=["mlx", "torch"], default=None)
     p.add_argument("--max-steps", type=int, default=None, help="override total steps (smoke runs only)")
     p.add_argument("--limit-train", type=int, default=None, help="use the first N training verses")

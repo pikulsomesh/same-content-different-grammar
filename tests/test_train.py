@@ -70,3 +70,19 @@ def test_eval_split_and_empty_verse_guard(tmp_path):
     (d / "test.txt").write_text("\n".join(lines) + "\n")
     with pytest.raises(ValueError, match="empty test verses"):
         main(base + ["--out", str(tmp_path / "run2")])
+
+
+def test_dev_bits_logged_next_to_test(tmp_path):
+    pytest.importorskip("torch")
+    d = write_toy_corpus(tmp_path / "data", n_train=64, n_test=8)["toy_svo"]
+    (d / "dev.txt").write_text("\n".join((d / "train.txt").read_text().splitlines()[:6]) + "\n")
+    out = tmp_path / "run"
+    main(["--data", str(d), "--tokenizer", "byte", "--config", str(ROOT / "configs/smoke.yaml"),
+          "--backend", "torch", "--out", str(out), "--max-steps", "2"])
+    curve = [json.loads(l) for l in (out / "curve.jsonl").read_text().splitlines()]
+    assert all(r["dev_bits_total"] > 0 and "test_bits_total" in r for r in curve)
+    assert json.loads((out / "meta.json").read_text())["dev_verses"] == 6
+    main(["--data", str(d), "--tokenizer", "byte", "--config", str(ROOT / "configs/smoke.yaml"),
+          "--backend", "torch", "--out", str(tmp_path / "run2"), "--max-steps", "2", "--no-dev"])
+    rec = json.loads((tmp_path / "run2" / "curve.jsonl").read_text().splitlines()[-1])
+    assert "dev_bits_total" not in rec
