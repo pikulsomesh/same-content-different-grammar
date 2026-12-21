@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # H1b scale counterfactual on the Mac Mini (or any machine with Hugging Face access for Stanza models).
 # Parses the UN English 500 MB slice + valid + test in N parallel shards with the pinned parser, then
-# writes data/processed/un/eng-cf-{identity,sov,consistent_head_final}/{train_5MB,train_50MB,train_500MB,valid,test}.txt
+# writes data/processed/un/eng-cf-{identity,sov,consistent_head_final,localshuffle}/{train_5MB,train_50MB,train_500MB,valid,test}.txt
 # plus cf_stats.json and the 100-sentence hand-check sample (eng-cf-handcheck/). Same code path as the
 # Bible counterfactuals and as .github/workflows/un-counterfactual.yml.
 #
@@ -11,6 +11,7 @@ UN=${1:-data/processed/un}
 N=${2:-4}
 PARSED=data/processed/conllu/un/en
 pip install -q -e ".[counterfactual]"
+# Stanza 1.15 models need torch < 2.16 (parse.check_torch); use a separate venv if training needs a newer torch.
 [ -f "$UN/en/train_500MB.txt" ] || { echo "run data/un/prepare_un_slices.py first (see data/un/README.md)" >&2; exit 1; }
 mkdir -p "$PARSED"
 export OMP_NUM_THREADS=$(( $(getconf _NPROCESSORS_ONLN) / N > 0 ? $(getconf _NPROCESSORS_ONLN) / N : 1 ))
