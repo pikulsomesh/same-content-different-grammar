@@ -38,7 +38,13 @@ on:
       max_parallel:
         default: "12"
       job_timeout_minutes:
-        default: "330"   # byte runs in long-verse scripts take 2h+; hosted jobs stop at 6h
+        default: "350"   # hosted jobs stop at 360
+      train_timeout_minutes:
+        description: "Training step limit; keep ~25 min below job_timeout_minutes so the checkpoint can be uploaded"
+        default: "325"   # byte runs in long-verse scripts take 2h+; hosted jobs stop at 6h
+      resume_from_run:
+        description: "Run id of an earlier dispatch whose timed-out jobs left ckpt-* artifacts to resume from"
+        default: ""
       extra_args:
         description: "Extra scdg.train flags, e.g. '--eval-split dev --max-steps 100' for pilots (pilot arms only)"
         default: ""
@@ -134,7 +140,25 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/venv" && . "$RUNNER_TEMP/venv/bin/activate"
           pip install -q torch -e ".[mlx]"
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+      - name: Resume checkpoint from an earlier run
+        if: inputs.resume_from_run != ''
+        continue-on-error: true   # runs that finished or never started have no checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          name: ckpt-${{ env.ART }}
+          path: ${{ runner.temp }}/work
+          run-id: ${{ inputs.resume_from_run }}
+          github-token: ${{ github.token }}
+      - name: Restore the learning curve logged before the checkpoint
+        if: inputs.resume_from_run != ''
+        run: |
+          if [ -f "$RUNNER_TEMP/work/curve.jsonl" ]; then
+            mkdir -p "${{ matrix.out }}" && mv "$RUNNER_TEMP/work/curve.jsonl" "${{ matrix.out }}/"
+            echo "resuming from $(cat "$RUNNER_TEMP/work/checkpoint/meta.json" 2>/dev/null)"
+          fi
       - name: Train
+        # stop before the job limit so the checkpoint (saved every 30 min) can be uploaded for chaining
+        timeout-minutes: ${{ fromJSON(inputs.train_timeout_minutes) }}
         env:
           EXTRA: ${{ inputs.extra_args }}
         run: |
@@ -167,6 +191,22 @@ jobs:
             [ -f "${{ matrix.out }}/$f" ] && cp "${{ matrix.out }}/$f" "$RUNNER_TEMP/art/" || true
           done
           echo "${{ matrix.out }}" > "$RUNNER_TEMP/art/out.txt"
+      - name: Stage checkpoint of an unfinished run
+        id: unfinished
+        if: always()
+        run: |
+          if [ ! -f "${{ matrix.out }}/verse_bits.tsv" ] && [ -f "$RUNNER_TEMP/work/checkpoint/meta.json" ]; then
+            cp "${{ matrix.out }}/curve.jsonl" "$RUNNER_TEMP/work/" 2>/dev/null || true
+            echo "keep=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Keep checkpoint of an unfinished run for chaining
+        if: always() && steps.unfinished.outputs.keep == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ckpt-${{ env.ART }}
+          path: ${{ runner.temp }}/work
+          retention-days: 7
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         if: always()
         with:
