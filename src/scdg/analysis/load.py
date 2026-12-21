@@ -153,6 +153,16 @@ def normalized_auc(frac: np.ndarray, y: np.ndarray) -> np.ndarray:
     return fn(yy, x, axis=0) / yy[-1]
 
 
+def first_checkpoint_failure(frac: np.ndarray, total_bits: np.ndarray) -> bool:
+    """Prereg section 8: final test surprisal above the run's own *first checkpoint*.
+
+    The first checkpoint is the first evaluation after training starts (frac > 0, i.e. 5% of training), not the
+    untrained model at step 0, which nearly every run beats.
+    """
+    trained = np.flatnonzero(frac > 0)
+    return bool(len(trained) > 1 and total_bits[-1] > total_bits[trained[0]])
+
+
 @dataclass
 class Results:
     """Tidy views of a results tree.
@@ -196,7 +206,7 @@ def load_results(root: str | Path) -> Results:
         curves.append(pd.DataFrame({**k, "step": r.step, "frac": r.frac, "total_bits": r.total_bits,
                                     "mean_item_bits": mean_bits}))
         log2b = np.log2(np.clip(r.final_bits, 1e-12, None))
-        failed = bool(len(r.total_bits) > 1 and r.frac[0] == 0 and r.total_bits[-1] > r.total_bits[0])
+        failed = first_checkpoint_failure(r.frac, r.total_bits)
         runs.append(dict(
             **k, base=base, variant=variant, n_items=n, n_checkpoints=int((r.frac > 0).sum()),
             final_bits=float(r.total_bits[-1]), final_bits_per_item=float(mean_bits[-1]),

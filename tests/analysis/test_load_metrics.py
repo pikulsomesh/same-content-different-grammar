@@ -93,6 +93,18 @@ def test_rankings_order_and_intervals(loaded):
     assert g["rank"].idxmin() == means.idxmin()
 
 
+def test_failed_run_rule_compares_with_first_trained_checkpoint(tmp_path):
+    from conftest import write_run_dir
+
+    root = tmp_path / "results"
+    # untrained 100 bits, first trained checkpoint 20, final 30: worse than the first checkpoint (prereg section 8)
+    write_run_dir(root, seed=0, totals=(100.0, 20.0, 25.0, 30.0), final=(12.0, 18.0))
+    write_run_dir(root, seed=1, totals=(100.0, 40.0, 30.0, 20.0), final=(8.0, 12.0))
+    with pytest.warns(UserWarning):
+        runs = load_results(root).runs.set_index("seed")
+    assert bool(runs.loc[0, "failed"]) and not bool(runs.loc[1, "failed"])
+
+
 @pytest.mark.parametrize("dev", [[None] * 4, [50.0, None, 40.0, 45.0], [50.0, float("nan"), 40.0, 45.0]])
 def test_dev_best_needs_finite_dev_bits_at_every_checkpoint(tmp_path, dev):
     from conftest import write_run_dir
