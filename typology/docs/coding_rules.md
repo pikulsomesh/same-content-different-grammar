@@ -18,7 +18,7 @@ Structures), then Grambank. URIEL k-nearest-neighbour imputations are never used
 | family | **Glottolog** top-level family for the family random effect | Haitian Creole and Tok Pisin are Indo-European; with Assyrian Neo-Aramaic in place of Central Kurdish, Indo-European is 15 of 50, meeting the brief's 30% cap |
 | variety | Features are coded for the variety of the Bible text (`text_iso639_3`), using the closest database entry when that variety is missing | See `code_notes` in `config/languages.csv` |
 
-**Reviewed values.** The linguist review packet (answers received December 21, 2026; see `CHANGELOG.md`) confirmed or
+**Reviewed values.** Two linguists answered the review packet (December 21, 2026; see `CHANGELOG.md`). Where both agree, they confirmed or
 corrected the hand-coded values for Esperanto, Iñupiaq, Bengali and Assyrian Neo-Aramaic and the table-wide rules above.
 Those values carry `review Q<n>` as their source. Values marked `hand: standard grammar` have not been reviewed.
 
@@ -26,11 +26,9 @@ Those values carry `review Q<n>` as their source. Values marked `hand: standard 
 with creoles as their own group. `family_creole_sensitivity` is the Glottolog family except that Haitian Creole and
 Tok Pisin are "Creole".
 
-**Igbo alignment** follows WALS 98A (nominative-accusative, marked nominative) on the reviewer's advice (Q23), although
-Igbo has no case morphology (`case` = none).
-
-**Provisional:** Assyrian Neo-Aramaic alignment (Q16) is the least secure value and should be checked against the
-Bible text. Iñupiaq and Assyrian Neo-Aramaic word order are flagged in their notes for the same check.
+**Disputed between the two reviewers** and held at their earlier values until a reconciled decision: Assyrian
+Neo-Aramaic alignment (Q16), vocalized Syriac script type (Q20), creoles as the main family grouping (Q21), Burmese
+particles as case (Q22) and Igbo alignment (Q23). See `CHANGELOG.md`.
 
 "present, count not coded" means Grambank says the feature exists but no source gives a count. These and empty cells
 are the hand-coding to-do list.

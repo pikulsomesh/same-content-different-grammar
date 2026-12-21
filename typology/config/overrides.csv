@@ -8,7 +8,7 @@ jpn,script_type,mixed,rule: script type by orthography (review Q19),Logographic 
 hin,alignment,split-ergative,WALS 98A Tripartite; Grambank GB409=1,Ergative marking in perfective aspect
 urd,alignment,split-ergative,WALS 98A Tripartite (Hindi); grammar shared with Hindi,Ergative marking in perfective aspect
 mri,alignment,nominative-accusative,Grambank GB409=1 marked residual,Bauer et al. 1993: residual ergative marking only
-mya,case,8-9 cases,WALS 49A (review Q22),Particles count when they mark grammatical case on full noun phrases; general postpositions do not
+mya,case,8-9 cases,WALS 49A,"Postpositional particles counted as case markers by WALS; disputed between reviewers (Q22), held pending reconciliation"
 epo,word_order,SVO,review Q1,Neutral order; accusative -n allows substantial flexibility
 epo,gender,none,review Q2,No gender agreement; -in- and sex-marked pronouns are lexical
 epo,case,2 cases,review Q3,Nominative and accusative; directional -n is an extended accusative
@@ -42,5 +42,4 @@ hin,case,3 cases,hand: standard grammar,Direct/oblique/vocative on nouns; Gramba
 tam,case,8-9 cases,hand: standard grammar,Grambank GB070=1 gives presence only
 ipk,case,8-9 cases,review Q9,"Absolutive, relative, locative, ablative, modalis, terminalis, similaris, vialis"
 ben,alignment,nominative-accusative,review Q12,
-aii,alignment,nominative-accusative,review Q16 (provisional),Least secure value; add a split-ergative qualification only if the Bible variety shows it
-aii,script_type,alphabet,rule: script type by orthography (review Q20),Vocalized Syriac writes vowels with diacritics; Arnett et al. list abjad by script
+ibo,alignment,neutral,rule: case on full noun phrases,"WALS 98A 'marked nominative' (Green & Igwe 1963) vs Grambank GB070=0; reviewers disagree (Q23), held pending reconciliation"
