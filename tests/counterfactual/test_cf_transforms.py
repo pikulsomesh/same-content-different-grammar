@@ -287,3 +287,16 @@ def test_localshuffle_is_fixed_and_invertible(eng):
         assert sorted(w.form for w in out) == sorted(w.form for w in s)
         assert unshuffle([w.form for w in out]) == [w.form for w in s]
     assert run(eng, "localshuffle") != [s.meta["text"] for s in eng]
+
+
+def test_consistent_head_final_is_one_stack_everywhere(eng):
+    from scdg.counterfactual import VARIANTS
+    from scdg.counterfactual.slices import H1B_VARIANTS
+    from scdg.rq4.compose import FIXED_VARIANTS
+
+    stack = ("case_pron", "head_final", "sov")
+    assert VARIANTS["eng-cf-consistent_head_final"].tree == stack
+    assert H1B_VARIANTS["consistent_head_final"] == stack
+    assert tuple(FIXED_VARIANTS["consistent_head_final"]) == stack
+    s = next(s for s in eng if render(s).startswith("She did not see"))
+    assert render(apply(s, list(stack))) == "Sheka whoka came the womanri did not see."

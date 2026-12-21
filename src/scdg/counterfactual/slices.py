@@ -40,7 +40,7 @@ from .sentence import Sentence, read_conllu
 H1B_VARIANTS: dict[str, tuple[str, ...]] = {
     "identity": (),
     "sov": ("sov",),
-    "consistent_head_final": ("case", "head_final", "sov"),
+    "consistent_head_final": ("case_pron", "head_final", "sov"),  # case_pron: confirmatory case (prereg §5 H4)
     "localshuffle": ("localshuffle",),  # positive control (reviewer C4, PR 30)
 }
 HANDCHECK_N = 100

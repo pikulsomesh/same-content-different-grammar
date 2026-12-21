@@ -200,7 +200,7 @@ def select_features(
 FIXED_VARIANTS: dict[str, list[str]] = {
     # The typologically "consistent head-final" language: verb-final, postpositions, prenominal relatives,
     # case-marked (the 2 x 2 word order x case cell that typology predicts is easiest for verb-final order).
-    "consistent_head_final": ["case", "head_final", "sov"],
+    "consistent_head_final": ["case_pron", "head_final", "sov"],  # confirmatory case transform (prereg §5 H4)
     # Maximally regular, analytic English: no irregular inflection, no gender, overt pronouns.
     "regular_english": ["regularize_en"],
 }
