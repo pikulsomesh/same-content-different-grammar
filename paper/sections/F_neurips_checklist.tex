@@ -1,0 +1,156 @@
+% NeurIPS Paper Checklist: DRAFT answers (December 21, 2026).
+% Not \input by the arXiv build (main.tex). For the NeurIPS submission, \input this file after the
+% references and appendices, as the official template requires, and re-check the questions against the
+% NeurIPS 2027 checklist text: the 16 questions below follow the 2025 template and may change.
+% The official style file defines \answerYes, \answerNo, \answerNA and \answerTODO; these fallbacks let the
+% draft compile without it.
+\providecommand{\answerYes}[1]{\textcolor{blue}{[Yes] #1}}
+\providecommand{\answerNo}[1]{\textcolor{orange}{[No] #1}}
+\providecommand{\answerNA}[1]{\textcolor{gray}{[NA] #1}}
+\providecommand{\answerTODO}[1]{\textcolor{red}{[TODO] #1}}
+
+\section*{NeurIPS Paper Checklist}
+
+\begin{enumerate}
+
+\item {\bf Claims}
+  \item[] Question: Do the main claims made in the abstract and introduction accurately reflect the paper's
+  contributions and scope?
+  \item[] Answer: \answerYes{}
+  \item[] Justification: The abstract and \cref{sec:intro} state the questions and the registered hypotheses
+  (\cref{sec:questions}); confirmatory claims are limited to the registered tests and causal claims to the
+  counterfactual arm (\cref{sec:counterfactual}). Scope is stated as small models on a few megabytes of
+  translated text (\cref{sec:limitations}).
+  \authornote{Re-check once results are in: every claim in the abstract must match a registered test outcome or
+  be labelled exploratory.}
+
+\item {\bf Limitations}
+  \item[] Question: Does the paper discuss the limitations of the work performed by the authors?
+  \item[] Answer: \answerYes{}
+  \item[] Justification: \cref{sec:limitations} covers translated text, single domain and scale, model size,
+  categorical typological coding and low cross-language power, parser-dependent transforms, tokenization and
+  compute, and translation quality for at-risk languages.
+
+\item {\bf Theory assumptions and proofs}
+  \item[] Question: For each theoretical result, does the paper provide the full set of assumptions and a
+  complete (and correct) proof?
+  \item[] Answer: \answerNA{}
+  \item[] Justification: The paper is empirical and has no theorems.
+
+\item {\bf Experimental result reproducibility}
+  \item[] Question: Does the paper fully disclose all the information needed to reproduce the main experimental
+  results of the paper to the extent that it affects the main claims and/or conclusions of the paper?
+  \item[] Answer: \answerYes{}
+  \item[] Justification: The recipe is identical for every language and frozen before scoring (\cref{tab:hparams},
+  \cref{app:repro}); data selection rules, alignment and splits (\cref{sec:data}, \cref{app:languages}); every
+  transform's exact rule (\cref{app:counterfactuals}); the pre-registration and its deviations log
+  (\cref{app:prereg}). Each run records its configuration and git commit in \texttt{meta.json}, and one command
+  rebuilds every figure and table from the released metrics.
+
+\item {\bf Open access to data and code}
+  \item[] Question: Does the paper provide open access to the data and code, with sufficient instructions to
+  faithfully reproduce the main experimental results?
+  \item[] Answer: \answerYes{}
+  \item[] Justification: Code (MIT), configurations, the pre-registration, metrics for every run and
+  per-corpus datasheets are released (anonymous mirror for review). Training text is not redistributed because
+  several translations forbid it (ND/NC) and OpenSubtitles grants no license; instead, scripts rebuild every
+  training set from the original public sources at pinned versions and check them against released SHA-256
+  manifests.
+
+\item {\bf Experimental setting/details}
+  \item[] Question: Does the paper specify all the training and test details (e.g., data splits,
+  hyperparameters, how they were chosen, type of optimizer) necessary to understand the results?
+  \item[] Answer: \answerYes{}
+  \item[] Justification: Splits are whole held-out books identical across languages (\cref{sec:data-bible});
+  hyperparameters, optimizer and how they were chosen (a pooled pilot sweep on dev books of three languages,
+  frozen before any test book was scored) are in \cref{sec:models} and \cref{tab:hparams}.
+  \authornote{Fill the remaining \texttt{\textbackslash tbd} values in \cref{tab:hparams} after the freeze.}
+
+\item {\bf Experiment statistical significance}
+  \item[] Question: Does the paper report error bars suitably and correctly defined or other appropriate
+  information about the statistical significance of the experiments?
+  \item[] Answer: \answerYes{}
+  \item[] Justification: Every configuration runs 3 seeds (5 for counterfactuals). Registered linear mixed
+  models with verse, family, language and seed-within-language random intercepts (\cref{sec:lmm}) give
+  confidence intervals and tests, and every interval is checked with a language-level cluster bootstrap
+  (a wild cluster bootstrap at the family level for H1 and H2, a language-level bootstrap for H3). Counterfactual tests use Holm correction across transforms; the
+  power simulation is registered in advance (\cref{app:prereg}).
+  \authornote{Confirm the interval type stated in every figure caption once figures are final.}
+
+\item {\bf Experiments compute resources}
+  \item[] Question: For each experiment, does the paper provide sufficient information on the computer
+  resources (type of compute workers, memory, time of execution) needed to reproduce the experiments?
+  \item[] Answer: \answerYes{}
+  \item[] Justification: \cref{app:repro} lists the hardware (GitHub-hosted CPU runners and one Apple-silicon Mac
+  Mini, no GPU), runs per arm and wall-clock time; every run's \texttt{meta.json} records backend, device and
+  elapsed time.
+  \authornote{Fill the measured throughput, total runs and hours in \cref{app:repro}, including failed or
+  discarded pilot runs, before submitting.}
+
+\item {\bf Code of ethics}
+  \item[] Question: Does the research conducted in the paper conform, in every respect, with the NeurIPS Code of
+  Ethics?
+  \item[] Answer: \answerYes{}
+  \item[] Justification: Only public text under its own terms, no personal data collected, no human subjects,
+  small models that are not deployable; license constraints are respected per source (\cref{sec:data}).
+
+\item {\bf Broader impacts}
+  \item[] Question: Does the paper discuss both potential positive societal impacts and negative societal
+  impacts of the work performed?
+  \item[] Answer: \answerYes{}
+  \item[] Justification: The broader-impact statement discusses the positive case (evidence on whether the
+  quality gap for under-served languages is mainly a data or a tokenization problem) and the risk of reading
+  ``harder'' languages as a judgement on languages or their speakers, which we explicitly reject.
+
+\item {\bf Safeguards}
+  \item[] Question: Does the paper describe safeguards that have been put in place for responsible release of
+  data or models that have a high risk for misuse?
+  \item[] Answer: \answerNA{}
+  \item[] Justification: The released models have 1--10M parameters, are trained on a few megabytes of Bible or UN
+  text, and cannot produce useful text; they pose no meaningful misuse risk. Model cards state that they are
+  research artifacts not to be used for decisions about people.
+
+\item {\bf Licenses for existing assets}
+  \item[] Question: Are the creators or original owners of assets (e.g., code, data, models), used in the paper,
+  properly credited and are the license and terms of use explicitly mentioned and properly respected?
+  \item[] Answer: \answerYes{}
+  \item[] Justification: Every Bible translation's title, copyright holder and license is listed in the
+  appendix table generated from the license audit; eBible/BibleNLP and Christodoulopoulos \& Steedman are cited.
+  The UN corpus is acknowledged as required; OpenSubtitles is cited and linked as its terms ask. Evaluation sets
+  (FLORES+, Belebele, Crossmodal-3600, MASSIVE, MultiBLiMP), typology sources (WALS, Grambank, Glottolog, URIEL)
+  and tools (Stanza, UD treebanks) are cited with versions and licenses. Weights are released only where the
+  text license permits; ND, NC and unlicensed sources are metrics only.
+
+\item {\bf New assets}
+  \item[] Question: Are new assets introduced in the paper well documented and is the documentation provided
+  alongside the assets?
+  \item[] Answer: \answerYes{}
+  \item[] Justification: Released assets (code, run metrics, typology feature table, model weights where allowed)
+  come with datasheets for every training corpus, a results dataset card and per-model cards generated from
+  each run's record, all in the repository's \texttt{release/} folder, with licenses stated.
+
+\item {\bf Crowdsourcing and research with human subjects}
+  \item[] Question: For crowdsourcing experiments and research with human subjects, does the paper include the
+  full text of instructions given to participants and screenshots, if applicable, as well as details about
+  compensation (if any)?
+  \item[] Answer: \answerNA{}
+  \item[] Justification: No crowdsourcing and no human-subjects research. Two linguists reviewed the transform
+  definitions as expert consultants; they were not study participants.
+  \authornote{If a human fluency rating of synthetic text is added, change this answer and Q15.}
+
+\item {\bf Institutional review board (IRB) approvals or equivalent for research with human subjects}
+  \item[] Question: Does the paper describe potential risks incurred by study participants, whether such risks
+  were disclosed to the subjects, and whether IRB approvals were obtained?
+  \item[] Answer: \answerNA{}
+  \item[] Justification: No human subjects.
+
+\item {\bf Declaration of LLM usage}
+  \item[] Question: Does the paper describe the usage of LLMs if it is an important, original, or non-standard
+  component of the core methods in this research?
+  \item[] Answer: \answerYes{}
+  \item[] Justification: Claude was used for coding help, literature checks and drafting; this is declared and is
+  not part of the method. If the conditional synthetic arm runs (\cref{sec:data-synthetic}), an open-weight
+  Apache-2.0 model generates its text and an LLM judges fluency and faithfulness; the generator, its version,
+  prompts and filters are reported there. No Claude output enters any training corpus.
+
+\end{enumerate}

@@ -1,19 +1,30 @@
 # Bible arm: frozen recipe for all 50 languages x 3 seeds x 2 tokenizers.
-# Provisional until the pooled pilot sweep (English, Turkish, Mandarin); freeze before reported runs.
+# FROZEN 2026-12-21 from the pooled pilot sweep (English, Turkish, Mandarin; NT training books only,
+# dev = Mark; 233 pilot runs). Evidence and selection: results/sweep/FREEZE.md. Changing any value
+# needs its own PR and a prereg/DEVIATIONS.md entry.
 backend: torch      # see README: PyTorch CPU is ~4x faster than MLX CPU on Linux runners
 model:
-  block_size: 1024   # verse + 2 separators; byte-level verses in abugida scripts are the longest
+  block_size: 1024   # BPE context: verse + 2 separators (longest BPE unit ~207 tokens)
+  # Byte runs get their own context so no verse is ever truncated (train.py fails otherwise): the
+  # longest byte sequence is 5,146 positions (a Tamil merged unit), and 43 of the 50 languages have
+  # some unit > 1,024 bytes (Burmese 316, Tamil 273, Malayalam 144, Thai 112, Odia 81, ...).
+  # The learned position table grows to 6,144 x 128, so byte models have ~1.61M params (BPE unchanged).
+  # Memory: a batch pads only to its longest verse (rounded up to length_bucket), but all 32 rows pad
+  # to it, so a batch holding a ~5,000-byte verse peaks near 11-12 GB on PyTorch CPU (measured
+  # ~0.36 GB per 6,144-position row, forward+backward; fits a 16 GB hosted runner). Most batches are
+  # far shorter.
+  byte_block_size: 6144
   n_layer: 4
   n_head: 4
-  n_embd: 192        # ~2.0M params (byte) / ~2.8M (BPE 4,096) incl. embeddings
-  dropout: 0.1       # small data: ~25-30K verses per language
+  n_embd: 128        # 1,448,704 params (BPE 4,096) / ~1.61M (byte, 6,144 positions) incl. embeddings
+  dropout: 0.2       # NT-only data (~5.9K training verses per language) needs regularization
 train:
-  epochs: 10
-  batch_size: 32     # verses per step, identical across languages
-  lr: 1.0e-3
+  epochs: 40         # dev bits plateau by epoch 38-40 at this setting; 40 is also the compute cap
+  batch_size: 32     # verses per step, identical across languages (byte memory caps it at 32)
+  lr: 2.0e-3
   min_lr_ratio: 0.1
   warmup_frac: 0.02
-  weight_decay: 0.1
+  weight_decay: 0.3
   grad_clip: 1.0
   eval_every_frac: 0.05
 tokenizer:

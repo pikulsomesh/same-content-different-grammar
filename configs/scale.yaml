@@ -1,0 +1,26 @@
+# Scale arms (UN un-5mb/un-50mb/un-500mb and OpenSubtitles os-5mb/os-smax): the Bible recipe with the
+# ~10M-parameter "main" model of the pre-registration (§3) and of scripts/bench/common.py.
+# PROVISIONAL: training settings are pinned here to the values it inherited before the Bible freeze
+# (bible.yaml now trains small models 40 epochs with heavy regularization, which does not suit ~10M
+# models on 5-500 MB). Per prereg §3, lr and batch come from the registered variant-blind check
+# (un-50mb/eng) and epochs from the per-size budget; dropout and weight decay stay at these values
+# unless the pre-registration says otherwise.
+# One recipe for both scale corpora and the H1b / positive-control variants (prereg: "same recipe as the
+# UN arm", ~10M parameters fixed at every size). The ~40M capacity arm overrides only the model block.
+base: bible.yaml
+model:
+  block_size: 512    # one sentence or subtitle line per item; longer items are scored by sliding window
+  n_layer: 8
+  n_head: 5
+  n_embd: 320        # ~9.9M non-embedding params; ~12.5M with the BPE 8,192 embeddings
+  dropout: 0.1       # pinned, see header
+train:               # pinned, see header
+  epochs: 10
+  lr: 1.0e-3
+  weight_decay: 0.1
+  # UN/OpenSubtitles items are sentences, but a handful run past block_size (un-50mb eng: 7 of 266,198
+  # training lines, longest 1,059 BPE tokens). They are cut at 512 in training and scored by sliding
+  # window in dev/test (scdg.data.eval_rows), as this file's header intends. meta.json records counts.
+  allow_truncation: true
+tokenizer:
+  vocab_size: 8192

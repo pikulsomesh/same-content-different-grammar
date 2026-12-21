@@ -1,0 +1,36 @@
+{
+  "lang": "epo",
+  "model_id": "goldfish-models/epo_latn_1000mb",
+  "revision": "510f1bc457e5d89366602dc24ac39b5e1bee97f7",
+  "dev": {
+    "n_texts": 259,
+    "n_bytes": 36126,
+    "bpb": 1.3278968605971155,
+    "bpb_median": 1.3175914925588688,
+    "bpc": 1.350856104582434,
+    "tokens_per_byte": 0.23415268781487017
+  },
+  "train": {
+    "n_texts": 1000,
+    "n_bytes": 126790,
+    "bpb": 1.1511760899411154,
+    "bpb_median": 1.1486722451887812,
+    "bpc": 1.174964510949132,
+    "tokens_per_byte": 0.23840208218313746
+  },
+  "ref_source": "fineweb2:epo_Latn",
+  "all": {
+    "n_texts": 1259,
+    "n_bytes": 162916,
+    "bpb": 1.1903632450438595,
+    "bpb_median": 1.1835884425951086,
+    "bpc": 1.214068415998782,
+    "tokens_per_byte": 0.23745979523189864,
+    "ref_n_texts": 2000,
+    "ref_bpb": 1.3559791023001464,
+    "ref_bpb_median": 1.343523878129485,
+    "gap_bpb": -0.1656158572562869,
+    "ratio_bpb": 0.8778625297577575
+  },
+  "seconds": 161.7
+}

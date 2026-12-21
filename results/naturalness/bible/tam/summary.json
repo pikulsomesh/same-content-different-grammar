@@ -1,0 +1,36 @@
+{
+  "lang": "tam",
+  "model_id": "goldfish-models/tam_taml_1000mb",
+  "revision": "84de3b4fed572b9b5726e8ead680b115810035e7",
+  "dev": {
+    "n_texts": 259,
+    "n_bytes": 157769,
+    "bpb": 0.4043934078838074,
+    "bpb_median": 0.4029486838351475,
+    "bpc": 1.1252137275959933,
+    "tokens_per_byte": 0.060094188338647006
+  },
+  "train": {
+    "n_texts": 1000,
+    "n_bytes": 484568,
+    "bpb": 0.4062906945336853,
+    "bpb_median": 0.4084532089989714,
+    "bpc": 1.1227443614489645,
+    "tokens_per_byte": 0.06393942645820608
+  },
+  "ref_source": "fineweb2:tam_Taml",
+  "all": {
+    "n_texts": 1259,
+    "n_bytes": 642337,
+    "bpb": 0.40582468834462165,
+    "bpb_median": 0.4073710107499627,
+    "bpc": 1.1233477388235413,
+    "tokens_per_byte": 0.06299496993011457,
+    "ref_n_texts": 2000,
+    "ref_bpb": 0.4718351707892785,
+    "ref_bpb_median": 0.46527682979264484,
+    "gap_bpb": -0.06601048244465685,
+    "ratio_bpb": 0.8600984273083425
+  },
+  "seconds": 106.7
+}

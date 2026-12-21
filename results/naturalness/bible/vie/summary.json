@@ -1,0 +1,36 @@
+{
+  "lang": "vie",
+  "model_id": "goldfish-models/vie_latn_1000mb",
+  "revision": "61a711dc45a1c58ca9c6b0ae51e16db41c0add4c",
+  "dev": {
+    "n_texts": 259,
+    "n_bytes": 52503,
+    "bpb": 1.062180338933432,
+    "bpb_median": 1.0707838270399306,
+    "bpc": 1.417473358285387,
+    "tokens_per_byte": 0.19446507818600842
+  },
+  "train": {
+    "n_texts": 1000,
+    "n_bytes": 162804,
+    "bpb": 1.1160248813604314,
+    "bpb_median": 1.1269489257974397,
+    "bpc": 1.4866086956717695,
+    "tokens_per_byte": 0.20474312670450356
+  },
+  "ref_source": "fineweb2:vie_Latn",
+  "all": {
+    "n_texts": 1259,
+    "n_bytes": 215307,
+    "bpb": 1.10289479264504,
+    "bpb_median": 1.1139477069561299,
+    "bpc": 1.4697732099554084,
+    "tokens_per_byte": 0.20223680604903696,
+    "ref_n_texts": 2000,
+    "ref_bpb": 1.0623151860442062,
+    "ref_bpb_median": 1.071225166286032,
+    "gap_bpb": 0.04057960660083393,
+    "ratio_bpb": 1.0381992153872357
+  },
+  "seconds": 112.1
+}

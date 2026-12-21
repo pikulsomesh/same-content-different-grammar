@@ -1,0 +1,36 @@
+name: Eval data check
+
+# Downloads every human-written evaluation set on a hosted runner and checks sizes and alignment.
+# FLORES+ is gated (HF_TOKEN secret) and its terms forbid re-hosting: this job uploads NO artifacts
+# and the validator prints counts only. Do not add an upload step.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "src/scdg/evaldata/**"
+      - "data/eval/**"
+      - "scripts/fetch_eval_data.py"
+      - "scripts/validate_eval_data.py"
+      - ".github/workflows/eval-data.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  fetch-and-validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch all evaluation sets
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python scripts/fetch_eval_data.py
+      - name: Validate sizes and alignment
+        run: python scripts/validate_eval_data.py
+      - name: Source revisions (copy into prereg/)
+        run: python -c "import json; m=json.load(open('data/processed/eval/manifest.json')); print(json.dumps({k:{x:v.get(x) for x in ('source','revision')} for k,v in m.items()}, indent=1))"

@@ -1,0 +1,36 @@
+{
+  "lang": "hau",
+  "model_id": "goldfish-models/hau_latn_1000mb",
+  "revision": "e21464fa8896f3dc83aaa28de926657746ad766b",
+  "dev": {
+    "n_texts": 259,
+    "n_bytes": 43401,
+    "bpb": 1.1742784814739449,
+    "bpb_median": 1.1637280537531927,
+    "bpc": 1.2015196825435717,
+    "tokens_per_byte": 0.22543259371903873
+  },
+  "train": {
+    "n_texts": 1000,
+    "n_bytes": 137405,
+    "bpb": 1.1279573560138443,
+    "bpb_median": 1.1290699390882857,
+    "bpc": 1.1635484489953776,
+    "tokens_per_byte": 0.23841199374113023
+  },
+  "ref_source": "fineweb2:hau_Latn",
+  "all": {
+    "n_texts": 1259,
+    "n_bytes": 180806,
+    "bpb": 1.1390763629389122,
+    "bpb_median": 1.1375163639106625,
+    "bpc": 1.1727195854522174,
+    "tokens_per_byte": 0.23529639503113833,
+    "ref_n_texts": 2000,
+    "ref_bpb": 1.14358585434776,
+    "ref_bpb_median": 1.151744418036913,
+    "gap_bpb": -0.00450949140884771,
+    "ratio_bpb": 0.9960567093483159
+  },
+  "seconds": 198.5
+}

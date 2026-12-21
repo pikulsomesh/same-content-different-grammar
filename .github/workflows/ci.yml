@@ -25,14 +25,24 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: pyproject.toml
+      - name: Install R for the registered models (lme4, lmerTest, jsonlite)
+        # Without R and the analysis extras, tests/analysis is skipped and confirmatory.R is never exercised.
+        run: |
+          # The runner image's packages.microsoft.com source can return 403 (unsigned InRelease, Dec 21 2026); R comes
+          # from the Ubuntu archive, so drop third-party sources that would fail the update.
+          sudo rm -f /etc/apt/sources.list.d/*microsoft*
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends r-base-core r-cran-lme4 r-cran-lmertest r-cran-jsonlite
       - name: Install (MLX CPU + PyTorch CPU)
         run: |
           python -m pip install --upgrade pip
           pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -e ".[dev,mlx-cpu]"
+          pip install -e ".[dev,mlx-cpu,analysis]" scikit-learn transformers
       - name: Unit tests
         run: pytest -q
       - name: Smoke run (PyTorch)
         run: python scripts/smoke.py --backend torch --out /tmp/smoke-torch
       - name: Smoke run (MLX)
         run: python scripts/smoke.py --backend mlx --out /tmp/smoke-mlx
+      - name: Benchmark smoke (MLX + PyTorch on CPU)
+        run: python scripts/bench/bench.py --smoke --out /tmp/bench

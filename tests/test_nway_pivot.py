@@ -81,3 +81,54 @@ def test_build_and_slice(tmp_path):
         n = {lang: man["splits"][s][lang]["lines"] for lang in ("en", "fa", "tr", "hu")}
         assert len(set(n.values())) == 1
     assert 0.99 * 15_000 <= man["splits"]["train_15KB"]["en"]["bytes"] <= 15_000
+
+
+def test_stray_carriage_return_does_not_shift_rows(tmp_path):
+    pairs = tmp_path / "pairs"
+    make_pairs(pairs)
+    for lang, k in (("en", 300), ("fa", 310)):  # rows inside the 4-way intersection
+        f = pairs / "en-fa" / f"OpenSubtitles.en-fa.{lang}"
+        rows = f.read_text(encoding="utf-8").split("\n")
+        rows[k] = rows[k].replace(" ", " \r", 1)
+        f.write_bytes("\n".join(rows).encode("utf-8"))
+    out = tmp_path / "nway"
+    piv.main(["--pairs", str(pairs), "--langs", "fa", "tr", "hu", "--out", str(out), "--name", "os"])
+    en = (out / "os.en").read_text(encoding="utf-8").splitlines()
+    fa = (out / "os.fa").read_text(encoding="utf-8").splitlines()
+    assert len(en) == len(fa) == 1250
+    for e, o in zip(en, fa):
+        assert o == f"fa satır {int(e.split()[2])}"
+
+
+def test_compressed_inputs_match_plain(tmp_path):
+    """OPUS zips read in place, and gzipped slicer inputs, give the same output as plain files."""
+    import gzip
+    import shutil
+    import zipfile
+
+    plain = tmp_path / "plain"
+    make_pairs(plain)
+    zipped = tmp_path / "zipped"
+    for d in plain.iterdir():
+        (zipped / d.name).mkdir(parents=True)
+        with zipfile.ZipFile(zipped / d.name / f"{d.name}.txt.zip", "w", zipfile.ZIP_DEFLATED) as zf:
+            for f in d.iterdir():
+                zf.write(f, f.name)
+    args = ["--langs", "fa", "tr", "hu", "--name", "os"]
+    piv.main(["--pairs", str(plain), "--out", str(tmp_path / "a"), *args])
+    piv.main(["--pairs", str(zipped), "--out", str(tmp_path / "b"), *args])
+    for lang in ("en", "fa", "tr", "hu", "ids"):
+        assert (tmp_path / "a" / f"os.{lang}").read_bytes() == (tmp_path / "b" / f"os.{lang}").read_bytes()
+
+    gz = tmp_path / "gz"
+    gz.mkdir()
+    for lang in ("en", "fa", "tr", "hu", "ids"):
+        with open(tmp_path / "a" / f"os.{lang}", "rb") as src, gzip.open(gz / f"os.{lang}.gz", "wb") as dst:
+            shutil.copyfileobj(src, dst)
+    common = ["--prefix", "os", "--langs", "en", "fa", "tr", "hu", "--sizes", "5KB",
+              "--test-size", "2KB", "--valid-size", "1KB"]
+    sl.main(["--src", str(tmp_path / "a"), "--out", str(tmp_path / "pa"), *common])
+    sl.main(["--src", str(gz), "--out", str(tmp_path / "pg"), *common])
+    for lang in ("en", "fa", "tr", "hu"):
+        for split in ("train_5KB", "valid", "test"):
+            assert (tmp_path / "pa" / lang / f"{split}.txt").read_bytes() == (tmp_path / "pg" / lang / f"{split}.txt").read_bytes()

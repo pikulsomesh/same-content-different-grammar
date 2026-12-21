@@ -1,0 +1,17 @@
+# line = 0
+# sent = 0
+# text = He ate bread ; a hearing is scheduled on the issue today .
+1	He	he	PRON	_	Case=Nom|Gender=Masc|Number=Sing|Person=3|PronType=Prs	2	nsubj	_	_
+2	ate	eat	VERB	_	Mood=Ind|Tense=Past|VerbForm=Fin	0	root	_	_
+3	bread	bread	NOUN	_	Number=Sing	2	obj	_	_
+4	;	;	PUNCT	_	_	2	punct	_	_
+5	a	a	DET	_	Definite=Ind|PronType=Art	6	det	_	_
+6	hearing	hearing	NOUN	_	Number=Sing	8	nsubj:pass	_	_
+7	is	be	AUX	_	Mood=Ind|Tense=Pres|VerbForm=Fin	8	aux:pass	_	_
+8	scheduled	schedule	VERB	_	Tense=Past|VerbForm=Part|Voice=Pass	2	parataxis	_	_
+9	on	on	ADP	_	_	11	case	_	_
+10	the	the	DET	_	Definite=Def|PronType=Art	11	det	_	_
+11	issue	issue	NOUN	_	Number=Sing	6	nmod	_	_
+12	today	today	NOUN	_	Number=Sing	8	obl:tmod	_	_
+13	.	.	PUNCT	_	_	2	punct	_	_
+

@@ -1,0 +1,36 @@
+{
+  "lang": "cmn",
+  "model_id": "goldfish-models/zho_hans_1000mb",
+  "revision": "dc509e0890b0cc3b6794452457fcd4fb9f195940",
+  "dev": {
+    "n_texts": 259,
+    "n_bytes": 32722,
+    "bpb": 1.9876576837442097,
+    "bpb_median": 2.012746946506591,
+    "bpc": 5.908442471609559,
+    "tokens_per_byte": 0.25041256646904225
+  },
+  "train": {
+    "n_texts": 1000,
+    "n_bytes": 110061,
+    "bpb": 1.8652828848852296,
+    "bpb_median": 1.887657637330022,
+    "bpc": 5.548960715554053,
+    "tokens_per_byte": 0.24620892050771845
+  },
+  "ref_source": "fineweb2:cmn_Hani",
+  "all": {
+    "n_texts": 1259,
+    "n_bytes": 142783,
+    "bpb": 1.893327877414197,
+    "bpb_median": 1.9175893849339978,
+    "bpc": 5.631393278217504,
+    "tokens_per_byte": 0.24717228241457317,
+    "ref_n_texts": 2000,
+    "ref_bpb": 1.816329998630119,
+    "ref_bpb_median": 1.8326284808043534,
+    "gap_bpb": 0.07699787878407816,
+    "ratio_bpb": 1.0423920096249857
+  },
+  "seconds": 169.2
+}

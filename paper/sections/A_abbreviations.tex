@@ -1,28 +1,45 @@
 \section{Abbreviations and terms}
 \label{app:abbrev}
 
+Every abbreviation is also spelled out at its first use in the text.
+
 \begin{longtable}{@{}p{0.28\linewidth}p{0.68\linewidth}@{}}
 \toprule
 Term & Meaning \\
 \midrule
 \endhead
+AdamW & Adam optimizer with decoupled weight decay \\
 AUC & Area under the curve; here, the area under a learning curve, divided by the final surprisal \\
+BOUN & Bo\u{g}azi\c{c}i University Turkish treebank (Universal Dependencies) \\
 BPE & Byte-pair encoding, a subword tokenizer learned by merging frequent symbol pairs \\
 Byte premium & Bytes a language needs to encode the same content as English \citep{arnett2024bit} \\
+C\&S & The multilingual Bible corpus of \citet{christodoulopoulos2015massively} \\
+CC BY, BY-SA, BY-ND, BY-NC-ND & Creative Commons licenses: attribution; share-alike; no derivatives; non-commercial, no derivatives \\
 CI & Confidence interval (95\% unless stated; 90\% for TOST) \\
+CVC & Consonant--vowel--consonant (the shape of every invented Turkish ending in H2b) \\
+EWT & English Web Treebank (Universal Dependencies) \\
+Exploratory & Not pre-registered as a confirmatory test, or registered as exploratory; never given a verdict \\
 FLOP & Floating-point operation \\
-G1a--G3 & The pre-registered decision-gate checks \\
+FLORES+ & The maintained successor of the FLORES-200 multi-way evaluation set \\
+G1a--G3 & The pre-registered decision-gate checks (\cref{sec:gate}) \\
 GELU & Gaussian error linear unit, an activation function \\
 GPT-2 & Generative Pre-trained Transformer 2, the decoder-only architecture used \\
-H1--H4 & The four pre-registered hypotheses \\
+H1--H4, H1b, H2b & The pre-registered hypotheses; H1b and H2b are the scale and morphology counterfactuals \\
+HDTB & Hindi Dependency Treebank (Universal Dependencies) \\
 Identity variant & A copy of the base corpus parsed and relinearized without any change; the control for every transform \\
+IMST & The IMST Turkish treebank (Universal Dependencies) \\
 Information-preserving transform & A transform whose output can be mapped back to its input exactly \\
 IPA & International Phonetic Alphabet \\
+KN & Kneser--Ney smoothing, here interpolated modified Kneser--Ney \citep{chen1999empirical} \\
+LAS / UAS & Labelled / unlabelled attachment score of a dependency parser \\
 LM & Language model \\
 LMM & Linear mixed-effects model \\
 LSTM & Long short-term memory, a recurrent network \\
+MB & Megabyte, $10^6$ bytes of UTF-8 text (English side, for the scale arms) \\
 ML / REML & Maximum likelihood / restricted maximum likelihood \\
 NLP & Natural language processing \\
+NT & New Testament \\
+OPUS & The open parallel corpus collection that distributes OpenSubtitles \\
 RMSNorm & Root mean square layer normalization \\
 RoPE & Rotary position embeddings \\
 RQ1--RQ4 & The four research questions \\
@@ -30,9 +47,14 @@ SESOI & Smallest effect size of interest, here a 5\% difference in bits per vers
 SOV / SVO / VSO & Subject--object--verb / subject--verb--object / verb--subject--object order \\
 Surprisal & Negative $\lb$ probability; summed over a text, the number of bits needed to encode it \\
 SwiGLU & Gated linear unit with the Swish activation, a feed-forward layer \\
+TAM & Tense, aspect and mood \\
 TOST & Two one-sided tests, an equivalence test \\
 TTR & Type-to-token ratio \\
+UD & Universal Dependencies, a cross-linguistic treebank annotation standard \citep{demarneffe2021universal} \\
 UN & United Nations \\
+UPOS & Universal part-of-speech tag (UD) \\
+USFM & Unified Standard Format Markers; here, its three-letter book codes (GAL, EPH, \ldots) \\
+UTF-8 & The variable-length Unicode byte encoding (1 byte per Latin letter, 3 per Devanagari or Thai character) \\
 VIF & Variance inflation factor \\
 WALS & World Atlas of Language Structures \\
 \bottomrule

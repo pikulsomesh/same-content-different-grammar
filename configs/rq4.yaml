@@ -1,0 +1,28 @@
+# RQ4 (exploratory): engineered variants and the spec "51st language".
+# Training recipe is NOT set here: every RQ4 corpus is trained with the arm's frozen recipe, unchanged.
+recipe: bible.yaml
+seeds: [0, 1, 2]
+tokenizers: [bpe, byte]
+
+engineered_english:
+  base: en                         # English Bible, parsed once; same parse as the counterfactual arm
+  control: identity                # parse-relinearize identity control (shared with H4)
+  selection:                       # rule fixed before counterfactual results (scdg.rq4.compose.select_features)
+    metric: auc_verse_bits         # mean bits per verse over the 20 evaluation checkpoints
+    split: dev                     # held-out *dev* books; the engineered variant is then scored on *test* books
+    alpha: 0.05                    # one-sided bootstrap over verses, 2,000 resamples, seed 0
+    min_gain_bits: 0.0
+  fixed_variants:                  # trained regardless of results; the list cannot grow after results
+    consistent_head_final: [case_pron, head_final, sov]   # case_pron = confirmatory case (DEVIATIONS Dec 21)
+    regular_english: [regularize_en]
+
+creolized_french:
+  base: fr
+  ladder: [fr_invariant_np, fr_pronouns, fr_zero_copula, fr_verb_tma, fr_negation]
+  runs: [full_ladder, each_step_alone]
+  compare_with: [fr, ht]
+
+spec_language:
+  source: auto                     # synthetic specs if the decision gate triggers generation, else bible_frames
+  formats: [compact, json]
+  bible_frames_base: en

@@ -1,0 +1,36 @@
+{
+  "lang": "mya",
+  "model_id": "goldfish-models/mya_mymr_100mb",
+  "revision": "bfd9fc9ca9b1f1540e2f0b00b9cac6a185c4ec28",
+  "dev": {
+    "n_texts": 259,
+    "n_bytes": 161038,
+    "bpb": 0.548513279276945,
+    "bpb_median": 0.5512219553810329,
+    "bpc": 1.598296990341271,
+    "tokens_per_byte": 0.06459344999316931
+  },
+  "train": {
+    "n_texts": 1000,
+    "n_bytes": 481587,
+    "bpb": 0.573438390106326,
+    "bpb_median": 0.582308848921547,
+    "bpc": 1.661145608499012,
+    "tokens_per_byte": 0.07032166565957969
+  },
+  "ref_source": "fineweb2:mya_Mymr",
+  "all": {
+    "n_texts": 1259,
+    "n_bytes": 642625,
+    "bpb": 0.5671923056904663,
+    "bpb_median": 0.5760621187979715,
+    "bpc": 1.6454653020108794,
+    "tokens_per_byte": 0.06888620890877262,
+    "ref_n_texts": 2000,
+    "ref_bpb": 0.5710932898206758,
+    "ref_bpb_median": 0.5812716864854055,
+    "gap_bpb": -0.0039009841302094506,
+    "ratio_bpb": 0.9931692698903285
+  },
+  "seconds": 204.6
+}

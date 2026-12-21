@@ -1,0 +1,110 @@
+# Every run the study expects, for scripts/progress.py (results/PROGRESS.md on the `progress` branch).
+# One group per row of the status table. A run is results/<arm>/<lang>/<tokenizer>/seed<k>/.
+#   langs: comma list, or @<csv>:<column> (same syntax as scripts/launch/plan.py)
+#   later: true -> listed, but left out of the headline "required" totals (planned once compute allows)
+# Edit this file when the design changes; runs found under results/ but not listed here are reported
+# separately, so nothing is hidden.
+
+groups:
+  - name: Bible, 50 languages
+    arm: bible
+    langs: "@data/bible/selection.csv:lang"
+    tokenizers: [bpe, byte]
+    seeds: [0, 1, 2]
+
+  - name: Bible extras (script controls)
+    arm: bible
+    langs: "@data/bible/extras.csv:lang"
+    tokenizers: [bpe, byte]
+    seeds: [0, 1, 2]
+
+  - name: Bible extra translations (G3)
+    arm: bible-xt
+    langs: "@data/bible/extra_translations.csv:lang"
+    tokenizers: [bpe]
+    seeds: [0, 1, 2]
+
+  - name: Bible counterfactual, English (H4)
+    arm: bible-cf
+    langs: eng-cf-identity, eng-cf-sov, eng-cf-vso, eng-cf-postpositions, eng-cf-relcl_pre, eng-cf-head_final,
+      eng-cf-gender_add, eng-cf-case, eng-cf-case_pron, eng-cf-sov_case_pron, eng-cf-sov_case, eng-cf-vso_case,
+      eng-cf-prodrop, eng-cf-consistent_head_final, eng-cf-xov
+    tokenizers: [bpe]
+    seeds: [0, 1, 2, 3, 4]
+
+  - name: Bible counterfactual, Hindi
+    arm: bible-cf
+    langs: hin-cf-identity, hin-cf-svo, hin-cf-vso, hin-cf-prepositions, hin-cf-relcl_post, hin-cf-head_initial,
+      hin-cf-gender_remove, hin-cf-prodrop, hin-cf-romanize, hin-cf-ipa
+    tokenizers: [bpe]
+    seeds: [0, 1, 2, 3, 4]
+
+  - name: Bible counterfactual, Turkish fusion (H2b)
+    arm: bible-cf
+    langs: tur-cf-identity, tur-cf-fusionalize, tur-cf-flexive
+    tokenizers: [bpe, byte]
+    seeds: [0, 1, 2, 3, 4]
+
+  - name: N-gram baseline, byte 5-gram
+    arm: bible-ngram
+    langs: "@data/bible/selection.csv:lang"
+    tokenizers: [byte]
+    seeds: [0]
+
+  - name: N-gram baseline, char 5-gram (registered refit)
+    arm: bible-ngram-char
+    langs: "@data/bible/selection.csv:lang"
+    tokenizers: [byte]
+    seeds: [0]
+
+  - name: Llama-style robustness (12 languages)
+    arm: bible-llama
+    langs: "@data/bible/robustness12.csv:lang"
+    tokenizers: [bpe]
+    seeds: [0]
+
+  - name: UN 5 MB (G2)
+    arm: un-5mb
+    langs: arb, cmn, eng, fra, rus, spa
+    tokenizers: [bpe]
+    seeds: [0, 1, 2]
+
+  - name: UN 50 MB
+    arm: un-50mb
+    langs: arb, cmn, eng, fra, rus, spa
+    tokenizers: [bpe]
+    seeds: [0, 1, 2]
+
+  - name: UN 500 MB (G2), seed 0
+    arm: un-500mb
+    langs: arb, cmn, eng, fra, rus, spa
+    tokenizers: [bpe]
+    seeds: [0]
+
+  - name: UN H1b + positive control, 5/50 MB
+    arm: [un-5mb, un-50mb]
+    langs: eng-cf-identity, eng-cf-xov, eng-cf-sov, eng-cf-consistent_head_final, eng-cf-localshuffle,
+      eng-cf-localshuffle_p25, eng-cf-localshuffle_p10, eng-cf-parsenoise
+    tokenizers: [bpe]
+    seeds: [0, 1, 2]
+
+  - name: UN H1b + positive control, 500 MB seed 0
+    arm: un-500mb
+    langs: eng-cf-identity, eng-cf-xov, eng-cf-sov, eng-cf-consistent_head_final, eng-cf-localshuffle,
+      eng-cf-localshuffle_p25  # p25 if compute allows (prereg, second review C2)
+    tokenizers: [bpe]
+    seeds: [0]
+
+  - name: OpenSubtitles 5 MB / S_max (G2 secondary)
+    arm: [os-5mb, os-smax]
+    langs: arb, cmn, eng, fra, rus, spa, tur, pes, hun, fin
+    tokenizers: [bpe]
+    seeds: [0, 1, 2]
+
+  - name: UN 500 MB seeds 1-2 (later)
+    later: true
+    arm: un-500mb
+    langs: arb, cmn, eng, fra, rus, spa, eng-cf-identity, eng-cf-xov, eng-cf-sov, eng-cf-consistent_head_final,
+      eng-cf-localshuffle
+    tokenizers: [bpe]
+    seeds: [1, 2]

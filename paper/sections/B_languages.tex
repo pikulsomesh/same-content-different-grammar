@@ -1,81 +1,84 @@
-\section{Language sample and typological coding}
+\section{Language sample, typological coding and text sources}
 \label{app:languages}
 
-\Cref{tab:languages} lists the 50 languages with provisional feature values. Every value is
-re-coded from WALS \citep{dryer2013wals} and Grambank \citep{skirgard2023grambank} by the written
-codebook before training; the codebook and the final table are released with the code.
-\tbd{replace provisional values with the coded table, adding WALS 81A, 85A, 90A, 30A, 49A, 101A,
-45A and 77A values, byte premium, and the chosen eBible translation ID and style for each language}.
+\Cref{tab:languages} lists the 50 languages with the coded features that enter H1--H3 and two
+corpus statistics; \cref{tab:sources} lists the translation used for each language, its license and
+what we release. Both tables are generated from the repository (\path{paper/scripts/make_tables.py}
+reads \path{typology/data/features_coded.csv}, \path{data/bible/selection.csv},
+\path{data/bible/covariates.csv} and \path{release/bible_licenses.csv}) and must be rebuilt
+whenever one of those files changes.
 
-{\footnotesize\setlength{\tabcolsep}{4pt}
-\begin{longtable}{@{}p{2.3cm}p{2.1cm}p{1.9cm}p{3.1cm}p{2.0cm}p{2.6cm}@{}}
-\caption{The 50 languages (18 families; Indo-European capped at 15). Values are provisional and
-are re-coded from WALS and Grambank before training.}
+\paragraph{Coding.} Features are coded from the World Atlas of Language Structures (WALS)
+\citep{dryer2013wals} and Grambank \citep{skirgard2023grambank} by the written codebook in
+\path{typology/}, before training and before the pre-registration was frozen. Dominant word order
+is WALS feature 81A. Morphological type is the registered five-way coding (agglutinative, fusional,
+isolating, root-and-pattern, other) from WALS 20A, 21A, 22A and 26A, with hand decisions where WALS
+is silent or conflicting recorded with their source. Case and gender enter H3 as present or absent.
+Script type is the writing-system class of \citet{arnett2024bit}, and the byte premium is their
+published value (NLLB-based) where available. The writing-system block also codes space separation
+(0 for Japanese, Mandarin, Thai and Burmese). Family follows Glottolog, so Haitian Creole and Tok
+Pisin count as Indo-European. Where the two linguist reviewers disagreed (creoles as their own
+family, the Syriac script as an alphabet rather than an abjad, Burmese case), registered
+sensitivity refits use the alternative codings.
+
+{\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}llllllllrrr@{}}
+\caption{The 50 languages of the Bible arm (18 Glottolog families; Indo-European capped at 15).
+Order: dominant word order (WALS 81A; ``none dom.''\ = no dominant order). Morph.: registered
+morphological type. Case, Gender: present in the coded grammar. BP: byte premium relative to English
+\citep{arnett2024bit}. Bytes and BPE tokens are means per training verse on the processed text
+(Tok.: BPE tokens, vocabulary 4,096). Esperanto is excluded from H1--H3. $^\dagger$~high-risk edition (dropped in
+robustness check 4); $^\ast$~replacement for a planned language with no usable open text.}
 \label{tab:languages}\\
 \toprule
-Language & Family & Word order & Morphology & Gender / noun classes & Script \\
+Code & Language & Family & Order & Morph. & Case & Gender & Script & BP & Bytes & Tok. \\
 \midrule
 \endfirsthead
 \toprule
-Language & Family & Word order & Morphology & Gender / noun classes & Script \\
+Code & Language & Family & Order & Morph. & Case & Gender & Script & BP & Bytes & Tok. \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-English & Indo-European & SVO & Analytic & None (pronouns only) & Latin \\
-German & Indo-European & No dominant (V2) & Fusional, 4 cases & 3 & Latin \\
-Spanish & Indo-European & SVO & Fusional & 2 & Latin \\
-Portuguese & Indo-European & SVO & Fusional & 2 & Latin \\
-French & Indo-European & SVO & Fusional & 2 & Latin \\
-Russian & Indo-European & SVO, free & Fusional, 6 cases & 3 & Cyrillic \\
-Polish & Indo-European & SVO, free & Fusional, 7 cases & 3 & Latin \\
-Greek & Indo-European & SVO, free & Fusional & 3 & Greek \\
-Armenian & Indo-European & SOV & Agglutinative & None & Armenian \\
-Welsh & Indo-European & VSO & Fusional, initial mutation & 2 & Latin \\
-Hindi & Indo-European & SOV & Fusional & 2 & Devanagari (abugida) \\
-Urdu & Indo-European & SOV & Fusional & 2 & Perso-Arabic (abjad) \\
-Bengali & Indo-European & SOV & Fusional & None & Bengali (abugida) \\
-Odia & Indo-European & SOV & Fusional & None & Odia (abugida) \\
-Persian & Indo-European & SOV & Mostly analytic & None & Perso-Arabic (abjad) \\
-Tamil & Dravidian & SOV & Agglutinative & Semantic & Tamil (abugida) \\
-Telugu & Dravidian & SOV & Agglutinative & Semantic & Telugu (abugida) \\
-Malayalam & Dravidian & SOV & Agglutinative & Semantic & Malayalam (abugida) \\
-Turkish & Turkic & SOV & Agglutinative & None & Latin \\
-Kazakh & Turkic & SOV & Agglutinative & None & Cyrillic \\
-Uyghur & Turkic & SOV & Agglutinative & None & Arabic-based alphabet \\
-Mongolian & Mongolic & SOV & Agglutinative & None & Cyrillic \\
-Finnish & Uralic & SVO & Agglutinative, about 15 cases & None & Latin \\
-Hungarian & Uralic & No dominant & Agglutinative, about 18 cases & None & Latin \\
-Basque & Isolate & SOV & Agglutinative, ergative & None & Latin \\
-Georgian & Kartvelian & SOV & Agglutinative, split-ergative & None & Georgian \\
-Japanese & Japonic & SOV & Agglutinative & None & Kanji and kana \\
-Korean & Koreanic & SOV & Agglutinative & None & Hangul \\
-Mandarin & Sino-Tibetan & SVO & Isolating & None & Han characters \\
-Burmese & Sino-Tibetan & SOV & Mostly isolating & None & Burmese (abugida) \\
-Thai & Kra-Dai & SVO & Isolating, tonal & None & Thai (abugida) \\
-Vietnamese & Austroasiatic & SVO & Isolating, tonal & None & Latin with diacritics \\
-Khmer & Austroasiatic & SVO & Isolating, non-tonal & None & Khmer (abugida) \\
-Indonesian & Austronesian & SVO & Mildly agglutinative & None & Latin \\
-Javanese & Austronesian & SVO & Mildly agglutinative & None & Latin \\
-Tagalog & Austronesian & Verb-initial & Agglutinative, voice system & None & Latin \\
-Malagasy & Austronesian & VOS & Agglutinative, voice system & None & Latin \\
-M\=aori & Austronesian & VSO & Isolating & None & Latin \\
-Arabic (Modern Standard) & Afro-Asiatic & VSO / SVO & Root-and-pattern & 2 & Arabic (abjad) \\
-Maltese & Afro-Asiatic & SVO & Root-and-pattern & 2 & Latin \\
-Hebrew & Afro-Asiatic & SVO & Root-and-pattern & 2 & Hebrew (abjad) \\
-Amharic & Afro-Asiatic & SOV & Root-and-pattern & 2 & Ge'ez (abugida) \\
-Somali & Afro-Asiatic & SOV & Agglutinative & 2 & Latin \\
-Hausa & Afro-Asiatic & SVO & Mostly analytic, tonal & 2 & Latin \\
-Swahili & Niger-Congo & SVO & Agglutinative & About 15 noun classes & Latin \\
-Zulu & Niger-Congo & SVO & Agglutinative & About 15 noun classes & Latin \\
-Yoruba & Niger-Congo & SVO & Isolating, tonal & None & Latin with diacritics \\
-Quechua (Southern) & Quechuan & SOV & Agglutinative & None & Latin \\
-Guarani & Tupian & SVO, flexible & Polysynthetic tendencies & None & Latin \\
-Haitian Creole & French-based creole & SVO & Isolating & None & Latin \\
+\inputtable{tables/languages.tex}
 \end{longtable}
 }
 
-\paragraph{Reserve list.} Dutch, Italian, Czech, Irish, Serbian, Uzbek, Kannada, Sinhala and Igbo,
-used in that order if a language lacks a permissively licensed translation or covers less than
-90\% of the verse intersection, keeping the Indo-European cap.
+{\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}lllllp{4.2cm}l@{}}
+\caption{Text sources. eBible: the BibleNLP eBible corpus \citep{akerman2023ebible}, pinned at
+commit \texttt{2bde52b}; C\&S: the corpus of \citet{christodoulopoulos2015massively}. Style is the
+translation-style covariate. License as checked on December 20, 2026 (``verify'' rows are being
+confirmed). Release: W+M, model weights and metrics are published; M, metrics only (NoDerivatives or
+NonCommercial terms, where whether trained weights are adapted material is unsettled); W pend.,
+weights wait for license confirmation. No training text is redistributed.}
+\label{tab:sources}\\
+\toprule
+Code & Source & Translation & Year & Style & License & Release \\
+\midrule
+\endfirsthead
+\toprule
+Code & Source & Translation & Year & Style & License & Release \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\inputtable{tables/data_sources.tex}
+\end{longtable}
+}
 
+\paragraph{Text risks.} Several translations carry risks recorded in the selection metadata:
+Greek is the 1850 Vamvas text (unaccented, archaic register), Korean the 1961 Revised Version,
+Malagasy and M\=aori 19th-century texts, and the Zulu edition is unidentified. Javanese is the
+Caribbean (Suriname) variety and Guarani the Eastern Bolivian variety. The Thai text was translated
+from the English King James Version. Portuguese and Mandarin avoid the more modern meaning-based
+editions because those were translated from the English source edition, which would make the texts
+less independent. Burmese and Indonesian merge 126 and 268 verse ranges respectively; merged ranges
+become one unit in every language.
+
+\paragraph{Replacements.} Eight planned languages had no usable openly available New Testament and
+were replaced before any training (\cref{sec:data-languages}): Welsh by Esperanto, Kazakh by
+Azerbaijani, Mongolian by Iñupiaq, Georgian by Tok Pisin, Khmer by Dholuo, Maltese by Igbo, Basque
+by K'iche' and Armenian by Assyrian Neo-Aramaic (chosen over Central Kurdish to keep Indo-European
+at 15). eBible labels the Azerbaijani text \texttt{azb} (South Azerbaijani), but it is Latin-script
+North Azerbaijani, so we code it \texttt{azj}.

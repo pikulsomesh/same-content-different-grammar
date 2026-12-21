@@ -7,8 +7,55 @@ arXiv preprint draft (named author). A NeurIPS submission is planned later: swap
 
 ```bash
 cd paper && make          # latexmk -pdf; needs TeX Live (latex-extra, bibtex)
-make arxiv                # arxiv.tar.gz with sources and main.bbl
+make check                # fail on undefined references/citations or overfull boxes > 5pt (OVERFULL_PT=...)
+make arxiv                # final arXiv bundle, arxiv.tar.gz (refuses drafts and placeholder figures)
+make arxiv-draft          # same bundle from the draft, arxiv-draft.tar.gz, for checking only
 ```
+
+Same toolchain as arXiv (TeX Live 2025) in Docker:
+`docker run --rm -v "$PWD":/p -w /p texlive/texlive:TL2025-historic make arxiv-draft`.
+
+CI (`.github/workflows/paper.yml`, job `paper`) runs on changes under `paper/` only: it builds with the
+digest-pinned TL2025 image, runs `make check`, builds the arXiv bundle (final when the guards pass,
+otherwise the draft bundle) and uploads `main.pdf`, `main.log` and the tarball as an artifact.
+
+### arXiv bundle
+
+`scripts/make_arxiv.py` writes a flattened `main.tex` (all `\input`s expanded, `main.bbl` inlined in place
+of `\bibliography`, every comment removed, `\pdfoutput=1` first) plus only the files pdflatex read
+according to `main.fls` (generated tables, the figures used, `figures/source.tex`). The `.bib`, unused
+figures, review notes, the NeurIPS checklist and scripts never enter it. It checks arXiv's rules
+(PDF/PNG/JPEG figures only, no hidden files or build leftovers, safe file names, images under 34
+megapixels, sources under 10 MB) and then compiles the bundle alone with pdflatex and no BibTeX, as
+arXiv does; the page count must match the local build and no reference may be undefined.
+
+The final bundle is refused while `main.tex` says `\drafttrue`, while `figures/source.tex` says
+`\simfigstrue` (simulated placeholder figures), or while `\date` uses `\today` (arXiv rebuilds PDFs,
+so the date would drift). Nothing here uploads to arXiv.
+
+## Figures and tables
+
+Every figure and generated table comes from the repository, never by hand:
+
+```bash
+make figures          # scripts/make_figures.sh: scripts/analyze.py --fake -> figures/*.pdf (simulated placeholders)
+make figures-real     # same from results/, once the registered runs are committed
+make tables           # scripts/make_tables.py: tables/*.tex from data/bible, typology/data, release/ and the
+                      # counterfactual fixtures; rerun when selection.csv, features_coded.csv, covariates.csv,
+                      # bible_licenses.csv or data/bible/extra_translations.csv change
+```
+
+`figures/source.tex` records whether the figures are simulated (`\simfigstrue`). While they are, every
+figure carries a red placeholder tag under it, and a build with `\draftfalse` fails. `figures/SOURCE`
+says which commit produced them. Figure files: `fig0_h1b_scale` (Figure 1, H1b headline),
+`fig1_learning_curves`, `fig5_counterfactual` (results); `fig2_rankings`, `fig3_tokenizer_agreement`,
+`fig4a_scale_un`, `fig4b_scale_opensubtitles` (Appendix I); `fig6_ngram_baseline` (Appendix F).
+
+## NeurIPS checklist
+
+`sections/F_neurips_checklist.tex` holds draft answers to the NeurIPS paper checklist. The arXiv build does not
+include it; for the NeurIPS version, `\input` it after the appendices and re-check it against that year's
+template. Supporting documents: `release/datasheets/` (one datasheet per corpus) and `release/cards/`.
 
 ## Draft markers
 
@@ -38,3 +85,28 @@ page on Dec 20, 2026. Corrections to the project brief found in that check:
 - Crossmodal-3600's 261,375 captions figure appears only in Google's blog post.
 - Cotterell et al. (2018) used 21 Europarl languages and concluded morphology matters;
   Mielke et al. (2019) did not reproduce that with 69 Bible languages.
+
+### Citation audit, Dec 21, 2026
+
+All entries (72 after merging PR 62) were re-checked against their landing pages (ACL Anthology, arXiv, publisher, Zenodo,
+GitHub), and every citing sentence was checked against the source. No entry was invented. Fixes:
+
+- Metadata: added DOIs (Kallini, Mielke, Cotterell, Mayer Martins), full EACL details for Hirak et al.,
+  OpenReview URL for Arnett et al. (NeurIPS 2025), month/address/publisher fixes (White & Cotterell,
+  Patil et al., Hasan et al.), and the version-specific Concepticon 3.5.0 DOI (10.5281/zenodo.24555844;
+  the concept DOI 7298022 now resolves to 3.5.1). The EMNLP 2026 DOI form without `v1/` (Yang et al.)
+  is what the Anthology issues and resolves.
+- Claims corrected: Arzt et al. control for resource level, not script (script is handled by an
+  alphabetic-only subset); Arnett & Bergen's 22 languages apply only to the morpheme-alignment test;
+  Goldfish models are 39M or 125M, not all 125M; Cotterell et al. used n-gram and LSTM models; Kallini
+  et al.'s counting rules place verb markers; eBible licenses are Creative Commons or public domain, mostly
+  NC/ND, not "permissive"; Shani et al. say "many", not "most"; our tokenizer is byte-level BPE as in GPT-2
+  (not SentencePiece byte fallback); Satterthwaite df now cite lmerTest.
+- Added 2023–2026 related work: Xu et al. (TACL 2026), Ziv et al. (EACL 2026), Someya et al. (ACL 2025),
+  Janarthan et al. (CoNLL 2026), Kuribayashi et al. (ACL 2024), Clark et al. (TACL 2023), Hahn et al.
+  (PNAS 2020), Koplenig et al. (Sci. Rep. 2023), Petrov et al. (NeurIPS 2023), Foroutan et al. (ACL 2026),
+  BabyBabelLM (EACL 2026), Wang (arXiv 2612.28351).
+- The 11 references added by the appendix PR (#62) were also verified; DOIs/URLs added (Chen & Goodman,
+  UD, EWT, IMST, BOUN) and FineWeb-2 now cites its COLM 2025 version.
+- PARALLEL-10 has no separate publication: Yang et al. (EMNLP 2026) cite it as forthcoming work.
+

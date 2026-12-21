@@ -1,0 +1,36 @@
+{
+  "lang": "swh",
+  "model_id": "goldfish-models/swa_latn_1000mb",
+  "revision": "ea3618afd718a8c4d6ea5883e59107da5e9599f7",
+  "dev": {
+    "n_texts": 259,
+    "n_bytes": 40836,
+    "bpb": 1.1890811798726442,
+    "bpb_median": 1.1899141164926381,
+    "bpc": 1.1905680780012087,
+    "tokens_per_byte": 0.20371730825741993
+  },
+  "train": {
+    "n_texts": 1000,
+    "n_bytes": 137078,
+    "bpb": 1.1195467521729705,
+    "bpb_median": 1.1235489636174378,
+    "bpc": 1.1335300264749677,
+    "tokens_per_byte": 0.20441646361925328
+  },
+  "ref_source": "fineweb2:swh_Latn",
+  "all": {
+    "n_texts": 1259,
+    "n_bytes": 177914,
+    "bpb": 1.1355067546997186,
+    "bpb_median": 1.1361230398189126,
+    "bpc": 1.1467347180916703,
+    "tokens_per_byte": 0.2042559888485448,
+    "ref_n_texts": 2000,
+    "ref_bpb": 1.2222616006206029,
+    "ref_bpb_median": 1.2498019006517198,
+    "gap_bpb": -0.08675484592088423,
+    "ratio_bpb": 0.9290210492771478
+  },
+  "seconds": 96.8
+}

@@ -1,0 +1,43 @@
+{
+ "model": "kneser-ney-byte-5gram",
+ "smoothing": "interpolated modified Kneser-Ney (Chen & Goodman 1998), 3 discounts per order",
+ "order": 5,
+ "lang": "hin-cf-prepositions",
+ "data": "data/processed/bible/hin-cf-prepositions",
+ "eval_split": "test",
+ "unit": "byte",
+ "vocab": 257,
+ "total_steps": 1,
+ "params": 13530,
+ "train_tokens": 2106785,
+ "train_verses": 5891,
+ "test_verses": 673,
+ "test_bytes": 256636,
+ "discounts": {
+  "1": [
+   0.5833,
+   1.65,
+   2.2222
+  ],
+  "2": [
+   0.8462,
+   1.7462,
+   1.3077
+  ],
+  "3": [
+   0.9222,
+   1.6311,
+   1.7704
+  ],
+  "4": [
+   0.8873,
+   0.8873,
+   0.8873
+  ],
+  "5": [
+   0.5156,
+   1.029,
+   1.4598
+  ]
+ }
+}

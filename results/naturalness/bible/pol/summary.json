@@ -1,0 +1,36 @@
+{
+  "lang": "pol",
+  "model_id": "goldfish-models/pol_latn_1000mb",
+  "revision": "c577a7b3f7f4a105ca33137b8523caa8b25c82e3",
+  "dev": {
+    "n_texts": 259,
+    "n_bytes": 47199,
+    "bpb": 1.1902471903752048,
+    "bpb_median": 1.1830703472268993,
+    "bpc": 1.2829944307333063,
+    "tokens_per_byte": 0.2053221466556495
+  },
+  "train": {
+    "n_texts": 1000,
+    "n_bytes": 137492,
+    "bpb": 1.3290270820701797,
+    "bpb_median": 1.3312581129487244,
+    "bpc": 1.4397304724865518,
+    "tokens_per_byte": 0.21693625810956274
+  },
+  "ref_source": "fineweb2:pol_Latn",
+  "all": {
+    "n_texts": 1259,
+    "n_bytes": 184691,
+    "bpb": 1.2935609678138753,
+    "bpb_median": 1.2916061966507524,
+    "bpc": 1.3995270768422645,
+    "tokens_per_byte": 0.21396819552658225,
+    "ref_n_texts": 2000,
+    "ref_bpb": 1.322398376176673,
+    "ref_bpb_median": 1.319168200549337,
+    "gap_bpb": -0.0288374083627978,
+    "ratio_bpb": 0.9781931005948656
+  },
+  "seconds": 173.1
+}

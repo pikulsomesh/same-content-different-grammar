@@ -1,22 +1,27 @@
 \begin{abstract}
-Language models (LMs) are reported to find some human languages harder than others, but in most
-comparisons the languages also differ in how much training text they have, what that text is about,
-and how many bytes their writing system needs to express it. We hold content fixed. We train small
-monolingual GPT-2 (Generative Pre-trained Transformer 2) models, of about 1 to 10 million parameters,
-from scratch in 50 typologically diverse languages from 18 families, with one architecture, one
-training recipe and one evaluation set, on human-translated parallel text: the Bible in all 50
-languages and the United Nations (UN) Parallel Corpus in six. Our primary metric is the number of
-bits a model needs to encode the same held-out verse or document, which is comparable across
-languages, scripts and tokenizers. Four hypotheses about word order, morphology, writing system and
-learning speed, and a decision gate for whether a synthetic content-identical corpus is needed, were
-pre-registered before any held-out text was scored. Typological correlations between languages
-cannot support causal claims, so we also train on counterfactual copies of the English and Hindi
-Bibles in which exactly one grammatical feature is changed by a deterministic rule.
-\result{one or two sentences: does the subject--object--verb (SOV) versus subject--verb--object
-(SVO) gap fall inside the pre-registered $\pm5\%$ equivalence bounds; does the
-agglutinative--fusional gap vanish under byte-level input; does the writing-system block explain
-more variance than any grammatical block}.
-\result{one sentence: the largest causal effect from the counterfactual arm, with its size and
-interval}.
+Language models (LMs) are reported to find some human languages harder than others, and recent
+work finds that subject--object--verb (SOV) languages become about 10\% harder than
+subject--verb--object (SVO) ones as training data grows from 5\,MB to 1\,GB. In those comparisons,
+however, languages differ in the amount, content and quality of their training text, so the effect
+of grammar cannot be separated from the effect of data. We estimate causal effects of grammar with
+content held fixed. On the same English corpus at 5, 50 and 500\,MB of United Nations (UN)
+documents, we compare models trained on a parse-and-relinearize identity copy with models trained
+on a verb-final copy in which subject, objects, obliques and adverbials all precede the verb, on
+a consistently head-final copy, and on a word-shuffled positive control given in graded doses.
+On the New Testament in English, Hindi and Turkish we apply single-feature edits (core word order,
+adposition and relative-clause order, artificial gender, case marking, fusional morphology,
+script) and measure their
+effect on final quality and on learning speed. As a descriptive backdrop we train monolingual GPT-2
+(Generative Pre-trained Transformer 2) models of about 1.5 to 10 million parameters from scratch on
+content-parallel New Testament text in 50 languages (49 natural languages in 17 families enter the
+confirmatory tests), scored by the bits needed to encode the same held-out verses. All hypotheses,
+tests and equivalence margins were registered before any reported run was trained; one pipeline
+pilot scored the test books once before the guard against this existed, which we disclose.
+\result{one sentence: the SOV effect at 5, 50 and 500\,MB with intervals, and whether it grows with
+data; say the 500\,MB result is provisional until it has 3 seeds}.
+\result{one sentence: the largest single-feature effect on the Bible, with size and interval, and
+whether it acts on speed or on the endpoint}.
+\result{one sentence: how much of the cross-language spread the writing system accounts for; the
+cross-language word-order and morphology tests can only bound those effects}.
 We release code, trained models, per-checkpoint metrics and the pre-registration.
 \end{abstract}

@@ -1,0 +1,61 @@
+{
+ "language": "eng",
+ "tokenizer": "byte",
+ "seed": 0,
+ "backend": "torch",
+ "device": "cpu",
+ "eval_split": "dev",
+ "dev_verses": 673,
+ "dev_bytes": 75850,
+ "params": 957312,
+ "vocab_size": 257,
+ "train_verses": 5168,
+ "test_verses": 673,
+ "train_tokens": 625752,
+ "train_bytes": 620584,
+ "test_tokens": 76523,
+ "test_bytes": 75850,
+ "truncated_train": 0,
+ "truncated_test": 0,
+ "steps_per_epoch": 161,
+ "total_steps": 4830,
+ "config": {
+  "model": {
+   "arch": "gpt2",
+   "vocab_size": 257,
+   "block_size": 1024,
+   "n_layer": 4,
+   "n_head": 4,
+   "n_embd": 128,
+   "dropout": 0.2,
+   "bias": true,
+   "ffn_hidden": 0,
+   "rope_base": 10000.0,
+   "norm_eps": 1e-05
+  },
+  "train": {
+   "epochs": 30,
+   "batch_size": 32,
+   "lr": 0.002,
+   "min_lr_ratio": 0.1,
+   "warmup_frac": 0.02,
+   "weight_decay": 0.1,
+   "beta1": 0.9,
+   "beta2": 0.95,
+   "grad_clip": 1.0,
+   "eval_every_frac": 0.05,
+   "checkpoint_minutes": 30.0,
+   "length_bucket": 64,
+   "eval_batch_size": 64
+  },
+  "tokenizer": {
+   "kind": "byte",
+   "vocab_size": 4096
+  },
+  "backend": "torch"
+ },
+ "code_version": "0.1.0",
+ "git_sha": "0ddbb0419f4599c62f37c50fb2a5d11cdd540e81",
+ "python": "3.12.16",
+ "machine": "x86_64"
+}

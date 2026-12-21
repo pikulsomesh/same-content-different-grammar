@@ -116,7 +116,7 @@ def grambank_long(data: Path, langs: list[dict]) -> list[dict]:
             values[r["Language_ID"]][r["Parameter_ID"]] = r
     out = []
     for lg in langs:
-        gid = lg["glottocode"]
+        gid = lg.get("grambank_glottocode") or lg["glottocode"]
         if gid not in gl:
             # dialect-level glottocode (e.g. Standard Indonesian): use parent language
             gid = glotto_parent.get(gid, gid)
@@ -134,6 +134,51 @@ def grambank_long(data: Path, langs: list[dict]) -> list[dict]:
                 if v["Code_ID"] else ("unknown" if v["Value"] == "?" else ""),
                 "grambank_language": gid, "source": v["Source"],
             })
+    return out
+
+
+def grambank_indices(data: Path, langs: list[dict]) -> list[dict]:
+    """Continuous Grambank morphology scores per language.
+
+    fusion:     share of bound (vs free) grammatical marking, following the
+                Boundness weights in Grambank's parameters.csv as used by
+                Skirgard et al. (2023): Boundness 1 -> value counts as is,
+                0.5 -> half weight, 0 -> free-marker feature, reverse-coded.
+    flexivity:  share of features about allomorphy / stem alternation that
+                are present (Flexivity = 1 in parameters.csv).
+    Only binary 0/1 answers are used; "?" and multistate features are skipped.
+    """
+    params = read_csv(data / "grambank/cldf/parameters.csv")
+    bound = {p["ID"]: float(p["Boundness"]) for p in params if p["Boundness"] != ""}
+    flex = {p["ID"] for p in params if p["Flexivity"] == "1"}
+    glotto_parent = {r["ID"]: r["Language_ID"] for r in read_csv(data / "glottolog/cldf/languages.csv")
+                     if r["Level"] == "dialect" and r["Language_ID"]}
+    gl = {r["ID"] for r in read_csv(data / "grambank/cldf/languages.csv")}
+    vals = defaultdict(dict)
+    for r in read_csv(data / "grambank/cldf/values.csv"):
+        if r["Value"] in ("0", "1") and (r["Parameter_ID"] in bound or r["Parameter_ID"] in flex):
+            vals[r["Language_ID"]][r["Parameter_ID"]] = int(r["Value"])
+    out = []
+    for lg in langs:
+        gid = lg.get("grambank_glottocode") or lg["glottocode"]
+        gid = gid if gid in gl else glotto_parent.get(gid, gid)
+        row = {"lang": lg["lang"], "grambank_language": gid if gid in gl else ""}
+        v = vals.get(gid, {})
+        num = den = 0.0
+        n_b = 0
+        for f, b in bound.items():
+            if f in v:
+                w = 0.5 if b == 0.5 else 1.0
+                x = v[f] if b > 0 else 1 - v[f]
+                num += w * x
+                den += w
+                n_b += 1
+        fx = [v[f] for f in flex if f in v]
+        row["grambank_fusion"] = round(num / den, 4) if den else ""
+        row["grambank_fusion_n"] = n_b
+        row["grambank_flexivity"] = round(sum(fx) / len(fx), 4) if fx else ""
+        row["grambank_flexivity_n"] = len(fx)
+        out.append(row)
     return out
 
 
@@ -176,7 +221,7 @@ def byte_premium(data: Path, langs: list[dict]) -> list[dict]:
 def uriel(langs: list[dict]) -> tuple[list[dict], list[str]]:
     import lang2vec.lang2vec as l2v
 
-    iso = {lg["lang"]: URIEL_ISO.get(lg["iso639_3"], lg["iso639_3"]) for lg in langs}
+    iso = {lg["lang"]: URIEL_ISO.get(lg["text_iso639_3"], lg["text_iso639_3"]) for lg in langs}
     isos = list(iso.values())
     names = {}
     rows = {lg["lang"]: {"lang": lg["lang"]} for lg in langs}
@@ -252,6 +297,8 @@ def main():
               ["lang", "byte_premium_code", "byte_premium", "bp_source", "bp_nllb",
                "bp_flores_2000", "bp_bible_whole", "bytes_per_char",
                "writing_type_arnett", "script_name_arnett"])
+    gi = grambank_indices(a.data, langs)
+    write_csv(a.out / "grambank_indices.csv", gi, list(gi[0].keys()))
     fam = glottolog_family(a.data, langs)
     rows, fields = wide(langs, wl, gb, bp, fam)
     write_csv(a.out / "features_wide.csv", rows, fields)

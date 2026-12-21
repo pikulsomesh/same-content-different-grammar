@@ -1,0 +1,36 @@
+{
+  "lang": "mal",
+  "model_id": "goldfish-models/mal_mlym_1000mb",
+  "revision": "be12a9d248e8a82561315db7649757a2b04e194a",
+  "dev": {
+    "n_texts": 259,
+    "n_bytes": 125628,
+    "bpb": 0.4520053848950179,
+    "bpb_median": 0.4524335262772238,
+    "bpc": 1.2692117231468778,
+    "tokens_per_byte": 0.06515267297099372
+  },
+  "train": {
+    "n_texts": 1000,
+    "n_bytes": 424962,
+    "bpb": 0.44268181488489383,
+    "bpb_median": 0.44406883147363385,
+    "bpc": 1.233399002236463,
+    "tokens_per_byte": 0.06697540015342549
+  },
+  "ref_source": "fineweb2:mal_Mlym",
+  "all": {
+    "n_texts": 1259,
+    "n_bytes": 550590,
+    "bpb": 0.4448091718169701,
+    "bpb_median": 0.4451593507492423,
+    "bpc": 1.2415214226148996,
+    "tokens_per_byte": 0.06655950889046296,
+    "ref_n_texts": 2000,
+    "ref_bpb": 0.4910898293761248,
+    "ref_bpb_median": 0.4813808283357336,
+    "gap_bpb": -0.04628065755915467,
+    "ratio_bpb": 0.9057592831479546
+  },
+  "seconds": 98.4
+}

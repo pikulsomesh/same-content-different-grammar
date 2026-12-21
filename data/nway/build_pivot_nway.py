@@ -33,28 +33,61 @@ import json
 import re
 import sys
 import time
+import gzip
+import io
 import unicodedata
+import zipfile
 from pathlib import Path
 
 _WS = re.compile(r"\s+")
 
 
 def normalize(line: str) -> str:
-    return _WS.sub(" ", unicodedata.normalize("NFC", line)).strip()
+    return _WS.sub(" ", unicodedata.normalize("NFC", line).replace("\ufeff", "")).strip()
 
 
 def key_of(text: str) -> bytes:
     return hashlib.blake2b(text.encode("utf-8"), digest_size=8).digest()
 
 
+def _zip_member(pairs: Path, pair: str, suffix: str):
+    """Find a member ending in .<pair>.<suffix> inside an OPUS <pair>.txt.zip (read without unzipping)."""
+    for z in sorted(pairs.rglob(f"{pair}.txt.zip")):
+        with zipfile.ZipFile(z) as zf:
+            for name in zf.namelist():
+                if name.endswith(f".{pair}.{suffix}"):
+                    return f"{z}::{name}"
+    return None
+
+
+def open_text(ref):
+    """Open a plain file, a .gz file, or a 'archive.zip::member' reference as UTF-8 text."""
+    ref = str(ref)
+    if "::" in ref:
+        z, member = ref.split("::", 1)
+        zf = zipfile.ZipFile(z)
+        return io.TextIOWrapper(zf.open(member), encoding="utf-8", errors="replace", newline="\n")
+    if ref.endswith(".gz"):
+        return gzip.open(ref, "rt", encoding="utf-8", errors="replace", newline="\n")
+    # newline="\n": a stray \r inside a line must not split it, or every later row would shift
+    return open(ref, encoding="utf-8", errors="replace", newline="\n")
+
+
 def pair_files(pairs: Path, pivot: str, lang: str):
+    """Locate a pair's files: unzipped Moses files, gzipped ones, or members of the OPUS zip."""
     pair = f"{lang}-{pivot}" if lang < pivot else f"{pivot}-{lang}"
-    piv = sorted(pairs.rglob(f"*.{pair}.{pivot}"))
-    oth = sorted(pairs.rglob(f"*.{pair}.{lang}"))
+
+    def find(suffix):
+        for pattern in (f"*.{pair}.{suffix}", f"*.{pair}.{suffix}.gz"):
+            hits = sorted(pairs.rglob(pattern))
+            if hits:
+                return hits[0]
+        return _zip_member(pairs, pair, suffix)
+
+    piv, oth = find(pivot), find(lang)
     if not piv or not oth:
-        sys.exit(f"error: no *.{pair}.{pivot} / *.{pair}.{lang} files under {pairs}")
-    ids = sorted(pairs.rglob(f"*.{pair}.ids"))
-    return piv[0], oth[0], (ids[0] if ids else None)
+        sys.exit(f"error: no *.{pair}.{pivot} / *.{pair}.{lang} files (or {pair}.txt.zip) under {pairs}")
+    return piv, oth, find("ids")
 
 
 def doc_from_ids(line: str, pivot: str) -> str:
@@ -66,10 +99,10 @@ def doc_from_ids(line: str, pivot: str) -> str:
     return line.split("\t", 1)[0].strip() or "unknown"
 
 
-def stream(piv: Path, oth: Path, ids: Path | None):
+def stream(piv, oth, ids):
     """Yield (english, other, idsline) for rows where both sides are non-empty."""
-    with open(piv, encoding="utf-8", errors="replace") as fp, open(oth, encoding="utf-8", errors="replace") as fo:
-        fi = open(ids, encoding="utf-8", errors="replace") if ids else None
+    with open_text(piv) as fp, open_text(oth) as fo:
+        fi = open_text(ids) if ids else None
         try:
             for e, o in zip(fp, fo, strict=True):
                 i = fi.readline() if fi else ""
@@ -144,9 +177,9 @@ def build(args, files):
         sys.exit("error: the intersection is empty")
 
     order: dict[bytes, int] = {}
-    with open(out / f"{args.name}.{args.pivot}", "w", encoding="utf-8") as fe, \
-         open(out / f"{args.name}.{base}", "w", encoding="utf-8") as fb, \
-         open(out / f"{args.name}.ids", "w", encoding="utf-8") as fi:
+    with open(out / f"{args.name}.{args.pivot}", "w", encoding="utf-8", newline="\n") as fe, \
+         open(out / f"{args.name}.{base}", "w", encoding="utf-8", newline="\n") as fb, \
+         open(out / f"{args.name}.ids", "w", encoding="utf-8", newline="\n") as fi:
         for e, o, idl in stream(*files[base]):
             k = key_of(e)
             if k in keys and k not in order:
@@ -165,7 +198,7 @@ def build(args, files):
         missing = sum(t is None for t in texts)
         if missing:
             sys.exit(f"error: {missing} rows lost for {lang}; inputs changed between passes?")
-        with open(out / f"{args.name}.{lang}", "w", encoding="utf-8") as f:
+        with open(out / f"{args.name}.{lang}", "w", encoding="utf-8", newline="\n") as f:
             for t in texts:
                 f.write(t + "\n")
         print(f"  wrote {lang} ({time.time() - t0:.0f}s)", file=sys.stderr)
@@ -182,7 +215,7 @@ def build(args, files):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--pairs", required=True, help="directory holding the unzipped OPUS Moses pairs")
+    p.add_argument("--pairs", required=True, help="directory holding the OPUS Moses pairs (unzipped, gzipped, or the downloaded <pair>.txt.zip)")
     p.add_argument("--langs", nargs="+", required=True, help="non-pivot languages; the first one fixes row order")
     p.add_argument("--pivot", default="en")
     p.add_argument("--out", default="data/raw/nway")

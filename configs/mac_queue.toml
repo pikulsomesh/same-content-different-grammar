@@ -1,0 +1,25 @@
+# Mac Mini training queue, run top to bottom by scripts/queue_runner.py (see scripts/mac/README.md).
+# Pushing a change to this file on main changes what the Mac runs next; finished jobs are
+# remembered by id in $SCDG_HOME/queue/state.json, so never reuse or rename an id.
+#
+# Order (brief §10): 1 seed per language -> seeds 2-3 -> counterfactual -> byte control
+# -> Llama-style robustness -> 30M scale check (cut first).
+# {home}, {data}, {runs} expand to $SCDG_HOME, $SCDG_HOME/data, $SCDG_HOME/runs.
+
+[defaults]
+max_attempts = 3
+
+# End-to-end check of the runner on the Mac: tiny toy corpus, MLX backend, about a minute.
+[[job]]
+id = "smoke-mlx-v1"
+cmd = "python scripts/smoke.py --backend mlx --out {runs}/smoke/mlx"
+resume_flag = ""          # smoke.py has no --resume; it is short enough to rerun
+
+# Scale-arm jobs go here once configs/scale.yaml (= bible.yaml + ~10M model) is frozen.
+# {data} is $SCDG_DATA (repo variable SCDG_DATA, see mac-queue.yml) or ~/scdg/data; point it at the
+# data/ folder of the checkout where data/un/prepare_un_slices.py + data/nway/layout_arms.py ran
+# (or symlink ~/scdg/data to it). Trainer dirs are <data>/processed/un/<arm>/<lang>/ for
+# arm un-5mb | un-50mb | un-500mb and lang arb cmn eng fra rus spa or eng-cf-<variant>, e.g.
+# [[job]]
+# id  = "un-500mb-eng-cf-sov-bpe-s0"
+# cmd = "python -m scdg.train --config configs/scale-500mb.yaml --data {data}/processed/un/un-500mb/eng-cf-sov --lang eng-cf-sov --tokenizer bpe --seed 0 --out {runs}/un-500mb/eng-cf-sov/bpe/seed0"

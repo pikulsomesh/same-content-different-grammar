@@ -1,0 +1,36 @@
+{
+  "lang": "uig",
+  "model_id": "goldfish-models/uig_arab_100mb",
+  "revision": "e9cd0c44c23defa29ea1ea3a4e4f79454230fb4f",
+  "dev": {
+    "n_texts": 259,
+    "n_bytes": 91249,
+    "bpb": 0.7588323297931101,
+    "bpb_median": 0.749343580872048,
+    "bpc": 1.4199842352047967,
+    "tokens_per_byte": 0.1010860392990608
+  },
+  "train": {
+    "n_texts": 1000,
+    "n_bytes": 285861,
+    "bpb": 0.74920064712961,
+    "bpb_median": 0.7505950282917621,
+    "bpc": 1.3954354475857453,
+    "tokens_per_byte": 0.1074893042422716
+  },
+  "ref_source": "fineweb2:uig_Arab",
+  "all": {
+    "n_texts": 1259,
+    "n_bytes": 377110,
+    "bpb": 0.7515312175503406,
+    "bpb_median": 0.750176495163019,
+    "bpc": 1.4013545166653922,
+    "tokens_per_byte": 0.10593991143167776,
+    "ref_n_texts": 2000,
+    "ref_bpb": 0.7663707884595651,
+    "ref_bpb_median": 0.7620732064967797,
+    "gap_bpb": -0.014839570909224498,
+    "ratio_bpb": 0.9806365650509036
+  },
+  "seconds": 132.6
+}

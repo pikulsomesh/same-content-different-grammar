@@ -1,0 +1,36 @@
+{
+  "lang": "mri",
+  "model_id": "goldfish-models/mri_latn_100mb",
+  "revision": "c73772c54a3fd84475f4a46a5c752cfa00c5c420",
+  "dev": {
+    "n_texts": 259,
+    "n_bytes": 45521,
+    "bpb": 1.252549255060025,
+    "bpb_median": 1.2530792236328125,
+    "bpc": 1.252549255060025,
+    "tokens_per_byte": 0.24199819863359767
+  },
+  "train": {
+    "n_texts": 1000,
+    "n_bytes": 148467,
+    "bpb": 1.2220768637576453,
+    "bpb_median": 1.2200065535289977,
+    "bpc": 1.2220768637576453,
+    "tokens_per_byte": 0.2543730256555329
+  },
+  "ref_source": "fineweb2:mri_Latn",
+  "all": {
+    "n_texts": 1259,
+    "n_bytes": 193988,
+    "bpb": 1.2292274799013019,
+    "bpb_median": 1.229706562740702,
+    "bpc": 1.2292274799013019,
+    "tokens_per_byte": 0.25146916304101286,
+    "ref_n_texts": 2000,
+    "ref_bpb": 1.3039379421476334,
+    "ref_bpb_median": 1.3113896691702245,
+    "gap_bpb": -0.07471046224633149,
+    "ratio_bpb": 0.9427039739918293
+  },
+  "seconds": 116.2
+}

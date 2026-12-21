@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import argparse
 import array
+import gzip
 import hashlib
 import json
 import random
@@ -76,24 +77,46 @@ def size_label(n: int) -> str:
 
 
 def normalize(line: str) -> str:
-    """NFC, collapse internal whitespace runs to one space, strip ends."""
-    return _WS.sub(" ", unicodedata.normalize("NFC", line)).strip()
+    """NFC, drop byte-order marks, collapse internal whitespace runs to one space, strip ends."""
+    return _WS.sub(" ", unicodedata.normalize("NFC", line).replace("\ufeff", "")).strip()
+
+
+_NON_WORD = re.compile(r"[\W_]+")
+
+
+def overlap_key(lang_index: int, text: str) -> bytes | None:
+    """Loose key for held-out overlap: case-folded, punctuation and spaces removed, per language.
+
+    "Yes." and "Yes!" share a key, so does a translation shared by two different English lines.
+    Returns None for lines with no letters or digits.
+    """
+    core = _NON_WORD.sub("", text.casefold())
+    if not core:
+        return None
+    return hashlib.blake2b(f"{lang_index}\x00{core}".encode("utf-8"), digest_size=8).digest()
 
 
 def find_sources(src: Path, langs, prefix: str = "UNv1.0.6way") -> tuple[dict[str, Path], Path | None]:
     files = {}
     for lang in langs:
-        hits = sorted(src.rglob(f"{prefix}.{lang}"))
+        hits = sorted(src.rglob(f"{prefix}.{lang}")) or sorted(src.rglob(f"{prefix}.{lang}.gz"))
         if not hits:
             sys.exit(f"error: {prefix}.{lang} not found under {src}")
         files[lang] = hits[0]
-    ids = sorted(src.rglob(f"{prefix}.ids"))
+    ids = sorted(src.rglob(f"{prefix}.ids")) or sorted(src.rglob(f"{prefix}.ids.gz"))
     return files, (ids[0] if ids else None)
 
 
+def _open_in(path: Path, newline=None):
+    """Open an input as UTF-8 text; a .gz name is decompressed on the fly (saves ~10 GB for the UN corpus)."""
+    if str(path).endswith(".gz"):
+        return gzip.open(path, "rt", encoding="utf-8", newline=newline)
+    return open(path, encoding="utf-8", newline=newline)
+
+
 def open_rows(stack: ExitStack, files: dict[str, Path], ids_path: Path | None):
-    handles = [stack.enter_context(open(files[lang], encoding="utf-8", newline="\n")) for lang in files]
-    ids = stack.enter_context(open(ids_path, encoding="utf-8")) if ids_path else None
+    handles = [stack.enter_context(_open_in(files[lang], newline="\n")) for lang in files]
+    ids = stack.enter_context(_open_in(ids_path, newline="\n")) if ids_path else None
     return handles, ids
 
 
@@ -107,7 +130,7 @@ def scan(args, files, ids_path):
     counts = {"rows": 0, "empty": 0, "too_long": 0, "ratio": 0, "duplicate": 0, "kept": 0}
     langs = list(files)
     ai = langs.index(args.anchor)
-    last_doc = None
+    doc_index: dict[str, int] = {}
     t0 = time.time()
 
     with ExitStack() as stack:
@@ -123,10 +146,12 @@ def scan(args, files, ids_path):
                 doc = id_line.split(" ", 1)[0].strip()
             else:
                 doc = f"block{i // args.pseudo_doc_lines}"
-            if doc != last_doc:
+            # look ids up rather than compare with the previous line: a document whose lines are not
+            # consecutive must still be one document, or it could land in both test and train
+            idx = doc_index.setdefault(doc, len(doc_names))
+            if idx == len(doc_names):
                 doc_names.append(doc)
-                last_doc = doc
-            doc_of.append(len(doc_names) - 1)
+            doc_of.append(idx)
 
             texts = [normalize(r) for r in rows]
             en = texts[ai]
@@ -161,8 +186,38 @@ def scan(args, files, ids_path):
     return keep, en_bytes, doc_of, doc_names, counts
 
 
-def assign(args, keep, en_bytes, doc_of, n_docs):
-    """Give each row a tier: TEST, VALID, slice index k (row is in slices k..end) or NOT_TRAIN."""
+def heldout_overlap(files, keep, tier) -> tuple[bytearray, int]:
+    """Flag kept non-held-out rows whose text, in any language, matches a held-out line of that
+    language (``overlap_key``). English is deduplicated exactly, but two different English lines can
+    share one translation ("Yes." / "Yeah." -> "Evet."), which would put test text into training for
+    some languages only and make their test sets easier."""
+    held: set[bytes] = set()
+    with ExitStack() as stack:
+        handles, _ = open_rows(stack, files, None)
+        for i, rows in enumerate(zip(*handles)):
+            if i >= len(tier):
+                break
+            if tier[i] in (TEST, VALID):
+                held.update(k for j, r in enumerate(rows) if (k := overlap_key(j, normalize(r))) is not None)
+    bad = bytearray(len(tier))
+    n_bad = 0
+    with ExitStack() as stack:
+        handles, _ = open_rows(stack, files, None)
+        for i, rows in enumerate(zip(*handles)):
+            if i >= len(tier):
+                break
+            if keep[i] and tier[i] not in (TEST, VALID):
+                if any(overlap_key(j, normalize(r)) in held for j, r in enumerate(rows)):
+                    bad[i] = 1
+                    n_bad += 1
+    return bad, n_bad
+
+
+def assign(args, keep, en_bytes, doc_of, n_docs, files=None, counts=None):
+    """Give each row a tier: TEST, VALID, slice index k (row is in slices k..end) or NOT_TRAIN.
+
+    With ``files``, training rows that overlap the held-out lines (``heldout_overlap``) are left
+    out of every slice; their number goes to ``counts["heldout_overlap"]``."""
     doc_rows: list[list[int]] = [[] for _ in range(n_docs)]
     for i, k in enumerate(keep):
         if k:
@@ -185,6 +240,11 @@ def assign(args, keep, en_bytes, doc_of, n_docs):
         return used
 
     heldout = {"test": take_docs(args.test_size, TEST), "valid": take_docs(args.valid_size, VALID)}
+    bad = None
+    if files is not None:
+        bad, n_bad = heldout_overlap(files, keep, tier)
+        if counts is not None:
+            counts["heldout_overlap"] = n_bad
 
     sizes = sorted(args.sizes)
     slice_used = [0] * len(sizes)
@@ -193,6 +253,8 @@ def assign(args, keep, en_bytes, doc_of, n_docs):
     done = False
     while pos < len(docs) and not done:
         for i in doc_rows[docs[pos]]:
+            if bad is not None and bad[i]:
+                continue
             while k < len(sizes) and total + en_bytes[i] > sizes[k]:
                 slice_used[k] = total  # slice k is full; later rows belong to larger slices only
                 k += 1
@@ -304,7 +366,9 @@ def main(argv=None):
     print("pass 1: scanning and filtering", file=sys.stderr)
     keep, en_bytes, doc_of, doc_names, counts = scan(args, files, ids_path)
     print(f"  {counts}", file=sys.stderr)
-    tier, sizes, heldout, slice_used = assign(args, keep, en_bytes, doc_of, len(doc_names))
+    print("pass 1b: removing training rows that overlap held-out lines", file=sys.stderr)
+    tier, sizes, heldout, slice_used = assign(args, keep, en_bytes, doc_of, len(doc_names), files, counts)
+    print(f"  {counts['heldout_overlap']:,} training rows overlap held-out text in some language", file=sys.stderr)
     del keep, en_bytes
     print("pass 2: writing splits", file=sys.stderr)
     split_names, stats = write(args, files, doc_of, doc_names, tier, sizes)
@@ -321,6 +385,8 @@ def main(argv=None):
             "valid_size_bytes_en": args.valid_size,
             "seed": args.seed,
             "dedup_on_english": args.dedup,
+            "heldout_overlap_removed": "training rows whose case-folded, punctuation-free text matches a "
+            "test/valid line in any language are excluded from every slice",
             "max_chars": args.max_chars,
             "max_ratio": args.max_ratio,
             "normalization": "NFC, whitespace runs collapsed to one space, stripped",
