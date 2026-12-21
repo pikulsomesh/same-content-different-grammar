@@ -39,7 +39,7 @@ where $\mathbf{x}_l$ holds the tested typological predictor and the controls, $u
 random intercept (some content is harder in every language), $w_{f(l)}$ a random intercept for the
 family of language $l$, $a_l$ a language random intercept, and $c_{l,s}$ a seed-within-language
 intercept. Language-level predictors are therefore tested against between-language residual
-variance, with Satterthwaite degrees of freedom, and the effective sample is about 50 languages in
+variance, with Satterthwaite degrees of freedom from lmerTest \citep{kuznetsova2017lmertest}, and the effective sample is about 50 languages in
 18 families rather than the many thousands of verse rows. Every interval is also checked with a
 language-level cluster bootstrap (2,000 resamples, stratified by family).
 
