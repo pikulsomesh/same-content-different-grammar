@@ -140,10 +140,10 @@ Each hypothesis has one primary test, one decision rule and three possible verdi
 
 - **Data:** Bible arm, tokenizer A, final checkpoint, all 3 seeds.
 - **Predictor:** WALS 81A coded SOV, SVO or other (verb-initial and no-dominant-order). Only the SOV–SVO contrast is confirmatory **\[Proposed\]**; counts per order come from the typology codebook for the final sample.
-- **Model:** log₂ *b* \~ word order + controls + (1 | verse) + (1 | family) + (1 | language) + (1 | language:seed). Controls are listed in §7.
+- **Model:** *log₂ b \~ word order + writing-system block (log byte premium, script type) + controls + (1 | verse) + (1 | family) + (1 | language) + (1 | language:seed). Controls are listed in §7. The writing-system block is included because SOV languages in the sample are mostly abugida-script with high byte premium; script is not caused by word order, so adjusting for it is not post-treatment. A simulation with zero word-order effect showed the unadjusted model reporting a spurious SOV penalty of about 12%.*
 - **Test:** TOST on the SOV–SVO coefficient with bounds ±0.070.
 - **Verdict:** supported if the 90% CI lies inside ±0.070; refuted if the 95% CI excludes 0 *and* the point estimate lies outside the bounds; inconclusive otherwise.
-- **Secondary (still registered):** the same test adjusted for the morphology and writing-system blocks, and the same test with tokenizer B. Divergence from the primary is reported, not used to change the verdict.
+- **Secondary (still registered):** the unadjusted model (word order + controls only), the model also adjusted for the morphology block, and the primary model with tokenizer B. Divergence from the primary is reported, not used to change the verdict.
 
 ### H2: The agglutinative–fusional gap vanishes
 
@@ -151,7 +151,7 @@ Each hypothesis has one primary test, one decision rule and three possible verdi
 
 - **Data:** Bible arm, tokenizer B (bytes), final checkpoint.
 - **Predictor:** morphological type coded from WALS 20A, 21A, 22A and 26A into agglutinative, fusional, isolating, root-and-pattern and other; only agglutinative versus fusional is confirmatory.
-- **Model and test:** as H1, with morphological type in place of word order; TOST with bounds ±0.070.
+- **Model and test:** as H1 (including the writing-system block), with morphological type in place of word order; TOST with bounds ±0.070.
 - **Verdict:** as H1.
 - **Secondary:** the morphology × tokenizer interaction on runs with both tokenizers. The brief’s “shrinks” claim is supported if the gap under bytes is smaller than under BPE (one-sided, 95% CI). **\[Proposed\]** An exploratory comparison with Goldfish models scored on the same test verses gives an uncontrolled web-data baseline, with a caveat that Goldfish training data may include Bible text.
 
@@ -178,7 +178,7 @@ Each hypothesis has one primary test, one decision rule and three possible verdi
 - **Control:** for each base language, an *identity* variant: parsed and relinearized in the original order with the same parser and code path.
 - **Confirmatory transforms (information-preserving):** clause reorder (SVO, SOV, VSO), head-direction flip, add gender agreement (English), add case marking, lossless romanization of Hindi. **Exploratory (lossy):** pro-drop, IPA transcription, removing gender agreement from Hindi (verb agreement is often the only marker of a subject’s gender, as with first-person or dropped subjects, so removing it deletes information).
 - **Step 1 (convergence):** for each transform, TOST on final log₂ *b* versus identity, bounds ±0.070.
-- **Step 2 (speed):** for each transform that passes step 1, test the difference in normalized AUC (§4) with an LMM: AUC \~ variant + (1 | verse) + (1 | seed). Holm correction across the transforms tested.
+- **Step 2 (speed):** for each transform that passes step 1, test the difference in normalized AUC (§4) with an LMM: AUC \~ variant + (1 | verse) + (1 | seed) + (1 | variant:seed), where the run-level term (variant:seed) keeps verses from acting as independent replicates of one run; the same random structure is used for the step-1 TOST. Holm correction across the transforms tested.
 - **Verdict:** supported if at least one transform passes both steps; refuted if every transform passes step 1 and none passes step 2; inconclusive otherwise (including if no transform converges).
 
 ### Multiplicity
@@ -228,6 +228,8 @@ All confirmatory models are linear mixed-effects models (LMMs) on log₂ verse b
 | Generation fluency, faithfulness and naturalness scores | Measures generator quality per language | Synthetic only |
 
 **\[Proposed\] Excluded from confirmatory controls, kept as exploratory mediators:** tokens per verse, vocabulary size actually used, TTR. Each is a downstream result of morphology and script, so adjusting for them would remove the effects H2 and H3 measure. Byte premium is a writing-system predictor (H3), never a control.
+
+**Feature coding:** every typological feature is coded by the typology codebook before the prereg-v1 tag, including morphological type for H2. Gender and case enter H3 as present or absent, because exact counts are missing for several languages. A feature still missing at the tag gets a “not coded” level so no language is dropped; a sensitivity analysis excluding those languages is reported.
 
 **Collinearity:** variance inflation factors (VIF) are reported for every multi-predictor model. If the VIF of the tested term exceeds 5, the result is still reported, with the note that the data cannot separate it from its correlates; causal claims rest only on the counterfactual arm.
 
