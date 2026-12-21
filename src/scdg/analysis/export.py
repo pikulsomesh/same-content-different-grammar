@@ -34,7 +34,9 @@ POSITIVE_CONTROL = "localshuffle"
 # H2b (prereg PR 30): Turkish fusionalized vs Turkish identity, a separate claim from H4.
 H2B = ("tur", "fusionalize")
 # H4 signed predictions (prereg PR 30), on English.
-H4_SIGNED = dict(base="eng", sov="sov", harmonic="consistent_head_final", case="case", sov_case="sov_case")
+# The 2 x 2 uses the confirmatory case transform (case_pron, PR 39). consistent_head_final (case + head_final +
+# sov, the RQ4 fixed variant in configs/rq4.yaml) must be trained in the Bible counterfactual arm for prediction 2 to run.
+H4_SIGNED = dict(base="eng", sov="sov", harmonic="consistent_head_final", case="case_pron", sov_case="sov_case_pron")
 SPEED_SESOI_FRAC = 0.02
 # baseline column -> arm suffix (results/<arm>-ngram-char/...). y_ngram_char (character KN 5-gram) is the registered
 # refit; y_ngram (byte 5-gram) is reported but not script-neutral.
