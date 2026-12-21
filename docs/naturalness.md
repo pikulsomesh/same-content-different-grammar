@@ -40,8 +40,10 @@ python scripts/naturalness/collect_naturalness.py results/naturalness/bible   # 
 ```
 
 On GitHub: dispatch **Naturalness** with `mode=covariates`, `arm=bible`, and a `data_cmd` that builds
-`data/processed/bible`. One job per language; results are committed to `results/naturalness/<arm>/`
-(numbers only, no corpus text).
+`data/processed/bible`. One job per language; results (numbers only, no corpus text) are
+pushed to branch `results/naturalness-<arm>-<run id>` as `results/naturalness/<arm>/`, then merged by
+PR (main requires the `test` check). `prior_run` takes space-separated run ids whose per-language
+artifacts are reused, so a cancelled run can resume and a collect can be redone without rescoring.
 
 ## Translation-vs-native classifier
 
