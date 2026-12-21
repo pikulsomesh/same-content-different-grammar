@@ -60,3 +60,15 @@ jobs:
             || { echo "::warning::could not open a PR for $B; open it by hand"; exit 0; }
           echo "$url" | tee -a "$GITHUB_STEP_SUMMARY"
           gh pr merge "$url" --auto --squash || echo "::warning::auto-merge not enabled for $url"
+          # A PR opened by github-actions[bot] gets its pull_request CI run parked as "action_required", so the
+          # required `test` check stays "expected" and auto-merge never fires (PR 126). Somesh asked (Dec 21)
+          # for these to be approved so results merge quickly; approve only CI runs on this results branch head.
+          sha=$(git rev-parse HEAD)
+          for i in 1 2 3 4 5 6; do
+            sleep 20
+            ids=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$sha&status=action_required" \
+                    --jq '.workflow_runs[] | select(.head_branch == env.B) | .id')
+            [ -n "$ids" ] || continue
+            for id in $ids; do gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$id/approve" && echo "approved CI run $id"; done
+            break
+          done || true
