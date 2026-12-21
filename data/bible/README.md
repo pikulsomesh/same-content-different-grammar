@@ -211,3 +211,7 @@ normalization; before it, the Burmese edition's syllable-separating U+200B was 2
 (byte premium 4.63 instead of 3.62, 96 instead of 39 BPE tokens per verse). `format_byte_share`
 should now be non-zero only for ZWNJ/ZWJ (Persian, Assyrian Neo-Aramaic). Tok Pisin's BPE
 saturates (3,417 < 4,096) because its whole word vocabulary is ~1,300 types.
+
+`verse_meta.csv`: proper-noun and divine-name density per held-out test verse (English text), for the exploratory
+per-verse difficulty analysis. Built once after the `prereg-v1` tag with
+`python -m scdg.analysis verse-meta --out data/bible/verse_meta.csv` (it reads the test books, so not before the tag).

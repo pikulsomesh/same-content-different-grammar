@@ -26,6 +26,7 @@ on:
       - "src/scdg/analysis/**"
       - "scripts/interim.py"
       - "results/**"
+      - "data/bible/verse_meta.csv"
       - "typology/data/**"
       - "data/bible/selection.csv"
   workflow_dispatch:

@@ -25,7 +25,7 @@ def build_parser() -> argparse.ArgumentParser:
                    help="with --languages auto: Arnett et al. (2024) values, or ours from data/bible/covariates.csv")
     b.add_argument("--verse-meta", default=None,
                    help="verse metadata CSV (verse_id, proper_noun_density) for the exploratory verse analysis; "
-                        "default: build/verse_meta.csv if present")
+                        "default: build/verse_meta.csv, else data/bible/verse_meta.csv, if present")
     b.add_argument("--no-figures", action="store_true")
     b.add_argument("--no-confirmatory", action="store_true", help="skip the R models")
 

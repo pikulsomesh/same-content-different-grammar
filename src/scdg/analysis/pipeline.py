@@ -102,8 +102,10 @@ def run(
     # Exploratory per-verse difficulty (not registered). Proper-noun density comes from verse_meta.csv: the fake
     # tree writes one beside truth.json; for real results build it after the freeze (python -m scdg.analysis verse-meta).
     if verse_meta is None:
-        cand = Path(results).parent / "verse_meta.csv" if fake else Path(repo) / "build" / "verse_meta.csv"
-        verse_meta = cand if cand.exists() else None
+        # real data: a local rebuild in build/ wins, else the committed copy (built once after the prereg-v1 tag)
+        cands = [Path(results).parent / "verse_meta.csv"] if fake else \
+            [Path(repo) / "build" / "verse_meta.csv", Path(repo) / "data" / "bible" / "verse_meta.csv"]
+        verse_meta = next((c for c in cands if c.exists()), None)
     vd = verses.analyze(res, langs, results, tables, arm=arm, tokenizer=tokenizer,
                         sections=Path(repo) / verses.SECTIONS_CSV, verse_meta=verse_meta)
     vd_plot = vd.pop("_plot", None)
