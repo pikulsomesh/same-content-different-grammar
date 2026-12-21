@@ -28,6 +28,9 @@ jobs:
       - name: Install R for the registered models (lme4, lmerTest, jsonlite)
         # Without R and the analysis extras, tests/analysis is skipped and confirmatory.R is never exercised.
         run: |
+          # The runner image's packages.microsoft.com source can return 403 (unsigned InRelease, Dec 21 2026); R comes
+          # from the Ubuntu archive, so drop third-party sources that would fail the update.
+          sudo rm -f /etc/apt/sources.list.d/*microsoft*
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends r-base-core r-cran-lme4 r-cran-lmertest r-cran-jsonlite
       - name: Install (MLX CPU + PyTorch CPU)
