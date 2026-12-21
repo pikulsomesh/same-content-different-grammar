@@ -1,0 +1,53 @@
+# Hourly run-progress page: scripts/progress.py reads configs/expected_runs.yaml, results/ on main and the
+# Train matrix job states, and publishes results/PROGRESS.md on the `progress` branch (main is protected by
+# the required `test` check, so a bot commit cannot land there without a PR and a full CI run).
+#
+# Kept light for the 15-job hosted-runner cap: one short job (under a minute, no setup-python, no install
+# beyond PyYAML), never two at once.
+name: Run progress
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: run-progress
+  cancel-in-progress: true
+
+permissions:
+  contents: write   # push to the progress branch
+  actions: read     # read Train matrix job states
+
+jobs:
+  progress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Build the table
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 -c "import yaml" 2>/dev/null || python3 -m pip install -q --user pyyaml
+          python3 scripts/progress.py --github --out "$RUNNER_TEMP/PROGRESS.md"
+          sed -n '1,30p' "$RUNNER_TEMP/PROGRESS.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish to the progress branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch -q --depth 1 origin progress; then
+            git switch -q -C progress FETCH_HEAD
+          else
+            git switch -q --orphan progress && git rm -rq --cached . && git clean -fdq
+          fi
+          mkdir -p results
+          cp "$RUNNER_TEMP/PROGRESS.md" results/PROGRESS.md
+          printf '# progress\n\nBot-maintained branch: [results/PROGRESS.md](results/PROGRESS.md) is rebuilt hourly by the "Run progress" workflow on main.\n' > README.md
+          git add results/PROGRESS.md README.md
+          # skip the commit when only the timestamp line changed
+          if git diff --cached --quiet -I '^Generated '; then echo "no change"; exit 0; fi
+          git commit -qm "Run progress $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q origin HEAD:progress
