@@ -5,8 +5,8 @@ head-direction bundles move only adpositions and relative clauses (not genitives
 
 All reorderings use one recursive linearizer. Each head word and the subtrees of its dependents form
 "units"; an ``arrange`` rule may permute the units of a head, and every subtree is then linearized
-recursively. A rule that changes nothing leaves the sentence untouched (non-projective trees are
-only re-linearized when some rule actually fires).
+recursively. A rule that changes nothing leaves the sentence untouched, and words the rule did not
+move keep their source positions (non-projective subtrees are not made contiguous).
 
 Clause order is in the spirit of Ravfogel, Goldberg and Linzen (2019, "Studying the inductive biases
 of RNNs by generating synthetic variants of natural languages"): within each clause the subject (S),
@@ -38,7 +38,13 @@ WH_TYPES = {"Rel", "Int"}
 
 
 def linearize(sent: Sentence, arrange: Arrange) -> tuple[Sentence, bool]:
-    """Apply ``arrange`` at every head; return (new sentence, whether anything moved)."""
+    """Apply ``arrange`` at every head; return (new sentence, whether anything moved).
+
+    Only what a rule moves changes place. A subtree in which no rule fired keeps its words in source
+    order (so a non-projective subtree is not made contiguous), and below a head whose own units
+    were left in place, a rearranged dependent subtree is written back into the positions its words
+    held, so the words around it, including crossing arcs, stay where they were.
+    """
     cm = sent.children_map()
     submin: dict[int, int] = {}
 
@@ -47,23 +53,32 @@ def linearize(sent: Sentence, arrange: Arrange) -> tuple[Sentence, bool]:
             submin[x] = min([x] + [smin(c) for c in cm[x]])
         return submin[x]
 
-    changed = False
+    def in_place(ids: list[int], kids: list[tuple[list[int], bool]]) -> tuple[list[int], bool]:
+        """Source order of ``ids``, with each rearranged kid's words permuted within its own slots."""
+        out = sorted(ids)
+        pos = {x: i for i, x in enumerate(out)}
+        moved = False
+        for kid, kid_moved in kids:
+            if kid_moved:
+                moved = True
+                for slot, x in zip(sorted(pos[y] for y in kid), kid):
+                    out[slot] = x
+        return out, moved
 
-    def lin(h: int) -> list[int]:
-        nonlocal changed
+    def lin(h: int) -> tuple[list[int], bool]:
         units: list[Unit] = [("H", h)] + [("D", c) for c in cm[h]]
         units.sort(key=lambda u: u[1] if u[0] == "H" else smin(u[1]))
         new = arrange(sent, h, units, cm)
-        if new != units:
-            changed = True
-        out: list[int] = []
-        for kind, x in new:
-            out.extend([x] if kind == "H" else lin(x))
-        return out
+        kids = {x: lin(x) for kind, x in units if kind == "D"}
+        if new != units:  # the rule moved units of this head: write them in the new order
+            out: list[int] = []
+            for kind, x in new:
+                out.extend([x] if kind == "H" else kids[x][0])
+            return out, True
+        return in_place([h] + [y for kid, _ in kids.values() for y in kid], list(kids.values()))
 
-    order: list[int] = []
-    for r in sorted(cm[0], key=smin):
-        order.extend(lin(r))
+    roots = [lin(r) for r in sorted(cm[0], key=smin)]
+    order, changed = in_place([y for kid, _ in roots for y in kid], roots)
     if not changed:
         return sent, False
     return sent.reordered(order), True

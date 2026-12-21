@@ -24,9 +24,12 @@ on:
         default: bible
       data_cmd:
         description: Command that builds the data directory (run once per job)
-        default: python scripts/prepare_bible.py --out data/processed/bible
+        default: python data/bible/prepare_bible.py all --out data/processed/bible
       data_dir:
         default: data/processed/bible
+      split:
+        description: Held-out split to score (dev before the prereg-v1 tag; test is refused until then)
+        default: dev
       langs:
         description: Space-separated study codes, or "all"
         default: all
@@ -138,7 +141,7 @@ jobs:
       - name: Score
         run: |
           python scripts/naturalness/score_naturalness.py --lang ${{ matrix.lang }} \
-            --data-dir ${{ github.event.inputs.data_dir }} --out "nat-out/${{ matrix.lang }}"
+            --data-dir ${{ github.event.inputs.data_dir }} --split ${{ github.event.inputs.split }} --out "nat-out/${{ matrix.lang }}"
       - uses: actions/upload-artifact@v4
         with:
           name: naturalness-${{ github.event.inputs.arm }}-${{ matrix.lang }}

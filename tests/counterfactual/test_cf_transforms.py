@@ -300,3 +300,20 @@ def test_consistent_head_final_is_one_stack_everywhere(eng):
     assert tuple(FIXED_VARIANTS["consistent_head_final"]) == stack
     s = next(s for s in eng if render(s).startswith("She did not see"))
     assert render(apply(s, list(stack))) == "Sheka whoka came the womanri did not see."
+
+
+def test_reorder_keeps_unchanged_subtrees_in_source_order():
+    # Non-projective tree: "on the issue" depends on "hearing" across "is scheduled". sov changes only the
+    # first clause; the second keeps its S-V order, so none of its words (including the crossing arc) move.
+    from conftest import FIXTURES
+
+    from scdg.counterfactual import read_conllu
+
+    (s,) = read_conllu(FIXTURES / "eng_nonproj.conllu")
+    assert render(apply(s, ["identity"])) == s.meta["text"]
+    assert render(apply(s, ["sov"])) == "He bread ate ; a hearing is scheduled on the issue today ."
+    # a block the rule moves travels whole (here the subject "a hearing on the issue")
+    assert render(apply(s, ["vso"])) == "Ate he bread ; is scheduled a hearing on the issue today ."
+    # "the issue on" is rearranged inside the slots its words held; "is scheduled" stays between them
+    assert render(apply(s, ["postpositions"])) == "He ate bread ; a hearing is scheduled the issue on today ."
+    assert apply(s, ["relcl_pre"]) is s  # a rule that does not fire leaves the sentence untouched

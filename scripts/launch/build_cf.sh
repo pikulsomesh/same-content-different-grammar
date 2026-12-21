@@ -12,7 +12,8 @@ export SCDG_THREADS=2 OMP_NUM_THREADS=2   # parses run side by side on a 4-core 
 pids=()
 for l in $LANGS; do
   (
-    python -m scdg.counterfactual.parse --lang "$l" --src "$ROOT/$l" --out "data/processed/conllu/bible/$l"
+    python -m scdg.counterfactual.parse --lang "$l" --src "$ROOT/$l" --out "data/processed/conllu/bible/$l" \
+      --splits train,dev,test
     python -m scdg.counterfactual.build --lang "$l" --src "$ROOT/$l" \
       --parsed "data/processed/conllu/bible/$l" --out-root "$ROOT"
   ) > "cf-$l.log" 2>&1 &

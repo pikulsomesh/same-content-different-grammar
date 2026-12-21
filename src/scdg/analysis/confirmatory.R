@@ -278,6 +278,48 @@ if (!is.null(vy) && all(c("agglutinative", "fusional") %in% vy$morphology)) {
   res$H2 <- h2
 } else res$H2 <- list(verdict = "not run", reason = "no Bible byte data with agglutinative and fusional languages")
 
+# ---------------------------------------------------------------- registered low-power rule for H1 and H2
+# DEVIATIONS 2026-12-21 (section 5 H1, H2): the realized writing-adjusted residual SD is reported with H1 and H2;
+# if it exceeds 0.07, H1 and H2 are labelled low-powered (an inconclusive verdict is then expected, not evidence).
+# Same quantity as sd_lang in power.R, which simulated language means y_l = beta * contrast + u_family + e_l with
+# e_l ~ N(0, sd_lang^2 + sd_seed^2 / n_seeds) and fitted y ~ contrast + log_bp + script_type + controls + (1 | family)
+# (REML): here that model is fitted to the realized language means, and the seed-noise share of a language mean
+# (between-seed variance / number of seeds, pooled over languages) is removed from its residual variance.
+LOW_POWER_SD <- 0.07
+seed_noise_var <- function(v) {
+  if (is.null(v) || !all(c("lang", "seed", "y") %in% names(v))) return(0)
+  m <- aggregate(y ~ lang + seed, data = v, FUN = mean)
+  s2 <- tapply(m$y, m$lang, var)
+  n <- tapply(m$y, m$lang, length)
+  ok <- is.finite(s2) & n > 1
+  if (!any(ok)) 0 else mean(s2[ok] / n[ok])
+}
+residual_sd <- function(ld, vd, contrast) {
+  fixed <- paste("y ~", rhs(c(contrast, writing)))
+  r <- fit_one(as.formula(paste(fixed, "+ (1 | family)")), ld, TRUE, lmerControl(optimizer = "bobyqa"), fun = lme4::lmer)
+  fit <- if (is.null(r$fit)) lm(as.formula(fixed), data = ld) else r$fit
+  total <- sigma(fit)
+  sn <- seed_noise_var(vd)
+  list(value = sqrt(max(0, total^2 - sn)), residual_sd_language_means = total, seed_noise_var = sn,
+       model = paste(fixed, if (is.null(r$fit)) "(OLS: mixed model failed)" else "+ (1 | family), REML"),
+       n_langs = nrow(ld))
+}
+pw <- list(threshold = LOW_POWER_SD,
+           rule = paste("H1 and H2 are labelled low-powered if the realized writing-adjusted residual SD exceeds 0.07",
+                        "(computed for the H1 model, tokenizer A, and the H2 model, tokenizer B; the larger one is used)"))
+if (!is.null(lb) && "primary" %in% names(res$H1))
+  pw$H1 <- tryCatch(residual_sd(lb, vb, "word_order3"), error = function(e) NULL)
+if (!is.null(ly) && "primary" %in% names(res$H2))
+  pw$H2 <- tryCatch(residual_sd(ly, vy, "morphology"), error = function(e) NULL)
+sds <- c(pw[["H1"]]$value, pw[["H2"]]$value)
+pw$realized_sd <- if (any(is.finite(sds))) max(sds, na.rm = TRUE) else NA_real_
+pw$low_powered <- any(sds > LOW_POWER_SD, na.rm = TRUE)
+for (h in c("H1", "H2")) if ("primary" %in% names(res[[h]])) {
+  res[[h]]$residual_sd <- if (is.null(pw[[h]])) NA_real_ else pw[[h]]$value
+  res[[h]]$low_powered <- pw$low_powered
+}
+res$low_power_rule <- pw
+
 # ---------------------------------------------------------------- H3: writing system vs grammatical blocks
 r2m_adj <- function(fit, n) {
   if (inherits(fit, "lm")) {

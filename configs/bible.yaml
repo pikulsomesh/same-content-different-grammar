@@ -2,10 +2,19 @@
 # Provisional until the pooled pilot sweep (English, Turkish, Mandarin); freeze before reported runs.
 backend: torch      # see README: PyTorch CPU is ~4x faster than MLX CPU on Linux runners
 model:
-  block_size: 1024   # verse + 2 separators; byte-level verses in abugida scripts are the longest
+  block_size: 1024   # BPE context: verse + 2 separators (longest BPE unit ~207 tokens)
+  # Byte runs get their own context so no verse is ever truncated (train.py fails otherwise): the
+  # longest byte sequence is 5,146 positions (a Tamil merged unit), and 43 of the 50 languages have
+  # some unit > 1,024 bytes (Burmese 316, Tamil 273, Malayalam 144, Thai 112, Odia 81, ...).
+  # The learned position table grows to 6,144 x 192, so byte models have ~3.0M params (BPE unchanged).
+  # Memory: a batch pads only to its longest verse (rounded up to length_bucket), but all 32 rows pad
+  # to it, so a batch holding a ~5,000-byte verse peaks near 11-12 GB on PyTorch CPU (measured
+  # ~0.36 GB per 6,144-position row, forward+backward; fits a 16 GB hosted runner). Most batches are
+  # far shorter.
+  byte_block_size: 6144
   n_layer: 4
   n_head: 4
-  n_embd: 192        # ~2.0M params (byte) / ~2.8M (BPE 4,096) incl. embeddings
+  n_embd: 192        # ~3.0M params (byte, 6,144 positions) / ~2.8M (BPE 4,096) incl. embeddings
   dropout: 0.1       # small data: ~25-30K verses per language
 train:
   epochs: 10

@@ -3,13 +3,17 @@
 Both are text -> text and need no parse. Self-contained tables, no third-party dependency.
 
 - :func:`romanize` is a spelling-faithful transliteration (ISO 15919 letters): it keeps the
-  inherent vowel everywhere (परमेश्वर -> paramēśvara), so it changes only the writing system.
+  inherent vowel everywhere (परमेश्वर -> paramēśvara), so it changes only the writing system. It is
+  lossless (:func:`deromanize` inverts it on NFC text): ISO 15919's diaeresis marks vowel hiatus
+  (कइ kaï vs कै kai, कउआ kaüā vs कौआ kauā) and its separator ":" splits a bare consonant from a
+  following vowel or from an h that would read as aspiration (क्ह k:ha vs ख kha, क्अ k:a vs क ka).
+  The danda becomes "|" and the double danda "‖" (ASCII "." also occurs in the text); Devanagari
+  digits, ZWJ/ZWNJ, stray virama/nukta and unmapped Devanagari characters are kept unchanged.
 - :func:`ipa` is a broad phonemic transcription (International Phonetic Alphabet) with the usual
   rule-based schwa deletion (परमेश्वर -> pərmeːʃʋər). It is an approximation: compounds and some
   loanwords get schwa deletion wrong; this is reported as a limitation, not hidden.
 
-Both turn the danda (।, ॥) into "." and Devanagari digits into ASCII digits, so punctuation and
-numerals are identical across the two variants.
+:func:`ipa` (lossy anyway) turns the danda (।, ॥) into "." and Devanagari digits into ASCII digits.
 """
 
 from __future__ import annotations
@@ -57,19 +61,24 @@ MATRAS = {
     "ौ": "औ", "ॉ": "ऑ", "ॅ": "ऍ",
 }
 PUNCT_MAP = {"।": ".", "॥": ".", "॰": "."}
+ROMAN_PUNCT = {"।": "|", "॥": "\u2016"}  # distinct from ASCII ".", which the Hindi Bible uses
+ROMAN_SEP = ":"  # ISO 15919 separator
+HIATUS = {"इ": "\u00ef", "उ": "\u00fc"}  # ï ü after a written a (ISO 15919 diaeresis)
 DIGITS = {chr(0x0966 + i): str(i) for i in range(10)}
 
 _DEVA_RUN = re.compile(r"[\u0900-\u097F\u200c\u200d]+")
 
 
 # ----- segmentation --------------------------------------------------------------------------
-def _segments(word: str) -> list[tuple[str, str, str]]:
+def _segments(word: str, keep_joiners: bool = False) -> list[tuple[str, str, str]]:
     """Split a Devanagari run into (kind, key, extra) segments.
 
     kinds: "C" consonant (extra = following vowel key, "" for virama, "INH" for inherent vowel),
     "V" independent vowel, "N" anusvara/candrabindu, "H" visarga, "O" other.
     """
-    word = unicodedata.normalize("NFC", word).replace("\u200c", "").replace("\u200d", "")
+    word = unicodedata.normalize("NFC", word)
+    if not keep_joiners:
+        word = word.replace("\u200c", "").replace("\u200d", "")
     # decompose precomposed nukta letters (क़ etc.) into base + nukta
     word = "".join(unicodedata.normalize("NFD", c) if "\u0958" <= c <= "\u095f" else c for c in word)
     segs = []
@@ -116,29 +125,107 @@ def _other(c: str) -> str:
 
 
 # ----- romanization ----------------------------------------------------------------------------
+def _roman_cons(key: str) -> str:
+    if key.endswith(NUKTA) and key[0] not in NUKTA_CONSONANTS:
+        return CONSONANTS[key[0]][0] + NUKTA  # no ISO letter: keep the nukta so nothing merges
+    return _cons(key, 0)
+
+
+ROMAN_CONSONANTS = {_roman_cons(c) for c in CONSONANTS} | {v[0] for v in NUKTA_CONSONANTS.values()}
+ROMAN_VOWELS = {v[0] for v in VOWELS.values()}
+
+
+def _needs_sep(bare: str, nxt: str) -> bool:
+    """Would ``bare`` (a consonant written without vowel) run into ``nxt`` and read differently?"""
+    if any(nxt.startswith(v) for v in ROMAN_VOWELS):
+        return True  # क्अ would read as क, क्इ as कि
+    joined = bare + nxt
+    return any(u != bare and len(u) > len(bare) and joined.startswith(u) for u in ROMAN_CONSONANTS)
+
+
 def _romanize_run(run: str) -> str:
-    out = []
-    for kind, key, extra in _segments(run):
+    out: list[str] = []
+    bare = ""  # roman consonant just written with a virama (no vowel), else ""
+    ends_a = False  # last output was a written a (inherent vowel or अ)
+    for kind, key, extra in _segments(run, keep_joiners=True):
         if kind == "C":
-            out.append(_cons(key, 0))
-            if extra == "INH":
-                out.append("a")
-            elif extra:
-                out.append(VOWELS[extra][0])
+            piece = _roman_cons(key)
+            vowel = "a" if extra == "INH" else VOWELS[extra][0] if extra else ""
+            piece += vowel
         elif kind == "V":
-            out.append(VOWELS[key][0])
+            piece = HIATUS[key] if ends_a and key in HIATUS else VOWELS[key][0]
         elif kind == "N":
-            out.append("ṁ" if key == ANUSVARA else "m̐")
+            piece = "ṁ" if key == ANUSVARA else "m̐"
         elif kind == "H":
-            out.append("ḥ")
+            piece = "ḥ"
         else:
-            out.append(_other(key))
+            piece = ROMAN_PUNCT.get(key, key)  # digits, joiners, stray signs: unchanged
+        if bare and kind in ("C", "V") and _needs_sep(bare, piece):
+            out.append(ROMAN_SEP)
+        out.append(piece)
+        bare = piece if kind == "C" and not extra else ""
+        ends_a = (kind == "C" and extra == "INH") or (kind == "V" and key == "अ")
     return "".join(out)
 
 
 def romanize(text: str) -> str:
-    """Devanagari -> Latin script (ISO 15919 letters), keeping all other characters."""
+    """Devanagari -> Latin script (ISO 15919 letters), keeping all other characters. Lossless on NFC text."""
     return _DEVA_RUN.sub(lambda m: _romanize_run(m.group(0)), text)
+
+
+_DEROM_CONS = {_roman_cons(c): c for c in CONSONANTS}
+_DEROM_CONS.update({v[0]: c + NUKTA for c, v in NUKTA_CONSONANTS.items()})
+_DEROM_CONS.update({CONSONANTS[c][0] + NUKTA: c + NUKTA for c in CONSONANTS if c not in NUKTA_CONSONANTS})
+_MATRA_OF = {v: m for m, v in MATRAS.items()}
+_DEROM_VOWELS = {VOWELS[v][0]: v for v in VOWELS}
+_DEROM_VOWELS.update({r: v for v, r in HIATUS.items()})
+_DEROM_OTHER = {"ṁ": ANUSVARA, "m̐": CANDRABINDU, "ḥ": VISARGA}
+_DEROM_OTHER.update({r: d for d, r in ROMAN_PUNCT.items()})
+_DEROM_UNITS = sorted([(u, "C") for u in _DEROM_CONS] + [(u, "V") for u in _DEROM_VOWELS]
+                      + [(u, "O") for u in _DEROM_OTHER], key=lambda x: -len(x[0]))
+
+
+def _match(text: str, i: int) -> tuple[str, str] | None:
+    for u, kind in _DEROM_UNITS:
+        if text.startswith(u, i):
+            return u, kind
+    return None
+
+
+def deromanize(text: str) -> str:
+    """Inverse of :func:`romanize` (``deromanize(romanize(x)) == x`` for NFC ``x``; checked in the build)."""
+    out: list[str] = []
+    pend = ""  # roman consonant waiting for its vowel
+    i = 0
+    while i < len(text):
+        m = _match(text, i)
+        if pend and m and m[1] == "V" and m[0] not in HIATUS.values():
+            cons = _DEROM_CONS[pend]
+            vowel = _DEROM_VOWELS[m[0]]
+            out.append(cons if vowel == "अ" else cons + _MATRA_OF[vowel])
+            pend = ""
+            i += len(m[0])
+            continue
+        if pend:
+            nxt = _match(text, i + 1) if text[i] == ROMAN_SEP else None
+            out.append(_DEROM_CONS[pend] + VIRAMA)
+            if nxt and nxt[1] in ("C", "V") and _needs_sep(pend, text[i + 1:i + 1 + 8]):
+                pend = ""
+                i += 1  # separator written by romanize
+                continue
+            pend = ""
+        if m is None:
+            out.append(text[i])
+            i += 1
+        elif m[1] == "C":
+            pend = m[0]
+            i += len(m[0])
+        else:
+            out.append(_DEROM_VOWELS[m[0]] if m[1] == "V" else _DEROM_OTHER[m[0]])
+            i += len(m[0])
+    if pend:
+        out.append(_DEROM_CONS[pend] + VIRAMA)
+    return "".join(out)
 
 
 # ----- IPA ---------------------------------------------------------------------------------------

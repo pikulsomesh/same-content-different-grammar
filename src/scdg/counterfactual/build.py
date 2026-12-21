@@ -4,8 +4,9 @@ Reads the CoNLL-U written by :mod:`scdg.counterfactual.parse` and writes one dir
 in the Bible data contract::
 
     data/processed/bible/<lang>-cf-<variant>/train.txt   # one verse per line, same order as the source
+    data/processed/bible/<lang>-cf-<variant>/dev.txt    # dev books: RQ4 selection, dev-best checkpoint
     data/processed/bible/<lang>-cf-<variant>/test.txt
-    data/processed/bible/<lang>-cf-<variant>/test_ids.txt  # copied from the source
+    data/processed/bible/<lang>-cf-<variant>/<split>_ids.txt  # every one copied from the source
     data/processed/bible/<lang>-cf-<variant>/cf_stats.json # what changed, for the paper
 
     python -m scdg.counterfactual.build --lang eng \\
@@ -23,13 +24,16 @@ import json
 import shutil
 import sys
 from collections import defaultdict
+from dataclasses import replace
 from pathlib import Path
 
 from .morph import GenderRemover, audit_gender_remove
-from .registry import TEXT_TRANSFORMS, TRANSFORMS, Variant, variants_for
+from .registry import TEXT_INVERSES, TEXT_TRANSFORMS, TRANSFORMS, Variant, variants_for
 from .sentence import Sentence, read_conllu, render
 
-SPLITS = ("train", "test")
+SPLITS = ("train", "dev", "test")
+# fusion.corpus_report counts that must be 0 for the fused text to map back word by word
+FUSION_COLLISIONS = ("roundtrip_errors", "output_types_with_several_sources", "fused_types_also_unchanged")
 
 
 def _count_lines(path: Path) -> int:
@@ -64,6 +68,13 @@ def render_variant(sents: list[Sentence], variant: Variant, tree_fns: dict) -> s
     return text
 
 
+def not_round_tripping(text: str, before_text: str, variant: Variant) -> bool:
+    """True if ``variant``'s (lossless, registered-inverse) text transforms cannot be undone on this line."""
+    for name in reversed(variant.text):
+        text = TEXT_INVERSES[name](text)
+    return text != before_text
+
+
 def build_variant(variant: Variant, src: Path, parsed: dict[str, dict[int, list[Sentence]]],
                   out_root: Path, tree_fns: dict) -> dict:
     out_dir = out_root / variant.dirname
@@ -75,7 +86,8 @@ def build_variant(variant: Variant, src: Path, parsed: dict[str, dict[int, list[
     for split in SPLITS:
         n = _count_lines(src / f"{split}.txt")
         by_line = parsed[split]
-        lines, changed, missing, n_bytes, n_words = [], 0, 0, 0, 0
+        lines, changed, missing, n_bytes, n_words, lossy = [], 0, 0, 0, 0, 0
+        lossless = bool(variant.text) and all(t in TEXT_INVERSES for t in variant.text)
         for i in range(n):
             sents = by_line.get(i)
             if not sents:
@@ -87,6 +99,9 @@ def build_variant(variant: Variant, src: Path, parsed: dict[str, dict[int, list[
                 raise ValueError(f"newline in rendered line {i}")
             if text != render_variant(sents, identity, tree_fns):
                 changed += 1
+            if lossless and not_round_tripping(text, render_variant(sents, replace(variant, text=()), tree_fns),
+                                               variant):
+                lossy += 1
             lines.append(text)
             n_bytes += len(text.encode("utf-8"))
             n_words += len(text.split())
@@ -94,22 +109,33 @@ def build_variant(variant: Variant, src: Path, parsed: dict[str, dict[int, list[
         stats["splits"][split] = {"lines": n, "lines_changed_vs_identity": changed,
                                   "lines_missing_parse": missing, "utf8_bytes": n_bytes,
                                   "whitespace_words": n_words}
+        if lossless:  # registered lossless (prereg H4): every line must invert, or the build fails
+            stats["splits"][split]["lines_not_round_tripping"] = lossy
+            if lossy:
+                raise ValueError(f"{variant.dirname} {split}: {lossy} lines do not round-trip through "
+                                 f"{'+'.join(variant.text)}; it is registered as lossless")
     if "fusionalize" in variant.tree:  # prereg H2b: rule coverage and the injectivity check
         from .fusion import corpus_report
 
         stats["fusion"] = {split: corpus_report(s for ss in parsed[split].values() for s in ss)
                            for split in SPLITS}
-    ids = src / "test_ids.txt"
-    if ids.exists():
-        shutil.copyfile(ids, out_dir / "test_ids.txt")
+    for split in SPLITS:
+        ids = src / f"{split}_ids.txt"
+        if ids.exists():
+            shutil.copyfile(ids, out_dir / f"{split}_ids.txt")
     (out_dir / "cf_stats.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False) + "\n")
+    if "fusion" in stats:  # H2b's table is registered bijective: any collision fails the build
+        bad = {split: {k: r[k] for k in FUSION_COLLISIONS if r[k]} for split, r in stats["fusion"].items()}
+        bad = {split: v for split, v in bad.items() if v}
+        if bad:
+            raise ValueError(f"{variant.dirname}: fusionalize is not injective on this corpus: {bad}")
     return stats
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--lang", required=True, help="base language: eng or hin")
-    ap.add_argument("--src", required=True, type=Path, help="source dir with train.txt, test.txt, test_ids.txt")
+    ap.add_argument("--src", required=True, type=Path, help="source dir with {train,dev,test}.txt and their *_ids.txt")
     ap.add_argument("--parsed", required=True, type=Path, help="dir with the CoNLL-U parse of --src")
     ap.add_argument("--out-root", required=True, type=Path, help="usually data/processed/bible")
     ap.add_argument("--variants", default="all", help="comma-separated variant names, or 'all'")

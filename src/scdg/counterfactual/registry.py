@@ -41,6 +41,8 @@ TEXT_TRANSFORMS: dict[str, TextTransform] = {
     "ipa": script.ipa,
     "vi_strip_tones": script.vi_strip_tones,
 }
+# Text transforms registered as lossless, with their inverse: the build checks every line round-trips.
+TEXT_INVERSES: dict[str, TextTransform] = {"romanize": script.deromanize}
 
 
 def apply(sent: Sentence, names: Iterable[str]) -> Sentence:
@@ -99,7 +101,7 @@ VARIANTS: dict[str, Variant] = {v.dirname: v for v in [
     _v("hin", "head_initial", "adposition + relative clause order", ["head_initial"], note="prepositions + postnominal relative clauses"),
     _v("hin", "gender_remove", "gender", ["gender_remove"]),
     _v("hin", "prodrop", "maximal pro-drop", ["prodrop"], note="upper bound: every remaining personal subject pronoun deleted"),
-    _v("hin", "romanize", "script", text=["romanize"], note="ISO 15919 Latin transliteration"),
+    _v("hin", "romanize", "script", text=["romanize"], note="lossless ISO 15919 Latin transliteration (build checks deromanize round-trip on every line)"),
     _v("hin", "ipa", "script", text=["ipa"], note="approximate broad phonemic IPA (rule-based schwa deletion)"),
 ]}
 

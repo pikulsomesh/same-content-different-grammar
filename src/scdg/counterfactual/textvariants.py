@@ -21,7 +21,7 @@ from .script import vi_strip_tones
 TEXT_ONLY_VARIANTS = {
     "vie": {"notone": vi_strip_tones},
 }
-SPLITS = ("train", "test")
+SPLITS = ("train", "dev", "test")
 
 
 def build(lang: str, src: Path, out_root: Path, names: list[str] | None = None) -> dict:
@@ -44,8 +44,9 @@ def build(lang: str, src: Path, out_root: Path, names: list[str] | None = None) 
                 "utf8_bytes_source": sum(len(x.encode()) for x in lines),
                 "utf8_bytes_variant": sum(len(x.encode()) for x in new),
             }
-        if (src / "test_ids.txt").exists():
-            shutil.copyfile(src / "test_ids.txt", d / "test_ids.txt")
+        for split in SPLITS:
+            if (src / f"{split}_ids.txt").exists():
+                shutil.copyfile(src / f"{split}_ids.txt", d / f"{split}_ids.txt")
         (d / "cf_stats.json").write_text(json.dumps(stats, indent=2) + "\n")
         out[name] = stats
     return out

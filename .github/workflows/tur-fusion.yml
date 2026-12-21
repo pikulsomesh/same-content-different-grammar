@@ -57,7 +57,7 @@ jobs:
         run: |
           python data/bible/prepare_bible.py all --out data/processed/bible
           python -m scdg.counterfactual.parse --lang tur --src data/processed/bible/tur \
-            --out data/processed/conllu/bible/tur
+            --out data/processed/conllu/bible/tur --splits train,dev,test
       - name: Build tur-cf-identity and tur-cf-fusionalize
         run: |
           python -m scdg.counterfactual.build --lang tur --src data/processed/bible/tur \

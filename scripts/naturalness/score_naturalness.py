@@ -22,6 +22,7 @@ import argparse
 import json
 import random
 import sys
+import subprocess
 import time
 from pathlib import Path
 
@@ -42,12 +43,22 @@ def read_texts(paths, limit: int | None, seed: int) -> list[str]:
     return texts
 
 
+PREREG_TAG = "prereg-v1"
+
+
+def tag_exists(tag: str = PREREG_TAG) -> bool:
+    r = subprocess.run(["git", "rev-parse", "-q", "--verify", f"refs/tags/{tag}"], capture_output=True)
+    return r.returncode == 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--lang", required=True, help="study language code (typology/config/languages.csv)")
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--input", nargs="+", help="text files, one text per line")
-    src.add_argument("--data-dir", help="directory with <lang>/{train,test}.txt")
+    src.add_argument("--data-dir", help="directory with <lang>/{train,<split>}.txt")
+    ap.add_argument("--split", default="test", choices=["test", "dev"],
+                    help="held-out split scored in --data-dir mode; test needs the prereg-v1 tag")
     ap.add_argument("--out", required=True)
     ap.add_argument("--model", help="override the Goldfish model id from configs/goldfish_models.csv")
     ap.add_argument("--table", default=str(MODEL_TABLE))
@@ -78,7 +89,11 @@ def main(argv=None) -> int:
         sources.append(("input", read_texts(args.input, args.max_texts, args.seed)))
     else:
         d = Path(args.data_dir) / args.lang
-        sources.append(("test", read_texts([d / "test.txt"], args.max_texts, args.seed)))
+        if args.split == "test" and not tag_exists():
+            # prereg section 3: no run scores the held-out test books before the freeze tag
+            print(f"refusing to score test books: git tag {PREREG_TAG} not found; use --split dev", file=sys.stderr)
+            return 2
+        sources.append((args.split, read_texts([d / f"{args.split}.txt"], args.max_texts, args.seed)))
         if args.train_sample and (d / "train.txt").exists():
             sources.append(("train", read_texts([d / "train.txt"], args.train_sample, args.seed)))
 

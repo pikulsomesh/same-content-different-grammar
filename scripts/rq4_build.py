@@ -2,7 +2,8 @@
 
 Examples
 --------
-Engineered English variant from a parsed corpus (one sentence per verse, CoNLL-U):
+Engineered English variant from a parsed corpus (CoNLL-U from scdg.counterfactual.parse; sentences carry
+``# line`` and are joined back into one line per verse, as the counterfactual builder does):
     python scripts/rq4_build.py variant --conllu en.conllu --pipeline regularize_en,case,sov --out variant.txt
 Fixed variants and the "creolized French" ladder use the same command:
     python scripts/rq4_build.py variant --conllu fr.conllu --pipeline creole --out fr_creole.txt
@@ -12,8 +13,8 @@ Spec language from synthetic content specs (JSONL) or from parse-derived frames 
     python scripts/rq4_build.py specs --jsonl specs.jsonl --fmt compact --out specs.txt
     python scripts/rq4_build.py frames --conllu en.conllu --fmt compact --out frames.txt
 
-The CoNLL-U input must hold one sentence per line of the base corpus, in the same order, so line i of every
-output is still the same verse.
+For ``variant`` the output has one line per ``# line`` value (0 .. max), so line i is still verse i; a verse with
+no parsed sentence becomes an empty line. ``frames`` still writes one line per sentence.
 """
 from __future__ import annotations
 
@@ -22,8 +23,10 @@ import json
 import sys
 from pathlib import Path
 
+from scdg.counterfactual.build import render_variant
+from scdg.counterfactual.registry import Variant
 from scdg.rq4 import compose, morph, spec_language
-from scdg.rq4.types import read_conllu, render
+from scdg.rq4.types import read_conllu
 
 
 def _pipeline(arg: str) -> list[str]:
@@ -32,6 +35,16 @@ def _pipeline(arg: str) -> list[str]:
     if arg in compose.FIXED_VARIANTS:
         return compose.FIXED_VARIANTS[arg]
     return [p for p in arg.split(",") if p]
+
+
+def _verses(sents) -> list[list]:
+    """Sentences grouped into verses by ``# line`` (as scdg.counterfactual.build.load_parsed); a verse with no
+    parse (a blank line of the base corpus) gives an empty list, so line i of the output is still verse i."""
+    by_line: dict[int, list] = {}
+    for s in sents:
+        by_line.setdefault(int(s.meta["line"]), []).append((int(s.meta.get("sent", 0)), s))
+    n = max(by_line, default=-1) + 1
+    return [[s for _, s in sorted(by_line.get(i, []), key=lambda x: x[0])] for i in range(n)]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -57,16 +70,14 @@ def main(argv: list[str] | None = None) -> int:
     lines: list[str]
     if a.cmd == "variant":
         names = _pipeline(a.pipeline)
-        if a.pipeline == "creole":
-            transforms = morph.RQ4_TRANSFORMS
-            sents = read_conllu(a.conllu)
-            lines = []
-            for sent in sents:
-                for n in names:  # ladder order is fixed, not canonical feature order
-                    sent = transforms[n](sent)
-                lines.append(render(sent))
-        else:
-            lines = [render(compose.apply_pipeline(sent, names)) for sent in read_conllu(a.conllu)]
+        # ladder order is fixed, not canonical feature order; everything else stacks in canonical order
+        tree_fns = dict(morph.RQ4_TRANSFORMS) if a.pipeline == "creole" else compose.registry()
+        tree = names if a.pipeline == "creole" else compose.build_pipeline(names)
+        missing = [n for n in tree if n not in tree_fns]
+        if missing:
+            raise KeyError(f"transforms not available yet: {missing}")
+        variant = Variant(a.pipeline, "rq4", "rq4", tree=tuple(tree))
+        lines = [render_variant(sents, variant, tree_fns) for sents in _verses(read_conllu(a.conllu))]
     elif a.cmd == "select":
         effects = json.loads(Path(a.effects).read_text())
         sel = compose.select_features(compose.FeatureEffect(k, v) for k, v in effects.items())

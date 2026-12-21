@@ -14,10 +14,10 @@ def _make_corpus(tmp_path, lang, sents):
         lines.setdefault(int(s.meta["line"]), []).append(s.meta["text"])
     n = max(lines) + 1
     text = "\n".join(" ".join(lines.get(i, [])) for i in range(n)) + "\n"
-    for split in ("train", "test"):
+    for split in ("train", "dev", "test"):
         (src / f"{split}.txt").write_text(text, encoding="utf-8")
         (parsed / f"{split}.conllu").write_text("".join(format_conllu(s) + "\n" for s in sents), encoding="utf-8")
-    (src / "test_ids.txt").write_text("".join(f"VERSE {i}\n" for i in range(n)))
+        (src / f"{split}_ids.txt").write_text("".join(f"{split.upper()} {i}\n" for i in range(n)))
     return src, parsed, n
 
 
@@ -30,10 +30,10 @@ def test_build_writes_contract(tmp_path, eng, hin):
         ident = (out_root / f"{lang}-cf-identity" / "train.txt").read_text(encoding="utf-8")
         assert ident == (src / "train.txt").read_text(encoding="utf-8")
         for d in out_root.glob(f"{lang}-cf-*"):
-            for split in ("train", "test"):
+            for split in ("train", "dev", "test"):  # dev: RQ4 selection and the dev-best checkpoint
                 lines = (d / f"{split}.txt").read_text(encoding="utf-8").split("\n")
                 assert len(lines) == n + 1 and lines[-1] == ""
-            assert (d / "test_ids.txt").read_text() == (src / "test_ids.txt").read_text()
+                assert (d / f"{split}_ids.txt").read_text() == (src / f"{split}_ids.txt").read_text()
             stats = json.loads((d / "cf_stats.json").read_text())
             assert stats["splits"]["train"]["lines"] == n
             if d.name == "hin-cf-gender_remove":
@@ -53,11 +53,52 @@ def test_build_joins_sentences_of_one_verse(tmp_path, eng):
 
 def test_build_reads_shards(tmp_path, hin):
     src, parsed, _ = _make_corpus(tmp_path, "hin", hin)
-    for split in ("train", "test"):
+    for split in ("train", "dev", "test"):
         f = parsed / f"{split}.conllu"
         f.rename(parsed / f"{split}.0-of-1.conllu")
     out_root = tmp_path / "out"
     build_main(["--lang", "hin", "--src", str(src), "--parsed", str(parsed), "--out-root", str(out_root),
                 "--variants", "romanize"])
     first = (out_root / "hin-cf-romanize" / "train.txt").read_text(encoding="utf-8").split("\n")[0]
-    assert first == "rājā nē śahara mēṁ ghara banāyā."
+    assert first == "rājā nē śahara mēṁ ghara banāyā|"
+
+
+def test_build_fails_on_lines_that_do_not_round_trip(tmp_path, hin):
+    # hin-cf-romanize is registered lossless: a line its inverse cannot restore fails the build.
+    import pytest
+
+    src, parsed, _ = _make_corpus(tmp_path, "hin", hin)
+    out_root = tmp_path / "out"
+    args = ["--lang", "hin", "--src", str(src), "--parsed", str(parsed), "--out-root", str(out_root),
+            "--variants", "romanize"]
+    assert build_main(args) == 0
+    stats = json.loads((out_root / "hin-cf-romanize" / "cf_stats.json").read_text())
+    assert stats["splits"]["train"]["lines_not_round_tripping"] == 0
+    for split in ("train", "dev", "test"):  # an ASCII ':' between a bare consonant and a vowel: k:a
+        f = parsed / f"{split}.conllu"
+        f.write_text(f.read_text(encoding="utf-8").replace("\tघर\t", "\tघर्:अ\t"), encoding="utf-8")
+    with pytest.raises(ValueError, match="do not round-trip"):
+        build_main(args)
+
+
+def test_build_fails_on_fusion_collisions(tmp_path):
+    # tur-cf-fusionalize must be injective: a fused type that also occurs unchanged ("evbiç" as a name) fails.
+    import pytest
+
+    from conftest import FIXTURES
+
+    from scdg.counterfactual import read_conllu
+
+    tur = list(read_conllu(FIXTURES / "tur.conllu"))
+    src, parsed, _ = _make_corpus(tmp_path, "tur", tur)
+    out_root = tmp_path / "out"
+    args = ["--lang", "tur", "--src", str(src), "--parsed", str(parsed), "--out-root", str(out_root),
+            "--variants", "fusionalize"]
+    assert build_main(args) == 0
+    stats = json.loads((out_root / "tur-cf-fusionalize" / "cf_stats.json").read_text())
+    assert stats["fusion"]["dev"]["fused_types_also_unchanged"] == 0
+    for split in ("train", "dev", "test"):
+        f = parsed / f"{split}.conllu"
+        f.write_text(f.read_text(encoding="utf-8").replace("\tAdam\tadam\t", "\tEvbiç\tevbiç\t"), encoding="utf-8")
+    with pytest.raises(ValueError, match="not injective"):
+        build_main(args)

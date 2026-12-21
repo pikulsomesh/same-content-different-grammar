@@ -80,6 +80,10 @@ def _read_dir_run(path: Path, key: RunKey) -> Run:
         if not p.exists():
             raise SchemaError(f"{path}: missing {p.name} (run unfinished?)")
     meta = json.loads(meta_p.read_text())
+    split = meta.get("eval_split")
+    if split is not None and split != "test" and not key.arm.endswith(f"-{split}"):
+        # a pilot scored on dev must never be read as a test result (arms named <arm>-dev are allowed)
+        raise SchemaError(f"{meta_p}: eval_split={split!r}, not 'test', in arm {key.arm!r}")
     total = meta.get("total_steps")
     if not total:
         raise SchemaError(f"{meta_p}: total_steps missing")
@@ -110,8 +114,11 @@ def _read_dir_run(path: Path, key: RunKey) -> Run:
         item_curve=curve,
         n_params=float(meta.get("params", np.nan)),
         train_tokens=float(meta.get("train_tokens", np.nan)),
+        # dev bits only when every checkpoint has a finite value: the trainer logs null without a dev split,
+        # and argmin over NaNs would silently pick the first checkpoint as "dev-best"
         dev_bits=np.array([r["dev_bits_total"] for r in recs], dtype=float)
-        if all("dev_bits_total" in r for r in recs) else None,
+        if all(r.get("dev_bits_total") is not None for r in recs)
+        and np.isfinite([r["dev_bits_total"] for r in recs]).all() else None,
     )
 
 
@@ -190,7 +197,10 @@ def load_results(root: str | Path) -> Results:
         curves.append(pd.DataFrame({**k, "step": r.step, "frac": r.frac, "total_bits": r.total_bits,
                                     "mean_item_bits": mean_bits}))
         log2b = np.log2(np.clip(r.final_bits, 1e-12, None))
-        failed = bool(len(r.total_bits) > 1 and r.frac[0] == 0 and r.total_bits[-1] > r.total_bits[0])
+        # prereg section 8: final surprisal above the run's own first checkpoint (the first trained one, at 5%;
+        # step 0 is the untrained model, which almost any run beats)
+        trained_idx = np.where(r.frac > 0)[0]
+        failed = bool(len(trained_idx) > 1 and r.total_bits[-1] > r.total_bits[trained_idx[0]])
         runs.append(dict(
             **k, base=base, variant=variant, n_items=n, n_checkpoints=int((r.frac > 0).sum()),
             final_bits=float(r.total_bits[-1]), final_bits_per_item=float(mean_bits[-1]),
