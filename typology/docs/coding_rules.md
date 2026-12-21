@@ -26,12 +26,10 @@ Those values carry `review Q<n>` as their source. Values marked `hand: standard 
 with creoles as their own group. `family_creole_sensitivity` is the Glottolog family except that Haitian Creole and
 Tok Pisin are "Creole".
 
-**Disputed between the two reviewers** and held at their earlier values until a reconciled decision: Assyrian
-Neo-Aramaic alignment (Q16), vocalized Syriac script type (Q20), creoles as the main family grouping (Q21), Burmese
-particles as case (Q22) and Igbo alignment (Q23). See `CHANGELOG.md`.
-
-"present, count not coded" means Grambank says the feature exists but no source gives a count. These and empty cells
-are the hand-coding to-do list.
+**Sensitivity alternatives.** Where the two reviewers disagreed, the conservative value is coded and the other is
+recorded in `config/sensitivity.csv`. `features_coded.csv` carries `alignment_alt`, `script_type_alt`, `case_alt`,
+`case_present_alt`, `morph_type_alt`, `morph_type_prereg_alt` and `family_alt`: equal to the primary value except for
+the listed languages. Re-run any confirmatory model with the `_alt` columns and report both.
 
 ## Morphological type
 
@@ -44,7 +42,7 @@ every WALS value that points the other way.
 | Column | Values |
 | --- | --- |
 | `morph_type` | agglutinative, fusional, isolating, root-and-pattern, polysynthetic |
-| `morph_type_prereg` | the pre-registration's categories: polysynthetic becomes "other" (Iñupiaq, Eastern Bolivian Guarani) |
+| `morph_type_prereg` | the pre-registration's categories: polysynthetic becomes "other" (Iñupiaq only, after review) |
 | `morph_type_confidence` | high / medium / low. **Low:** Bengali, Odia, Persian, Burmese, Hausa, Igbo, Dholuo, Guarani. Run H2 with and without these as a robustness check |
 | `wals_20A`, `wals_21A`, `wals_22A`, `wals_26A` | the raw WALS values, for the reader |
 
@@ -54,3 +52,19 @@ voice affixes), Finnish (case and number partly cumulative), Hausa and Yoruba (W
 
 `gender_present` and `case_present` are yes/no versions of `gender` and `case` (any value other than "none" is yes).
 Counts marked `hand: standard grammar` come from standard reference descriptions and were not checked by a linguist.
+
+## Continuous Grambank indices
+
+The categorical type is coarse, so `features_coded.csv` also carries two continuous scores computed from all of
+Grambank (not only the features above), following the feature weights in Grambank's `parameters.csv` used by
+Skirgård et al. (2023):
+
+| Column | Definition | Reads as |
+| --- | --- | --- |
+| `grambank_fusion` | Weighted share of grammatical marking that is bound rather than free. Features with Boundness = 1 count as answered; 0.5 at half weight; Boundness = 0 (free particles, auxiliaries, adpositions) reverse-coded | Amount of bound morphology (synthesis); 0 = all free markers, 1 = all bound. **Not** fusional vs agglutinative |
+| `grambank_flexivity` | Share of the 30 Flexivity features (allomorphy, stem alternation, suppletion) answered "yes" | Closest Grambank proxy for fusional vs agglutinative: Romance/Slavic/Greek 0.40–0.60, Turkic 0.03, Finnish 0.07, Hungarian 0.11 |
+| `*_n` | Number of binary answers the score is based on | Treat scores with fusion_n < 40 or flexivity_n < 10 as unreliable (Zulu, Javanese) |
+
+Only "0"/"1" answers are used; "?" is skipped. Nine languages have no Grambank entry and so no score: German,
+Spanish, Urdu, Bengali, Uyghur, Yoruba, Esperanto, Iñupiaq and Assyrian Neo-Aramaic. Use the scores as a continuous
+covariate or a robustness check for H2, not as the pre-registered categorical predictor.

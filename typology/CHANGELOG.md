@@ -19,15 +19,26 @@ as their source in `config/overrides.csv`. Disputed items are held until the pac
 | Case on full noun phrases | rule | applied | confirmed | Q22 |
 | Creoles | family | Glottolog (Indo-European) | kept; added `family_creole_sensitivity` (both reviewers support a creole grouping, as main or sensitivity) | Q21 |
 
-**Held (reviewers disagree), unchanged for now:**
+**Reviewer splits, reconciled (primary value + sensitivity alternative in `config/sensitivity.csv`):**
 
-| Item | Reviewer 1 | Reviewer 2 | Current value |
+| Item | Primary (coded) | Sensitivity alternative | Review |
 | --- | --- | --- | --- |
-| Assyrian Neo-Aramaic alignment (Q16) | nominative-accusative, split only if the text shows it | split (ergative-like in past/perfective; Khan 2016) | empty |
-| Vocalized Syriac script type (Q20) | alphabet | abjad (vowel diacritics are optional overlays) | abjad (Arnett et al.) |
-| Creoles as main family grouping (Q21) | keep Glottolog Indo-European | own "creole" group | Glottolog, with sensitivity column |
-| Burmese particles as case (Q22) | count when they mark grammatical case | clitics/postpositions, not case | 8–9 cases (WALS 49A) |
-| Igbo alignment (Q23) | nominative-accusative (WALS 98A) | neutral (Grambank GB070 = 0) | neutral |
+| Assyrian Neo-Aramaic alignment | split-ergative (Khan 2016) | nominative-accusative | Q16 |
+| Vocalized Syriac script type | abjad (vocalized abjad) | alphabet | Q20 |
+| Creoles (Haitian Creole, Tok Pisin) family | Glottolog Indo-European | Creole | Q21 |
+| Burmese case | 8–9 cases (WALS 49A, with caveat) | none | Q22 |
+| Igbo alignment | neutral (Grambank GB070 = 0) | nominative-accusative (WALS 98A) | Q23 |
+
+**Morphological type (Q37–Q44).** Agreed by both reviewers: Burmese isolating, Igbo agglutinative, Eastern Bolivian
+Guarani **polysynthetic → agglutinative** (Iñupiaq is now the only "other"). Split, primary kept with an alternative:
+Bengali fusional (alt. agglutinative), Odia fusional (alt. agglutinative), Persian agglutinative (alt. fusional), Hausa
+isolating (alt. fusional), Dholuo fusional (alt. isolating). All eight stay low-confidence. Citations: Thompson 2010,
+Neukom & Patnaik 2003, Jenny & Hnin Tun 2016, Newman 2000, Tucker 1994.
+
+Reviewed hand-coded values now have source `hand: linguist-reviewed (2 reviewers, Q<n>; <citation>)`.
+
+**Grambank fusion and flexivity indices** added (reviewer critique on PR 42): continuous per-language scores in
+`data/grambank_indices.csv` and `features_coded.csv`.
 
 ## 2026-12-21: morphological type
 Added `morph_type`, `morph_type_prereg`, confidence, WALS cross-check, `gender_present`, `case_present` (PR 33).

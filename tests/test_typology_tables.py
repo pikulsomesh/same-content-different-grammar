@@ -36,6 +36,8 @@ def test_wals_rows_cite_chapter_and_source_language():
 
 def test_coded_values_have_sources():
     rows = read("data/features_coded.csv")
+    assert not any("unverified" in r[f"{v}_source"] for r in rows
+                   for v in ["word_order", "gender", "case", "alignment", "pro_drop"]), "unreviewed hand coding"
     assert len(rows) == 50
     for r in rows:
         for var in ["word_order", "gender", "case", "alignment", "pro_drop", "script_type"]:
@@ -70,3 +72,18 @@ def test_morph_type_and_presence_complete():
         assert r["morph_type_prereg"] in allowed, r["lang"]
         assert r["gender_present"] in ("yes", "no"), r["lang"]
         assert r["case_present"] in ("yes", "no"), r["lang"]
+
+
+def test_sensitivity_alternatives_differ_only_where_listed():
+    sens = {(r["lang"], r["variable"]) for r in read("config/sensitivity.csv")}
+    for r in read("data/features_coded.csv"):
+        for var in ["alignment", "script_type", "case", "morph_type"]:
+            assert (r[var] != r[f"{var}_alt"]) == ((r["lang"], var) in sens), (r["lang"], var)
+        assert (r["family_alt"] != r["glottolog_family"]) == ((r["lang"], "family") in sens)
+
+
+def test_grambank_indices_in_range():
+    for r in read("data/grambank_indices.csv"):
+        for k in ["grambank_fusion", "grambank_flexivity"]:
+            if r[k]:
+                assert 0.0 <= float(r[k]) <= 1.0, (r["lang"], k)
