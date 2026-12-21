@@ -28,6 +28,14 @@ CONFIRMATORY_TRANSFORMS = {"svo", "sov", "vso", "postpositions", "prepositions",
 # "case" (plain case marking) is exploratory; the confirmatory case transform is "case_pron" (prereg PR 30).
 LOSSY_TRANSFORMS = {"prodrop", "ipa", ("hin", "gender_remove")}
 IDENTITY = "identity"
+# UN English variants beside identity: sov (H1b), consistent_head_final (secondary), localshuffle (positive control).
+H1B_EXTRA = ["sov", "consistent_head_final", "localshuffle"]
+POSITIVE_CONTROL = "localshuffle"
+# H2b (prereg PR 30): Turkish fusionalized vs Turkish identity, a separate claim from H4.
+H2B = ("tur", "fusionalize")
+# H4 signed predictions (prereg PR 30), on English.
+H4_SIGNED = dict(base="eng", sov="sov", harmonic="consistent_head_final", case="case", sov_case="sov_case")
+SPEED_SESOI_FRAC = 0.02
 
 # Coding sensitivity refits (prereg section 7): each changes one coding alone; a flipped verdict is
 # reported as coding-sensitive. value "own" for family means each listed language becomes its own family.
@@ -45,6 +53,8 @@ EXCLUDE_CONFIRMATORY = {"epo"}
 
 
 def transform_class(base: str, variant: str) -> str:
+    if (base, variant) == H2B:
+        return "H2b (separate registered claim)"
     if variant in CONFIRMATORY_TRANSFORMS or (base, variant) in CONFIRMATORY_TRANSFORMS:
         return "confirmatory"
     if variant in LOSSY_TRANSFORMS or (base, variant) in LOSSY_TRANSFORMS:
@@ -119,9 +129,10 @@ def export(res, languages: pd.DataFrame, out: Path, arm: str = "bible", n_boot: 
                 transforms[f"{b}/{v}"] = transform_class(b, v)
 
     # H1b (prereg section 5): English SOV relinearization vs identity in the UN scale arm, per data size.
-    un = items[items["arm"].str.match(r"^un-\d+mb$") & items["variant"].isin([IDENTITY, "sov"])
+    # Also the consistent head-final stack (secondary) and the local-shuffle positive control.
+    un = items[items["arm"].str.match(r"^un-\d+mb$") & items["variant"].isin([IDENTITY, *H1B_EXTRA])
                & (items["base"] == "eng") & (items["tokenizer"] == "bpe")]
-    if not un.empty and un["variant"].nunique() == 2:
+    if not un.empty and {IDENTITY, "sov"} <= set(un["variant"]):
         un = un.assign(size_mb=un["arm"].str.extract(r"^un-(\d+)mb$", expand=False).astype(int))
         un = un[["size_mb", "variant", "seed", "item", "log2_bits"]].rename(columns={"item": "document", "log2_bits": "y"})
         p = out / "un_counterfactual_documents.csv"
@@ -131,7 +142,8 @@ def export(res, languages: pd.DataFrame, out: Path, arm: str = "bible", n_boot: 
     risk = languages.loc[languages.get("high_risk", pd.Series(False, index=languages.index)).fillna(False).astype(bool),
                          "lang"].tolist()
     spec = dict(
-        sesoi=SESOI, alpha=0.05, n_boot=n_boot, seed=seed, primary_tokenizer="bpe", control_tokenizer="byte",
+        sesoi=SESOI, speed_sesoi_frac=SPEED_SESOI_FRAC, positive_control=POSITIVE_CONTROL,
+        h2b=dict(base=H2B[0], variant=H2B[1]), h4_signed=H4_SIGNED, alpha=0.05, n_boot=n_boot, seed=seed, primary_tokenizer="bpe", control_tokenizer="byte",
         blocks={b: [c for c in cols if c in kinds] for b, cols in BLOCKS.items()},
         kinds=kinds, controls=[c for c in CONTROLS if c in kinds], skipped_columns=sorted(set(skipped)),
         transforms=transforms, identity=IDENTITY, quality_risk_langs=risk, files=files,

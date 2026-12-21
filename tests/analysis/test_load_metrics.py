@@ -43,7 +43,7 @@ def test_faster_learner_has_smaller_auc(loaded):
     r = res.runs[(res.runs["arm"] == "bible-cf") & (res.runs["tokenizer"] == "bpe")]
     m = r.groupby("lang")["auc_norm"].mean()
     assert m["eng-cf-sov"] > m["eng-cf-identity"]  # tau x 1.3 in the fake
-    assert set(r["base"]) == {"eng", "hin"} and "identity" in set(r["variant"])
+    assert set(r["base"]) == {"eng", "hin", "tur"} and "identity" in set(r["variant"])
 
 
 def test_jsonl_format_and_validation(tmp_path):

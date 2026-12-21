@@ -78,6 +78,17 @@ def test_registered_r_models_recover_fake_truth(fake_tree, tmp_path):
     assert t[("hin", "gender_remove")]["class"] == "exploratory (lossy)"
     assert t[("eng", "prodrop")]["class"].startswith("exploratory")
     assert c["H4"]["verdict"] == "supported"
+    sg = c["H4"]["signed"]
+    assert sg["sov_slower_than_identity"]["verdict"] == "supported"
+    assert sg["harmonic_no_slower_than_sov"]["verdict"] == "supported"
+    assert sg["case_reduces_sov_cost"]["est"] < 0
+    assert all(t["speed_threshold"] > 0 for t in c["H4"]["transforms"])
+    # H2b: fusionalized Turkish converges (0.01 nats apart in the fake) under both tokenizers
+    assert c["H2b"]["verdict"] == "supported"
+    assert c["H2b"]["secondary"]["tokenizer_B"]["verdict"] == "supported"
+    # H1b positive control: the local shuffle has a clear cost at 500 MB
+    assert c["H1b"]["positive_control"]["pass"] is True and c["H1b"]["informative"] is True
+    assert len(c["H1b"]["consistent_head_final"]) == 3
     # H1b: SOV relinearization has no final cost at any UN size in the fake
     assert [r["size_mb"] for r in c["H1b"]["per_size"]] == [5, 50, 500]
     assert c["H1b"]["verdict"] in ("supported", "inconclusive")

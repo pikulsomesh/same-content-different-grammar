@@ -307,27 +307,57 @@ if (!is.null(lb) && length(blocks$writing) > 0 && sum(lengths(blocks[names(block
 } else res$H3 <- list(verdict = "not run", reason = "writing block or grammatical blocks missing from the language table")
 
 # ---------------------------------------------------------------- H4: counterfactual speed vs convergence
-cf <- read_key("cf_verses")
+cf_all <- read_key("cf_verses")
 cfr <- read_key("cf_runs")
-if (!is.null(cf)) {
-  cf <- cf[cf$tokenizer == spec$primary_tokenizer, ]
-  cf$verse <- factor(cf$verse)
-  cf$seed <- factor(cf$seed)
+RE4 <- c(verse = "(1|verse)", seed = "(1|seed)", run = "(1|run)")
+SPEED_FRAC <- if (is.null(spec$speed_sesoi_frac)) 0.02 else spec$speed_sesoi_frac
+prep_cf <- function(d) {
+  d$verse <- factor(d$verse)
+  d$seed <- factor(d$seed)
+  d
+}
+# variant vs reference (identity by default) on one base: rows of both, is_v indicator, run = variant:seed
+pair_data <- function(d, b, v, ref = spec$identity) {
+  sub <- d[d$base == b & d$variant %in% c(ref, v), ]
+  if (!all(c(ref, v) %in% sub$variant)) return(NULL)
+  sub$is_v <- as.numeric(sub$variant == v)
+  sub$run <- paste(sub$variant, sub$seed)
+  sub
+}
+# Speed SESOI (prereg PR 30): 2% of the identity control's mean normalized AUC.
+speed_threshold <- function(d, b) {
+  idn <- d[d$base == b & d$variant == spec$identity, ]
+  if (nrow(idn) == 0 || !all(is.finite(idn$auc))) return(NA_real_)
+  SPEED_FRAC * mean(idn$auc)
+}
+one_sided <- function(r, thr, direction) {
+  # direction "greater": lower one-sided 95% bound > +thr; "less": upper bound < -thr;
+  # "not_greater" (non-inferiority): upper bound < +thr.
+  if (is.null(r) || !is.finite(thr)) return(list(verdict = "not estimable"))
+  q <- qt(0.95, r$df)
+  lo <- r$est - q * r$se
+  hi <- r$est + q * r$se
+  pass <- switch(direction, greater = lo > thr, less = hi < -thr, not_greater = hi < thr)
+  c(r, list(direction = direction, threshold = thr, bound95_one_sided = if (direction == "greater") lo else hi,
+            verdict = if (pass) "supported" else "not supported"))
+}
+
+if (!is.null(cf_all)) {
+  cf_all <- prep_cf(cf_all)
+  cf <- cf_all[cf_all$tokenizer == spec$primary_tokenizer, ]
   rows <- list()
   for (b in sort(unique(cf$base))) {
-    idn <- cf[cf$base == b & cf$variant == spec$identity, ]
-    if (nrow(idn) == 0) next
+    if (!any(cf$base == b & cf$variant == spec$identity)) next
+    thr <- speed_threshold(cf, b)
     for (v in setdiff(sort(unique(cf$variant[cf$base == b])), spec$identity)) {
-      sub <- rbind(idn, cf[cf$base == b & cf$variant == v, ])
-      sub$is_v <- as.numeric(sub$variant == v)
-      sub$run <- paste(sub$variant, sub$seed)
+      sub <- pair_data(cf, b, v)
       # (1|variant:seed) keeps verses from acting as independent replicates of one run (prereg PR 30).
-      RE4 <- c(verse = "(1|verse)", seed = "(1|seed)", run = "(1|run)")
       m1 <- fit_lmm("y ~ is_v", RE4, sub)
       s1 <- tost(coef_row(m1$fit, "is_v"))
       cls <- spec$transforms[[paste0(b, "/", v)]]
       row <- list(base = b, variant = v, class = if (is.null(cls)) "exploratory (unregistered)" else cls,
-                  step1 = c(s1, model_info(m1)), converges = identical(s1$verdict, "supported"))
+                  step1 = c(s1, model_info(m1)), converges = identical(s1$verdict, "supported"),
+                  speed_threshold = thr)
       if (all(is.finite(sub$auc))) {
         m2 <- fit_lmm("auc ~ is_v", RE4, sub)
         row$step2 <- c(coef_row(m2$fit, "is_v"), model_info(m2), list(level = "verse"))
@@ -336,28 +366,95 @@ if (!is.null(cf)) {
         rr$is_v <- as.numeric(rr$variant == v)
         row$step2 <- c(coef_row(lm(auc_norm ~ is_v, rr), "is_v"),
                        list(level = "run (per-verse curves not logged)"))
+        row$speed_threshold <- SPEED_FRAC * mean(rr$auc_norm[rr$is_v == 0])
       }
       rows[[length(rows) + 1]] <- row
     }
   }
   conf <- which(sapply(rows, function(r) r$class == "confirmatory"))
-  tested <- conf[sapply(rows[conf], function(r) r$converges && !is.null(r$step2))]
+  tested <- conf[sapply(rows[conf], function(r) r$converges && !is.null(r$step2$est))]
   if (length(tested)) {
-    adj <- p.adjust(sapply(rows[tested], function(r) r$step2$p), method = "holm")
-    for (k in seq_along(tested)) rows[[tested[k]]]$step2$p_holm <- adj[k]
+    ps <- sapply(rows[tested], function(r) r$step2$p)
+    adj <- p.adjust(ps, method = "holm")
+    m <- length(tested)
+    rk <- rank(ps, ties.method = "first")
+    for (k in seq_along(tested)) {
+      # Holm-adjusted CI: the k-th smallest p is tested at alpha / (m - k + 1); the CI uses the same level.
+      st <- rows[[tested[k]]]$step2
+      lev <- 0.05 / (m - rk[k] + 1)
+      ci <- st$est + c(-1, 1) * qt(1 - lev / 2, st$df) * st$se
+      rows[[tested[k]]]$step2$p_holm <- adj[k]
+      rows[[tested[k]]]$step2$ci_holm <- ci
+      rows[[tested[k]]]$step2$ci_holm_level <- 1 - lev
+    }
   }
   for (k in seq_along(rows)) {
     r <- rows[[k]]
-    rows[[k]]$speed_effect <- !is.null(r$step2) && !is.null(r$step2$p_holm) && r$step2$p_holm < 0.05
+    st <- r$step2
+    beyond <- !is.null(st$ci_holm) && is.finite(r$speed_threshold) &&
+      (st$ci_holm[1] > r$speed_threshold || st$ci_holm[2] < -r$speed_threshold)
+    rows[[k]]$beyond_speed_sesoi <- beyond
+    rows[[k]]$speed_effect <- !is.null(st$p_holm) && st$p_holm < 0.05 && beyond
   }
   n_conf <- length(conf)
   pass_both <- sum(sapply(rows[conf], function(r) isTRUE(r$speed_effect)))
   all_conv <- n_conf > 0 && all(sapply(rows[conf], function(r) r$converges))
   verdict <- if (pass_both > 0) "supported" else if (all_conv) "refuted" else "inconclusive"
+
+  # Signed predictions (registered, one-sided, same speed SESOI; prereg PR 30).
+  sg <- spec$h4_signed
+  signed <- list()
+  if (!is.null(sg) && all(is.finite(cf$auc))) {
+    b <- sg$base
+    thr <- speed_threshold(cf, b)
+    d1 <- pair_data(cf, b, sg$sov)
+    signed$sov_slower_than_identity <- if (is.null(d1)) list(verdict = "not run") else
+      c(list(claim = "core SOV English learns slower than identity"),
+        one_sided(coef_row(fit_lmm("auc ~ is_v", RE4, d1)$fit, "is_v"), thr, "greater"))
+    d2 <- pair_data(cf, b, sg$harmonic, ref = sg$sov)
+    signed$harmonic_no_slower_than_sov <- if (is.null(d2)) list(verdict = "not run") else
+      c(list(claim = "consistent head-final English learns no slower than core SOV English"),
+        one_sided(coef_row(fit_lmm("auc ~ is_v", RE4, d2)$fit, "is_v"), thr, "not_greater"))
+    four <- c(spec$identity, sg$sov, sg$case, sg$sov_case)
+    d3 <- cf[cf$base == b & cf$variant %in% four, ]
+    if (all(four %in% d3$variant)) {
+      d3$sov <- as.numeric(d3$variant %in% c(sg$sov, sg$sov_case))
+      d3$case <- as.numeric(d3$variant %in% c(sg$case, sg$sov_case))
+      d3$run <- paste(d3$variant, d3$seed)
+      signed$case_reduces_sov_cost <- c(list(claim = "case marking reduces the SOV speed cost (negative interaction)"),
+        one_sided(coef_row(fit_lmm("auc ~ sov * case", RE4, d3)$fit, "sov:case"), thr, "less"))
+    } else signed$case_reduces_sov_cost <- list(verdict = "not run")
+  }
   res$H4 <- list(claim = "At least one information-preserving transform converges within 5% but changes learning speed",
                  data = "Bible counterfactual arm, tokenizer A, each transform vs its parse-and-relinearize identity control",
-                 n_confirmatory = n_conf, n_pass_both = pass_both, verdict = verdict, transforms = rows)
-} else res$H4 <- list(verdict = "not run", reason = "no counterfactual runs with an identity control")
+                 speed_sesoi = paste0("Holm-adjusted CI of the AUC difference entirely beyond +/-", 100 * SPEED_FRAC,
+                                      "% of the identity control's mean normalized AUC"),
+                 n_confirmatory = n_conf, n_pass_both = pass_both, verdict = verdict, transforms = rows,
+                 signed = signed)
+
+  # ---------------------------------------------------------------- H2b: Turkish fusionalized vs identity
+  hb <- spec$h2b
+  h2b_test <- function(d) {
+    sub <- pair_data(d, hb$base, hb$variant)
+    if (is.null(sub)) return(NULL)
+    m <- fit_lmm("y ~ is_v", RE4, sub)
+    c(tost(coef_row(m$fit, "is_v")), model_info(m), list(n_seeds = length(unique(sub$seed))))
+  }
+  if (!is.null(hb)) {
+    p <- h2b_test(cf)
+    if (is.null(p)) res$H2b <- list(verdict = "not run", reason = paste0("no ", hb$base, "-cf-", hb$variant, " and identity runs"))
+    else {
+      res$H2b <- list(claim = "Fusionalizing Turkish changes final surprisal by less than 5%",
+                      data = "Bible counterfactual arm, Turkish fusionalized vs Turkish identity, tokenizer A",
+                      primary = p, verdict = p$verdict)
+      sy <- cf_all[cf_all$tokenizer == spec$control_tokenizer, ]
+      if (nrow(sy)) res$H2b$secondary <- list(tokenizer_B = h2b_test(sy))
+    }
+  }
+} else {
+  res$H4 <- list(verdict = "not run", reason = "no counterfactual runs with an identity control")
+  res$H2b <- list(verdict = "not run", reason = "no counterfactual runs")
+}
 
 # ---------------------------------------------------------------- coding sensitivity (prereg section 7)
 recode <- function(d, cs) {
@@ -396,7 +493,8 @@ if (!is.null(cs_list) && length(cs_list) > 0) {
 }
 
 # ---------------------------------------------------------------- H1b: English SOV vs identity across UN sizes
-un <- read_key("un_cf")
+un_all <- read_key("un_cf")
+un <- if (is.null(un_all)) NULL else un_all[un_all$variant %in% c(spec$identity, "sov"), ]
 if (!is.null(un)) {
   un$document <- factor(un$document)
   un$seed <- factor(un$seed)
@@ -435,6 +533,34 @@ if (!is.null(un)) {
                   slope_per_doubling = c(slope, model_info(ms)),
                   provisional = any(seeds_per_size < 2),
                   verdict = if (all_pass) "supported" else if (any_ref) "refuted" else "inconclusive")
+  # Positive control (registered): local shuffle vs identity at the largest size. H1b counts as evidence of no
+  # word-order cost only if the shuffle's cost there has a 95% CI above +SESOI; otherwise H1b is uninformative.
+  un_vs <- function(v, sz) {
+    d <- un_all[un_all$variant %in% c(spec$identity, v) & un_all$size_mb == sz, ]
+    if (!all(c(spec$identity, v) %in% d$variant)) return(NULL)
+    d$document <- factor(d$document)
+    d$seed <- factor(d$seed)
+    d$is_v <- as.numeric(d$variant == v)
+    d$run <- paste(d$variant, d$seed)
+    re <- if (length(unique(d$seed)) >= 2) c(document = "(1|document)", seed = "(1|seed)", run = "(1|run)") else
+      c(document = "(1|document)")
+    m <- fit_lmm("y ~ is_v", re, d)
+    c(list(size_mb = sz, n_seeds = length(unique(d$seed))), tost(coef_row(m$fit, "is_v")), model_info(m))
+  }
+  pc_name <- if (is.null(spec$positive_control)) "localshuffle" else spec$positive_control
+  pc <- un_vs(pc_name, max(sizes))
+  if (is.null(pc)) {
+    res$H1b$positive_control <- list(verdict = "not run", variant = pc_name)
+    res$H1b$informative <- NA
+  } else {
+    pc$variant <- pc_name
+    pc$pass <- pc$ci95[1] > S
+    if (pc$n_seeds < 2) pc$note <- "one seed: document-level CI only, no seed or run variance"
+    res$H1b$positive_control <- pc
+    res$H1b$informative <- pc$pass
+    if (!pc$pass && identical(res$H1b$verdict, "supported")) res$H1b$verdict <- "uninformative"
+  }
+  res$H1b$consistent_head_final <- lapply(sizes, function(sz) un_vs("consistent_head_final", sz))
 } else res$H1b <- list(verdict = "not run", reason = "no UN English identity/sov runs")
 
 res$seconds <- as.numeric(difftime(Sys.time(), t_start, units = "secs"))

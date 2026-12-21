@@ -68,7 +68,7 @@ def hypotheses_section(conf: dict) -> list[str]:
         return L
     L.append(f"{conf['r_version']}, lme4 {conf['lme4']}, lmerTest {conf['lmerTest']}. SESOI ±{conf['sesoi']} log2 bits "
              f"(about 5%). Verdicts: supported / refuted / inconclusive, as defined in prereg section 5.\n")
-    rows = [dict(hypothesis=h, verdict=conf.get(h, {}).get("verdict", "n/a")) for h in ("H1", "H1b", "H2", "H3", "H4")]
+    rows = [dict(hypothesis=h, verdict=conf.get(h, {}).get("verdict", "n/a")) for h in ("H1", "H1b", "H2", "H2b", "H3", "H4")]
     L.append(_table(rows))
 
     h = conf.get("H1", {})
@@ -90,6 +90,16 @@ def hypotheses_section(conf: dict) -> list[str]:
         s = h.get("slope_per_doubling") or {}
         if "est" in s:
             L.append(f"- Change in the SOV penalty per doubling of data: {_f(s['est'], 4)} log2 bits, 95% CI {_f(s['ci95'], 4)}.")
+        pc = h.get("positive_control") or {}
+        if "est" in pc:
+            L.append(f"- Positive control ({pc['variant']} − identity, {pc['size_mb']} MB, {pc['n_seeds']} seeds): "
+                     f"{_f(pc['est'], 4)} log2 bits, 95% CI {_f(pc['ci95'], 4)}; passes (CI above +SESOI): "
+                     f"**{pc['pass']}**." + (f" {pc['note']}." if pc.get("note") else ""))
+        else:
+            L.append("- Positive control (local shuffle): not run yet; H1b cannot be called informative until it is.")
+        chf = [r for r in (h.get("consistent_head_final") or []) if r]
+        for r in chf:
+            L.append(_tost_line(f"Secondary, consistent head-final − identity, {r['size_mb']} MB", r))
         L.append(f"- Verdict: **{h['verdict']}**" + (" (provisional until every size has 3 seeds)." if h.get("provisional") else "."))
     else:
         L.append(f"Not run: {h.get('reason')}")
@@ -107,6 +117,16 @@ def hypotheses_section(conf: dict) -> list[str]:
                      f"bytes {_f(i['change_under_bytes']['est'])} (one-sided 95% bound {_f(i['one_sided_95_bound'])}); "
                      f"gap shrinks: **{_f(i['gap_shrinks'])}**. Model: {i.get('model_used')}.")
         L += _robust(h.get("robustness"))
+    else:
+        L.append(f"Not run: {h.get('reason')}")
+
+    h = conf.get("H2b", {})
+    L.append(f"\n### H2b: {h.get('claim', 'Turkish fusionalized vs identity')}\n")
+    if "primary" in h:
+        L.append(_tost_line(f"Primary (fusionalized − identity, tokenizer A, {h['primary'].get('n_seeds')} seeds)", h["primary"]))
+        for k, v in (h.get("secondary") or {}).items():
+            if v:
+                L.append(_tost_line(f"Secondary, {k.replace('_', ' ')}", v))
     else:
         L.append(f"Not run: {h.get('reason')}")
 
@@ -143,12 +163,19 @@ def hypotheses_section(conf: dict) -> list[str]:
         for t in h["transforms"]:
             s1, s2 = t.get("step1", {}), t.get("step2") or {}
             rows.append(dict(base=t["base"], transform=t["variant"], cls=t["class"], final_diff=s1.get("est"),
-                             ci90=s1.get("ci90"), converges=t["converges"], auc_diff=s2.get("est"), p=s2.get("p"),
-                             p_holm=s2.get("p_holm"), speed_effect=t.get("speed_effect")))
+                             ci90=s1.get("ci90"), converges=t["converges"], auc_diff=s2.get("est"),
+                             speed_sesoi=t.get("speed_threshold"), p_holm=s2.get("p_holm"), ci_holm=s2.get("ci_holm"),
+                             speed_effect=t.get("speed_effect")))
         L.append(_table(rows))
         L.append(f"\n{h['n_pass_both']} of {h['n_confirmatory']} confirmatory transforms converge and change speed "
-                 f"(Holm-adjusted) → **{h['verdict']}**. Step 2 is tested only for transforms that pass step 1; "
-                 "exploratory transforms show unadjusted values.")
+                 f"→ **{h['verdict']}**. Speed SESOI: {h.get('speed_sesoi', '')}. Step 2 is tested only for transforms "
+                 "that pass step 1; exploratory transforms show unadjusted values. The forest plot (fig5) is the main "
+                 "H4 result; this existence verdict is secondary to it.")
+        sg = h.get("signed") or {}
+        if sg:
+            L.append("\nSigned predictions (one-sided, same speed SESOI):\n")
+            L.append(_table([dict(prediction=v.get("claim", k), auc_diff=v.get("est"), one_sided_bound=v.get("bound95_one_sided"),
+                                  threshold=v.get("threshold"), verdict=v.get("verdict")) for k, v in sg.items()]))
         L.append("Both steps use (1|verse) + (1|seed) + (1|variant:seed), so runs, not verses, are the replicates.")
     else:
         L.append(f"Not run: {h.get('reason')}")

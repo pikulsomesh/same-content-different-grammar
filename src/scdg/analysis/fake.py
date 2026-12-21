@@ -107,12 +107,17 @@ CF_EFFECTS = {
     "eng-cf-gender_add": (0.03, 1.00),
     "eng-cf-sov_case": (0.04, 1.35),
     "eng-cf-prodrop": (-0.04, 1.00),
+    "eng-cf-consistent_head_final": (0.03, 1.12),
+    "tur-cf-identity": (0.01, 1.00),
+    "tur-cf-fusionalize": (0.02, 1.05),
     "hin-cf-identity": (0.01, 1.00),
     "hin-cf-svo": (0.01, 0.90),
     "hin-cf-gender_remove": (-0.01, 1.00),
     "hin-cf-romanize": (0.01, 1.00),
     "hin-cf-ipa": (0.06, 1.10),
 }
+# UN-only variants: the local-shuffle positive control has a clear final cost (0.25 nats ~ 0.36 log2 bits).
+UN_CF_EFFECTS = {"eng-cf-localshuffle": (0.25, 1.40)}
 HIGH_RISK = ["ell", "kor", "mri", "zul", "gug"]
 
 TRUTH = dict(
@@ -235,8 +240,8 @@ def generate(
                     write_run(arm, lang, lang, "bpe", s, shift, 1.0, 10_000_000)
     if scale and counterfactual and "eng" in present:
         for arm in ("un-5mb", "un-50mb", "un-500mb"):
-            for variant in ("eng-cf-identity", "eng-cf-sov"):
-                d_final, tau_mult = CF_EFFECTS[variant]
+            for variant in ("eng-cf-identity", "eng-cf-sov", "eng-cf-consistent_head_final", "eng-cf-localshuffle"):
+                d_final, tau_mult = UN_CF_EFFECTS.get(variant) or CF_EFFECTS[variant]
                 for s in range(seeds_500mb if (arm == "un-500mb" and seeds_500mb) else seeds):
                     write_run(arm, variant, "eng", "bpe", s, SCALE_ARMS[arm][1] + d_final, tau_mult, 10_000_000)
     translation_shift = {}
@@ -249,12 +254,14 @@ def generate(
         for variant, (d_final, tau_mult) in CF_EFFECTS.items():
             base = variant.split("-cf-")[0]
             if base in present:
-                for s in range(cf_seeds):
-                    write_run("bible-cf", variant, base, "bpe", s, d_final, tau_mult, 2_000_000)
+                # Turkish (H2b) runs under both tokenizers; other transforms under tokenizer A only.
+                for tok in (tokenizers if base == "tur" else ("bpe",)):
+                    for s in range(cf_seeds):
+                        write_run("bible-cf", variant, base, tok, s, d_final, tau_mult, 2_000_000)
 
     out = root.parent
     table.to_csv(out / "languages.csv", index=False)
-    truth = dict(TRUTH, cf_effects=CF_EFFECTS, scale_arms={k: v[1] for k, v in SCALE_ARMS.items()}, n_items=n_items,
+    truth = dict(TRUTH, cf_effects=CF_EFFECTS, un_cf_effects=UN_CF_EFFECTS, scale_arms={k: v[1] for k, v in SCALE_ARMS.items()}, n_items=n_items,
                  seeds=seeds, cf_seeds=cf_seeds, n_checkpoints=n_checkpoints, tokenizers=list(tokenizers), seed=seed,
                  u_family={k: float(v) for k, v in u_fam.items()}, translation_shift=translation_shift)
     (out / "truth.json").write_text(json.dumps(truth, indent=2))
