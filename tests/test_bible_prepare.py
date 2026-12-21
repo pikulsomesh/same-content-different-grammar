@@ -204,3 +204,32 @@ def test_derived_extra_is_lossless_romanization_of_its_twin(tmp_path):
     ex.write_text("lang,same_text_as,source,file\narb-latn,arb,derived,translit:nope\n")
     with pytest.raises(SystemExit):
         pb.derive_lines(pb.read_selection(ex)[0], raw / "aligned")
+
+
+def test_committed_extra_translations_are_open_second_translations():
+    """G3 extras: <sample lang>__<translation id>, a different eBible text, open license, 8 languages."""
+    sel = {r["lang"]: r for r in pb.read_selection(ROOT / "data" / "bible" / "selection.csv")}
+    rows = pb.read_selection(ROOT / "data" / "bible" / "extra_translations.csv")
+    assert len({r["base_lang"] for r in rows}) == 8
+    for r in rows:
+        base, _, tid = r["lang"].partition("__")
+        assert base == r["base_lang"] in sel and tid == r["translation_id"], r["lang"]
+        assert tid != sel[base]["translation_id"] and r["main_translation_id"] == sel[base]["translation_id"]
+        assert r["source"] == "ebible" and r["file"] == f"{base}-{tid}.txt"
+        assert "ND" not in r["license"] and "NC" not in r["license"], r["lang"]
+
+
+def test_extras_accept_several_files_and_check_translation_codes(tmp_path):
+    sel = tmp_path / "sel.csv"
+    sel.write_text("lang,source,translation_id,file\naaa,ebible,a1,aaa-a1.txt\n")
+    one, two = tmp_path / "one.csv", tmp_path / "two.csv"
+    one.write_text("lang,source,translation_id,file\naaa-x,derived,a1,x\n")
+    two.write_text("lang,source,translation_id,file\naaa__a2,ebible,a2,aaa-a2.txt\n")
+    args = type("A", (), {"selection": str(sel), "extras": f"{one},{two}"})()
+    assert [r["lang"] for r in pb.read_extras(args)] == ["aaa-x", "aaa__a2"]
+    two.write_text("lang,source,translation_id,file\naaa__a3,ebible,a2,aaa-a2.txt\n")
+    with pytest.raises(SystemExit):
+        pb.read_extras(args)
+    two.write_text("lang,source,translation_id,file\naaa-x,ebible,a2,aaa-a2.txt\n")
+    with pytest.raises(SystemExit):
+        pb.read_extras(args)

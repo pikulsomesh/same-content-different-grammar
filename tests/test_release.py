@@ -66,7 +66,7 @@ def test_audit_stricter_license_wins_and_overrides(tmp_path):
 
 def test_committed_audit_is_consistent():
     audit = L.load_audit(ROOT / "release" / "bible_licenses.csv")
-    assert len(audit) == 50
+    assert sum("__" not in lang for lang in audit) == 50
     for lang, r in audit.items():
         cls = r["license_class"]
         assert r["release"] == ("weights+metrics" if L.weights_allowed(cls) else
@@ -170,7 +170,11 @@ def test_audit_matches_selection():
     sel = ROOT / "data" / "bible" / "selection.csv"
     if not sel.exists():
         pytest.skip("Bible selection not in this checkout")
-    rows = {r.lang: r for r in L.audit_bible_selection(sel, None, ROOT / "release" / "license_overrides.csv")}
+    over = ROOT / "release" / "license_overrides.csv"
+    rows = {r.lang: r for r in L.audit_bible_selection(sel, None, over)}
+    xt = ROOT / "data" / "bible" / "extra_translations.csv"
+    if xt.exists():
+        rows.update({r.lang: r for r in L.audit_bible_selection(xt, None, over)})
     committed = L.load_audit(ROOT / "release" / "bible_licenses.csv")
     assert set(rows) == set(committed), "re-run scripts/release/audit_licenses.py"
     for lang, r in rows.items():
