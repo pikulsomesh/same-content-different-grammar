@@ -143,3 +143,34 @@ def test_bible_build_refuses_mixed_parser_versions(tmp_path, hin):
     meta["torch"] = "2.9.1"
     (parsed / "parse_meta.1-of-2.json").write_text(json.dumps(meta))
     assert build_main(args) == 0
+
+
+def test_build_fails_on_flexive_collisions(tmp_path, monkeypatch):
+    # tur-cf-flexive is held to fusionalize's standard: round-trip errors and type collisions are fatal
+    import pytest
+
+    from conftest import FIXTURES
+
+    from scdg.counterfactual import fusion as F
+    from scdg.counterfactual import read_conllu
+
+    tur = list(read_conllu(FIXTURES / "tur.conllu"))
+    src, parsed, _ = _make_corpus(tmp_path, "tur", tur)
+    out_root = tmp_path / "out"
+    args = ["--lang", "tur", "--src", str(src), "--parsed", str(parsed), "--out-root", str(out_root),
+            "--variants", "flexive"]
+    assert build_main(args) == 0
+    stats = json.loads((out_root / "tur-cf-flexive" / "cf_stats.json").read_text())
+    for split in ("train", "dev", "test"):
+        for k in ("roundtrip_errors", "output_types_with_several_sources", "fused_types_also_unchanged",
+                  "stems_with_several_classes"):
+            assert stats["flexive"][split][k] == 0
+    with monkeypatch.context() as m:  # a round-trip error
+        m.setattr(F, "defuse", lambda word, cls=0: word)
+        with pytest.raises(ValueError, match="flexivize is not injective"):
+            build_main(args)
+    for split in ("train", "dev", "test"):  # "evbiç" (fused evden) also occurs unchanged, as a name
+        f = parsed / f"{split}.conllu"
+        f.write_text(f.read_text(encoding="utf-8").replace("\tAdam\tadam\t", "\tEvbiç\tevbiç\t"), encoding="utf-8")
+    with pytest.raises(ValueError, match="flexivize is not injective"):
+        build_main(args)
