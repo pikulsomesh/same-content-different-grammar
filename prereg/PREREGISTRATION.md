@@ -94,7 +94,7 @@ Every value in this table is fixed before any held-out book is scored; cells mar
 | --- | --- | --- |
 | Architecture | GPT-2 decoder: LayerNorm, GELU, learned absolute positions, tied embeddings | Fixed |
 | Size | One value between 1M and 3M parameters, same for all languages | FREEZE |
-| Context length | 1,024 positions; each verse is its own sequence, starting from a beginning-of-sequence token, never truncated (the run log records truncated verses, which must be 0). Batches pad only to the longest verse, so the cap costs no compute | **\[Proposed\]** |
+| Context length | 1,024 positions for BPE and 6,144 for byte-level runs (longest byte unit 5,146 positions); each verse is its own sequence, starting from a beginning-of-sequence token, never truncated (training fails before it starts if any verse exceeds the context; the run log records the context used and truncated verses, which must be 0). Batches pad only to the longest verse in the batch, so the cap costs no compute | **\[Proposed\]** |
 | Tokenizer A (primary) | **\[Proposed\]** Byte-level BPE (byte fallback), 4,096 vocabulary, trained per language on that language’s training books only | Fixed once approved |
 | Tokenizer B (control) | Raw UTF-8 bytes, 256 symbols, all 50 languages | Fixed |
 | Optimizer and schedule | AdamW, cosine decay, warmup; learning rate, weight decay and batch size from a pooled sweep on English, Turkish and Mandarin training books (NT; dev book Mark held out of pilot training). Selection rule, fixed before any run: lowest mean over the three languages of log₂(final dev bits per verse / best score in that language); ties within 0.002 go to the cheaper setting (scripts/sweep/aggregate.py) | FREEZE |

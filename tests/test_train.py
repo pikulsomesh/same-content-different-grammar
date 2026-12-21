@@ -94,3 +94,33 @@ def test_dev_bits_logged_every_checkpoint(tmp_path):
     main(base + ["--out", str(out), "--eval-split", "dev"])
     r = json.loads((out / "curve.jsonl").read_text().splitlines()[-1])
     assert r["dev_bits_total"] == r["test_bits_total"]
+
+
+def test_byte_context_and_truncation_guard(tmp_path):
+    pytest.importorskip("torch")
+    d = write_toy_corpus(tmp_path / "data", n_train=64, n_test=8)["toy_svo"]  # verses up to ~95 bytes
+    base = ["--data", str(d), "--config", str(ROOT / "configs/smoke.yaml"), "--backend", "torch",
+            "--max-steps", "2"]
+    short = json.dumps({"model": {"block_size": 64}})
+    with pytest.raises(ValueError, match="would be truncated"):
+        main(base + ["--tokenizer", "byte", "--out", str(tmp_path / "a"), "--override", short])
+    main(base + ["--tokenizer", "byte", "--out", str(tmp_path / "b"), "--override", short, "--allow-truncation"])
+    meta = json.loads((tmp_path / "b" / "meta.json").read_text())
+    assert meta["block_size"] == 64 and meta["truncated_train"] > 0 and meta["truncated_test"] > 0
+
+    ctx = json.dumps({"model": {"block_size": 64, "byte_block_size": 128}})
+    main(base + ["--tokenizer", "byte", "--out", str(tmp_path / "c"), "--override", ctx])
+    meta = json.loads((tmp_path / "c" / "meta.json").read_text())
+    assert meta["block_size"] == meta["config"]["model"]["block_size"] == 128
+    assert meta["truncated_train"] == meta["truncated_test"] == 0
+    main(base + ["--tokenizer", "bpe", "--out", str(tmp_path / "e"), "--override", ctx])
+    assert json.loads((tmp_path / "e" / "meta.json").read_text())["block_size"] == 64  # BPE keeps block_size
+
+
+def test_bible_config_byte_context():
+    from scdg.config import apply_tokenizer_context, load_config
+
+    for path in ("bible.yaml", "robustness_llama.yaml"):
+        bpe = apply_tokenizer_context(load_config(ROOT / "configs" / path, {"tokenizer": {"kind": "bpe"}}))
+        byte = apply_tokenizer_context(load_config(ROOT / "configs" / path, {"tokenizer": {"kind": "byte"}}))
+        assert bpe.model.block_size == 1024 and byte.model.block_size == 6144

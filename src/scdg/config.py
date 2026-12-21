@@ -23,6 +23,9 @@ class ModelConfig:
 
     vocab_size: int = 4096  # set from the tokenizer at run time
     block_size: int = 1024  # longest sequence (verse + 2 separators) in tokens
+    # Context for byte-level runs; 0 = use block_size. Byte verses are several times longer than BPE
+    # ones, so the byte tokenizer gets its own context (see ``apply_tokenizer_context``).
+    byte_block_size: int = 0
     n_layer: int = 4
     n_head: int = 4
     n_embd: int = 192
@@ -103,6 +106,14 @@ class RunConfig:
 
     def to_dict(self) -> dict:
         return dataclasses.asdict(self)
+
+
+def apply_tokenizer_context(cfg: RunConfig) -> RunConfig:
+    """Set ``model.block_size`` to the context of the run's tokenizer: ``byte_block_size`` for byte
+    runs when it is set. Call before the model is built; the effective value is what the run records."""
+    if cfg.tokenizer.kind == "byte" and cfg.model.byte_block_size > 0:
+        cfg.model.block_size = cfg.model.byte_block_size
+    return cfg
 
 
 def _merge(dc, values: dict):
