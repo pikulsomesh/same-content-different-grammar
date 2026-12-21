@@ -1,0 +1,37 @@
+# Print the H1b hand-check sample of a finished un-counterfactual.yml run into the job log and step
+# summary, so it can be read where artifact downloads are not reachable.
+name: UN H1b hand check
+
+on:
+  workflow_dispatch:
+    inputs:
+      cf_run_id:
+        description: "Successful un-counterfactual.yml run id"
+        required: true
+      split:
+        description: "Hand-check split (train_5MB, train_50MB, train_500MB, valid, test)"
+        default: "train_500MB"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: un-eng-cf-report
+          path: report
+          run-id: ${{ inputs.cf_run_id }}
+          github-token: ${{ github.token }}
+      - name: Print the sample
+        env:
+          SPLIT: ${{ inputs.split }}
+        run: |
+          f="report/handcheck/$SPLIT.tsv"
+          wc -l "$f"
+          cat "$f"
+          { echo "## H1b hand check: $SPLIT (run ${{ inputs.cf_run_id }})"; echo; echo '```'; cat "$f"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
