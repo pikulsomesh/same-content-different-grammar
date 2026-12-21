@@ -100,20 +100,24 @@ def check_parse_meta(parsed_dir: Path, splits: tuple[str, ...] | list[str], src:
     used = [metas[k] for k in sorted(needed)]
     summary: dict = {"checked": True}
     for key in PARSER_KEYS:
-        vals = {m.get(key) for m in used}
+        # shards parsed before parse_meta recorded a field (e.g. the running #99 parse) carry None: they are
+        # compared on the fields they do record; the per-line text check in iter_parsed still guards alignment
+        vals = {m.get(key) for m in used if m.get(key) is not None}
         if len(vals) > 1:
             raise ValueError(f"parse shards in {parsed_dir} mix {key} versions: {sorted(map(str, vals))}")
-        summary[key] = vals.pop()
+        summary[key] = vals.pop() if vals else None
     summary["git_commits"] = sorted({m.get("git_commit") or "unknown" for m in used})
     summary["src_sha256"] = {}
     for split in splits:
-        shas = {f.get("src_sha256") for m in used for f in m.get("files", []) if Path(f["src"]).name == f"{split}.txt"}
+        shas = {f.get("src_sha256") for m in used for f in m.get("files", [])
+                if Path(f["src"]).name == f"{split}.txt" and f.get("src_sha256")}
         if len(shas) > 1:
             raise ValueError(f"parse shards of {split} were made from different source files: {sorted(map(str, shas))}")
         sha = shas.pop() if shas else None
         if sha is None:
-            raise ValueError(f"parse_meta in {parsed_dir} has no src_sha256 for {split}: parse it again")
-        if src is not None:
+            warnings.warn(f"parse_meta in {parsed_dir} has no src_sha256 for {split} (older parse); "
+                          "relying on the per-line text check", stacklevel=2)
+        elif src is not None:
             from .parse import file_sha256
 
             if file_sha256(src / f"{split}.txt") != sha:
@@ -121,7 +125,7 @@ def check_parse_meta(parsed_dir: Path, splits: tuple[str, ...] | list[str], src:
         summary["src_sha256"][split] = sha
     for key in PARSER_KEYS:
         if summary[key] is None:
-            raise ValueError(f"parse_meta in {parsed_dir} does not record the {key} version: parse it again")
+            warnings.warn(f"parse_meta in {parsed_dir} does not record the {key} version (older parse)", stacklevel=2)
     return summary
 
 
