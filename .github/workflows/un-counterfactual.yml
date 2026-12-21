@@ -25,6 +25,11 @@ on:
       only_shards:
         description: "Parse only these shard indices, e.g. 4-47 or 0,5,9 (empty = all). Skips the build: rebuild with parse_run_id + extra_parse_run_ids"
         default: ""
+      mac_shards:
+        description: "Shard indices to parse on the self-hosted Mac Mini (one job, mac_parallel at a time), e.g. 44-47. Skips the build"
+        default: ""
+      mac_parallel:
+        default: "4"
       extra_parse_run_ids:
         description: "Space-separated earlier run ids whose un-en-parse-* artifacts are merged into the build"
         default: ""
@@ -84,10 +89,14 @@ jobs:
         env:
           N: ${{ inputs.shards }}
           ONLY: ${{ inputs.only_shards }}
+          MAC: ${{ inputs.mac_shards }}
         run: |
           python - >> "$GITHUB_OUTPUT" <<'PY'
           import json, os
           n, only = int(os.environ["N"]), os.environ["ONLY"].strip()
+          if os.environ.get("MAC") and not only:
+              print("shards=[]")  # Mac-only run: no hosted parse jobs
+              raise SystemExit
           sel = set()
           for part in filter(None, only.replace(" ", "").split(",")):
               a, _, b = part.partition("-")
@@ -99,7 +108,7 @@ jobs:
 
   parse:
     needs: slices
-    if: inputs.parse_run_id == ''
+    if: inputs.parse_run_id == '' && needs.slices.outputs.shards != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: ${{ fromJSON(inputs.shard_timeout_minutes) }}
     strategy:
@@ -138,9 +147,51 @@ jobs:
           path: parsed
           retention-days: 30
 
+  parse-mac:
+    needs: slices
+    if: inputs.parse_run_id == '' && inputs.mac_shards != ''
+    runs-on: [self-hosted, mac-mini]
+    timeout-minutes: 900
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: un-en-slices
+          path: data/processed/un-en
+      - name: Parse shards ${{ inputs.mac_shards }} of ${{ inputs.shards }} on the Mac
+        env:
+          SHARDS_SPEC: ${{ inputs.mac_shards }}
+          N: ${{ inputs.shards }}
+          P: ${{ inputs.mac_parallel }}
+        run: |
+          V="$HOME/scdg/cf-venv/bin"
+          [ -x "$V/python" ] || { echo "::error::$V/python missing (Stanza venv)"; exit 1; }
+          "$V/pip" install -q -e ".[counterfactual]"
+          ks=$("$V/python" -c "import os; s=set()
+          for part in filter(None, os.environ['SHARDS_SPEC'].replace(' ', '').split(',')):
+              a, _, b = part.partition('-'); s.update(range(int(a), int(b or a) + 1))
+          print(' '.join(map(str, sorted(s))))")
+          export OMP_NUM_THREADS=$(( $(sysctl -n hw.ncpu) / P > 0 ? $(sysctl -n hw.ncpu) / P : 1 ))
+          mkdir -p parsed logs
+          printf '%s\n' $ks | xargs -P "$P" -I{} sh -c \
+            '"$0" -m scdg.counterfactual.parse --lang eng --src data/processed/un-en/en --out parsed \
+               --splits "$PARSE_SPLITS" --shard "{}/$1" > "logs/shard{}.log" 2>&1 || { tail -n 30 "logs/shard{}.log"; exit 1; }' \
+            "$V/python" "$N"
+      - name: Compress finished shards
+        if: always()
+        run: |
+          ls parsed/*.conllu >/dev/null 2>&1 && gzip -9 parsed/*.conllu || true
+          ls -la parsed || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: un-en-parse-mac-${{ github.run_id }}
+          path: parsed
+          retention-days: 30
+
   build:
     needs: [slices, parse]
-    if: always() && inputs.only_shards == '' && (inputs.parse_run_id != '' || needs.parse.result == 'success')
+    if: always() && inputs.only_shards == '' && inputs.mac_shards == '' && (inputs.parse_run_id != '' || needs.parse.result == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
