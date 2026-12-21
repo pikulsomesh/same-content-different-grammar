@@ -39,6 +39,9 @@ on:
         default: "12"
       job_timeout_minutes:
         default: "330"   # byte runs in long-verse scripts take 2h+; hosted jobs stop at 6h
+      extra_args:
+        description: "Extra scdg.train flags, e.g. '--eval-split dev --max-steps 100' for pilots (pilot arms only)"
+        default: ""
       force:
         description: "Re-run even where committed results exist"
         type: boolean
@@ -132,11 +135,18 @@ jobs:
           pip install -q torch -e ".[mlx]"
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
       - name: Train
+        env:
+          EXTRA: ${{ inputs.extra_args }}
         run: |
-          python -m scdg.train --config "${{ inputs.config }}" \
+          if [ -n "$EXTRA" ] && [[ "${{ inputs.arm }}" != *pilot* ]]; then
+            echo "::error::extra_args is for pilot arms only (reported runs use the frozen recipe)"; exit 1
+          fi
+          # GNU time logs peak memory ("Maximum resident set size") for sizing runner concurrency
+          timer=(); [ -x /usr/bin/time ] && [ "$RUNNER_OS" = Linux ] && timer=(/usr/bin/time -v)
+          "${timer[@]}" python -m scdg.train --config "${{ inputs.config }}" \
             --data "${{ inputs.data_root }}/${{ matrix.lang }}" --lang "${{ matrix.lang }}" \
             --tokenizer "${{ matrix.tokenizer }}" --seed "${{ matrix.seed }}" \
-            --out "${{ matrix.out }}" --workdir "$RUNNER_TEMP/work" --keep-checkpoint
+            --out "${{ matrix.out }}" --workdir "$RUNNER_TEMP/work" --keep-checkpoint $EXTRA
       - name: Export release weights (licence-gated)
         id: weights
         env:
