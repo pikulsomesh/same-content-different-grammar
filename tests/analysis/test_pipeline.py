@@ -36,7 +36,7 @@ def test_export_writes_model_tables(loaded, tmp_path):
     v = pd.read_csv(tmp_path / spec["files"]["verses_bpe"])
     assert set(v["word_order3"]) <= {"SOV", "SVO", "other"}
     assert "epo" not in set(v["lang"])
-    assert len(v) == 24 * 3 * 60  # 25 languages in the small sample, Esperanto left out
+    assert len(v) == 26 * 3 * 60  # 27 languages in the small sample, Esperanto left out
 
 
 def test_pipeline_without_r(fake_tree, tmp_path):
@@ -67,8 +67,10 @@ def test_registered_r_models_recover_fake_truth(fake_tree, tmp_path):
     gap = c["H2"]["secondary"]["tokenizer_A"]
     assert gap["ci95"][0] < 0.05 / 0.6931 < gap["ci95"][1]
     assert c["H2"]["secondary"]["interaction"]["gap_shrinks"] is False
+    assert c["H2"]["robustness"]["without_low_confidence_morphology"]["n_obs"] < c["H2"]["primary"]["n_obs"]
     # H3: writing (byte premium) dominates in the fake
     assert c["H3"]["primary"]["D"] > 0
+    assert "without_bible_byte_premium" in c["H3"]["robustness"]
     # H4: sov converges and is slower; nogender converges without a speed change
     t = {(x["base"], x["variant"]): x for x in c["H4"]["transforms"]}
     assert t[("eng", "sov")]["converges"] and t[("eng", "sov")]["speed_effect"]
@@ -80,7 +82,26 @@ def test_registered_r_models_recover_fake_truth(fake_tree, tmp_path):
     assert [r["size_mb"] for r in c["H1b"]["per_size"]] == [5, 50, 500]
     assert c["H1b"]["verdict"] in ("supported", "inconclusive")
     assert all(abs(r["est"]) < 0.07 for r in c["H1b"]["per_size"])
-    assert "H1" in (tmp_path / "report.md").read_text()
+    cs = {x["name"]: x for x in c["coding_sensitivity"]}
+    assert set(cs["Burmese case none"]["verdicts"]) == {"H1", "H2", "H3"}
+    assert "Igbo alignment nominative-accusative" not in cs  # Igbo is not in the small sample
+    assert set(cs["creoles as their own family"]["verdicts"]) == {"H1", "H2", "H3"}
+    assert "Coding sensitivity" in (tmp_path / "report.md").read_text()
+
+
+@pytest.mark.skipif(not rstats.r_available(), reason="Rscript with lme4/lmerTest not installed")
+def test_h1b_provisional_with_one_seed_at_500mb(tmp_path):
+    from scdg.analysis import fake
+
+    fake.generate(tmp_path / "results", n_items=40, seeds=3, n_checkpoints=5, seeds_500mb=1, seed=2,
+                  langs=["eng", "hin", "fra", "spa", "rus", "arb", "cmn", "tur", "jpn", "fin", "swh", "tam"])
+    s = pipeline.run(tmp_path / "results", tmp_path / "languages.csv", tmp_path / "out", n_boot=10, make_figures=False)
+    h = s["confirmatory"]["H1b"]
+    assert h["provisional"] is True
+    by = {r["size_mb"]: r for r in h["per_size"]}
+    assert by[500]["provisional"] is True and by[5]["provisional"] is False
+    assert abs(by[500]["est"]) < 0.07
+    assert s["gates"]["checks"][2]["provisional"] is True
 
 
 def test_language_table_from_repository():
@@ -96,5 +117,7 @@ def test_language_table_from_repository():
     assert set(t["word_order"]) <= {"SOV", "SVO", "VSO", "VOS", "verb-initial", "no-dominant", "not coded"}
     assert t.set_index("lang").loc["epo", "family"] == "Artificial Language"
     assert t["high_risk"].sum() == 7
+    assert t["morph_low_confidence"].sum() == 8
+    assert "not coded" not in set(t["morphology"]) | set(t["gender"]) | set(t["case"])
     assert t["byte_premium"].notna().all()
     assert {"meaning", "formal", "literal"} >= set(t["translation_style"])
