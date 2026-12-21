@@ -1,10 +1,13 @@
 {
+ "cf_lossless": null,
  "language": "tur",
  "tokenizer": "bpe",
  "seed": 0,
  "backend": "torch",
  "device": "cpu",
+ "train_step": "length-grouped",
  "eval_split": "dev",
+ "untagged_test_override": false,
  "dev_verses": 673,
  "dev_bytes": 77340,
  "params": 1448704,
@@ -15,8 +18,11 @@
  "train_bytes": 624762,
  "test_tokens": 17800,
  "test_bytes": 77340,
+ "block_size": 1024,
+ "allow_truncation": false,
  "truncated_train": 0,
  "truncated_test": 0,
+ "truncated_dev": 0,
  "steps_per_epoch": 161,
  "total_steps": 6440,
  "config": {
@@ -24,6 +30,7 @@
    "arch": "gpt2",
    "vocab_size": 4096,
    "block_size": 1024,
+   "byte_block_size": 6144,
    "n_layer": 4,
    "n_head": 4,
    "n_embd": 128,
@@ -46,7 +53,8 @@
    "eval_every_frac": 0.05,
    "checkpoint_minutes": 30.0,
    "length_bucket": 64,
-   "eval_batch_size": 64
+   "eval_batch_size": 64,
+   "allow_truncation": false
   },
   "tokenizer": {
    "kind": "bpe",
@@ -55,7 +63,7 @@
   "backend": "torch"
  },
  "code_version": "0.1.0",
- "git_sha": "51b955acb267a49ecfe9f8b07ee2a53a15de3598",
+ "git_sha": "882c7b89ad42cb5fde029654ed154c4851da21e4",
  "python": "3.12.16",
  "machine": "x86_64"
 }
