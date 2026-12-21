@@ -9,9 +9,14 @@ pretrained weights and no pretrained tokenizer are used. Bible-arm models have a
 parameters (4 layers, 4 attention heads, width 192); scale-arm and synthetic-arm models have about
 10 million (8 layers, width 320). The Bible arm uses a context of 1,024 tokens, long enough for
 the longest verse under byte-level input in abugida scripts. \tbd{frozen sizes after the pooled
-pilot sweep}. As a robustness check, a Llama-style variant \citep{touvron2023llama} with root mean square
-layer normalization (RMSNorm) \citep{zhang2019root}, SwiGLU feed-forward layers \citep{shazeer2020glu}
-and rotary position embeddings (RoPE) \citep{su2024roformer} is trained on 12 languages with one seed.
+pilot sweep}. As a robustness check, a Llama-style variant \citep{touvron2023llama} replaces layer normalization
+with root mean square layer normalization (RMSNorm) \citep{zhang2019root}, the feed-forward layer
+with SwiGLU \citep{shazeer2020glu}, and learned positions with rotary position embeddings (RoPE)
+\citep{su2024roformer}. It keeps the depth, width, heads, initialization and training recipe of the
+Bible arm, and the SwiGLU hidden width (516 for the Bible configuration) is chosen so that its
+non-embedding parameter count matches GPT-2's within 0.01\%. It is trained with the BPE tokenizer
+and one seed on 12 languages from 10 families: English, Russian, Hindi, Turkish, Finnish, Japanese,
+Mandarin, Thai, Tamil, Arabic, Swahili and Tagalog.
 
 \paragraph{Tokenizers.}
 The primary tokenizer is byte-pair encoding (BPE) \citep{sennrich2016neural} with byte fallback,

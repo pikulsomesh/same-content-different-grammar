@@ -46,12 +46,29 @@ language-level cluster bootstrap (2,000 resamples, stratified by family).
 \paragraph{Controls.}
 The only confirmatory control in the Bible arm is translation style. Tokens per verse, vocabulary
 size and type-to-token ratio (TTR) are consequences of morphology and script; adjusting for them
-would remove the effects H2 and H3 measure, so they enter only as exploratory mediators. Byte
-premium is a writing-system predictor in H3, never a control.
+would remove the effects H2 and H3 measure, so they enter only as exploratory mediators. These
+corpus statistics are computed on the processed Bible text of each language and released with
+the code.
+
+\paragraph{Writing-system adjustment.}
+The writing-system block (log byte premium and script type) is part of the primary H1 and H2
+models. In our sample, SOV languages are mostly written in abugidas with high byte premiums, so an
+unadjusted word-order contrast partly measures script. A simulation on synthetic data with no
+word-order effect confirmed this: the unadjusted H1 model estimated a 12\% SOV penalty and returned
+a ``refuted'' verdict, while the adjusted model recovered the null. Script is not a consequence of
+word order or morphology, so adjusting for it does not remove part of the effect being tested. The
+unadjusted models are reported as secondary. In H3 the same block is the writing-system predictor
+whose explained variance is compared with the grammatical blocks.
+
+\paragraph{Feature coding.}
+Every typological feature, including morphological type, is coded before the pre-registration is
+frozen. Gender and case enter H3 as present or absent, because exact counts are missing for
+several languages. A feature still missing at the freeze gets a ``not coded'' level, so that no
+language is dropped, and a sensitivity analysis without those languages is reported.
 
 \paragraph{Tests.}
-H1 and H2 use TOST on the SOV--SVO and agglutinative--fusional coefficients of \cref{eq:lmm} with
-bounds $\pm0.070$. H3 averages $\lb \bits$ over verses and seeds for each language and compares the
+H1 and H2 use TOST on the SOV--SVO and agglutinative--fusional coefficients of \cref{eq:lmm},
+with the writing-system block among the predictors, and bounds $\pm0.070$. H3 averages $\lb \bits$ over verses and seeds for each language and compares the
 gain in adjusted marginal $R^2$ from each feature block over a controls-plus-family model; the test
 statistic is the writing-system gain minus the largest grammatical-block gain, with a bootstrap
 95\% CI. H4 is described in \cref{sec:counterfactual}. Collinearity is reported as variance
@@ -74,13 +91,16 @@ Two design choices guard against artifacts. First, every transform is compared w
 code path. Parser errors add irregularity only to transformed text, and irregularity alone raises
 surprisal \citep{mayermartins2026vocabulary}; the identity control absorbs that effect. Second,
 only information-preserving transforms (those whose output can be mapped back to the input exactly)
-are confirmatory. Pronoun dropping, IPA transcription and removing gender from Hindi remove information, so their bits fall for
-a trivial reason; they are reported as exploratory.
+are confirmatory. Pronoun dropping, IPA transcription and removing gender from Hindi remove information,
+so their bits fall for a trivial reason; they are reported as exploratory.
 
 H4 is tested in two steps. For each transform, TOST on final $\lb\bits$ against the identity
 variant checks whether the endpoints converge within $\pm0.070$. For each transform that passes,
-an LMM on normalized AUC with verse and seed random effects tests whether learning speed differs,
-with Holm correction across transforms.
+an LMM on normalized AUC tests whether learning speed differs, with Holm correction across
+transforms. Both steps treat the training run as the unit of replication: besides verse and seed
+random intercepts, the models include a random intercept for each variant--seed run. Without it,
+the thousands of test verses act as replicates of a single run; in simulation this made the
+step-one intervals about ten times too narrow.
 
 \subsection{Decision gate}
 \label{sec:gate}

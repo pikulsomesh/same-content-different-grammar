@@ -24,5 +24,22 @@ distinct values: with six languages, one swap of two languages two ranks apart g
 and fails. We therefore report the bootstrap distribution of $\rho$ over seeds beside the gate
 value, and add four OpenSubtitles languages as a separate, secondary scale comparison.
 
-\paragraph{Deviations.} \tbd{list every deviation from the registered plan, with date and whether
-it was made before or after the affected results were seen}.
+\paragraph{Changes before the freeze.} The following changes were made to the working version
+before the tag, none after any result existed; each is logged with its reason in
+\texttt{prereg/DEVIATIONS.md}.
+\begin{itemize}
+  \item Bible split aligned with the data code: New Testament only, test books Galatians to 1 Peter,
+        development books (1 and 2 Timothy, Titus, 2 Peter, Jude) for RQ4 selection only.
+  \item Context length raised from 256 to 1,024 positions so that no byte-level verse is truncated.
+  \item G2 computed on the six UN languages only; OpenSubtitles languages reported separately.
+  \item Removing gender agreement from Hindi moved from confirmatory to exploratory (lossy).
+  \item The RQ4 selection rule registered as exploratory but fixed.
+  \item Esperanto excluded from H1--H3 (49 natural languages) and kept for RQ4.
+  \item Language list and high-risk robustness set updated to the final selection after the swaps.
+  \item H1 and H2 primary models adjust for the writing-system block; H4 models add a run-level
+        random intercept; feature-coding rule for missing values. All three were found by
+        simulation on synthetic data.
+\end{itemize}
+
+\paragraph{Deviations after the freeze.} \tbd{list every deviation after the tag, with date and
+whether it was made before or after the affected results were seen}.
