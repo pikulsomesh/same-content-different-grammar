@@ -122,6 +122,9 @@ jobs:
     name: ${{ inputs.arm }} ${{ matrix.lang }} ${{ matrix.tokenizer }} s${{ matrix.seed }}
     runs-on: ${{ inputs.runs_on == 'mac-mini' && fromJSON('["self-hosted","mac-mini"]') || inputs.runs_on }}
     timeout-minutes: ${{ fromJSON(inputs.job_timeout_minutes) }}
+    permissions:
+      contents: read
+      actions: write   # resume artifacts (read) + dispatch collect-results
     strategy:
       fail-fast: false
       max-parallel: ${{ fromJSON(inputs.max_parallel) }}
@@ -242,6 +245,17 @@ jobs:
           name: weights-${{ env.ART }}
           path: ${{ runner.temp }}/weights
           retention-days: 90
+      - name: Nudge results collection (GitHub's hourly cron fires only a few times a day under load)
+        if: success() && !contains(inputs.arm, 'pilot')
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # dispatch collect-results at most every ~45 min; its concurrency group drops extra pending runs
+          last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/collect-results.yml/runs?per_page=1" \
+                   --jq '.workflow_runs[0].created_at // "1970-01-01T00:00:00Z"')
+          age=$(python3 -c "import sys,datetime as d;t=d.datetime.fromisoformat(sys.argv[1].replace('Z','+00:00'));print(int((d.datetime.now(d.timezone.utc)-t).total_seconds()))" "$last")
+          if [ "$age" -gt 2700 ]; then gh workflow run collect-results.yml --ref main && echo "dispatched collect-results"; fi
 
   collect:
     needs: train
