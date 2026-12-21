@@ -1,11 +1,10 @@
-"""Script-only variants that need no parse: romanized Arabic and tone-stripped Vietnamese.
+"""Text-only variants that need no parse: tone-stripped Vietnamese.
 
-Linguist review Q33/Q34 (Dec 21): ``arb-cf-romanize`` is the secondary controlled script pair
-(same Semitic text, Latin letters), ``vie-cf-notone`` the supplementary written-tone
-counterfactual. No parse is involved, so the control is the natural corpus itself
+Linguist review Q34 (Dec 21): ``vie-cf-notone`` is the supplementary written-tone counterfactual.
+(Romanized Arabic, Q33, is built losslessly as ``arb-latn`` by ``src/scdg/arabic_translit.py``.) No parse is involved, so the control is the natural corpus itself
 (``data/processed/bible/<lang>/``): the text differs only by the character mapping.
 
-    python -m scdg.counterfactual.textvariants --lang arb --src data/processed/bible/arb \\
+    python -m scdg.counterfactual.textvariants --lang vie --src data/processed/bible/vie \\
         --out-root data/processed/bible
 """
 
@@ -17,10 +16,9 @@ import shutil
 import sys
 from pathlib import Path
 
-from .script import ar_romanize, vi_strip_tones
+from .script import vi_strip_tones
 
 TEXT_ONLY_VARIANTS = {
-    "arb": {"romanize": ar_romanize},
     "vie": {"notone": vi_strip_tones},
 }
 SPLITS = ("train", "test")

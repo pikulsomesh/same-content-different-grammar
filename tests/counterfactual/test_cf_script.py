@@ -47,18 +47,6 @@ def test_vi_strip_tones_keeps_vowel_quality():
     assert vi_strip_tones("ă â ê ô ơ ư đ") == "ă â ê ô ơ ư đ"
 
 
-@pytest.mark.parametrize("arabic,latin", [
-    ("مُحَمَّد", "muḥammad"),                # shadda doubles before the vowel
-    ("السَّمَاوَاتِ", "ālssamaāwaāti"),     # letter by letter: fatha + alif -> "aā"
-    ("في البدء", "fy ālbdʾ"),               # unvowelled text stays consonantal
-    ("مدينة، ١٢؟", "mdynẗ, 12?"),           # ta marbuta, Arabic punctuation and digits
-])
-def test_ar_romanize(arabic, latin):
-    from scdg.counterfactual.script import ar_romanize
-
-    assert ar_romanize(arabic) == latin
-
-
 def test_text_only_variants_build(tmp_path):
     from scdg.counterfactual.textvariants import build
 

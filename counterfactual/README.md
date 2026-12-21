@@ -57,7 +57,6 @@ shared by both sides of the comparison.
 | `hin-cf-gender_remove` | gender | feminine agreement forms replaced by masculine ones |
 | `hin-cf-prodrop` | maximal pro-drop | upper bound: every remaining personal subject pronoun deleted |
 | `hin-cf-romanize` | writing system | Devanagari → Latin (ISO 15919 letters), spelling-faithful |
-| `arb-cf-romanize` | writing system | Arabic → Latin letter by letter (no parse; control = `arb`) |
 | `vie-cf-notone` | written tone | tone marks stripped (no parse; control = `vie`) |
 | `hin-cf-ipa` | writing system | Devanagari → approximate broad phonemic IPA (rule-based schwa deletion) |
 
@@ -100,10 +99,10 @@ Changes made from the reconciled review:
   masculine tags (single tags were tagging errors), and a corpus answer that still looks feminine
   is trusted only if the form is genuinely invariant. On the HDTB dev set: 1,981 agreement
   targets, 3 residual (all दिखाई in the invariant light verb दिखाई देना), 0 के from singular direct.
-- **Q33/Q34:** `arb-cf-romanize` (letter-by-letter DIN 31635 / ISO 233 values, shadda doubles the
-  consonant, vowel marks transliterated when written) and `vie-cf-notone` (the five tone marks
-  stripped, vowel-quality marks kept) are built without a parse by
-  `python -m scdg.counterfactual.textvariants`; their control is the natural corpus.
+- **Q34:** `vie-cf-notone` (the five tone marks stripped, vowel-quality marks kept) is built
+  without a parse by `python -m scdg.counterfactual.textvariants`; its control is `vie`.
+- **Q33:** romanized Arabic is built losslessly (round-trip tested) as `arb-latn` by
+  `src/scdg/arabic_translit.py`, not here.
 - Not done (optional per review): a recoverable-subjects-only pro-drop variant.
 
 ## Exact rules

@@ -35,7 +35,6 @@ TRANSFORMS: dict[str, TreeTransform] = {
 TEXT_TRANSFORMS: dict[str, TextTransform] = {
     "romanize": script.romanize,
     "ipa": script.ipa,
-    "ar_romanize": script.ar_romanize,
     "vi_strip_tones": script.vi_strip_tones,
 }
 
