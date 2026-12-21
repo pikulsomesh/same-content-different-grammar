@@ -50,6 +50,7 @@ shared by both sides of the comparison.
 | `eng-cf-consistent_head_final` | consistent head-final order | `case` + `head_final` + `sov` (the UN/RQ4 stack); H4 signed prediction 2 compares it with `eng-cf-sov` |
 | `eng-cf-sov_case`, `eng-cf-vso_case` | core argument order × case | 2 × 2 with identity, sov, case |
 | `eng-cf-consistent_head_final` | harmonic head-final bundle (H4 prediction 2) | `case_pron` + postpositions + prenominal relatives + SOV; the same stack as RQ4's fixed variant and the UN H1b secondary |
+| `eng-cf-xov` | verb-final order (X-O-V; H1b primary, also built for the Bible arm) | in every clause, objects, obliques, adverbials and clausal complements precede a clause-final verb complex (S X O aux neg V); prepositions kept; conjuncts and punctuation stay after the verb |
 | `eng-cf-prodrop` | maximal pro-drop (101A) | upper bound: every personal subject pronoun deleted (natural pro-drop is discourse-conditioned) |
 | `hin-cf-identity` | control | nothing |
 | `hin-cf-svo`, `hin-cf-vso` | core argument order | as above |
@@ -63,6 +64,7 @@ shared by both sides of the comparison.
 | `hin-cf-ipa` | writing system | Devanagari → approximate broad phonemic IPA (rule-based schwa deletion) |
 | `tur-cf-identity` | control | nothing (parse + render) |
 | `tur-cf-fusionalize` | morphological type (H2b) | noun and finite-verb suffix chains → one portmanteau ending per feature bundle |
+| `tur-cf-flexive` | flexive fusional morphology (second review R1-2) | as `fusionalize`, but every noun and verb lemma belongs (by lemma hash) to one of 3 inflection classes, each with its own bijective ending table; the same ending means different bundles in different classes; information-preserving given the lemma (`fusion.defuse(word, inflection_class(lemma))`) |
 
 All transforms are also available individually and composably (`scdg.counterfactual.TRANSFORMS`,
 `apply(sent, ["sov", "case"])`), for the RQ4 engineered variant.
@@ -214,28 +216,34 @@ UD dev sets with the pinned Stanza on gold tokens and reports UPOS/UAS/LAS and, 
 on parsed trees plus *agreement*: the share of sentences whose output from the parsed tree equals the output from
 the gold tree (also restricted to sentences the variant changes). Gold tokenization makes these upper bounds.
 Full table: [results/counterfactual/ud_parser_check.md](../results/counterfactual/ud_parser_check.md)
-(run 50707336635, Stanza 1.15.1, UD r2.15 dev). Parser accuracy: English EWT UPOS 96.8%, UAS 90.9%, LAS 88.3%
+(run 50716048187, Stanza 1.15.1, UD r2.15 dev). Parser accuracy: English EWT UPOS 96.8%, UAS 90.9%, LAS 88.3%
 (25,149 words); Hindi HDTB UPOS 97.9%, UAS 95.7%, LAS 92.9% (35,217 words).
 
 | Variant | Coverage EWT (gold / parsed) | Agreement EWT (all / changed) | Coverage HDTB (gold / parsed) | Agreement HDTB (all / changed) |
 | --- | --- | --- | --- | --- |
-| sov / svo | 59.0 / 59.5 | 82.4 / 72.7 | 74.9 / 72.6 | 69.2 / 62.3 |
-| vso | 61.0 / 60.9 | 87.9 / 81.3 | 97.0 / 96.6 | 67.4 / 66.9 |
-| postpositions / prepositions | 49.4 / 50.0 | 88.0 / 77.1 | 96.7 / 96.7 | 77.6 / 76.9 |
-| relcl_pre / relcl_post | 9.6 / 10.2 | 95.9 / 69.3 | 2.0 / 2.5 | 98.9 / 78.8 |
-| head_final / head_initial | 51.4 / 52.1 | 86.3 / 75.1 | 96.8 / 96.9 | 77.0 / 76.3 |
+| sov / svo | 59.0 / 59.5 | 83.1 / 73.9 | 74.9 / 72.6 | 70.2 / 63.6 |
+| xov (H1b primary) | 69.4 / 69.6 | 78.5 / 70.2 | n/a | n/a |
+| vso | 61.0 / 60.9 | 89.0 / 83.0 | 97.0 / 96.6 | 68.1 / 67.6 |
+| postpositions / prepositions | 49.4 / 50.0 | 89.4 / 80.1 | 96.7 / 96.7 | 81.4 / 80.8 |
+| relcl_pre / relcl_post | 9.6 / 10.2 | 96.1 / 71.9 | 2.0 / 2.5 | 99.0 / 81.8 |
+| head_final / head_initial | 51.4 / 52.1 | 87.3 / 77.0 | 96.8 / 96.9 | 80.7 / 80.1 |
 | gender_add / gender_remove | 73.7 / 73.4 | 86.5 / 82.3 | 56.8 / 56.9 | 94.5 / 90.8 |
 | case (nouns only) | 51.2 / 51.3 | 91.2 / 85.5 | n/a | n/a |
 | case_pron (confirmatory H4) | 68.4 / 68.2 | 88.7 / 84.4 | n/a | n/a |
-| sov_case_pron | 69.0 / 69.0 | 78.3 / 69.5 | n/a | n/a |
+| sov_case_pron | 69.0 / 69.0 | 78.7 / 70.1 | n/a | n/a |
+| consistent_head_final | 74.9 / 75.0 | 73.2 / 64.8 | n/a | n/a |
 | prodrop | 37.9 / 38.1 | 98.4 / 97.2 | 19.7 / 19.3 | 98.3 / 93.6 |
 | romanize, ipa | n/a | n/a | 100 / 100 | 100 / 100 |
 
 Coverage on parsed trees matches gold within 2.3 points everywhere, so parser errors do not bias how much of
 the corpus a transform touches. Agreement is a strict whole-sentence exact match: one misattached dependent
 anywhere moves a word and counts the sentence as different. Reorderings, which depend on every attachment,
-agree least (Hindi clause order about 2/3 of sentences, English 73-81% of changed sentences); local
-morphology (case, gender, pro-drop) agrees on 82-97% of changed sentences. Each sentence is parsed once and every variant of a
+agree least (Hindi clause order about 2/3 of sentences, English 70-83% of changed sentences, the stacked
+consistent_head_final 65%); local morphology (case, gender, pro-drop) agrees on 82-97% of changed sentences.
+The H1b primary xov agrees on 70.2% of changed sentences (78.5% of all), just above the registered 70% bar
+for staying primary. Its disagreement over all sentences, 21.5% (coverage x (1 - agreement on changed) =
+20.7%), sets the parse-noise control: `eng-cf-parsenoise` swaps two constituents in 21.4% of UD EWT dev
+sentences. Each sentence is parsed once and every variant of a
 language reads the same parse, so errors are deterministic and shared across variants; they make each variant a
 slightly noisier instance of its intended grammar rather than adding run-to-run randomness.
 Gold tokenization makes these upper bounds for the Bible and UN pipelines.
@@ -251,9 +259,12 @@ as the Bible variants, applied to the nested UN English slices from `data/un/pre
 | Directory (under `data/processed/un/`) | Transforms | Role |
 | --- | --- | --- |
 | `eng-cf-identity` | none (parse + render) | control |
-| `eng-cf-sov` | `sov` (core argument order) | confirmatory H1b variant |
+| `eng-cf-xov` | `verb_final` (X-O-V: everything but conjuncts and punctuation before a clause-final verb) | **confirmatory H1b variant** (second review C1); stays primary only if UD agreement on changed sentences ≥ 70%, else `sov` is primary |
+| `eng-cf-sov` | `sov` (core argument order, S-O-V-X: obliques stay after the verb) | secondary; H4 prediction 1 |
 | `eng-cf-consistent_head_final` | `case_pron`, `head_final`, `sov` (RQ4's fixed stack) | secondary |
-| `eng-cf-localshuffle` | `localshuffle`: words shuffled within fixed 3-word windows, one seed for every sentence (Kallini et al. 2024 style, word-level) | positive control (reviewer C4) |
+| `eng-cf-localshuffle` | `localshuffle`: words shuffled within fixed 3-word windows, one seed for every sentence (Kallini et al. 2024 style, word-level) | positive control (reviewer C4), dose p = 1 |
+| `eng-cf-localshuffle_p25`, `eng-cf-localshuffle_p10` | the same shuffle on a share p = 0.25 / 0.10 of sentences, chosen by a salted SHA-256 of the sentence's words (nested: every p10 sentence is also shuffled at p25) | graded positive control (second review C2): trained at 5 and 50 MB, p25 at 500 MB if compute allows |
+| `eng-cf-parsenoise` | identity text where a hash-chosen share of sentences gets one swap of two sibling constituents (head and pair from a hash-seeded RNG among heads with ≥ 2 non-punctuation dependents) | parse-noise control (second review C3): share set to the xov parser disagreement on UD EWT dev (`impossible.PARSE_NOISE_RATE`); trained at 5 and 50 MB |
 
 Each directory holds `train_5MB.txt`, `train_50MB.txt`, `train_500MB.txt`, `valid.txt` and `test.txt`
 in the same line order as `data/processed/un/en/`, so `ids/<split>.tsv` still applies. Only the 500 MB

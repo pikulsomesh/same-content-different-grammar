@@ -159,3 +159,30 @@ def test_corpus_report(tur):
     assert r["verbs_fused"] == 5 and r["verbs_in_scope"] == 5
     assert r["output_types_with_several_sources"] == 0
     assert r["fused_types_also_unchanged"] == 0
+
+
+def test_flexive_classes_round_trip_given_the_lemma(tur):
+    from scdg.counterfactual import fusion as F
+
+    assert len(F.CLASS_ENDINGS) == F.FLEXIVE_CLASSES == 3
+    for t in F.CLASS_ENDINGS:  # each class table is a bijection on all bundles
+        assert len(set(t.values())) == len(t) == len(F.ENDINGS)
+    assert F.CLASS_ENDINGS[0] == F.ENDINGS and F.CLASS_ENDINGS[1] != F.ENDINGS
+    st = F.FusionStats()
+    outs = [F.flexivize(s, st) for s in tur]
+    assert st.roundtrip_errors == 0 and st.nouns_fused + st.verbs_fused > 0
+    changed = 0
+    for s, o in zip(tur, outs):
+        for w in o.words:
+            src = s.word(w.orig_id)
+            if w.form != src.form:
+                changed += 1
+                cls = F.inflection_class(src.lemma)
+                assert F.defuse(w.form, cls).startswith(src.form)  # clitic aux may be merged in
+    assert changed
+
+
+def test_flexive_is_registered():
+    from scdg.counterfactual import VARIANTS
+
+    assert VARIANTS["tur-cf-flexive"].tree == ("flexivize",)

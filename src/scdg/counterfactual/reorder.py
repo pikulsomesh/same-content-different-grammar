@@ -1,4 +1,4 @@
-"""Word-order transforms: core argument order (S, O, V) and adposition / relative-clause order.
+"""Word-order transforms: core argument order (S, O, V), verb-final order, adposition / relative-clause order.
 
 These are narrow interventions: clause transforms permute only the S, O and V blocks, and the
 head-direction bundles move only adpositions and relative clauses (not genitives or adjectives).
@@ -159,6 +159,48 @@ def clause_order(target: str) -> Arrange:
     return arrange
 
 
+# Dependents that stay after a clause-final verb: coordination, loosely attached material, punctuation.
+VERB_FINAL_STAY = {"punct", "conj", "cc", "parataxis", "discourse", "vocative", "reparandum", "list", "dislocated",
+                   "orphan", "goeswith"}
+
+
+def verb_final_order(sent: Sentence, h: int, units: list[Unit], cm: dict[int, list[int]]) -> list[Unit]:
+    """Verb-final clause (X-O-V): everything after the verb except coordination and punctuation moves before it.
+
+    Result: [material before the verb] + [post-verbal subjects] + [post-verbal X: obliques, adverbials, clausal
+    complements, in source order] + [post-verbal O] + [verb complex: aux, negation, copula, verb] + [stayers].
+    Prepositions are kept, so this is a verb-final but otherwise English order (Turkish/Hindi-type X-O-V word
+    order without the head-final phrase structure; see head_final for that).
+    """
+    roles = clause_roles(sent, h, units, cm)
+    if roles is None:
+        return units
+    vpos = [i for i, r in enumerate(roles) if r == "V"]
+    if not vpos:
+        return units
+    pivot = vpos[0]
+    pre, subj, xs, objs, vblock, stay = [], [], [], [], [], []
+    forward: list[Unit] = []  # introducing function words (case, mark, cc) travel with the unit after them
+    for i, (u, r) in enumerate(zip(units, roles)):
+        if r == "V":
+            vblock.append(u)
+            continue
+        if i < pivot:
+            pre.append(u)
+            continue
+        rel = sent.word(u[1]).base_rel if u[0] == "D" else None  # the head itself (copular predicate) never stays
+        if rel in VERB_FINAL_STAY:
+            stay.extend(forward + [u])
+            forward = []
+        elif rel in FORWARD_RELS:
+            forward.append(u)
+        else:
+            {"S": subj, "O": objs}.get(r, xs).extend(forward + [u])
+            forward = []
+    stay = forward + stay
+    return pre + subj + xs + objs + vblock + stay
+
+
 # ----- head direction ----------------------------------------------------------------------------
 def _move_block(units: list[Unit], block: list[Unit], to_front: bool, sent: Sentence) -> list[Unit]:
     rest = [u for u in units if u not in block]
@@ -247,6 +289,7 @@ svo = _tf(clause_order("SVO"), "svo")
 sov = _tf(clause_order("SOV"), "sov")
 vso = _tf(clause_order("VSO"), "vso")
 vos = _tf(clause_order("VOS"), "vos")
+verb_final = _tf(verb_final_order, "verb_final")
 osv = _tf(clause_order("OSV"), "osv")
 ovs = _tf(clause_order("OVS"), "ovs")
 postpositions = _tf(adposition_side("post"), "postpositions")
