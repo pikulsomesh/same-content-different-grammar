@@ -85,6 +85,16 @@ def build(repo: str | Path = ".", byte_premium: str = "published") -> pd.DataFra
     style = sel["style"].replace({"meaning-based": "meaning"})
     out["translation_style"] = L.map(style).fillna(NOT_CODED)
     out["high_risk"] = L.map(sel["status"].eq("high-risk")).fillna(False).astype(bool)
+    # Edition age robustness (prereg PR 30): H1-H3 refit without editions published before 1950.
+    # Unknown years stay in the refit and are listed in the report.
+    out["edition_year"] = L.map(pd.to_numeric(sel["year"], errors="coerce"))
+    out["pre1950"] = out["edition_year"].lt(1950)
+    # Goldfish naturalness covariate: languages whose Goldfish training data may include Bible text
+    # (configs/goldfish_models.csv, bible_in_training != "no"); exploratory leave-out refit.
+    gf = repo / "configs/goldfish_models.csv"
+    if gf.exists():
+        g = pd.read_csv(gf).set_index("lang")["bible_in_training"].astype(str).str.strip()
+        out["goldfish_bible_risk"] = L.map(g).fillna("no").ne("no")
     missing = sorted(set(L) - set(sel.index))
     if missing:
         raise ValueError(f"languages in the typology table but not in data/bible/selection.csv: {missing}")

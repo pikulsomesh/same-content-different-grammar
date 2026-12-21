@@ -214,7 +214,9 @@ if (!is.null(vb) && all(c("SOV", "SVO") %in% vb$word_order3)) {
   h1$robustness <- list(
     bootstrap_lofo = robust_coef(paste("y ~", rhs(c("word_order3", writing))), lb, "word_order3SOV"),
     without_quality_risk = if (length(risk)) h1_test(drop_langs(vb, risk)) else NULL,
-    without_not_coded = if (length(not_coded_langs)) h1_test(drop_langs(vb, not_coded_langs)) else NULL)
+    without_not_coded = if (length(not_coded_langs)) h1_test(drop_langs(vb, not_coded_langs)) else NULL,
+    without_pre1950_editions = if (length(spec$pre1950_langs)) h1_test(drop_langs(vb, spec$pre1950_langs)) else NULL,
+    exploratory_without_goldfish_bible = if (length(spec$goldfish_bible_langs)) h1_test(drop_langs(vb, spec$goldfish_bible_langs)) else NULL)
   res$H1 <- h1
 } else res$H1 <- list(verdict = "not run", reason = "no Bible bpe data with SOV and SVO languages")
 
@@ -254,6 +256,8 @@ if (!is.null(vy) && all(c("agglutinative", "fusional") %in% vy$morphology)) {
                                                    "morphologyagglutinative"),
     without_quality_risk = if (length(risk)) h2_test(drop_langs(vy, risk)) else NULL,
     without_not_coded = if (length(not_coded_langs)) h2_test(drop_langs(vy, not_coded_langs)) else NULL,
+    without_pre1950_editions = if (length(spec$pre1950_langs)) h2_test(drop_langs(vy, spec$pre1950_langs)) else NULL,
+    exploratory_without_goldfish_bible = if (length(spec$goldfish_bible_langs)) h2_test(drop_langs(vy, spec$goldfish_bible_langs)) else NULL,
     # Robustness check 5 (prereg PR 30): without the low-confidence morphological-type codings.
     without_low_confidence_morphology = if (length(spec$morph_low_confidence_langs))
       h2_test(drop_langs(vy, spec$morph_low_confidence_langs)) else NULL)
@@ -305,6 +309,26 @@ if (!is.null(lb) && length(blocks$writing) > 0 && sum(lengths(blocks[names(block
     h3$robustness$without_bible_byte_premium <- h3_run(drop_langs(lb, spec$bp_from_bible_langs), max(50, NB %/% 4))
   res$H3 <- h3
 } else res$H3 <- list(verdict = "not run", reason = "writing block or grammatical blocks missing from the language table")
+
+# ---------------------------------------------------------------- secondary: relative to a compression baseline
+# Reviewer C1 (prereg PR 30): H1-H3 refit on log2(neural bits) - log2(n-gram bits) per verse. y_ngram_char
+# (character KN 5-gram) is the registered refit; y_ngram (byte 5-gram) is reported but is not script-neutral: in
+# multi-byte scripts it sees fewer characters of context, so subtracting it partly removes script effects.
+res$baseline_relative <- list()
+for (col in as.character(unlist(spec$baselines))) {
+  rel <- function(d) {
+    if (is.null(d) || !col %in% names(d)) return(NULL)
+    d$y <- d$y - d[[col]]
+    droplevels(d[is.finite(d$y), ])
+  }
+  out_b <- list(outcome = paste("y -", col))
+  rb <- rel(vb); ry <- rel(vy); rl <- rel(lb)
+  if (!is.null(rb) && all(c("SOV", "SVO") %in% rb$word_order3)) out_b$H1 <- h1_test(rb)
+  if (!is.null(ry) && all(c("agglutinative", "fusional") %in% ry$morphology)) out_b$H2 <- h2_test(ry)
+  if (!is.null(rl) && "primary" %in% names(res$H3)) out_b$H3 <- h3_run(rl, max(50, NB %/% 4))
+  out_b$n_langs <- if (is.null(rl)) 0 else nrow(rl)
+  res$baseline_relative[[col]] <- out_b
+}
 
 # ---------------------------------------------------------------- H4: counterfactual speed vs convergence
 cf_all <- read_key("cf_verses")

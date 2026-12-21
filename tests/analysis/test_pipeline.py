@@ -71,6 +71,15 @@ def test_registered_r_models_recover_fake_truth(fake_tree, tmp_path):
     # H3: writing (byte premium) dominates in the fake
     assert c["H3"]["primary"]["D"] > 0
     assert "without_bible_byte_premium" in c["H3"]["robustness"]
+    assert c["H1"]["robustness"]["without_pre1950_editions"]["n_obs"] < c["H1"]["primary"]["n_obs"]
+    assert "exploratory_without_goldfish_bible" in c["H2"]["robustness"]
+    # Baseline-relative refit: the fake n-gram shares each language's effects, so the difference has no
+    # word-order effect beyond run noise
+    br = c["baseline_relative"]["y_ngram_char"]
+    assert abs(br["H1"]["est"]) < 0.02 and br["H1"]["verdict"] == "supported" and "D" in br["H3"]
+    g = s["gates"]
+    assert g["residualized"]["G1a"]["value"] is not None and g["residualized"]["G2"]["value"] is not None
+    assert g["baseline_agreement"]["bpe vs bible-ngram-char"]["rho"] > 0.9
     # H4: sov converges and is slower; nogender converges without a speed change
     t = {(x["base"], x["variant"]): x for x in c["H4"]["transforms"]}
     assert t[("eng", "sov")]["converges"] and t[("eng", "sov")]["speed_effect"]

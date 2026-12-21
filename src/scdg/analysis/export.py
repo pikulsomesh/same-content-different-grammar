@@ -36,6 +36,9 @@ H2B = ("tur", "fusionalize")
 # H4 signed predictions (prereg PR 30), on English.
 H4_SIGNED = dict(base="eng", sov="sov", harmonic="consistent_head_final", case="case", sov_case="sov_case")
 SPEED_SESOI_FRAC = 0.02
+# baseline column -> arm suffix (results/<arm>-ngram-char/...). y_ngram_char (character KN 5-gram) is the registered
+# refit; y_ngram (byte 5-gram) is reported but not script-neutral.
+NGRAM_ARMS = {"y_ngram": "ngram", "y_ngram_char": "ngram-char"}
 
 # Coding sensitivity refits (prereg section 7): each changes one coding alone; a flipped verdict is
 # reported as coding-sensitive. value "own" for family means each listed language becomes its own family.
@@ -98,16 +101,26 @@ def export(res, languages: pd.DataFrame, out: Path, arm: str = "bible", n_boot: 
     files = {}
 
     items = res.items
+    # Compression baselines (reviewer C1, prereg PR 30): per-verse log2 bits of character and byte 5-gram models
+    # trained on the same books, merged so H1-H3 can be refit on neural minus baseline.
+    baselines = {}
+    for col, barm in NGRAM_ARMS.items():
+        b = items[(items["arm"] == f"{arm}-{barm}") & items["variant"].isna()]
+        if not b.empty:
+            baselines[col] = (b.groupby(["lang", "item"], as_index=False)["log2_bits"].mean()
+                              .rename(columns={"item": "verse", "log2_bits": col}))
     nat = items[(items["arm"] == arm) & items["variant"].isna() & ~items["lang"].isin(EXCLUDE_CONFIRMATORY)]
     for tok in sorted(nat["tokenizer"].unique()):
         d = _shared_items(nat[nat["tokenizer"] == tok])
         d = d[["lang", "seed", "item", "log2_bits"]].rename(columns={"item": "verse", "log2_bits": "y"})
         d = d.merge(lt, on="lang", how="inner")
+        for col, b in baselines.items():
+            d = d.merge(b, on=["lang", "verse"], how="left")
         d.insert(0, "tokenizer", tok)
         p = out / f"{arm}_{tok}_verses.csv"
         d.to_csv(p, index=False)
         files[f"verses_{tok}"] = p.name
-        lang_level = d.groupby("lang", as_index=False)["y"].mean().merge(lt, on="lang")
+        lang_level = d.groupby("lang", as_index=False)[["y", *baselines]].mean().merge(lt, on="lang")
         p = out / f"{arm}_{tok}_languages.csv"
         lang_level.to_csv(p, index=False)
         files[f"languages_{tok}"] = p.name
@@ -142,13 +155,17 @@ def export(res, languages: pd.DataFrame, out: Path, arm: str = "bible", n_boot: 
     risk = languages.loc[languages.get("high_risk", pd.Series(False, index=languages.index)).fillna(False).astype(bool),
                          "lang"].tolist()
     spec = dict(
-        sesoi=SESOI, speed_sesoi_frac=SPEED_SESOI_FRAC, positive_control=POSITIVE_CONTROL,
+        baselines=sorted(baselines), sesoi=SESOI, speed_sesoi_frac=SPEED_SESOI_FRAC, positive_control=POSITIVE_CONTROL,
         h2b=dict(base=H2B[0], variant=H2B[1]), h4_signed=H4_SIGNED, alpha=0.05, n_boot=n_boot, seed=seed, primary_tokenizer="bpe", control_tokenizer="byte",
         blocks={b: [c for c in cols if c in kinds] for b, cols in BLOCKS.items()},
         kinds=kinds, controls=[c for c in CONTROLS if c in kinds], skipped_columns=sorted(set(skipped)),
         transforms=transforms, identity=IDENTITY, quality_risk_langs=risk, files=files,
         bp_from_bible_langs=languages.loc[languages.get("bp_from_bible", pd.Series(False, index=languages.index))
                                           .fillna(False).astype(bool), "lang"].tolist(),
+        goldfish_bible_langs=languages.loc[languages.get("goldfish_bible_risk", pd.Series(False, index=languages.index))
+                                           .fillna(False).astype(bool), "lang"].tolist(),
+        pre1950_langs=languages.loc[languages.get("pre1950", pd.Series(False, index=languages.index))
+                                    .fillna(False).astype(bool), "lang"].tolist(),
         morph_low_confidence_langs=languages.loc[languages.get("morph_low_confidence", pd.Series(False, index=languages.index))
                                                  .fillna(False).astype(bool), "lang"].tolist(),
         coding_sensitivity=[c for c in CODING_SENSITIVITY if set(c["langs"]) & set(languages["lang"])],

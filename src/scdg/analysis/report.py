@@ -56,6 +56,11 @@ def _robust(r: dict | None) -> list[str]:
         L.append(_tost_line("Robustness 5, without low-confidence morphology codings", r["without_low_confidence_morphology"]))
     if r.get("without_not_coded"):
         L.append(_tost_line("Sensitivity, without languages that have any `not coded` feature", r["without_not_coded"]))
+    if r.get("without_pre1950_editions"):
+        L.append(_tost_line("Robustness, without editions published before 1950", r["without_pre1950_editions"]))
+    if r.get("exploratory_without_goldfish_bible"):
+        L.append(_tost_line("Exploratory (not registered), without languages whose Goldfish model may have seen Bible text",
+                            r["exploratory_without_goldfish_bible"]))
     return L
 
 
@@ -148,7 +153,9 @@ def hypotheses_section(conf: dict) -> list[str]:
             s = h["secondary"]["tokenizer_B"]
             L.append(f"- Secondary, tokenizer B: D = {_f(s['D'])}, 95% CI {_f(s['ci95'])} → {s['verdict']}.")
         for key, lab in (("without_not_coded", "without languages that have any `not coded` feature"),
-                         ("without_bible_byte_premium", "without the languages whose byte premium was computed from the Bible")):
+                         ("without_bible_byte_premium", "without the languages whose byte premium was computed from the Bible"),
+                         ("without_pre1950_editions", "without editions published before 1950"),
+                         ("exploratory_without_goldfish_bible", "exploratory, without languages whose Goldfish model may have seen Bible text")):
             s = (h.get("robustness") or {}).get(key)
             if s:
                 L.append(f"- Sensitivity, {lab} ({s['n_langs']} languages): D = {_f(s['D'])}, 95% CI {_f(s['ci95'])} → "
@@ -179,6 +186,18 @@ def hypotheses_section(conf: dict) -> list[str]:
         L.append("Both steps use (1|verse) + (1|seed) + (1|variant:seed), so runs, not verses, are the replicates.")
     else:
         L.append(f"Not run: {h.get('reason')}")
+    br = conf.get("baseline_relative") or {}
+    if br:
+        L.append("\n### Secondary: H1–H3 relative to the n-gram baseline\n")
+        L.append("Outcome = log2 neural bits − log2 n-gram bits per verse. The character 5-gram (`y_ngram_char`) is the "
+                 "registered refit; the byte 5-gram (`y_ngram`) is reported but is not script-neutral.\n")
+        for col, b in br.items():
+            if b.get("H1"):
+                L.append(_tost_line(f"{col}: H1 SOV − SVO", b["H1"]))
+            if b.get("H2"):
+                L.append(_tost_line(f"{col}: H2 agglutinative − fusional", b["H2"]))
+            if b.get("H3"):
+                L.append(f"- {col}: H3 D = {_f(b['H3']['D'])}, 95% CI {_f(b['H3']['ci95'])} → {b['H3']['verdict']}.")
     cs = conf.get("coding_sensitivity") or []
     if cs:
         L.append("\n### Coding sensitivity (prereg section 7)\n")
@@ -229,11 +248,23 @@ def write(out: Path, summary: dict, ranks: pd.DataFrame, eff: pd.DataFrame, arm:
             if c.get("value") is not None:
                 L.append(f"\nG3: between-translation variance {_f(c['var_between_translation'], 5)}, between-language "
                          f"variance {_f(c['var_between_language'], 5)}, {c['n_langs_with_extra']} languages with extra "
-                         f"translations.")
+                         f"translations: " + "; ".join(
+                             f"{u['lang']} (main edition {u['main_edition_year'] or 'year unknown'}; extra "
+                             f"{', '.join(u['extra_translations'])})" for u in c.get("languages_used", [])) + ".")
             if c.get("brief_style_eta2") is not None:
                 L.append(f"\nG3 (brief's version, reported): translation-style eta squared {_f(c['brief_style_eta2'])}.")
     d = summary["gates"]["decision"]
     L.append(f"\n**Outcome:** `{d['outcome']}`. {d['action']}\n")
+    rz = summary["gates"].get("residualized") or {}
+    if rz.get("G1a") or rz.get("G2"):
+        g1r, g2r = rz.get("G1a") or {}, rz.get("G2") or {}
+        L.append("Writing-residualized gate values (reported, not gating; rankings replaced by residuals of the "
+                 f"writing-system model): G1a {_f(g1r.get('value'))} ({g1r.get('residualized_on', '')}); "
+                 f"G2 {_f(g2r.get('value'))} ({g2r.get('residualized_on', g2r.get('status', ''))}).\n")
+    ba = summary["gates"].get("baseline_agreement") or {}
+    if ba:
+        L.append("Neural vs n-gram compression baseline rankings (Spearman rho): "
+                 + "; ".join(f"{k} {_f(v['rho'])} ({v['n_langs']} languages)" for k, v in ba.items()) + ".\n")
 
     L += hypotheses_section(summary.get("confirmatory") or {})
 

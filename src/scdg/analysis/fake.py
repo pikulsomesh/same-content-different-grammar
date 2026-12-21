@@ -118,6 +118,10 @@ CF_EFFECTS = {
 }
 # UN-only variants: the local-shuffle positive control has a clear final cost (0.25 nats ~ 0.36 log2 bits).
 UN_CF_EFFECTS = {"eng-cf-localshuffle": (0.25, 1.40)}
+PRE1950 = ["fra", "rus", "ell", "fin", "cmn", "plt", "mri"]
+GOLDFISH_BIBLE = ["urd", "ory", "tam", "tel", "swh", "yor", "zul", "hat", "tgl", "mya", "amh", "quy"]
+# n-gram compression baselines (one deterministic "seed"): log bits above the neural model's
+NGRAM_SHIFT = {"bible-ngram-char": 0.35, "bible-ngram": 0.45}
 HIGH_RISK = ["ell", "kor", "mri", "zul", "gug"]
 
 TRUTH = dict(
@@ -157,6 +161,9 @@ def language_table(rng: np.random.Generator | int = 0) -> pd.DataFrame:
     df["high_risk"] = df["lang"].isin(HIGH_RISK)
     df["bp_from_bible"] = df["lang"].isin(["jav", "quy", "gug", "tgl"])
     df["morph_low_confidence"] = df["lang"].isin(["ben", "ory", "pes", "mya", "hau", "gug"])
+    df["edition_year"] = np.where(df["lang"].isin(PRE1950), 1910, 2010)
+    df["pre1950"] = df["lang"].isin(PRE1950)
+    df["goldfish_bible_risk"] = df["lang"].isin(GOLDFISH_BIBLE)
     return df
 
 
@@ -244,6 +251,9 @@ def generate(
                 d_final, tau_mult = UN_CF_EFFECTS.get(variant) or CF_EFFECTS[variant]
                 for s in range(seeds_500mb if (arm == "un-500mb" and seeds_500mb) else seeds):
                     write_run(arm, variant, "eng", "bpe", s, SCALE_ARMS[arm][1] + d_final, tau_mult, 10_000_000)
+    for barm, shift in NGRAM_SHIFT.items():
+        for lang in table["lang"]:
+            write_run(barm, lang, lang, "byte", 0, shift - T["byte_tokenizer"], 1.0, 1)
     translation_shift = {}
     if extra_translations:
         for lang in [l for l in XT_LANGS if l in present]:

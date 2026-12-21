@@ -142,6 +142,10 @@ def g3(runs: pd.DataFrame, languages: pd.DataFrame, arm: str = "bible") -> dict:
         v_tr = float(np.mean(list(within.values()))) if within else np.nan
         v_lang = float(np.var(base.to_numpy(), ddof=1))
         share = v_tr / (v_tr + v_lang)
+        years = languages.set_index("lang")["edition_year"] if "edition_year" in languages else pd.Series(dtype=float)
+        out["languages_used"] = [dict(lang=b, extra_translations=sorted(xm.loc[b].index.tolist()),
+                                      main_edition_year=None if pd.isna(years.get(b)) else int(years.get(b)))
+                                 for b in sorted(within)]
         out.update(status="ok", value=share, passed=bool(share < THRESHOLDS["G3"]), n_langs_with_extra=len(within),
                    var_between_translation=v_tr, var_between_language=v_lang, per_language_variance=within)
     # The brief's original version, still reported: share of variance explained by the style covariate.
@@ -167,6 +171,65 @@ def decide(checks: list[dict]) -> dict:
     return dict(outcome=key, action=OUTCOMES[key], missing=missing)
 
 
+def _writing_residuals(y: pd.Series, languages: pd.DataFrame, terms: str) -> pd.Series:
+    d = y.rename("y").reset_index().rename(columns={"index": "lang"}).merge(
+        languages.assign(log_bp=np.log(languages["byte_premium"].astype(float)))[["lang", "log_bp", "script_type"]],
+        on="lang").dropna()
+    if len(d) < 4:
+        return pd.Series(dtype=float)
+    return pd.Series(smf.ols(f"y ~ {terms}", d).fit().resid.to_numpy(), index=d["lang"].to_numpy())
+
+
+def residualized(runs: pd.DataFrame, languages: pd.DataFrame, arm: str = "bible") -> dict:
+    """G1a and G2 on writing-residualized rankings (prereg PR 30; reported, not gating).
+
+    Both gates are dominated by orthographic length, so each ranking is replaced by its residuals from the
+    writing-system model (log byte premium + script type; the UN six get log byte premium only, since script
+    type would leave Arabic and Chinese as singleton levels with zero residual).
+    """
+    out = {}
+    if "byte_premium" not in languages or "script_type" not in languages:
+        return dict(status="no byte premium or script type in the language table")
+    d = runs[(runs["arm"] == arm) & _natural(runs)]
+    pairs = {}
+    for tok in (PRIMARY_TOK, CONTROL_TOK):
+        w = d[d["tokenizer"] == tok].pivot_table(index="lang", columns="seed", values=RANK_VALUE)
+        r = {k: _writing_residuals(w[k], languages, "log_bp + C(script_type)") for k in w.columns}
+        for a, b in combinations(sorted(w.columns), 2):
+            pairs[f"{tok}: seed {a} vs {b}"] = _rho(r[a], r[b])
+    vals = [v for v in pairs.values() if np.isfinite(v)]
+    out["G1a"] = dict(value=min(vals) if vals else None, components=pairs, reported_only=True,
+                      residualized_on="log byte premium + script type")
+    nat = _natural(runs)
+    ms = []
+    for a in G2_PRIMARY:
+        x = runs[(runs["arm"] == a) & (runs["tokenizer"] == PRIMARY_TOK) & nat]
+        ms.append(x.groupby("lang")[RANK_VALUE].mean())
+    if all(len(m) for m in ms):
+        r = [_writing_residuals(m, languages, "log_bp") for m in ms]
+        out["G2"] = dict(value=_rho(*r), pair=" vs ".join(G2_PRIMARY), n_langs=int(len(set(r[0].index) & set(r[1].index))),
+                         reported_only=True, residualized_on="log byte premium")
+    else:
+        out["G2"] = dict(value=None, status="no UN runs")
+    return out
+
+
+def baseline_agreement(runs: pd.DataFrame, arm: str = "bible") -> dict:
+    """Spearman rho of the neural rankings against the n-gram compression baselines (reviewer C1)."""
+    nat = _natural(runs)
+    out = {}
+    for barm in (f"{arm}-ngram-char", f"{arm}-ngram"):
+        b = runs[(runs["arm"] == barm) & nat].groupby("lang")[RANK_VALUE].mean()
+        if b.empty:
+            continue
+        for tok in (PRIMARY_TOK, CONTROL_TOK):
+            n = runs[(runs["arm"] == arm) & (runs["tokenizer"] == tok) & nat].groupby("lang")[RANK_VALUE].mean()
+            if not n.empty:
+                out[f"{tok} vs {barm}"] = dict(rho=_rho(n, b), n_langs=int(len(set(n.index) & set(b.index))))
+    return out
+
+
 def run_gates(runs: pd.DataFrame, languages: pd.DataFrame, n_boot: int = 2000) -> dict:
     checks = [*g1(runs), g2(runs, n_boot=n_boot), g3(runs, languages)]
-    return dict(checks=checks, decision=decide(checks))
+    return dict(checks=checks, decision=decide(checks), residualized=residualized(runs, languages),
+                baseline_agreement=baseline_agreement(runs))
