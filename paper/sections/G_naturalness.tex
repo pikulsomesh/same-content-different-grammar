@@ -1,0 +1,36 @@
+\section{Naturalness and translationese checks}
+\label{app:naturalness}
+
+Every text in the Bible and UN arms is a translation, and some languages' texts may read less like
+natural writing than others. Two checks measure this; both are exploratory unless stated.
+
+\paragraph{Naturalness covariate.} Each language's held-out verses and 1,000 training verses are
+scored by that language's Goldfish model \citep{chang2026goldfish}, a small GPT-2 trained only on
+natural web text in one language (the largest available of 1\,GB, 100\,MB, 10\,MB or 5\,MB, with the
+revision pinned in \path{configs/goldfish_models.csv}). Raw bits per byte also reflects how good
+each language's Goldfish model is, so the covariate is the gap
+\[
+  \text{gap} = \text{bits per byte on the Bible text} - \text{bits per byte on native web text},
+\]
+where the native reference is length-matched text from FineWeb-2 \citep{penedo2025fineweb2} (English
+from FineWeb), matched on the target's byte-length quantiles because bits per byte falls with length.
+Texts longer than the 512-token context are scored with a strided window. Goldfish models exist for 47
+of the 50 languages; none exists for K'iche', Iñupiaq or Assyrian Neo-Aramaic (the Classical Syriac
+model is deliberately not used), whose covariate is missing. FineWeb-2 overlaps Goldfish training
+data, which lowers the reference, so the gap is an upper bound on unnaturalness; it shifts every text
+in a language equally. Goldfish training sources for about 25 languages may include religious text
+(Glot500 or NLLB data), which would make Bible verses look natural, so every analysis that uses the
+covariate is repeated without them. On real models, natural sentences cost 1.04 (English), 1.08
+(German) and 1.31 (Turkish) bits per byte against 2.24, 2.44 and 1.98 for the same words shuffled.
+
+\paragraph{Translationese classifier (synthetic contingency).} If the synthetic arm runs, a
+classifier tests whether realizations generated from a content specification can be told apart from
+translations of the English realization: character 1--4-gram term frequency--inverse document frequency (TF-IDF) features and logistic
+regression, with Goldfish bits per byte and log length as optional features, grouped five-fold cross
+validation by item, a permutation test that swaps labels within items, and an item bootstrap CI for the area under the receiver operating
+characteristic curve (ROC AUC). A
+language is flagged as translationese, and regenerated or swapped, if $p < 0.05$ and the lower bound
+of the ROC AUC interval exceeds 0.60. \tbd{register this flag rule before generation, or label it exploratory}.
+
+\result{naturalness gap per language and its correlation with final surprisal; sensitivity without
+the possible-Bible-exposure languages}.

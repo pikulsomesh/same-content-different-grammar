@@ -10,6 +10,24 @@ cd paper && make          # latexmk -pdf; needs TeX Live (latex-extra, bibtex)
 make arxiv                # arxiv.tar.gz with sources and main.bbl
 ```
 
+## Figures and tables
+
+Every figure and generated table comes from the repository, never by hand:
+
+```bash
+make figures          # scripts/make_figures.sh: scripts/analyze.py --fake -> figures/*.pdf (simulated placeholders)
+make figures-real     # same from results/, once the registered runs are committed
+make tables           # scripts/make_tables.py: tables/*.tex from data/bible, typology/data, release/ and the
+                      # counterfactual fixtures; rerun when selection.csv, features_coded.csv, covariates.csv,
+                      # bible_licenses.csv or data/bible/extra_translations.csv change
+```
+
+`figures/source.tex` records whether the figures are simulated (`\simfigstrue`). While they are, every
+figure carries a red placeholder tag under it, and a build with `\draftfalse` fails. `figures/SOURCE`
+says which commit produced them. Figure files: `fig0_h1b_scale` (Figure 1, H1b headline),
+`fig1_learning_curves`, `fig5_counterfactual` (results); `fig2_rankings`, `fig3_tokenizer_agreement`,
+`fig4a_scale_un`, `fig4b_scale_opensubtitles` (Appendix I); `fig6_ngram_baseline` (Appendix F).
+
 ## Draft markers
 
 | Macro | Meaning |
@@ -41,7 +59,7 @@ page on Dec 20, 2026. Corrections to the project brief found in that check:
 
 ### Citation audit, Dec 21, 2026
 
-All 48 entries were re-checked against their landing pages (ACL Anthology, arXiv, publisher, Zenodo,
+All entries (72 after merging PR 62) were re-checked against their landing pages (ACL Anthology, arXiv, publisher, Zenodo,
 GitHub), and every citing sentence was checked against the source. No entry was invented. Fixes:
 
 - Metadata: added DOIs (Kallini, Mielke, Cotterell, Mayer Martins), full EACL details for Hirak et al.,
@@ -59,5 +77,7 @@ GitHub), and every citing sentence was checked against the source. No entry was 
   Janarthan et al. (CoNLL 2026), Kuribayashi et al. (ACL 2024), Clark et al. (TACL 2023), Hahn et al.
   (PNAS 2020), Koplenig et al. (Sci. Rep. 2023), Petrov et al. (NeurIPS 2023), Foroutan et al. (ACL 2026),
   BabyBabelLM (EACL 2026), Wang (arXiv 2612.28351).
+- The 11 references added by the appendix PR (#62) were also verified; DOIs/URLs added (Chen & Goodman,
+  UD, EWT, IMST, BOUN) and FineWeb-2 now cites its COLM 2025 version.
 - PARALLEL-10 has no separate publication: Yang et al. (EMNLP 2026) cite it as forthcoming work.
 
