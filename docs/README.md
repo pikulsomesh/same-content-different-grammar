@@ -3,6 +3,7 @@
 - `index.html`, `assets/`: the static project page, served by GitHub Pages from this folder
   (Settings > Pages > Deploy from a branch > `main` / `/docs`). No build step, no external requests.
 - `naturalness.md`, `statistical-review.md`: method notes.
+- `exploratory-rankings.md`: exploratory look at why Odia, Indonesian and Persian rank where they do (`scripts/ranking_probe.py`).
 
 **Replacing the placeholder figures.** `assets/figures/fig*.svg` are placeholders. When the real figures exist,
 export them as SVG or PNG to the same folder, point the `<img>` tags in `index.html` at them, update the alt text
