@@ -1,0 +1,38 @@
+# line = 0
+# sent = 0
+# text = Evlerimizde kitapları okuyorduk.
+1	Evlerimizde	ev	NOUN	_	Case=Loc|Number=Plur|Number[psor]=Plur|Person[psor]=1	3	obl	_	_
+2	kitapları	kitap	NOUN	_	Case=Acc|Number=Plur	3	obj	_	_
+3	okuyorduk	oku	VERB	_	Aspect=Prog|Mood=Ind|Number=Plur|Person=1|Tense=Past	0	root	_	SpaceAfter=No
+4	.	.	PUNCT	_	_	3	punct	_	_
+
+# line = 1
+# sent = 0
+# text = İsa'nın öğrencileri köye gittiler.
+1	İsa'nın	İsa	PROPN	_	Case=Gen|Number=Sing	2	nmod:poss	_	_
+2	öğrencileri	öğrenci	NOUN	_	Case=Nom|Number=Plur|Number[psor]=Sing|Person[psor]=3	4	nsubj	_	_
+3	köye	köy	NOUN	_	Case=Dat|Number=Sing	4	obl	_	_
+4	gittiler	git	VERB	_	Aspect=Perf|Mood=Ind|Number=Plur|Person=3|Tense=Past	0	root	_	SpaceAfter=No
+5	.	.	PUNCT	_	_	4	punct	_	_
+
+# line = 2
+# sent = 0
+# text = Adam evden geliyordu.
+1	Adam	adam	NOUN	_	Case=Nom|Number=Sing	3	nsubj	_	_
+2	evden	ev	NOUN	_	Case=Abl|Number=Sing	3	obl	_	_
+3-4	geliyordu	_	_	_	_	_	_	_	SpaceAfter=No
+3	geliyor	gel	VERB	_	Aspect=Prog|Polarity=Pos	0	root	_	_
+4	du	i	AUX	_	Aspect=Perf|Mood=Ind|Number=Sing|Person=3|Tense=Past	3	cop	_	_
+5	.	.	PUNCT	_	_	3	punct	_	_
+
+# line = 3
+# sent = 0
+# text = Ben ona söyledim ki o gelmeyecek.
+1	Ben	ben	PRON	_	Case=Nom|Number=Sing|Person=1|PronType=Prs	3	nsubj	_	_
+2	ona	o	PRON	_	Case=Dat|Number=Sing|Person=3|PronType=Prs	3	obl	_	_
+3	söyledim	söyle	VERB	_	Aspect=Perf|Mood=Ind|Number=Sing|Person=1|Tense=Past	0	root	_	_
+4	ki	ki	CCONJ	_	_	6	mark	_	_
+5	o	o	PRON	_	Case=Nom|Number=Sing|Person=3|PronType=Prs	6	nsubj	_	_
+6	gelmeyecek	gel	VERB	_	Aspect=Perf|Mood=Ind|Number=Sing|Person=3|Polarity=Neg|Tense=Fut	3	ccomp	_	SpaceAfter=No
+7	.	.	PUNCT	_	_	3	punct	_	_
+

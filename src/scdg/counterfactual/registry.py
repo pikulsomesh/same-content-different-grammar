@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
-from . import impossible, morph, prodrop, reorder, script
+from . import fusion, impossible, morph, prodrop, reorder, script
 from .sentence import Sentence
 
 TreeTransform = Callable[[Sentence], Sentence]
@@ -32,6 +32,8 @@ TRANSFORMS: dict[str, TreeTransform] = {
     "localshuffle": impossible.localshuffle,
     # pragmatics
     "prodrop": prodrop.prodrop,
+    # morphological type (Turkish, prereg H2b)
+    "fusionalize": fusion.fusionalize,
 }
 
 TEXT_TRANSFORMS: dict[str, TextTransform] = {
@@ -84,6 +86,9 @@ VARIANTS: dict[str, Variant] = {v.dirname: v for v in [
     _v("eng", "sov_case", "core argument order x case marking", ["sov", "case"]),
     _v("eng", "vso_case", "core argument order x case marking", ["vso", "case"]),
     _v("eng", "prodrop", "maximal pro-drop", ["prodrop"], note="upper bound: every personal subject pronoun deleted, not discourse-conditioned"),
+    _v("tur", "identity", "control"),
+    _v("tur", "fusionalize", "morphological type (agglutinative -> fusional)", ["fusionalize"],
+       note="prereg H2b: noun number+possessor+case and verb TAM+copula+person chains -> one portmanteau ending per bundle"),
     _v("hin", "identity", "control"),
     _v("hin", "svo", "core argument order (S/O/V)", ["svo"], note="permutes S, O and V blocks only; not a full verb-medial grammar"),
     _v("hin", "vso", "core argument order (S/O/V)", ["vso"], note="permutes S, O and V blocks only; not a full verb-initial grammar"),

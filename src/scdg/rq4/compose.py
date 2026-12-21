@@ -32,11 +32,12 @@ FEATURE_GROUPS: dict[str, tuple[str, ...]] = {
     "pro_drop": ("prodrop",),
     "regularity": ("regularize_en",),
     "positive_control": ("localshuffle",),  # H1b only; never part of an engineered variant
+    "morphological_type": ("fusionalize",),  # Turkish only (H2b); RQ4 builds on English
 }
 
 # Transforms that ``select_features`` must skip: controls, not grammar features. ``build_pipeline`` still accepts
 # them for explicit stacks.
-NOT_SELECTABLE: frozenset[str] = frozenset({"localshuffle"})
+NOT_SELECTABLE: frozenset[str] = frozenset({"localshuffle", "fusionalize"})
 
 # Canonical stacking order. Morphology is added while the tree is still in base order (agreement and case
 # marking read grammatical relations, not positions); pronoun dropping comes next because it removes words;
@@ -47,6 +48,7 @@ CANONICAL_ORDER: tuple[str, ...] = (
     "gender_remove",
     "case",
     "case_pron",
+    "fusionalize",
     "prodrop",
     "prepositions",
     "postpositions",
