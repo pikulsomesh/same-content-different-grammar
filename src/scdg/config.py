@@ -89,6 +89,9 @@ class TrainConfig:
     checkpoint_minutes: float = 30.0
     length_bucket: int = 64  # pad batches to a multiple of this (limits recompiles)
     eval_batch_size: int = 64
+    # Scale arms only: cut over-long training documents at the context and score over-long eval
+    # documents by sliding window (same as --allow-truncation). Bible arms keep False (prereg §3).
+    allow_truncation: bool = False
 
 
 @dataclass
