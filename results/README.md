@@ -1,5 +1,8 @@
 # Results
 
+**Run progress:** [`results/PROGRESS.md` on the `progress` branch](https://github.com/pikulsomesh/same-content-different-grammar/blob/progress/results/PROGRESS.md),
+rebuilt hourly by the "Run progress" workflow from `configs/expected_runs.yaml` (`python scripts/progress.py` locally).
+
 One run per directory: `results/<arm>/<lang>/<tokenizer>/seed<k>/`, as written by
 `python -m scdg.train --out results/<arm>/<lang>/<tokenizer>/seed<k>`:
 
