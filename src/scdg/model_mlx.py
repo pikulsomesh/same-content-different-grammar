@@ -103,3 +103,96 @@ class GPT(nn.Module):
         if non_embedding:
             n -= self.wpe.weight.size
         return n
+
+
+# --- Llama-style robustness model (brief §10) -------------------------------------------------
+# RMSNorm, SwiGLU, rotary position embeddings, no biases, tied embeddings. Parameter names match
+# ``model_torch.Llama`` and reuse the GPT-2 names (ln_*, attn.c_attn, *.c_proj, wte) where the role
+# is the same, so ``_init_weights`` and the backend weight-decay rule apply unchanged.
+
+
+class LlamaAttention(nn.Module):
+    def __init__(self, cfg: ModelConfig):
+        super().__init__()
+        assert cfg.n_embd % cfg.n_head == 0 and (cfg.n_embd // cfg.n_head) % 2 == 0
+        self.n_head = cfg.n_head
+        hd = cfg.n_embd // cfg.n_head
+        self.c_attn = nn.Linear(cfg.n_embd, 3 * cfg.n_embd, bias=False)
+        self.c_proj = nn.Linear(cfg.n_embd, cfg.n_embd, bias=False)
+        self.rope = nn.RoPE(hd, traditional=False, base=cfg.rope_base)  # rotate-half layout
+        self.resid_dropout = nn.Dropout(cfg.dropout)
+
+    def __call__(self, x, mask):
+        B, T, C = x.shape
+        q, k, v = mx.split(self.c_attn(x), 3, axis=-1)
+        h, hd = self.n_head, C // self.n_head
+        q, k, v = (t.reshape(B, T, h, hd).transpose(0, 2, 1, 3) for t in (q, k, v))
+        q, k = self.rope(q), self.rope(k)
+        y = mx.fast.scaled_dot_product_attention(q, k, v, scale=1.0 / math.sqrt(hd), mask=mask)
+        y = y.transpose(0, 2, 1, 3).reshape(B, T, C)
+        return self.resid_dropout(self.c_proj(y))
+
+
+class SwiGLU(nn.Module):
+    def __init__(self, cfg: ModelConfig):
+        super().__init__()
+        from .config import llama_ffn_hidden
+
+        hidden = llama_ffn_hidden(cfg)
+        self.w_gate = nn.Linear(cfg.n_embd, hidden, bias=False)
+        self.w_up = nn.Linear(cfg.n_embd, hidden, bias=False)
+        self.c_proj = nn.Linear(hidden, cfg.n_embd, bias=False)
+        self.dropout = nn.Dropout(cfg.dropout)
+
+    def __call__(self, x):
+        return self.dropout(self.c_proj(nn.silu(self.w_gate(x)) * self.w_up(x)))
+
+
+class LlamaBlock(nn.Module):
+    def __init__(self, cfg: ModelConfig):
+        super().__init__()
+        self.ln_1 = nn.RMSNorm(cfg.n_embd, eps=cfg.norm_eps)
+        self.attn = LlamaAttention(cfg)
+        self.ln_2 = nn.RMSNorm(cfg.n_embd, eps=cfg.norm_eps)
+        self.mlp = SwiGLU(cfg)
+
+    def __call__(self, x, mask):
+        x = x + self.attn(self.ln_1(x), mask)
+        return x + self.mlp(self.ln_2(x))
+
+
+class Llama(nn.Module):
+    """Llama-style decoder at the same width, depth, heads and init as ``GPT``; see ``ModelConfig``."""
+
+    def __init__(self, cfg: ModelConfig):
+        super().__init__()
+        self.cfg = cfg
+        self.wte = nn.Embedding(cfg.vocab_size, cfg.n_embd)
+        self.drop = nn.Dropout(cfg.dropout)
+        self.h = [LlamaBlock(cfg) for _ in range(cfg.n_layer)]
+        self.ln_f = nn.RMSNorm(cfg.n_embd, eps=cfg.norm_eps)
+        GPT._init_weights(self)
+
+    def __call__(self, idx):
+        B, T = idx.shape
+        mask = nn.MultiHeadAttention.create_additive_causal_mask(T).astype(self.wte.weight.dtype)
+        x = self.drop(self.wte(idx))
+        for block in self.h:
+            x = block(x, mask)
+        x = self.ln_f(x)
+        return self.wte.as_linear(x)  # tied output embedding
+
+    def num_params(self, non_embedding: bool = False) -> int:
+        from mlx.utils import tree_flatten
+
+        # No position table to subtract: RoPE has no parameters.
+        return sum(v.size for _, v in tree_flatten(self.parameters()))
+
+
+def build_model(cfg: ModelConfig) -> nn.Module:
+    """The decoder named by ``cfg.arch``."""
+    if cfg.arch == "gpt2":
+        return GPT(cfg)
+    if cfg.arch == "llama":
+        return Llama(cfg)
+    raise ValueError(f"unknown arch {cfg.arch!r}")

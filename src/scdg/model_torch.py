@@ -92,3 +92,109 @@ class GPT(nn.Module):
         if non_embedding:
             n -= self.wpe.weight.numel()
         return n
+
+
+# --- Llama-style robustness model (brief §10) -------------------------------------------------
+# RMSNorm, SwiGLU, rotary position embeddings, no biases, tied embeddings. Parameter names follow
+# the GPT-2 model where a module has the same role (ln_*, attn.c_attn, *.c_proj, wte), so the
+# weight-decay rule, the scaled residual init and MLX <-> PyTorch weight transfer work unchanged.
+
+
+def rope_tables(T: int, head_dim: int, base: float, device=None):
+    """cos/sin tables for rotate-half RoPE (GPT-NeoX layout; MLX ``nn.RoPE(traditional=False)``)."""
+    half = head_dim // 2
+    inv_freq = base ** (-torch.arange(half, dtype=torch.float32, device=device) / half)
+    ang = torch.arange(T, dtype=torch.float32, device=device)[:, None] * inv_freq[None, :]
+    return ang.cos(), ang.sin()  # (T, half)
+
+
+def apply_rope(x, cos, sin):
+    half = x.shape[-1] // 2
+    x1, x2 = x[..., :half], x[..., half:]
+    return torch.cat([x1 * cos - x2 * sin, x1 * sin + x2 * cos], dim=-1)
+
+
+class LlamaAttention(nn.Module):
+    def __init__(self, cfg: ModelConfig):
+        super().__init__()
+        assert cfg.n_embd % cfg.n_head == 0 and (cfg.n_embd // cfg.n_head) % 2 == 0
+        self.n_head = cfg.n_head
+        self.c_attn = nn.Linear(cfg.n_embd, 3 * cfg.n_embd, bias=False)
+        self.c_proj = nn.Linear(cfg.n_embd, cfg.n_embd, bias=False)
+        self.resid_dropout = nn.Dropout(cfg.dropout)
+
+    def forward(self, x, cos, sin):
+        B, T, C = x.shape
+        q, k, v = self.c_attn(x).split(C, dim=2)
+        h = self.n_head
+        q, k, v = (t.view(B, T, h, C // h).transpose(1, 2) for t in (q, k, v))
+        q, k = apply_rope(q, cos, sin), apply_rope(k, cos, sin)
+        y = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+        y = y.transpose(1, 2).contiguous().view(B, T, C)
+        return self.resid_dropout(self.c_proj(y))
+
+
+class SwiGLU(nn.Module):
+    def __init__(self, cfg: ModelConfig):
+        super().__init__()
+        from .config import llama_ffn_hidden
+
+        hidden = llama_ffn_hidden(cfg)
+        self.w_gate = nn.Linear(cfg.n_embd, hidden, bias=False)
+        self.w_up = nn.Linear(cfg.n_embd, hidden, bias=False)
+        self.c_proj = nn.Linear(hidden, cfg.n_embd, bias=False)
+        self.dropout = nn.Dropout(cfg.dropout)
+
+    def forward(self, x):
+        return self.dropout(self.c_proj(F.silu(self.w_gate(x)) * self.w_up(x)))
+
+
+class LlamaBlock(nn.Module):
+    def __init__(self, cfg: ModelConfig):
+        super().__init__()
+        self.ln_1 = nn.RMSNorm(cfg.n_embd, eps=cfg.norm_eps)
+        self.attn = LlamaAttention(cfg)
+        self.ln_2 = nn.RMSNorm(cfg.n_embd, eps=cfg.norm_eps)
+        self.mlp = SwiGLU(cfg)
+
+    def forward(self, x, cos, sin):
+        x = x + self.attn(self.ln_1(x), cos, sin)
+        return x + self.mlp(self.ln_2(x))
+
+
+class Llama(nn.Module):
+    """Llama-style decoder at the same width, depth, heads and init as ``GPT``; see ``ModelConfig``."""
+
+    def __init__(self, cfg: ModelConfig):
+        super().__init__()
+        self.cfg = cfg
+        self.wte = nn.Embedding(cfg.vocab_size, cfg.n_embd)
+        self.drop = nn.Dropout(cfg.dropout)
+        self.h = nn.ModuleList([LlamaBlock(cfg) for _ in range(cfg.n_layer)])
+        self.ln_f = nn.RMSNorm(cfg.n_embd, eps=cfg.norm_eps)
+        self.apply(GPT._init_weights)
+        for name, p in self.named_parameters():
+            if name.endswith("c_proj.weight"):
+                nn.init.normal_(p, mean=0.0, std=0.02 / math.sqrt(2 * cfg.n_layer))
+
+    def forward(self, idx):
+        B, T = idx.shape
+        cos, sin = rope_tables(T, self.cfg.n_embd // self.cfg.n_head, self.cfg.rope_base, idx.device)
+        x = self.drop(self.wte(idx))
+        for block in self.h:
+            x = block(x, cos, sin)
+        x = self.ln_f(x)
+        return F.linear(x, self.wte.weight)  # tied output embedding
+
+    def num_params(self, non_embedding: bool = False) -> int:
+        # No position table to subtract: RoPE has no parameters.
+        return sum(p.numel() for p in self.parameters())
+
+
+def build_model(cfg: ModelConfig) -> nn.Module:
+    """The decoder named by ``cfg.arch``."""
+    if cfg.arch == "gpt2":
+        return GPT(cfg)
+    if cfg.arch == "llama":
+        return Llama(cfg)
+    raise ValueError(f"unknown arch {cfg.arch!r}")
