@@ -221,3 +221,94 @@ def counterfactual_forest(eff: pd.DataFrame, out: Path, tokenizer: str = "bpe",
                  f"grey band = +/-{sesoi:.3f} equivalence bounds", x=0.01, ha="left", fontsize=10)
     fig.tight_layout()
     return _save(fig, out, name)
+
+
+H1B_VARIANTS = (  # (variant, label, role); role decides the marker fill
+    ("sov", "SOV (core S/O/V order), H1b", "confirmatory"),
+    ("consistent_head_final", "consistently head-final, secondary", "secondary"),
+    ("localshuffle", "local shuffle, positive control", "control"),
+)
+
+
+def h1b_scale(runs: pd.DataFrame, out: Path, name: str = "fig0_h1b_scale", tokenizer: str = "bpe",
+              sesoi: float = 0.070, arms=("un-5mb", "un-50mb", "un-500mb")) -> list[Path]:
+    """Headline figure for H1b: UN English variant minus its identity control at each training size.
+
+    Mean over seeds of the run-level mean log2 bits per held-out document, variant minus identity, with a
+    95% Welch interval over seeds (none when a size has one seed, as the 500 MB tier does at first). The
+    registered TOST with document and seed random effects is in confirmatory.R; this is descriptive.
+    """
+    from .counterfactual import welch_diff
+
+    _style()
+    size = {a: float(a.split("-", 1)[1].lower().replace("mb", "")) for a in arms}
+    d = runs[runs["arm"].isin(arms) & (runs["tokenizer"] == tokenizer) & runs["lang"].str.startswith("eng-cf-")]
+    if d.empty:
+        return []
+    rows = []
+    for arm, g in d.groupby("arm"):
+        ctrl = g.loc[g["lang"] == "eng-cf-identity", "mean_log2_bits"]
+        if ctrl.empty:
+            continue
+        for v, _, _ in H1B_VARIANTS:
+            x = g.loc[g["lang"] == f"eng-cf-{v}", "mean_log2_bits"]
+            if x.empty:
+                continue
+            diff, lo, hi, _ = welch_diff(x, ctrl)
+            rows.append(dict(variant=v, size=size[arm], d=diff, lo=lo, hi=hi, n=len(x)))
+    if not rows:
+        return []
+    e = pd.DataFrame(rows).sort_values("size")
+    fig, ax = plt.subplots(figsize=(5.6, 3.6))
+    ax.axhspan(-sesoi, sesoi, color="#eeeeee", zorder=0, lw=0)
+    ax.axhline(0, color=INK_2, lw=1)
+    for i, (v, label, role) in enumerate(H1B_VARIANTS):
+        g = e[e["variant"] == v]
+        if g.empty:
+            continue
+        c = PALETTE[i]
+        ax.plot(g["size"], g["d"], color=c, lw=1.8, ls="-" if role == "confirmatory" else "--")
+        ok = g["lo"].notna()
+        ax.errorbar(g.loc[ok, "size"], g.loc[ok, "d"], yerr=np.vstack([g.loc[ok, "d"] - g.loc[ok, "lo"],
+                    g.loc[ok, "hi"] - g.loc[ok, "d"]]), fmt="none", ecolor=c, elinewidth=1.2, capsize=2)
+        ax.plot(g["size"], g["d"], "o", ms=6, color=c if role == "confirmatory" else "white", markeredgecolor=c,
+                markeredgewidth=1.5, label=label)
+    ax.set_xscale("log")
+    ax.set_xticks(sorted(e["size"].unique()))
+    ax.set_xticklabels([f"{s:g} MB" for s in sorted(e["size"].unique())])
+    ax.minorticks_off()
+    ax.set_xlabel("Training data (English UTF-8 bytes, log scale)")
+    ax.set_ylabel("Variant minus identity (log2 bits per document)")
+    sec = ax.secondary_yaxis("right", functions=(lambda y: (2.0 ** y - 1) * 100, lambda p: np.log2(1 + p / 100)))
+    sec.set_ylabel("Change in bits (%)")
+    ax.legend(loc="center left", fontsize=7.5)
+    ax.set_title(f"H1b: word order at fixed content across scale (UN English, {tokenizer}); grey band = +/-{sesoi:.3f}",
+                 loc="left", fontsize=9)
+    ax.grid(axis="x", visible=False)
+    fig.tight_layout()
+    return _save(fig, out, name)
+
+
+def ngram_agreement(seed_sum: pd.DataFrame, languages: pd.DataFrame, out: Path, arm: str = "bible",
+                    tokenizer: str = "bpe", baseline: str = "ngram-char", name: str = "fig6_ngram_baseline") -> list[Path]:
+    """Neural final surprisal against the non-neural KN 5-gram baseline, one point per language."""
+    _style()
+    m = seed_sum[seed_sum["metric"] == "mean_log2_bits"]
+    a = m[(m["arm"] == arm) & (m["tokenizer"] == tokenizer)].set_index("lang")["mean"]
+    b = m[m["arm"] == f"{arm}-{baseline}"].set_index("lang")["mean"]
+    d = pd.concat([a.rename("neural"), b.rename("ngram")], axis=1).dropna()
+    if len(d) < 3:
+        return []
+    rho = d["neural"].rank().corr(d["ngram"].rank())
+    fig, ax = plt.subplots(figsize=(4.6, 4.2))
+    ax.scatter(d["ngram"], d["neural"], s=22, color=PALETTE[0], edgecolor="white", linewidth=1, zorder=2)
+    resid = d["neural"] - np.poly1d(np.polyfit(d["ngram"], d["neural"], 1))(d["ngram"])
+    for lang in resid.abs().sort_values(ascending=False).index[:6]:
+        ax.annotate(lang, (d.loc[lang, "ngram"], d.loc[lang, "neural"]), xytext=(4, 3), textcoords="offset points",
+                    fontsize=7, color=INK_2)
+    unit = "character" if baseline.endswith("char") else "byte"
+    ax.set_xlabel(f"KN {unit} 5-gram: mean log2 bits per verse")
+    ax.set_ylabel(f"Neural ({tokenizer}): mean log2 bits per verse")
+    ax.set_title(f"Neural vs n-gram baseline ({arm}), Spearman rho = {rho:.3f}", loc="left", fontsize=9)
+    fig.tight_layout()
+    return _save(fig, out, name)

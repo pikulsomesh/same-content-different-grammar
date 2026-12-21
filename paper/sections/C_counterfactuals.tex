@@ -1,38 +1,209 @@
 \section{Counterfactual transforms}
 \label{app:counterfactuals}
 
-\begin{table}[h]
+Every counterfactual corpus is built from a dependency parse of a base corpus by a deterministic,
+unit-tested rule (\path{src/scdg/counterfactual/}). Parsing uses Stanza \citep{qi2020stanza}
+version 1.15.1, pinned for every arm, with its default Universal Dependencies (UD) models: English Web
+Treebank (EWT) \citep{silveira2014gold} for English, the Hindi Dependency Treebank (HDTB) for Hindi
+and IMST \citep{sulubacak2016universal} for Turkish. Each variant of a base is written to
+\path{data/processed/bible/<base>-cf-<variant>/} with the same line order as the base, so line $i$
+is still the same verse, together with \path{cf_stats.json} (lines changed, bytes and words).
+The control for every variant is the \emph{identity} variant of the same base: parsed and rendered
+through the same code with no change, so that any spacing or tokenization artifact of the pipeline
+affects both sides of the comparison. \tbd{code commit hash of the transforms at the
+\texttt{prereg-v1} tag}.
+
+\subsection{Variants and their status}
+
+\Cref{tab:transforms} summarizes the variants and \cref{tab:cfexamples} shows each one on a fixture
+sentence. Only information-preserving transforms are confirmatory for H4; the lossy ones (maximal
+pro-drop, Hindi gender removal, IPA) and the composite cells are exploratory. Two linguists reviewed
+every transform; where they agreed, the labels were narrowed so that the paper never claims more than
+the rewrite does (\cref{app:deviations}).
+
+\begin{table}[!htbp]
   \centering
-  \caption{Counterfactual variants. Each changes one feature of the parsed base corpus by a
-  deterministic rule and is compared with the identity variant of the same base. Confirmatory
-  transforms are information-preserving; lossy ones are exploratory.}
+  \caption{Counterfactual variants. Each changes one feature of the parsed base corpus and is
+  compared with the identity variant of the same base. Conf.: confirmatory for H4; expl.:
+  exploratory. H2b and H1b variants are separate registered claims.}
   \label{tab:transforms}
   \small
-  \begin{tabularx}{\linewidth}{@{}lXll@{}}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}p{2.1cm}@{}}
     \toprule
-    Transform & Feature changed & Bases & Status \\
+    Transform & Feature changed (WALS chapter) & Bases & Status \\
     \midrule
-    Identity & None (parse and relinearize in the original order) & English, Hindi & Control \\
-    Core S/O/V order & Order of subject, object and verb (SVO, SOV, VSO); other constituents keep their order & English, Hindi & Confirmatory \\
-    Adposition + relative-clause order & Prepositions $\leftrightarrow$ postpositions; relative clause before $\leftrightarrow$ after the noun; genitive, adjective order and Hindi correlatives unchanged & English, Hindi & Confirmatory \\
-    Artificial gender (add) & Arbitrary noun classes with agreement on verbs, auxiliaries, copulas and predicative adjectives & English & Confirmatory \\
-    Gender agreement (remove) & Feminine agreement neutralized in Hindi & Hindi & Exploratory \\
-    Case marking & Overt noun-phrase case added to existing pronoun case & English & Confirmatory \\
-    Romanization & Hindi in Latin script, losslessly reversible & Hindi & Confirmatory \\
-    Maximal pro-drop & All personal subject pronouns removed; an upper bound, not discourse-conditioned pro-drop & English, Hindi & Exploratory \\
-    Approximate IPA & Approximate broad phonemic IPA of Hindi with rule-based schwa deletion & Hindi & Exploratory \\
+    Identity & None (parse and relinearize in the original order) & eng, hin, tur & Control \\
+    Core S/O/V order & Order of subject, object and verb blocks (81A); other constituents keep their order & eng, hin & Conf. \\
+    Adposition order & Prepositions $\leftrightarrow$ postpositions (85A) & eng, hin & Conf. \\
+    Relative-clause order & Relative clause before $\leftrightarrow$ after the noun (90A); weak in Hindi & eng, hin & Conf. \\
+    Adposition + relative-clause order & Both of the above; genitive and adjective order unchanged & eng, hin & Conf. \\
+    Artificial gender (add) & Arbitrary noun classes with agreement on verbs, auxiliaries, copulas and predicative adjectives (30A, 31A) & eng & Conf. \\
+    Case marking with pronouns & Role suffixes on head nouns and pronouns, one case system (49A) & eng & Conf. \\
+    Case marking, nouns only & Role suffixes on head nouns, added to English pronoun case & eng & Expl. \\
+    Order $\times$ case & SOV or VSO crossed with case marking ($2\times2$) & eng & Expl. cells \\
+    Romanization & Hindi in Latin script, losslessly reversible & hin & Conf. \\
+    Gender agreement (remove) & Feminine agreement neutralized & hin & Expl. (lossy) \\
+    Maximal pro-drop & Every personal subject pronoun removed (101A); an upper bound & eng, hin & Expl. (lossy) \\
+    Approximate IPA & Broad phonemic IPA of Hindi with rule-based schwa deletion & hin & Expl. (lossy) \\
+    Tone marks stripped & Vietnamese tone diacritics removed (no parse; control = raw text) & vie & Expl. (lossy) \\
+    Fusionalize & Turkish suffix chains $\to$ one portmanteau ending per feature bundle & tur & H2b \\
+    \midrule
+    SOV (UN) & Core S/O/V order on UN English at 5, 50, 500\,MB & eng (UN) & H1b \\
+    Consistently head-final (UN) & Case + adposition and relative-clause order + SOV & eng (UN) & H1b secondary \\
+    Local shuffle (UN) & Words permuted within fixed 3-word windows & eng (UN) & H1b pos.\ control \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-\paragraph{Word order $\times$ case.} On English, clause order (SVO, SOV) is crossed with case
-marking (absent, present) in a $2\times2$ design.
+{\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.7cm}>{\raggedright\arraybackslash}p{1.3cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\caption{Each variant applied to a sentence of the unit-test fixtures (\texttt{tests/fixtures/counterfactual/},
+hand-checked gold trees), generated by \texttt{paper/scripts/make\_tables.py}. Hindi is shown in the
+ISO 15919 romanization for display only; the corpora keep Devanagari except for the romanization
+variant. The IPA variant is not shown. The first fixture sentence that the variant changes is used.}
+\label{tab:cfexamples}\\
+\toprule
+Variant & Status & Identity & Variant \\
+\midrule
+\endfirsthead
+\toprule
+Variant & Status & Identity & Variant \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\inputtable{tables/cf_examples.tex}
+\end{longtable}
+}
 
-\paragraph{Validation.} Two linguists reviewed every transform. Removing gender from Hindi is
-audited for residual feminine agreement on possessives, adjectives, participles, auxiliaries and
-ordinals before training. \tbd{for each transform: the rule as pseudo-code, the parser version, the code commit hash, the
-share of sentences the rule could apply to, and an example verse before and after. Report parser
-accuracy on a hand-checked sample of verses}.
+\subsection{Rules}
 
-Removing gender from Hindi deletes agreement information, so it is not information-preserving and
-is exploratory; this is recorded in the pre-registration's deviations log.
+\paragraph{Core S/O/V order.} For every clause head (a verb, a predicate with a copula, or any word
+with a subject or object), dependents are grouped into three blocks: S (\texttt{nsubj},
+\texttt{csubj}), O (\texttt{obj}, \texttt{iobj}; for a copular clause, the predicate nominal with its
+modifiers) and V (the head with \texttt{aux}, \texttt{cop}, \texttt{compound:prt}, negation, Hindi
+conjunct-verb \texttt{compound}, and postpositions after a Hindi verbal noun). The three blocks are
+put in the target order. Material before the first block and after the last stays in place; material
+between blocks travels with a neighbouring block (\texttt{case}, \texttt{mark} and \texttt{cc}
+forward, everything else backward). Relative and interrogative pronouns stay clause-initial. After
+\citet{ravfogel2019studying}. The output is a harmonically mismatched language, not a natural
+verb-final or verb-initial one.
+
+\paragraph{Adposition and relative-clause order.} \texttt{case} dependents tagged ADP move as one
+block to the end of their phrase (before trailing punctuation) or to its start; English possessive
+\emph{'s} is not an adposition and stays. \texttt{acl:relcl} subtrees move to the start of their noun
+phrase (after any adposition) or right after the noun. Hindi relative clauses are mostly correlative
+(\emph{jo \ldots\ vah}) rather than \texttt{acl:relcl}, so the Hindi relative-clause flip changes about
+2\% of sentences and is a weak manipulation.
+
+\paragraph{Case marking.} The head noun (NOUN, PROPN) of a subject takes \emph{-ka}, of an object
+\emph{-ri}, of an indirect object \emph{-mu}; coordinated nouns share the first conjunct's role. In the
+confirmatory version, pronouns are reset to their nominative stem and take the same suffix
+(\emph{him} $\to$ \emph{he-ri}), so English has one case system; in the exploratory version they keep
+English's suppletive case.
+
+\paragraph{Artificial gender.} Each noun gets a class: natural gender for a short list of sex-specific
+nouns and pronouns, otherwise a fixed hash of the lemma (about half in each class). Attributive
+adjectives take \emph{-o} or \emph{-a}; every auxiliary and copula, the main verb and predicative
+adjectives of each clause with a recoverable subject take the subject's suffix (the clause's own
+subject, the first conjunct's for coordinated verbs, the modified noun for relative clauses with a
+relative-pronoun subject). Subjects without gender take the masculine default. A unit test checks
+every finite verbal element of the fixtures.
+
+\paragraph{Gender removal (Hindi, exploratory).} Feminine agreement forms of verbs, auxiliaries,
+adjectives, possessives, ordinals and the genitive become masculine, choosing the form from the
+training corpus (most frequent masculine form with the same lemma and features) with a rule fallback;
+forms attested as masculine at least 25\% of the time are treated as invariant. Every build audits
+residual feminine agreement: on the HDTB development set, 3 of 1,981 agreement targets remain (all in
+one invariant light verb).
+
+\paragraph{Maximal pro-drop (exploratory).} Personal subject pronouns (\texttt{nsubj} with
+PronType=Prs) are deleted with any attached case marker; expletive, relative, interrogative,
+indefinite and reflexive pronouns and coordinated pronouns stay. Inserting dropped Hindi subjects was
+tried and abandoned: most subjectless Hindi clauses have no missing pronoun.
+
+\paragraph{Script (Hindi).} Romanization is a one-to-one ISO 15919 transliteration that keeps the
+inherent vowel. The IPA variant is broad phonemic transcription with word-final and V\,C\,\_\,C\,V
+schwa deletion and homorganic nasals; it misses some loans, compounds and morpheme boundaries. Both
+map the danda to a full stop and Devanagari digits to ASCII.
+
+\paragraph{Local shuffle (H1b positive control).} Words of each sentence are permuted within
+consecutive, non-overlapping windows of 3, using one fixed seed restarted for every sentence, so the
+permutation depends only on the position and the sentence length. It is deterministic and invertible
+given the length, in the style of the impossible languages of \citet{kallini2024mission}, but on parsed
+words so that it shares the identity control's parse-render path.
+
+\subsection{Turkish fusionalize (H2b)}
+\label{app:h2b}
+
+Turkish strings one suffix per meaning. The transform replaces each inflectional chain with one
+invented ending chosen by the whole feature bundle, as a fusional language would, and changes
+nothing else (\path{src/scdg/counterfactual/fusion.py}).
+\begin{itemize}
+  \item \emph{Nouns} (NOUN, PROPN): number + possessor + case, from the parser's \texttt{Number},
+        \texttt{Person[psor]}, \texttt{Number[psor]} and \texttt{Case}; 111 bundles
+        (\emph{ev-ler-imiz-de} $\to$ \emph{ev} + ending(plural, 1st plural possessor, locative)). The
+        unmarked singular nominative stays unmarked. Suffixes after a proper name's apostrophe are
+        fused after it.
+  \item \emph{Finite verbs} (VERB with \texttt{Person}): tense, aspect and mood (TAM) + copula (past,
+        evidential, conditional, \emph{-DIr}) + person and number; 329 bundles
+        (\emph{gel-iyor-du-m} $\to$ \emph{gel} + ending). Voice, ability and negation stay in the stem;
+        the negative aorist and the lexical aorist classes are separate cells, like conjugation
+        classes. Participles, converbs and verbal nouns are out of scope.
+  \item \emph{The table} is fixed and bijective: each bundle gets its own consonant--vowel--consonant
+        (CVC) ending whose vowel is an archiphoneme that harmonizes with the stem, so vowel harmony, a
+        separate feature, is untouched. No ending is a Turkish suffix. The order of endings was frozen
+        once (rarest word-final trigram first, over UD Turkish and the Turkish Bible); changing it needs
+        a logged deviation.
+  \item \emph{Information preservation.} A chain is fused only if regenerating it from stem and
+        bundle with Turkish morphophonology (harmony, consonant assimilation, buffer consonants,
+        \emph{k}$\to$\emph{ğ}) reproduces the exact letters, so the inverse map restores every fused word.
+        Otherwise the word is left unchanged and counted as uncovered. Stem allomorphs conditioned by
+        the chain remain (\emph{kitab-} before a vowel), a small known leak.
+\end{itemize}
+On gold UD Turkish test trees (\path{scripts/tur_fusion_check.py}), the transform fuses 96.7\% of
+in-scope nouns and 98.8\% of finite verbs in IMST (1,100 sentences), and 93.1\% and 86.2\% in BOUN
+\citep{turk2022boun} (979 sentences; BOUN lemmatizes derived verbs to their noun root). There are no
+round-trip errors and no ambiguous output types in either. The surface-derived TAM agrees with the gold
+features for 99.6\% (IMST) and 95.7\% (BOUN) of fused verbs, and parse-and-render reproduces the
+treebank text for 99.9\% and 99.2\% of sentences. \tbd{Stanza accuracy on these sets and coverage on
+the parsed Turkish Bible, from the Turkish fusion check workflow}. The Turkish text is licensed
+CC BY-ND, so transformed Turkish is never uploaded; runners rebuild it.
+
+\subsection{Coverage and parser accuracy}
+\label{app:parser}
+
+\paragraph{Coverage on gold trees.} \Cref{tab:coverage} gives the share of sentences each variant
+changes on gold UD development trees (\path{scripts/cf_ud_check.py}), which isolates transform
+behaviour from parser errors.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Share of sentences changed on gold UD development trees.}
+  \label{tab:coverage}
+  \small
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    Variant & English EWT (2,001) & Hindi HDTB (1,659) \\
+    \midrule
+    SOV (eng) / SVO (hin) & 59\% & 75\% \\
+    VSO & 61\% & 97\% \\
+    Postpositions (eng) / prepositions (hin) & 49\% & 97\% \\
+    Relative clause pre (eng) / post (hin) & 10\% & 2\% \\
+    Adposition + relative clause & 51\% & 97\% \\
+    Gender added (eng) / removed (hin) & 74\% & 57\% \\
+    Case & 51\% & -- \\
+    Maximal pro-drop & 38\% & 19\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Parser accuracy and agreement (registered check).} The corpora are built from Stanza
+parses, not gold trees. \texttt{python -m scdg.counterfactual.parser\_check} re-parses the UD
+development sets with the pinned Stanza on gold tokens and reports universal part-of-speech (UPOS)
+accuracy and unlabelled and labelled attachment scores (UAS, LAS), and, per variant, coverage on gold
+and on predicted trees and \emph{agreement}: the share of sentences whose output from the predicted
+parse equals the output from the gold parse, overall and among sentences the variant changes. Because
+tokenization is gold, these are upper bounds. For H1b, a seeded sample of 100 UN sentences per size is
+hand-checked for every variant. \tbd{UPOS, UAS, LAS and per-variant agreement from the parser-check
+workflow; H1b hand-check accuracy per size; share of UN sentences changed per size}.
