@@ -5,6 +5,7 @@
 #   e.g. data/nway/download_opus_moses.sh OpenSubtitles v2018 tr fa hu fi ar ru zh_cn fr es
 #
 # Files go to data/raw/opus/<CORPUS>/<VERSION>/<pair>/ (override with OPUS_DEST).
+# OPUS_UNZIP=0 keeps only the zip (build_pivot_nway.py reads it in place; saves disk on CI runners).
 # OPUS names a pair by its two codes in alphabetical order (ar-en, en-tr, en-zh_cn).
 # Check the corpus page on opus.nlpl.eu for the codes and versions available.
 #
@@ -31,6 +32,10 @@ for lang in "$@"; do
     echo "fetching $url"
     curl --fail --location --retry 5 --retry-delay 10 -C - -o "$zip.partial" "$url"
     mv "$zip.partial" "$zip"
+  fi
+  if [[ "${OPUS_UNZIP:-1}" == 0 ]]; then
+    echo "$pair: $(du -h "$zip" | cut -f1) zip (not unpacked)"
+    continue
   fi
   if ! ls "$dir"/*."$pair"."$lang" >/dev/null 2>&1; then
     unzip -o -q "$zip" -d "$dir"

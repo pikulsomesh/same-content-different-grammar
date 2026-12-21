@@ -1,0 +1,65 @@
+# Build the OpenSubtitles scale set (arms os-5mb, os-smax) on a hosted runner and check it.
+# Publishes only manifest.json / layout.json (line counts, byte sizes, sha256, leak checks): OPUS gives
+# no license for OpenSubtitles text, so the text itself never leaves the runner except in the Actions
+# cache, which train-matrix.yml restores for arm os-5mb. The cache key below is computed exactly as
+# train-matrix.yml computes it for:
+#   arm=os-5mb  data_root=data/processed/opensubs/os-5mb
+#   data_build="bash data/nway/build_opensubs_hosted.sh"
+#   data_key_files="data/nway/**,data/un/prepare_un_slices.py"
+name: OpenSubtitles data
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  BUILD: bash data/nway/build_opensubs_hosted.sh
+  KEYFILES: data/nway/**,data/un/prepare_un_slices.py
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - id: key
+        run: |
+          # same recipe as train-matrix.yml (plan job, step "key")
+          shopt -s globstar nullglob
+          h=$( { echo "$BUILD"; for g in ${KEYFILES//,/ }; do for f in $g; do [ -f "$f" ] && sha256sum "$f"; done; done; } | sha256sum | cut -c1-20)
+          echo "key=data-os-5mb-$h" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download, align, slice, lay out
+        run: |
+          start=$(date +%s)
+          bash -c "$BUILD"
+          echo "build took $(( ($(date +%s) - start) / 60 )) min" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Summary
+        run: |
+          python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json
+          m = json.load(open("data/processed/opensubs/slices/manifest.json"))
+          lay = json.load(open("data/processed/opensubs/layout.json"))
+          print("filter counts:", m["filter_counts"])
+          print("\n| split | lines | en MB | min/max bytes vs en |\n|---|---|---|---|")
+          for s, d in m["splits"].items():
+              r = [v["bytes_vs_en"] for v in d.values()]
+              print(f"| {s} | {d['en']['lines']:,} | {d['en']['bytes']/1e6:.2f} | {min(r)}-{max(r)} |")
+          print("\nleak checks:", lay["checks"]["heldout_leaks"])
+          PY
+      - name: Save corpus for train-matrix (arm os-5mb)
+        uses: actions/cache/save@v4
+        with:
+          path: data/processed/opensubs/os-5mb
+          key: ${{ steps.key.outputs.key }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opensubs-manifest-${{ github.run_id }}
+          path: |
+            data/processed/opensubs/slices/manifest.json
+            data/processed/opensubs/layout.json
+          retention-days: 90
