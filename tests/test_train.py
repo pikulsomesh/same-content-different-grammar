@@ -172,3 +172,19 @@ def test_interrupted_run_resumes_to_identical_curve(tmp_path, monkeypatch, backe
     np = pytest.importorskip("numpy")
     for a, b in zip(full, resumed):
         assert a[0] == b[0] and np.allclose(a[1:], b[1:], rtol=1e-6, atol=0), (a, b)
+
+
+def test_test_split_guard_without_tag(monkeypatch):
+    import pytest
+    from scdg import train as tr
+
+    monkeypatch.delenv(tr.ALLOW_UNTAGGED_ENV, raising=False)
+    monkeypatch.setattr(tr, "prereg_tag_present", lambda tag=tr.PREREG_TAG: False)
+    with pytest.raises(SystemExit):
+        tr.check_test_split_allowed("test")
+    assert tr.check_test_split_allowed("dev") is False
+    monkeypatch.setattr(tr, "prereg_tag_present", lambda tag=tr.PREREG_TAG: True)
+    assert tr.check_test_split_allowed("test") is False
+    monkeypatch.setattr(tr, "prereg_tag_present", lambda tag=tr.PREREG_TAG: False)
+    monkeypatch.setenv(tr.ALLOW_UNTAGGED_ENV, "1")
+    assert tr.check_test_split_allowed("test") is True
