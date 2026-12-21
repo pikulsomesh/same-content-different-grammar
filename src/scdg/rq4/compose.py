@@ -34,6 +34,10 @@ FEATURE_GROUPS: dict[str, tuple[str, ...]] = {
     "positive_control": ("localshuffle",),  # H1b only; never part of an engineered variant
 }
 
+# Transforms that ``select_features`` must skip: controls, not grammar features. ``build_pipeline`` still accepts
+# them for explicit stacks.
+NOT_SELECTABLE: frozenset[str] = frozenset({"localshuffle"})
+
 # Canonical stacking order. Morphology is added while the tree is still in base order (agreement and case
 # marking read grammatical relations, not positions); pronoun dropping comes next because it removes words;
 # reorderings come last, most local first, so a clause-level move carries already-reordered phrases with it.
@@ -163,6 +167,8 @@ def select_features(
     rng = random.Random(seed)
     rows = []
     for e in effects:
+        if e.name in NOT_SELECTABLE:
+            continue
         d = list(e.per_verse_delta)
         mean = sum(d) / len(d)
         upper = _bootstrap_upper(d, n_boot, alpha, rng)
