@@ -150,6 +150,18 @@ def hypotheses_section(conf: dict) -> list[str]:
         L.append("Both steps use (1|verse) + (1|seed) + (1|variant:seed), so runs, not verses, are the replicates.")
     else:
         L.append(f"Not run: {h.get('reason')}")
+    cs = conf.get("coding_sensitivity") or []
+    if cs:
+        L.append("\n### Coding sensitivity (prereg section 7)\n")
+        rows = []
+        for c in cs:
+            langs = c["langs"] if isinstance(c["langs"], list) else [c["langs"]]
+            v = c.get("verdicts") or {}
+            flipped = c.get("flipped") or []
+            flipped = [flipped] if isinstance(flipped, str) else flipped
+            rows.append(dict(change=c["name"], languages=", ".join(langs), H1=v.get("H1", "—"), H2=v.get("H2", "—"),
+                             H3=v.get("H3", "—"), coding_sensitive=", ".join(flipped) or ("none" if v else c.get("note", ""))))
+        L.append(_table(rows))
     L.append(f"\n_R models took {_f(conf.get('seconds'), 0)} s._\n")
     return L
 

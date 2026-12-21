@@ -344,6 +344,42 @@ if (!is.null(cf)) {
                  n_confirmatory = n_conf, n_pass_both = pass_both, verdict = verdict, transforms = rows)
 } else res$H4 <- list(verdict = "not run", reason = "no counterfactual runs with an identity control")
 
+# ---------------------------------------------------------------- coding sensitivity (prereg section 7)
+recode <- function(d, cs) {
+  if (is.null(d)) return(NULL)
+  hit <- d$lang %in% cs$langs
+  if (cs$column == "family") {
+    d$family <- as.character(d$family)
+    d$family[hit] <- paste0("own:", d$lang[hit])
+  } else {
+    v <- as.character(d[[cs$column]])
+    v[hit] <- cs$value
+    d[[cs$column]] <- if (is.factor(d[[cs$column]])) factor(v) else v
+  }
+  prep(d)
+}
+cs_list <- spec$coding_sensitivity
+if (!is.null(cs_list) && length(cs_list) > 0) {
+  if (is.data.frame(cs_list)) cs_list <- lapply(seq_len(nrow(cs_list)), function(i) as.list(cs_list[i, ]))
+  used <- c("family", "lang", unname(unlist(blocks)), "word_order3", ctrl)
+  base_v <- list(H1 = res$H1$verdict, H2 = res$H2$verdict, H3 = res$H3$verdict)
+  res$coding_sensitivity <- lapply(cs_list, function(cs) {
+    cs$langs <- unlist(cs$langs)
+    out <- list(name = cs$name, langs = cs$langs, column = cs$column, value = cs$value)
+    if (!cs$column %in% used) {
+      out$note <- "column is not in any registered H1-H3 model; no refit needed"
+      return(out)
+    }
+    v <- list()
+    if (!is.null(vb) && "primary" %in% names(res$H1)) v$H1 <- h1_test(recode(vb, cs))$verdict
+    if (!is.null(vy) && "primary" %in% names(res$H2)) v$H2 <- h2_test(recode(vy, cs))$verdict
+    if (!is.null(lb) && "primary" %in% names(res$H3)) v$H3 <- h3_run(recode(lb, cs), max(50, NB %/% 4))$verdict
+    out$verdicts <- v
+    out$flipped <- names(v)[sapply(names(v), function(h) !identical(v[[h]], base_v[[h]]))]
+    out
+  })
+}
+
 # ---------------------------------------------------------------- H1b: English SOV vs identity across UN sizes
 un <- read_key("un_cf")
 if (!is.null(un)) {

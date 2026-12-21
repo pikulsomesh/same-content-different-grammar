@@ -36,7 +36,7 @@ def test_export_writes_model_tables(loaded, tmp_path):
     v = pd.read_csv(tmp_path / spec["files"]["verses_bpe"])
     assert set(v["word_order3"]) <= {"SOV", "SVO", "other"}
     assert "epo" not in set(v["lang"])
-    assert len(v) == 24 * 3 * 60  # 25 languages in the small sample, Esperanto left out
+    assert len(v) == 26 * 3 * 60  # 27 languages in the small sample, Esperanto left out
 
 
 def test_pipeline_without_r(fake_tree, tmp_path):
@@ -81,7 +81,11 @@ def test_registered_r_models_recover_fake_truth(fake_tree, tmp_path):
     assert [r["size_mb"] for r in c["H1b"]["per_size"]] == [5, 50, 500]
     assert c["H1b"]["verdict"] in ("supported", "inconclusive")
     assert all(abs(r["est"]) < 0.07 for r in c["H1b"]["per_size"])
-    assert "H1" in (tmp_path / "report.md").read_text()
+    cs = {x["name"]: x for x in c["coding_sensitivity"]}
+    assert set(cs["Burmese case none"]["verdicts"]) == {"H1", "H2", "H3"}
+    assert "Igbo alignment nominative-accusative" not in cs  # Igbo is not in the small sample
+    assert set(cs["creoles as their own family"]["verdicts"]) == {"H1", "H2", "H3"}
+    assert "Coding sensitivity" in (tmp_path / "report.md").read_text()
 
 
 def test_language_table_from_repository():

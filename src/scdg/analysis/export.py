@@ -28,6 +28,17 @@ CONFIRMATORY_TRANSFORMS = {"svo", "sov", "vso", "postpositions", "prepositions",
 LOSSY_TRANSFORMS = {"prodrop", "ipa", ("hin", "gender_remove")}
 IDENTITY = "identity"
 
+# Coding sensitivity refits (prereg section 7): each changes one coding alone; a flipped verdict is
+# reported as coding-sensitive. value "own" for family means each listed language becomes its own family.
+CODING_SENSITIVITY = [
+    dict(name="creoles as their own family", langs=["hat", "tpi"], column="family", value="own"),
+    dict(name="vocalized Syriac as alphabet", langs=["aii"], column="script_type", value="alphabet"),
+    dict(name="Burmese case none", langs=["mya"], column="case", value="none"),
+    dict(name="Igbo alignment nominative-accusative", langs=["ibo"], column="alignment", value="nominative-accusative"),
+    dict(name="Assyrian Neo-Aramaic alignment nominative-accusative", langs=["aii"], column="alignment",
+         value="nominative-accusative"),
+]
+
 # Languages left out of the confirmatory H1-H3 models (prereg section 2): Esperanto is constructed.
 EXCLUDE_CONFIRMATORY = {"epo"}
 
@@ -125,6 +136,7 @@ def export(res, languages: pd.DataFrame, out: Path, arm: str = "bible", n_boot: 
         transforms=transforms, identity=IDENTITY, quality_risk_langs=risk, files=files,
         morph_low_confidence_langs=languages.loc[languages.get("morph_low_confidence", pd.Series(False, index=languages.index))
                                                  .fillna(False).astype(bool), "lang"].tolist(),
+        coding_sensitivity=[c for c in CODING_SENSITIVITY if set(c["langs"]) & set(languages["lang"])],
         excluded_from_confirmatory=sorted(EXCLUDE_CONFIRMATORY & set(languages["lang"])),
     )
     (out / "spec.json").write_text(json.dumps(spec, indent=2))
