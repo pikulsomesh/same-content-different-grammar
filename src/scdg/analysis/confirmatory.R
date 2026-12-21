@@ -494,6 +494,9 @@ if (!is.null(lb) && length(blocks$writing) > 0 && sum(lengths(blocks[names(block
     h3$robustness$without_not_coded <- h3_run(drop_langs(lb, not_coded_langs), max(50, NB %/% 4))
   if (length(spec$bp_from_bible_langs))
     h3$robustness$without_bible_byte_premium <- h3_run(drop_langs(lb, spec$bp_from_bible_langs), max(50, NB %/% 4))
+  if (length(spec$goldfish_bible_langs) && nrow(drop_langs(lb, spec$goldfish_bible_langs)) >= 15)
+    h3$robustness$exploratory_without_goldfish_bible <- tryCatch(
+      h3_run(drop_langs(lb, spec$goldfish_bible_langs), max(50, NB %/% 4)), error = function(e) NULL)
   if (length(writing_sens))
     h3$robustness$writing_block <- lapply(writing_sens, function(w) h3_run(lb, max(50, NB %/% 4), modifyList(blocks, list(writing = w))))
   res$H3 <- h3
@@ -503,6 +506,40 @@ if (!is.null(lb) && length(blocks$writing) > 0 && sum(lengths(blocks[names(block
 # Reviewer C1 (prereg PR 30): H1-H3 refit on log2(neural bits) - log2(n-gram bits) per verse. y_ngram_char
 # (character KN 5-gram) is the registered refit; y_ngram (byte 5-gram) is reported but is not script-neutral: in
 # multi-byte scripts it sees fewer characters of context, so subtracting it partly removes script effects.
+# ---------------------------------------------------------------- exploratory: naturalness adjustment
+# Not registered. Goldfish naturalness gap (bits per byte on Bible text minus on web text) entered as a control
+# with the Goldfish Bible-exposure indicator and their interaction; then again without the exposed languages.
+with_ctrl <- function(extra, expr) {
+  old <- ctrl
+  ctrl <<- c(ctrl, extra)
+  on.exit(ctrl <<- old)
+  expr
+}
+if (!is.null(lb) && "naturalness_gap" %in% names(lb)) {
+  keep_nat <- function(d) if (is.null(d)) NULL else droplevels(d[!is.na(d$naturalness_gap), ])
+  safe <- function(expr) tryCatch(expr, error = function(e) list(verdict = "not estimable", error = conditionMessage(e)))
+  add_exp <- function(d) {
+    if (!is.null(d) && !"goldfish_exposure" %in% names(d)) d$goldfish_exposure <- rep(0L, nrow(d))
+    d
+  }
+  nb_ <- add_exp(keep_nat(vb)); ny_ <- add_exp(keep_nat(vy)); nl_ <- add_exp(keep_nat(lb))
+  run_set <- function(b, y, l, terms) {
+    o <- list(n_langs = nrow(l), controls_added = terms)
+    if (!is.null(b) && all(c("SOV", "SVO") %in% b$word_order3)) o$H1 <- safe(h1_test(b, c(writing, terms)))
+    if (!is.null(y) && all(c("agglutinative", "fusional") %in% y$morphology)) o$H2 <- safe(with_ctrl(terms, h2_test(y)))
+    if ("primary" %in% names(res$H3)) o$H3 <- safe(with_ctrl(terms, h3_run(l, max(50, NB %/% 4))))
+    o
+  }
+  terms_all <- if (length(unique(nl_$goldfish_exposure)) > 1)
+    c("naturalness_gap", "goldfish_exposure", "naturalness_gap:goldfish_exposure") else "naturalness_gap"
+  ex <- function(d) if (is.null(d)) NULL else droplevels(d[d$goldfish_exposure == 0, ])
+  res$exploratory_naturalness <- list(
+    note = "exploratory, not registered: Goldfish naturalness gap as a control",
+    gap_by_exposure = as.list(tapply(nl_$naturalness_gap, nl_$goldfish_exposure, mean)),
+    with_exposure_interaction = run_set(nb_, ny_, nl_, terms_all),
+    without_exposed = run_set(ex(nb_), ex(ny_), ex(nl_), "naturalness_gap"))
+}
+
 res$baseline_relative <- list()
 for (col in as.character(unlist(spec$baselines))) {
   rel <- function(d) {

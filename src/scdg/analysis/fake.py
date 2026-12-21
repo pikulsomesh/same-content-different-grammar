@@ -208,6 +208,9 @@ def language_table(rng: np.random.Generator | int = 0) -> pd.DataFrame:
     df["edition_year"] = np.where(df["lang"].isin(PRE1950), 1910, 2010)
     df["pre1950"] = df["lang"].isin(PRE1950)
     df["goldfish_bible_risk"] = df["lang"].isin(GOLDFISH_BIBLE)
+    gap_rng = np.random.default_rng(7)
+    df["naturalness_gap"] = np.where(df["goldfish_bible_risk"], -0.11, 0.05) + gap_rng.normal(0, 0.03, len(df))
+    df.loc[df["lang"].isin(["quc", "ipk", "aii"]), "naturalness_gap"] = np.nan
     # linguist-review alternatives, as in features_coded.csv *_alt
     df["family_alt"] = np.where(df["lang"].isin(["hat", "tpi"]), "Creole", df["family"])
     df["case_alt"] = np.where(df["lang"] == "mya", "none", df["case"])

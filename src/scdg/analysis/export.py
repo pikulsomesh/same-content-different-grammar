@@ -173,6 +173,10 @@ def export(res, languages: pd.DataFrame, out: Path, arm: str = "bible", n_boot: 
         keep_cols.append("name")
     if "flexivity" in lt:
         keep_cols.append("flexivity")
+    if "naturalness_gap" in lt and lt["naturalness_gap"].notna().any():
+        # exploratory naturalness adjustment: the gap, the Goldfish Bible-exposure indicator and their interaction
+        lt["goldfish_exposure"] = lt.get("goldfish_bible_risk", pd.Series(False, index=lt.index)).fillna(False).astype(int)
+        keep_cols += ["naturalness_gap", "goldfish_exposure"]
     lt = lt[list(dict.fromkeys(keep_cols))]
     files = {}
 
