@@ -60,4 +60,22 @@ def test_build_reads_shards(tmp_path, hin):
     build_main(["--lang", "hin", "--src", str(src), "--parsed", str(parsed), "--out-root", str(out_root),
                 "--variants", "romanize"])
     first = (out_root / "hin-cf-romanize" / "train.txt").read_text(encoding="utf-8").split("\n")[0]
-    assert first == "rājā nē śahara mēṁ ghara banāyā."
+    assert first == "rājā nē śahara mēṁ ghara banāyā|"
+
+
+def test_build_fails_on_lines_that_do_not_round_trip(tmp_path, hin):
+    # hin-cf-romanize is registered lossless: a line its inverse cannot restore fails the build.
+    import pytest
+
+    src, parsed, _ = _make_corpus(tmp_path, "hin", hin)
+    out_root = tmp_path / "out"
+    args = ["--lang", "hin", "--src", str(src), "--parsed", str(parsed), "--out-root", str(out_root),
+            "--variants", "romanize"]
+    assert build_main(args) == 0
+    stats = json.loads((out_root / "hin-cf-romanize" / "cf_stats.json").read_text())
+    assert stats["splits"]["train"]["lines_not_round_tripping"] == 0
+    for split in ("train", "dev", "test"):  # an ASCII ':' between a bare consonant and a vowel: k:a
+        f = parsed / f"{split}.conllu"
+        f.write_text(f.read_text(encoding="utf-8").replace("\tघर\t", "\tघर्:अ\t"), encoding="utf-8")
+    with pytest.raises(ValueError, match="do not round-trip"):
+        build_main(args)

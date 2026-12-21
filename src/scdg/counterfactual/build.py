@@ -24,10 +24,11 @@ import json
 import shutil
 import sys
 from collections import defaultdict
+from dataclasses import replace
 from pathlib import Path
 
 from .morph import GenderRemover, audit_gender_remove
-from .registry import TEXT_TRANSFORMS, TRANSFORMS, Variant, variants_for
+from .registry import TEXT_INVERSES, TEXT_TRANSFORMS, TRANSFORMS, Variant, variants_for
 from .sentence import Sentence, read_conllu, render
 
 SPLITS = ("train", "dev", "test")
@@ -65,6 +66,13 @@ def render_variant(sents: list[Sentence], variant: Variant, tree_fns: dict) -> s
     return text
 
 
+def not_round_tripping(text: str, before_text: str, variant: Variant) -> bool:
+    """True if ``variant``'s (lossless, registered-inverse) text transforms cannot be undone on this line."""
+    for name in reversed(variant.text):
+        text = TEXT_INVERSES[name](text)
+    return text != before_text
+
+
 def build_variant(variant: Variant, src: Path, parsed: dict[str, dict[int, list[Sentence]]],
                   out_root: Path, tree_fns: dict) -> dict:
     out_dir = out_root / variant.dirname
@@ -76,7 +84,8 @@ def build_variant(variant: Variant, src: Path, parsed: dict[str, dict[int, list[
     for split in SPLITS:
         n = _count_lines(src / f"{split}.txt")
         by_line = parsed[split]
-        lines, changed, missing, n_bytes, n_words = [], 0, 0, 0, 0
+        lines, changed, missing, n_bytes, n_words, lossy = [], 0, 0, 0, 0, 0
+        lossless = bool(variant.text) and all(t in TEXT_INVERSES for t in variant.text)
         for i in range(n):
             sents = by_line.get(i)
             if not sents:
@@ -88,6 +97,9 @@ def build_variant(variant: Variant, src: Path, parsed: dict[str, dict[int, list[
                 raise ValueError(f"newline in rendered line {i}")
             if text != render_variant(sents, identity, tree_fns):
                 changed += 1
+            if lossless and not_round_tripping(text, render_variant(sents, replace(variant, text=()), tree_fns),
+                                               variant):
+                lossy += 1
             lines.append(text)
             n_bytes += len(text.encode("utf-8"))
             n_words += len(text.split())
@@ -95,6 +107,11 @@ def build_variant(variant: Variant, src: Path, parsed: dict[str, dict[int, list[
         stats["splits"][split] = {"lines": n, "lines_changed_vs_identity": changed,
                                   "lines_missing_parse": missing, "utf8_bytes": n_bytes,
                                   "whitespace_words": n_words}
+        if lossless:  # registered lossless (prereg H4): every line must invert, or the build fails
+            stats["splits"][split]["lines_not_round_tripping"] = lossy
+            if lossy:
+                raise ValueError(f"{variant.dirname} {split}: {lossy} lines do not round-trip through "
+                                 f"{'+'.join(variant.text)}; it is registered as lossless")
     if "fusionalize" in variant.tree:  # prereg H2b: rule coverage and the injectivity check
         from .fusion import corpus_report
 

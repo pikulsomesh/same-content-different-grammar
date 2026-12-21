@@ -1,6 +1,8 @@
 import pytest
 
-from scdg.counterfactual.script import ipa, romanize
+import unicodedata
+
+from scdg.counterfactual.script import deromanize, ipa, romanize
 
 
 @pytest.mark.parametrize("deva,iso", [
@@ -29,8 +31,40 @@ def test_ipa(deva, phon):
 
 
 def test_punctuation_digits_and_latin_pass_through():
-    assert romanize("यीशु ने कहा, २३ बार। Amen") == "yīśu nē kahā, 23 bāra. Amen"
+    # the danda gets its own symbol and Devanagari digits stay: ASCII "." and digits occur in the text too
+    assert romanize("यीशु ने कहा, २३ बार। Amen") == "yīśu nē kahā, २३ bāra| Amen"
     assert ipa("२३।") == "23."
+
+
+# pairs that used to romanize identically (hiatus, bare consonant + h or vowel, danda, digits, joiners)
+COLLIDING = [("कउआ", "कौआ"), ("कइ", "कै"), ("क्ह", "ख"), ("।", "॥", "."), ("१", "1"), ("क्अ", "क"),
+             ("क्ऋ", "कृ"), ("ड़्ह", "ढ़"), ("क्\u200dष", "क्ष"), ("क\u200cष", "कष"), ("आ्", "आ"), ("ब़", "ब")]
+
+
+@pytest.mark.parametrize("group", COLLIDING)
+def test_romanize_is_injective(group):
+    outs = [romanize(unicodedata.normalize("NFC", x)) for x in group]
+    assert len(set(outs)) == len(group), outs
+    for x, out in zip(group, outs):
+        assert deromanize(out) == unicodedata.normalize("NFC", x)
+
+
+@pytest.mark.parametrize("deva,iso", [("कउआ", "kaüā"), ("कइ", "kaï"), ("कै", "kai"), ("क्ह", "k:ha"), ("ख", "kha")])
+def test_romanize_iso_15919_hiatus_and_separator(deva, iso):
+    assert romanize(deva) == iso
+
+
+def test_deromanize_round_trips_fixture_text():
+    from conftest import FIXTURES
+
+    from scdg.counterfactual import read_conllu
+
+    texts = [s.meta["text"] for s in read_conllu(FIXTURES / "hin.conllu")]
+    texts += ["आदि में परमेश्वर ने आकाश और पृथ्वी की सृष्टि की।", "यीशु ने कहा: २३ बार॥ 12.", "क़लम ज़्\u200dयादा"]
+    texts += [x for group in COLLIDING for x in group]
+    for t in texts:
+        t = unicodedata.normalize("NFC", t)
+        assert deromanize(romanize(t)) == t
 
 
 def test_script_transforms_are_deterministic_and_total():

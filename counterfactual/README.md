@@ -57,7 +57,7 @@ shared by both sides of the comparison.
 | `hin-cf-head_initial` | adposition + relative clause order | prepositions + postnominal relative clauses (genitive and adjective order unchanged) |
 | `hin-cf-gender_remove` | gender | feminine agreement forms replaced by masculine ones |
 | `hin-cf-prodrop` | maximal pro-drop | upper bound: every remaining personal subject pronoun deleted |
-| `hin-cf-romanize` | writing system | Devanagari → Latin (ISO 15919 letters), spelling-faithful |
+| `hin-cf-romanize` | writing system | Devanagari → Latin (ISO 15919 letters), spelling-faithful and lossless (round-trip checked in the build) |
 | `vie-cf-notone` | written tone | tone marks stripped (no parse; control = `vie`) |
 | `hin-cf-ipa` | writing system | Devanagari → approximate broad phonemic IPA (rule-based schwa deletion) |
 | `tur-cf-identity` | control | nothing (parse + render) |
@@ -149,11 +149,16 @@ with; compound postpositions (की ओर) take के. Forms attested as masc
 case marker (उसने, उस ने). Expletives, relative, interrogative, indefinite and reflexive pronouns,
 and pronouns with other dependents ("he and I") stay.
 
-**Script (Hindi).** `romanize` is a one-to-one ISO 15919 transliteration that keeps the inherent
-vowel (परमेश्वर → paramēśvara). `ipa` is broad phonemic IPA with word-final and V C _ C V schwa
-deletion (Ohala 1983; Choudhury, Basu & Sarkar 2004), homorganic nasals for anusvara before stops
-and nasalized vowels otherwise (परमेश्वर → pərmeːʃʋər). Both turn । and ॥ into "." and Devanagari
-digits into ASCII.
+**Script (Hindi).** `romanize` is a lossless ISO 15919 transliteration that keeps the inherent
+vowel (परमेश्वर → paramēśvara). ISO 15919's diaeresis marks hiatus (कइ kaï vs कै kai, कउआ kaüā vs
+कौआ kauā) and its separator ":" splits a bare consonant from a following vowel or aspirating h (क्ह
+k:ha vs ख kha). । and ॥ become "|" and "‖" (the Bible also uses ASCII "."); Devanagari digits,
+ZWJ/ZWNJ and stray virama or nukta are kept. `script.deromanize` inverts it, and the build counts
+lines that do not round-trip (`lines_not_round_tripping` in `cf_stats.json`) and fails if any do
+(0 of 41,900 lines of the hincv source). `ipa` is broad phonemic IPA with word-final and V C _ C V
+schwa deletion (Ohala 1983; Choudhury, Basu & Sarkar 2004), homorganic nasals for anusvara before
+stops and nasalized vowels otherwise (परमेश्वर → pərmeːʃʋər); it turns । and ॥ into "." and
+Devanagari digits into ASCII.
 
 **Fusionalize (Turkish, prereg H2b).** Code: `fusion.py`; check: `scripts/tur_fusion_check.py`
 (workflow **Turkish fusion check (H2b)**). Turkish strings one suffix per meaning; the transform
