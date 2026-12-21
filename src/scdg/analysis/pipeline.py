@@ -118,7 +118,10 @@ def run(
         results=str(results), languages=str(languages), fake=fake,
         n_runs=int(len(runs)), arms=res.arms,
         n_langs={a: int(runs.loc[(runs["arm"] == a) & runs["variant"].isna(), "lang"].nunique()) for a in res.arms},
-        n_variants={a: int(runs.loc[(runs["arm"] == a) & runs["variant"].notna(), "lang"].nunique()) for a in res.arms},
+        n_variants={a: int(runs.loc[(runs["arm"] == a) & runs["lang"].str.contains("-cf-", regex=False), "lang"]
+                           .nunique()) for a in res.arms},
+        n_translations={a: int(runs.loc[(runs["arm"] == a) & runs["lang"].str.contains("__", regex=False), "lang"]
+                               .nunique()) for a in res.arms},
         script_controls=sorted(extras["lang"].unique()),
         failed_runs=loaded.runs.loc[loaded.runs["failed"], ["arm", "lang", "tokenizer", "seed"]].to_dict("records"),
         replacement_runs=runs.loc[runs["rerun"], ["arm", "lang", "tokenizer", "seed"]].to_dict("records"),

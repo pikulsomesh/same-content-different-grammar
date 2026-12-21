@@ -118,3 +118,29 @@ def test_llama_robustness_is_reported(dry_build):
     aa = s["gates"]["architecture_agreement"]
     assert aa["bible-llama vs bible (bpe)"]["n_langs"] == 5
     assert "Llama-style robustness" in (out / "report.md").read_text()
+
+
+def test_single_flagged_family_is_not_split_into_letters():
+    # jsonlite auto_unbox writes a one-family vector as a bare string ("Koreanic"); the report listed "K, o, r, ..."
+    from scdg.analysis.report import _robust
+
+    line = _robust({"bootstrap_lofo": dict(level="language means", estimate=0.1, boot_ci95=[0, 0.2], n_boot=10,
+                                           boot_failed=0, lofo_range=[0, 0.2], lofo_flagged="Koreanic")})[0]
+    assert line.endswith("across a bound or zero: Koreanic.")
+    assert (ROOT / "src/scdg/analysis/confirmatory.R").read_text().count("lofo_flagged = I(flagged)") == 1
+
+
+def test_extra_translations_are_labelled(dry_build):
+    s, _ = dry_build
+    assert s["n_variants"]["un-5mb"] == 2 and s["n_translations"]["un-5mb"] == 0
+
+
+def test_per_verse_learning_speed_varies_within_a_run(tmp_path):
+    # with a constant per-verse normalized area, H4's verse-level speed model is degenerate (singular, SE ~ 1e-8)
+    import numpy as np
+    from scdg.analysis.load import normalized_auc
+
+    d = tmp_path / "results" / "bible-cf" / "eng-cf-sov" / "bpe" / "seed0"
+    dryrun.write_neural_run(d, "bible-cf", "eng-cf-sov", "bpe", 0, True, SMALL)
+    r = read_run(d, tmp_path / "results")
+    assert np.std(normalized_auc(r.frac, r.item_curve)) > 1e-3

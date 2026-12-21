@@ -44,6 +44,13 @@ WRITING_LABELS = {"plus_grapheme_inventory": "primary block + log2 grapheme inve
                   "continuous_block": "log byte premium + log2 grapheme inventory + space separation (no script type)"}
 
 
+def _names(x) -> list[str]:
+    """A list of names from R's JSON: jsonlite's auto_unbox turns a one-element vector into a bare string."""
+    if x is None:
+        return []
+    return [x] if isinstance(x, str) else list(x)
+
+
 def _robust(r: dict | None) -> list[str]:
     if not r:
         return []
@@ -53,7 +60,7 @@ def _robust(r: dict | None) -> list[str]:
         L.append(f"- Robustness, {b['level']}: estimate {_f(b['estimate'])}, family cluster bootstrap 95% CI "
                  f"{_f(b['boot_ci95'])} ({b['n_boot']} draws, {b['boot_failed']} failed); leave-one-family-out range "
                  f"{_f(b['lofo_range'])}; families that move the result across a bound or zero: "
-                 f"{', '.join(b['lofo_flagged']) if b['lofo_flagged'] else 'none'}.")
+                 f"{', '.join(_names(b['lofo_flagged'])) or 'none'}.")
     if r.get("without_quality_risk"):
         L.append(_tost_line("Robustness, without the high-risk editions", r["without_quality_risk"]))
     if r.get("without_low_confidence_morphology"):
@@ -255,8 +262,9 @@ def hypotheses_section(conf: dict) -> list[str]:
     return L
 
 
-def _arm_counts(n_langs: int, n_variants: int) -> str:
-    parts = [f"{n_langs} languages"] * bool(n_langs) + [f"{n_variants} counterfactual variants"] * bool(n_variants)
+def _arm_counts(n_langs: int, n_variants: int, n_translations: int = 0) -> str:
+    parts = ([f"{n_langs} languages"] * bool(n_langs) + [f"{n_variants} counterfactual variants"] * bool(n_variants)
+             + [f"{n_translations} extra translations"] * bool(n_translations))
     return ", ".join(parts) or "no runs"
 
 
@@ -310,7 +318,7 @@ def write(out: Path, summary: dict, ranks: pd.DataFrame, eff: pd.DataFrame, arm:
     if summary.get("fake"):
         L.append("> **Simulated results.** These numbers come from `scdg.analysis.fake`, not from trained models.\n")
     L.append(f"Results `{summary['results']}` · language table `{summary['languages']}` · {summary['n_runs']} runs · "
-             f"arms: " + ", ".join(f"{a} ({_arm_counts(n, (summary.get('n_variants') or {}).get(a, 0))})"
+             f"arms: " + ", ".join(f"{a} ({_arm_counts(n, (summary.get('n_variants') or {}).get(a, 0), (summary.get('n_translations') or {}).get(a, 0))})"
                                    for a, n in summary["n_langs"].items()) + "\n")
     L.append("Primary outcome: log2 of the total bits needed to encode each held-out verse at the final checkpoint "
              "(prereg section 4). A ranking orders languages by mean log2 bits per verse. Learning speed is the area "

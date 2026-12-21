@@ -135,7 +135,10 @@ def write_neural_run(out: Path, arm: str, lang: str, tok: str, seed: int, has_de
     epochs = 1 if arm == "un-500mb" else 10
     total = steps_per_epoch * epochs
     sched = eval_steps(total)
-    tau = 0.1 * tau_l * tau_v * (1.3 if tok == "byte" else 1.0)
+    # Learning speed varies by verse (shared across seeds and variants of a language) and a little by run, so the
+    # per-verse normalized learning-curve area is not constant within a run (H4's verse-level speed model needs that).
+    verse_speed = _rng("speed", arm.split("-")[0], base).normal(0, 0.25, n)
+    tau = 0.1 * tau_l * tau_v * (1.3 if tok == "byte" else 1.0) * np.exp(verse_speed + r.normal(0, 0.05, n))
     dev_n = BIBLE_N_DEV if not is_scale else n // 2
     out.mkdir(parents=True, exist_ok=True)
     meta = {
@@ -159,7 +162,7 @@ def write_neural_run(out: Path, arm: str, lang: str, tok: str, seed: int, has_de
             dev = float(bits.sum() * dev_n / n * (1 + 0.05 * max(0.0, frac - 0.8))) if has_dev else None
             rec = {
                 "step": st, "epoch": st / steps_per_epoch, "verses_seen": st * BIBLE_BATCH,
-                "train_loss": None if st == 0 else float(2.0 + 3.0 * math.exp(-frac / tau)),
+                "train_loss": None if st == 0 else float(2.0 + 3.0 * np.exp(-frac / tau).mean()),
                 "test_bits_total": float(bits.sum()), "test_bits_per_verse": float(bits.mean()),
                 "test_bits_per_byte": float(bits.sum() / max(1, nbytes.sum())),
                 "dev_bits_total": dev, "dev_bits_per_verse": dev / dev_n if dev is not None else None,
