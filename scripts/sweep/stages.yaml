@@ -86,3 +86,50 @@ scaleA:
     model.dropout: [0.0, 0.1]
   fixed:
     train.epochs: 4
+
+# Stage C (written 2026-12-21 04:25 UTC, after stage B's 20/30/40-epoch points): dev bits still fall
+# from 30 to 40 epochs (~1%) with dropout 0.3. Compute cap, fixed now: epochs <= 40, so the 300
+# Bible-arm runs (byte runs ~2-3 h each at 40 epochs) finish on hosted runners by Dec 23.
+stageC:
+  # Close the grid at the cap: dropout 0.4 and lr 4e-3 at 40 epochs, 4x128.
+  base: configs/bible.yaml
+  scope: nt
+  tokenizer: bpe
+  langs: [eng, tur, cmn]
+  seeds: [0]
+  fixed:
+    model.size: "4x128"
+    train.epochs: 40
+  points:
+    - {train.lr: 2.0e-3, model.dropout: 0.4}
+    - {train.lr: 4.0e-3, model.dropout: 0.3}
+    - {train.lr: 4.0e-3, model.dropout: 0.4}
+
+stageCseeds:
+  # Seed replicates (seeds 1, 2) of the two stage-B leaders: is their gap larger than seed noise?
+  base: configs/bible.yaml
+  scope: nt
+  tokenizer: bpe
+  langs: [eng, tur, cmn]
+  seeds: [1, 2]
+  fixed:
+    model.size: "4x128"
+    train.epochs: 40
+    train.lr: 2.0e-3
+  points:
+    - {model.dropout: 0.3}
+    - {model.dropout: 0.2}
+
+stageCbyte:
+  # Byte check at the cap: lr 2e-3 vs 4e-3 with dropout 0.3, 40 epochs.
+  base: configs/bible.yaml
+  scope: nt
+  tokenizer: byte
+  langs: [eng, tur, cmn]
+  seeds: [0]
+  fixed:
+    model.size: "4x128"
+    model.dropout: 0.3
+    train.epochs: 40
+  grid:
+    train.lr: [2.0e-3, 4.0e-3]
