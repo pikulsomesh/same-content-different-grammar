@@ -161,7 +161,7 @@ def test_corpus_report(tur):
     assert r["fused_types_also_unchanged"] == 0
 
 
-def test_flexive_classes_round_trip_given_the_lemma(tur):
+def test_flexive_classes_round_trip_from_the_surface(tur):
     from scdg.counterfactual import fusion as F
 
     assert len(F.CLASS_ENDINGS) == F.FLEXIVE_CLASSES == 3
@@ -177,8 +177,7 @@ def test_flexive_classes_round_trip_given_the_lemma(tur):
             src = s.word(w.orig_id)
             if w.form != src.form:
                 changed += 1
-                cls = F.inflection_class(src.lemma)
-                assert F.defuse(w.form, cls).startswith(src.form)  # clitic aux may be merged in
+                assert F.defuse_flexive(w.form).startswith(src.form)  # class read off the stem; clitic aux merged
     assert changed
 
 
@@ -186,3 +185,12 @@ def test_flexive_is_registered():
     from scdg.counterfactual import VARIANTS
 
     assert VARIANTS["tur-cf-flexive"].tree == ("flexivize",)
+
+
+def test_flexive_class_is_a_function_of_the_surface_stem():
+    assert F.inflection_class("Ev") == F.inflection_class("ev") == F.inflection_class("ev'")
+    seen = {}
+    for stem in ("ev", "gel", "kitap", "yaz", "İsa'"):
+        seen[stem] = F.inflection_class(stem)
+    word = F.fuse_word("kitap", F.NOUN_BUNDLES[3], cls=seen["kitap"])
+    assert F.defuse_flexive(word) == F.defuse(word, seen["kitap"])

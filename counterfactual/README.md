@@ -64,7 +64,7 @@ shared by both sides of the comparison.
 | `hin-cf-ipa` | writing system | Devanagari → approximate broad phonemic IPA (rule-based schwa deletion) |
 | `tur-cf-identity` | control | nothing (parse + render) |
 | `tur-cf-fusionalize` | morphological type (H2b) | noun and finite-verb suffix chains → one portmanteau ending per feature bundle |
-| `tur-cf-flexive` | flexive fusional morphology (second review R1-2) | as `fusionalize`, but every noun and verb lemma belongs (by lemma hash) to one of 3 inflection classes, each with its own bijective ending table; the same ending means different bundles in different classes; information-preserving given the lemma (`fusion.defuse(word, inflection_class(lemma))`) |
+| `tur-cf-flexive` | flexive fusional morphology (second review R1-2) | as `fusionalize`, but every noun and verb stem belongs (by a hash of the written stem) to one of 3 inflection classes, each with its own bijective ending table; the same ending means different bundles in different classes. The class is keyed on the stem rather than the parser's lemma so one stem always has one class and the text decodes word by word (`fusion.defuse_flexive`: stem = word minus its 3-letter ending) |
 
 All transforms are also available individually and composably (`scdg.counterfactual.TRANSFORMS`,
 `apply(sent, ["sov", "case"])`), for the RQ4 engineered variant.
