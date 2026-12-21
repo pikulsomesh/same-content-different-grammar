@@ -45,7 +45,8 @@ shared by both sides of the comparison.
 | `eng-cf-head_final` | adposition + relative clause order | postpositions + prenominal relative clauses (genitive and adjective order unchanged) |
 | `eng-cf-gender_add` | artificial grammatical gender (30A, 31A) | hash-assigned noun classes; agreement suffixes on adjectives and verbs |
 | `eng-cf-case` | case marking (49A) | overt NP case on subject, object and indirect-object noun heads, added to English's existing pronoun case |
-| `eng-cf-case_pron` | case marking (ablation) | as `case`, and pronouns take the role suffix too (one case system) |
+| `eng-cf-case_pron` | case marking (**confirmatory for H4**) | as `case`, and pronouns take the role suffix too (one case system) |
+| `eng-cf-sov_case_pron` | core argument order × case | the 2 × 2 cell with the confirmatory case transform |
 | `eng-cf-sov_case`, `eng-cf-vso_case` | core argument order × case | 2 × 2 with identity, sov, case |
 | `eng-cf-prodrop` | maximal pro-drop (101A) | upper bound: every personal subject pronoun deleted (natural pro-drop is discourse-conditioned) |
 | `hin-cf-identity` | control | nothing |
@@ -85,8 +86,9 @@ above were narrowed so the paper never claims more than the rewrite does:
 
 Changes made from the reconciled review:
 
-- **Q27:** `case` stays head-noun only ("overt NP case added to existing pronoun case"). The
-  ablation `eng-cf-case_pron` puts pronouns in the same system: object pronouns are reset to
+- **Q27:** `case` stays head-noun only ("overt NP case added to existing pronoun case") and is
+  exploratory. `eng-cf-case_pron` is the confirmatory H4 case transform (prereg/DEVIATIONS.md): it
+  puts pronouns in the same system: object pronouns are reset to
   the nominative stem and take the role suffix (him → he-ri, them → they-ri).
 - **Q28:** agreement now covers **every** auxiliary and copula, the main verb and predicative
   adjectives of each clause with a recoverable subject (its own; the first conjunct's, for
