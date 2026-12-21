@@ -43,10 +43,11 @@ Transforms are applied to three base languages (English, Hindi and Turkish) and 
 automatic parser whose errors fall disproportionately on the sentences a transform changes. On
 Universal Dependencies development sets with gold tokenization, Stanza 1.15.1 reaches a labelled
 attachment score of 88.3\% for English and 92.9\% for Hindi, but the transformed output from the
-predicted parse matches the output from the gold parse for only 72.7\% of the sentences that English
-SOV changes (59\% of sentences), 75.1\% for English head-final, 62.3\% for Hindi SVO and 66.9\% for
-Hindi VSO. A quarter or more of the changed sentences in these confirmatory variants are therefore
-not the intended order, which biases their effects toward the effect of irregular order
+predicted parse matches the output from the gold parse for only 73.9\% of the sentences that English
+SOV changes (59\% of sentences), 77.0\% for English head-final, 70.1\% for English SOV with case
+marking and 70.2\% for the verb-final H1b variant; Hindi SVO (63.6\%), Hindi VSO (67.6\%) and
+consistently head-final English (64.8\%) fall below the 70\% threshold and are exploratory. Between 23\% and 30\% of the changed sentences in the confirmatory word-order and head-direction
+variants are therefore not the intended order, which biases their effects toward the effect of irregular order
 \citep{mayermartins2026vocabulary}; the identity control does not remove errors specific to a
 transform. They are
 narrow interventions: the word-order transform permutes only subject, object and verb, the

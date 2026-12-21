@@ -126,8 +126,11 @@ being an SOV, head-final or pro-drop language.
 
 A word-order or head-direction transform stays confirmatory only if at least 70\% of the Universal
 Dependencies development sentences it changes come out identical from the predicted and the gold
-parse. This moves Hindi SVO (62.3\%), Hindi VSO (66.9\%) and English SOV with case marking (69.5\%,
-the SOV-plus-case cell of the $2\times2$ design) to exploratory.
+parse. The rule is applied to the parser check as it stands at the registration tag. On the
+current check this moves Hindi SVO (63.6\%), Hindi VSO (67.6\%) and consistently head-final English
+(64.8\%) to exploratory. English SOV (73.9\%), VSO (83.0\%), head-final (77.0\%), gender (82.3\%)
+and case marking (84.4\%), Hindi head-initial (80.1\%) and the SOV-plus-case cell of the $2\times2$
+design (70.1\%) stay confirmatory.
 
 Two design choices guard against artifacts. First, every transform is compared with an
 \emph{identity} variant that is parsed and relinearized in the original order through the same
@@ -140,7 +143,11 @@ so their bits fall for a trivial reason; they are reported as exploratory.
 H4 is tested in two steps. For each transform, TOST on final $\lb\bits$ against the identity
 variant checks whether the endpoints converge within $\pm0.070$. For each transform that passes,
 an LMM on normalized AUC tests whether learning speed differs, with Holm correction across
-transforms; a speed effect counts only if its adjusted interval lies entirely beyond $\pm2\%$ of the
+transforms. The Holm family has seven members, each a confirmatory transform against its own
+identity control: English SOV, VSO, head-final, gender and case marking, Hindi head-initial and
+Hindi romanization. Each head-direction flip (adpositions and relative clauses together) counts as
+one member, and its single-component variants are exploratory; the SOV-plus-case cell serves
+prediction 3 and is not a member. A speed effect counts only if its adjusted interval lies entirely beyond $\pm2\%$ of the
 identity control's normalized AUC. The three signed predictions (\cref{sec:questions}) are tested
 one-sided with the same margin. A registered sensitivity repeats step 2 with the area starting at
 the 20\% checkpoint, because the first checkpoints are dominated by unigram learning, whose cost

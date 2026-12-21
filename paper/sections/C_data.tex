@@ -8,7 +8,13 @@
 For each translation it reads the verse-indexed text, normalizes it to Unicode Normalization Form C
 (NFC), removes the zero-width space (U+200B), byte-order mark (U+FEFF) and left-to-right and
 right-to-left marks (U+200E, U+200F), keeps the zero-width joiner and non-joiner, and collapses
-whitespace. Nothing else is changed: no lowercasing, no punctuation removal, no transliteration.
+whitespace. Two narrow source fixes are applied: the Portuguese and Thai editions append
+King James-style subscriptions (``Written from Rome to the Galatians'') to the last verse of each
+epistle from Romans to Hebrews, which are cut (13 verses each); and a chapter whose verses largely
+repeat another chapter in any language ($\geq$50\% and $\geq$3 verses identical) is dropped in every
+language. The Zulu source repeats Ephesians 2 as Ephesians 3 and Romans 11 as Romans 12, so those
+two chapters (30 units, 12 of them test units) are dropped everywhere. Nothing else is changed: no
+lowercasing, no punctuation removal, no transliteration.
 Alignment units are built once over all chosen and extra translations (\cref{app:data-g3}): a unit
 is a verse, or a run of verses that any translation prints as one range, merged identically in every
 language. The New Testament (NT) intersection has 6,823 units (7,827 of 7,957 verses; 803 units span
@@ -115,6 +121,7 @@ Iñupiaq), Belebele \citep{bandarkar2024belebele} passages (44), Crossmodal-3600
 MultiBLiMP minimal pairs \citep{jumelet2026multiblimp} (21; some languages have very few pairs,
 e.g.\ 21 for Bengali). Iñupiaq has no evaluation set. Two variety mismatches are noted: FLORES+
 Quechua is Ayacucho while the Crossmodal-3600 captions are Cusco Quechua, and FLORES+ Portuguese is
-Brazilian while MASSIVE is European. Dataset revisions are pinned; FLORES+ forbids re-hosting and
+Brazilian while MASSIVE is European. Evaluation text is cleaned exactly like the Bible training text (NFC, invisible marks removed,
+whitespace collapsed). Dataset revisions are pinned; FLORES+ forbids re-hosting and
 training use, so the prepared files are never committed or uploaded. A contamination check
 (\path{scripts/check_eval_contamination.py}) tests whether any evaluation item occurs in a training corpus. All of these evaluations are exploratory.

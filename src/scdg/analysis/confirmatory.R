@@ -175,7 +175,7 @@ robust_coef <- function(fixed, d, term, full_verdict_fun) {
   list(level = "language means, (1|family)", estimate = full,
        boot_ci95 = unname(quantile(boot, c(0.025, 0.975), na.rm = TRUE)),
        boot_ci90 = unname(quantile(boot, c(0.05, 0.95), na.rm = TRUE)), n_boot = NB,
-       boot_failed = sum(is.na(boot)), lofo_range = range(lofo, na.rm = TRUE), lofo_flagged = flagged)
+       boot_failed = sum(is.na(boot)), lofo_range = range(lofo, na.rm = TRUE), lofo_flagged = I(flagged))  # I(): stays a JSON array with one family
 }
 
 res <- list(r_version = R.version.string, lme4 = as.character(packageVersion("lme4")),

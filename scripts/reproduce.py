@@ -13,6 +13,7 @@ parallel on GitHub runners. Stages whose code has not landed yet say so and are 
 
 from __future__ import annotations
 
+import os
 import argparse
 import csv
 import importlib.util
@@ -102,6 +103,7 @@ def smoke(a) -> None:
 
     tmp = Path(tempfile.mkdtemp(prefix="scdg-repro-"))
     dirs = write_toy_corpus(tmp / "data")
+    os.environ["SCDG_ALLOW_UNTAGGED_TEST"] = "1"  # toy corpus only; real-data runs stay guarded
     for lang, d in dirs.items():
         for tok in TOKENIZERS:
             sh([PY, "-m", "scdg.train", "--config", str(ROOT / "configs" / "smoke.yaml"), "--data", str(d),

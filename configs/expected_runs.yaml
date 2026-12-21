@@ -28,7 +28,7 @@ groups:
     arm: bible-cf
     langs: eng-cf-identity, eng-cf-sov, eng-cf-vso, eng-cf-postpositions, eng-cf-relcl_pre, eng-cf-head_final,
       eng-cf-gender_add, eng-cf-case, eng-cf-case_pron, eng-cf-sov_case_pron, eng-cf-sov_case, eng-cf-vso_case,
-      eng-cf-prodrop, eng-cf-consistent_head_final
+      eng-cf-prodrop, eng-cf-consistent_head_final, eng-cf-xov
     tokenizers: [bpe]
     seeds: [0, 1, 2, 3, 4]
 
@@ -41,7 +41,7 @@ groups:
 
   - name: Bible counterfactual, Turkish fusion (H2b)
     arm: bible-cf
-    langs: tur-cf-identity, tur-cf-fusionalize
+    langs: tur-cf-identity, tur-cf-fusionalize, tur-cf-flexive
     tokenizers: [bpe, byte]
     seeds: [0, 1, 2, 3, 4]
 
@@ -83,13 +83,15 @@ groups:
 
   - name: UN H1b + positive control, 5/50 MB
     arm: [un-5mb, un-50mb]
-    langs: eng-cf-identity, eng-cf-sov, eng-cf-consistent_head_final, eng-cf-localshuffle
+    langs: eng-cf-identity, eng-cf-xov, eng-cf-sov, eng-cf-consistent_head_final, eng-cf-localshuffle,
+      eng-cf-localshuffle_p25, eng-cf-localshuffle_p10, eng-cf-parsenoise
     tokenizers: [bpe]
     seeds: [0, 1, 2]
 
   - name: UN H1b + positive control, 500 MB seed 0
     arm: un-500mb
-    langs: eng-cf-identity, eng-cf-sov, eng-cf-consistent_head_final, eng-cf-localshuffle
+    langs: eng-cf-identity, eng-cf-xov, eng-cf-sov, eng-cf-consistent_head_final, eng-cf-localshuffle,
+      eng-cf-localshuffle_p25  # p25 if compute allows (prereg, second review C2)
     tokenizers: [bpe]
     seeds: [0]
 
@@ -102,6 +104,7 @@ groups:
   - name: UN 500 MB seeds 1-2 (later)
     later: true
     arm: un-500mb
-    langs: arb, cmn, eng, fra, rus, spa, eng-cf-identity, eng-cf-sov, eng-cf-consistent_head_final, eng-cf-localshuffle
+    langs: arb, cmn, eng, fra, rus, spa, eng-cf-identity, eng-cf-xov, eng-cf-sov, eng-cf-consistent_head_final,
+      eng-cf-localshuffle
     tokenizers: [bpe]
     seeds: [1, 2]

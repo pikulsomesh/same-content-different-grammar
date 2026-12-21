@@ -7,8 +7,31 @@ arXiv preprint draft (named author). A NeurIPS submission is planned later: swap
 
 ```bash
 cd paper && make          # latexmk -pdf; needs TeX Live (latex-extra, bibtex)
-make arxiv                # arxiv.tar.gz with sources and main.bbl
+make check                # fail on undefined references/citations or overfull boxes > 5pt (OVERFULL_PT=...)
+make arxiv                # final arXiv bundle, arxiv.tar.gz (refuses drafts and placeholder figures)
+make arxiv-draft          # same bundle from the draft, arxiv-draft.tar.gz, for checking only
 ```
+
+Same toolchain as arXiv (TeX Live 2025) in Docker:
+`docker run --rm -v "$PWD":/p -w /p texlive/texlive:TL2025-historic make arxiv-draft`.
+
+CI (`.github/workflows/paper.yml`, job `paper`) runs on changes under `paper/` only: it builds with the
+digest-pinned TL2025 image, runs `make check`, builds the arXiv bundle (final when the guards pass,
+otherwise the draft bundle) and uploads `main.pdf`, `main.log` and the tarball as an artifact.
+
+### arXiv bundle
+
+`scripts/make_arxiv.py` writes a flattened `main.tex` (all `\input`s expanded, `main.bbl` inlined in place
+of `\bibliography`, every comment removed, `\pdfoutput=1` first) plus only the files pdflatex read
+according to `main.fls` (generated tables, the figures used, `figures/source.tex`). The `.bib`, unused
+figures, review notes, the NeurIPS checklist and scripts never enter it. It checks arXiv's rules
+(PDF/PNG/JPEG figures only, no hidden files or build leftovers, safe file names, images under 34
+megapixels, sources under 10 MB) and then compiles the bundle alone with pdflatex and no BibTeX, as
+arXiv does; the page count must match the local build and no reference may be undefined.
+
+The final bundle is refused while `main.tex` says `\drafttrue`, while `figures/source.tex` says
+`\simfigstrue` (simulated placeholder figures), or while `\date` uses `\today` (arXiv rebuilds PDFs,
+so the date would drift). Nothing here uploads to arXiv.
 
 ## Figures and tables
 
