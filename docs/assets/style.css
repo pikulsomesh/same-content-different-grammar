@@ -1,0 +1,59 @@
+:root {
+  --fg: #1d232b;
+  --muted: #4a5361;
+  --line: #d9dde3;
+  --bg: #ffffff;
+  --soft: #f6f7f9;
+  --accent: #1f5fa8;
+  --warn-bg: #fff6e0;
+  --warn-line: #e3c472;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #e6e9ee;
+    --muted: #a9b1bd;
+    --line: #353c47;
+    --bg: #14181d;
+    --soft: #1c2128;
+    --accent: #7fb2ee;
+    --warn-bg: #2d2615;
+    --warn-line: #7a6427;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+}
+.wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+a { color: var(--accent); }
+.hero { background: var(--soft); border-bottom: 1px solid var(--line); padding: 48px 0 32px; }
+.kicker { margin: 0; color: var(--muted); font-size: 14px; letter-spacing: .04em; text-transform: uppercase; }
+h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.15; margin: 8px 0; }
+.subtitle { font-size: 20px; margin: 0 0 8px; }
+.author { color: var(--muted); margin: 0 0 20px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn {
+  display: inline-block; padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--bg); color: var(--fg); text-decoration: none; font-size: 15px;
+}
+a.btn:hover, a.btn:focus-visible { border-color: var(--accent); color: var(--accent); }
+.btn.disabled { color: var(--muted); border-style: dashed; }
+.status { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 8px; padding: 12px 16px; margin: 28px 0 8px; }
+h2 { font-size: 24px; margin: 40px 0 12px; }
+.rq li { margin-bottom: 6px; }
+.table-scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+td.pending { color: var(--muted); font-style: italic; white-space: nowrap; }
+.figs { display: grid; gap: 24px; }
+figure { margin: 0; }
+figure img { width: 100%; height: auto; display: block; border-radius: 10px; }
+figcaption { font-size: 15px; color: var(--muted); margin-top: 6px; }
+pre { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+footer { border-top: 1px solid var(--line); margin-top: 48px; padding: 16px 20px 40px; color: var(--muted); font-size: 14px; }

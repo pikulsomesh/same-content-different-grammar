@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same Content, Different Grammar</title>
+<meta name="description" content="Which human languages do small language models learn fastest when the content is held fixed? A pre-registered study of small GPT-2 models trained from scratch in 50 languages, with controlled grammar edits.">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Pre-registered study · preprint in preparation</p>
+    <h1>Same Content, Different Grammar</h1>
+    <p class="subtitle">Which human languages do small language models learn fastest when the content is held fixed?</p>
+    <p class="author">Somesh Mohapatra · Independent researcher</p>
+    <nav class="buttons" aria-label="Project links">
+      <a class="btn" href="https://github.com/pikulsomesh/same-content-different-grammar">Code</a>
+      <a class="btn" href="https://github.com/pikulsomesh/same-content-different-grammar/blob/main/prereg/PREREGISTRATION.md">Pre-registration</a>
+      <a class="btn" href="https://github.com/pikulsomesh/same-content-different-grammar/blob/progress/results/PROGRESS.md">Run progress</a>
+      <span class="btn disabled" aria-disabled="true" title="Not on arXiv yet">Paper (arXiv, coming soon)</span>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="status"><strong>Status, December 2026:</strong> training is under way. No results are reported yet. Every figure and number slot below is a placeholder until the pre-registered analysis has run on the final runs.</p>
+
+  <section id="question">
+    <h2>The question</h2>
+    <p>Language models are often said to find some languages harder than others. Recent work reports, for example, that subject–object–verb (SOV) languages get about 10% harder than subject–verb–object (SVO) ones as training data grows. In those comparisons, though, languages differ in how much text they have, what it says and how good it is, so grammar and data are tangled together.</p>
+    <p>This study holds the content fixed and changes only the language, or only one feature of its grammar. It measures how many bits a small model needs to encode the same held-out text.</p>
+    <ul class="rq">
+      <li><strong>Which:</strong> with content fixed, do monolingual models learn some languages faster or better than others?</li>
+      <li><strong>Why:</strong> which layers of grammar (word order, morphology, writing system) explain the differences?</li>
+      <li><strong>Cause:</strong> if one grammatical feature of the same corpus changes and nothing else, how much does learning change?</li>
+      <li><strong>Design</strong> (exploratory): does an engineered language variant beat every natural language?</li>
+    </ul>
+  </section>
+
+  <section id="design">
+    <h2>Design at a glance</h2>
+    <p>Every model is a small GPT-2-style decoder (about 2–10 million parameters) trained from scratch on one language, with one frozen recipe per arm. The primary metric is <em>verse surprisal</em>: the total bits a model needs to encode a held-out unit of text. Because that text says the same thing in every language, bits are comparable across languages and tokenizers. Each language is trained with its own BPE tokenizer and with raw bytes, over several seeds.</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Arm</th><th>Languages</th><th>Data</th><th>Role</th></tr></thead>
+      <tbody>
+        <tr><td>Bible</td><td>50 (49 natural languages in 17 families in the confirmatory tests)</td><td>New Testament, one human translation per language, verse-aligned, about 1 MB each</td><td>Confirmatory: H1–H3</td></tr>
+        <tr><td>Bible counterfactual</td><td>English, Hindi and Turkish bases</td><td>Same text with one feature changed (word order, gender, case, script, fusional morphology) against an identity control</td><td>Confirmatory: H2b, H4</td></tr>
+        <tr><td>UN scale</td><td>Arabic, Chinese, English, French, Russian, Spanish</td><td>UN Parallel Corpus, six-way aligned, 5 / 50 / 500 MB</td><td>Gate check G2</td></tr>
+        <tr><td>UN scale counterfactual</td><td>English: identity, SOV, head-final, positive control</td><td>The same UN English slices</td><td>Confirmatory: H1b</td></tr>
+        <tr><td>OpenSubtitles</td><td>The UN six plus Turkish, Persian, Hungarian, Finnish</td><td>10-way subtitle set, 5 and 15 MB</td><td>Secondary check beside G2</td></tr>
+        <tr><td>Synthetic</td><td>20 or 50, only if the gate calls for it</td><td>Generated from content specifications</td><td>Confirmatory replication</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section id="hypotheses">
+    <h2>Registered hypotheses</h2>
+    <p>Hypotheses, tests and 5% equivalence margins are fixed in advance, and the pre-registration is frozen before held-out test text is scored for the reported runs (one early pipeline pilot that broke this rule is disclosed in it). Exact models are in the <a href="https://github.com/pikulsomesh/same-content-different-grammar/blob/main/prereg/PREREGISTRATION.md">pre-registration</a>.</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th></th><th>Prediction</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>H1</td><td>Dominant word order (SOV vs SVO) does not change final surprisal by 5% or more, after adjusting for the writing system.</td><td class="pending">pending</td></tr>
+        <tr><td>H1b</td><td>Reordering English to SOV changes final surprisal by less than 5% at every size up to 500 MB.</td><td class="pending">pending</td></tr>
+        <tr><td>H2</td><td>With byte input, agglutinative and fusional languages differ by less than 5%.</td><td class="pending">pending</td></tr>
+        <tr><td>H2b</td><td>Fusionalizing Turkish changes final surprisal by less than 5%.</td><td class="pending">pending</td></tr>
+        <tr><td>H3</td><td>The writing system explains more variance than any grammatical layer.</td><td class="pending">pending</td></tr>
+        <tr><td>H4</td><td>At least one single-feature edit leaves the endpoint within 5% but changes learning speed.</td><td class="pending">pending</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section id="results">
+    <h2>Results</h2>
+    <p>The figures below are placeholders. They will be replaced by the figures generated from the released runs.</p>
+    <div class="figs">
+      <figure><img src="assets/figures/fig1-h1b-scale.svg" alt="Figure 1 placeholder: SOV effect on UN English at 5, 50 and 500 MB. Results pending." width="800" height="450"><figcaption><strong>Figure 1.</strong> Effect of SOV reordering on UN English at three data sizes, against the identity control (H1b).</figcaption></figure>
+      <figure><img src="assets/figures/fig2-single-feature.svg" alt="Figure 2 placeholder: single-feature edits on the Bible. Results pending." width="800" height="450"><figcaption><strong>Figure 2.</strong> Single-feature edits on the Bible: effect on the endpoint and on learning speed (H2b, H4).</figcaption></figure>
+      <figure><img src="assets/figures/fig3-bible-50.svg" alt="Figure 3 placeholder: bits per verse in 50 languages. Results pending." width="800" height="450"><figcaption><strong>Figure 3.</strong> Bits per held-out verse in 50 languages, BPE and bytes (H1–H3).</figcaption></figure>
+      <figure><img src="assets/figures/fig4-gate.svg" alt="Figure 4 placeholder: decision gate G1 to G3. Results pending." width="800" height="450"><figcaption><strong>Figure 4.</strong> Decision gate: seed stability, scale stability and translation noise.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="reproduce">
+    <h2>Reproduce</h2>
+    <p>From a fresh clone of the <a href="https://github.com/pikulsomesh/same-content-different-grammar">repository</a> (Python 3.10+):</p>
+<pre><code>pip install -e ".[dev,torch]"
+python scripts/reproduce.py --smoke              # about a minute, toy corpus end to end
+python scripts/reproduce.py --arm bible          # data, 50 languages x 2 tokenizers x 3 seeds, figures
+python scripts/reproduce.py --from-results DIR   # rebuild figures from the released metrics</code></pre>
+    <p>Each stage skips finished work and <code>--print</code> shows the commands without running them. Commands for the counterfactual, UN and OpenSubtitles arms are in the <a href="https://github.com/pikulsomesh/same-content-different-grammar#reproduce">README</a>.</p>
+  </section>
+
+  <section id="release">
+    <h2>What is released</h2>
+    <ul>
+      <li><strong>Code:</strong> MIT, on GitHub.</li>
+      <li><strong>Metrics</strong> (learning curves, per-verse bits, run records): CC BY 4.0, as numbers and verse references only.</li>
+      <li><strong>Model weights and tokenizers:</strong> released only where the training text allows it. Public-domain and CC BY text gives CC BY 4.0 weights, CC BY-SA text gives CC BY-SA 4.0 weights, and NoDerivatives, NonCommercial or unlicensed text gives metrics only. For the Bible arm that is weights for 36 of 50 languages.</li>
+      <li><strong>Training text is not redistributed.</strong> Scripts rebuild it from eBible, the UN Parallel Corpus and OPUS at pinned versions.</li>
+    </ul>
+    <p>Per-source terms and attribution: <a href="https://github.com/pikulsomesh/same-content-different-grammar/blob/main/release/LICENSES.md">release/LICENSES.md</a>. The UN Parallel Corpus is used with acknowledgement of the United Nations as its source (Ziemski, Junczys-Dowmunt and Pouliquen, LREC 2016).</p>
+  </section>
+
+  <section id="cite">
+    <h2>Citation</h2>
+    <p>The preprint is not on arXiv yet. Until it is, please cite the repository:</p>
+<pre><code>@misc{mohapatra2026scdg,
+  title        = {Same Content, Different Grammar: Which Human Languages
+                  Do Small Language Models Learn Fastest?},
+  author       = {Mohapatra, Somesh},
+  year         = {2026},
+  howpublished = {\url{https://github.com/pikulsomesh/same-content-different-grammar}},
+  note         = {arXiv identifier to be added}
+}</code></pre>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>This page is static: no cookies, analytics or third-party requests. Source in <a href="https://github.com/pikulsomesh/same-content-different-grammar/tree/main/docs"><code>docs/</code></a>.</p>
+</footer>
+</body>
+</html>
