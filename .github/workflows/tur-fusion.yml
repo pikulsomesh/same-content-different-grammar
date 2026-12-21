@@ -34,7 +34,7 @@ jobs:
           pip install -e ".[counterfactual]"
       - uses: actions/cache@v4
         with:
-          path: ~/stanza_resources
+          path: ~/.cache/stanza   # Stanza >= 1.10 keeps models here
           key: stanza-tr-${{ hashFiles('pyproject.toml') }}
       - name: Rule coverage on gold UD trees and Stanza accuracy
         run: |

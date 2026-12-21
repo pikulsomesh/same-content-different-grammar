@@ -38,14 +38,19 @@ def legacy_stanza_checkpoints():
     inside the Stanza resources directory (downloaded by Stanza itself) get the fallback.
     """
     import torch
+    from stanza.resources.common import DEFAULT_MODEL_DIR
 
     orig = torch.load
+    model_dir = Path(DEFAULT_MODEL_DIR).resolve()
 
     def load(f, *args, **kwargs):
         try:
             return orig(f, *args, **kwargs)
         except pickle.UnpicklingError:
-            if "stanza" not in str(f):
+            # only Stanza's own downloads (never an arbitrary pickle); torch >= 2.6 refuses any
+            # pre-zip checkpoint with weights_only=True whatever its content, so pinning an older
+            # 2.x torch would not help the Turkish MWT model
+            if not isinstance(f, (str, Path)) or model_dir not in Path(f).resolve().parents:
                 raise
             kwargs["weights_only"] = False
             return orig(f, *args, **kwargs)
