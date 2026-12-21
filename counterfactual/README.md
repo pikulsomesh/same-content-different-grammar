@@ -167,6 +167,15 @@ From `scripts/cf_ud_check.py`; the share of sentences each variant changes.
 | case | 51% | n/a |
 | prodrop | 38% | 19% |
 
+## Parser accuracy and gold-vs-parsed agreement
+
+Gold trees isolate transform behaviour; the corpora are built from Stanza parses. `python -m
+scdg.counterfactual.parser_check` (workflow **Counterfactual parser check**, dispatch only, one job) re-parses the
+UD dev sets with the pinned Stanza on gold tokens and reports UPOS/UAS/LAS and, per variant, coverage on gold and
+on parsed trees plus *agreement*: the share of sentences whose output from the parsed tree equals the output from
+the gold tree (also restricted to sentences the variant changes). Gold tokenization makes these upper bounds.
+Results: artifact `cf-parser-check` (`report.md`).
+
 ## UN English scale counterfactual (prereg H1b)
 
 Same parser (Stanza pinned to 1.15.1 in `pyproject.toml`), same transforms and same rendering code
