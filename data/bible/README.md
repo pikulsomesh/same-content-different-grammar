@@ -23,6 +23,7 @@ data/processed/bible/split_manifest.json                # SHA-256 of every split
 | `selection.csv` | One translation per language: source, file, license, translation style (covariate), status, notes |
 | `prepare_bible.py` | `fetch` / `align` / `split` / `all` |
 | `test_books.txt` | Test books (registered in `prereg/PREREGISTRATION.md`): GAL EPH PHP COL 1TH 2TH JAS 1PE |
+| `extras.csv` | Extra controlled variants outside the 50 (now: `uig-latn`), aligned to the same units and splits |
 | `dev_books.txt` | Dev books for RQ4 feature selection only: 1TI 2TI TIT 2PE JUD |
 
 `lang` is the project's language code (it matches `typology/` and `data/eval/`). `text_iso639_3` is
@@ -84,7 +85,13 @@ publishers and should be checked by a speaker.
   edition is unidentified; Javanese is the Suriname variety; Guarani is Bolivian, not Paraguayan.
 - **Translated from English:** Thai (Thai KJV). Translations derived from the English Free Bible
   Version (Portuguese `porblt`, Mandarin `cmnfeb`) or WEB (French `frasbl`) were avoided.
-- **Same-text script controls (exploratory):** Urdu Geo Version exists in Perso-Arabic (chosen),
+- **Extra variant `uig-latn` (built by default):** the same Uyghur translation as `uig`, in
+  Latin script, written to `data/processed/bible/uig-latn/` with the same unit ids and splits.
+  It is a clean script-only pair standing in for the lost Arabic–Maltese pair. Extras never change
+  the units of the 50 and are listed under `extras` (not `languages`) in `split_manifest.json`
+  and `align_report.json`. Where the Latin file leaves a merge unmarked (one verse, PHP 2:3), the
+  Arabic twin's merge is used (`same_text_as`).
+- **Other same-text script controls (not built):** Urdu Geo Version exists in Perso-Arabic (chosen),
   Devanagari (`urdgvh`) and Latin; Uyghur Mukeddes Kalam in Arabic (chosen), Latin and Cyrillic.
   eBible's `urd-urd` is Urdu in Devanagari and must not be used as "Urdu".
 

@@ -1,0 +1,2 @@
+lang,same_text_as,text_iso639_3,language,family,source,translation_id,file,title,year,license,style,style_confidence,status,notes
+uig-latn,uig,uig,Uyghur (Latin script),Turkic,ebible,uiglat,uig-uiglat.txt,Muqeddes Kalam (latin yéziq),2010,CC BY-SA 4.0,meaning-based,low,extra,Same translation as uig (Arabic script) in Uyghur Latin script: a same-text script-only control. Aligned to the fixed units of the 50-language sample; not part of the sample
