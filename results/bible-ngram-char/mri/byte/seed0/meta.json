@@ -1,0 +1,43 @@
+{
+ "model": "kneser-ney-char-5gram",
+ "smoothing": "interpolated modified Kneser-Ney (Chen & Goodman 1998), 3 discounts per order",
+ "order": 5,
+ "lang": "mri",
+ "data": "data/processed/bible/mri",
+ "eval_split": "test",
+ "unit": "char",
+ "vocab": 38,
+ "total_steps": 1,
+ "params": 37782,
+ "train_tokens": 877956,
+ "train_verses": 5891,
+ "test_verses": 673,
+ "test_bytes": 110114,
+ "discounts": {
+  "1": [
+   0.3333,
+   1.0,
+   2.3333
+  ],
+  "2": [
+   0.3727,
+   1.7083,
+   2.503
+  ],
+  "3": [
+   0.4963,
+   1.1435,
+   1.1148
+  ],
+  "4": [
+   0.5076,
+   1.1565,
+   1.608
+  ],
+  "5": [
+   0.5397,
+   0.9907,
+   1.5321
+  ]
+ }
+}

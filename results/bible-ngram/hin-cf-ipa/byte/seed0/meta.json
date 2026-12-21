@@ -1,0 +1,43 @@
+{
+ "model": "kneser-ney-byte-5gram",
+ "smoothing": "interpolated modified Kneser-Ney (Chen & Goodman 1998), 3 discounts per order",
+ "order": 5,
+ "lang": "hin-cf-ipa",
+ "data": "data/processed/bible/hin-cf-ipa",
+ "eval_split": "test",
+ "unit": "byte",
+ "vocab": 257,
+ "total_steps": 1,
+ "params": 38793,
+ "train_tokens": 1625907,
+ "train_verses": 5891,
+ "test_verses": 673,
+ "test_bytes": 195024,
+ "discounts": {
+  "1": [
+   0.45,
+   1.7545,
+   1.2
+  ],
+  "2": [
+   0.6638,
+   0.6638,
+   0.6638
+  ],
+  "3": [
+   0.7262,
+   1.1733,
+   1.3256
+  ],
+  "4": [
+   0.7421,
+   1.0033,
+   1.1854
+  ],
+  "5": [
+   0.5283,
+   0.9566,
+   1.5246
+  ]
+ }
+}

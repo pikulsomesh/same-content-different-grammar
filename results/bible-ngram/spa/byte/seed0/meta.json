@@ -1,0 +1,43 @@
+{
+ "model": "kneser-ney-byte-5gram",
+ "smoothing": "interpolated modified Kneser-Ney (Chen & Goodman 1998), 3 discounts per order",
+ "order": 5,
+ "lang": "spa",
+ "data": "data/processed/bible/spa",
+ "eval_split": "test",
+ "unit": "byte",
+ "vocab": 257,
+ "total_steps": 1,
+ "params": 98936,
+ "train_tokens": 740791,
+ "train_verses": 5891,
+ "test_verses": 673,
+ "test_bytes": 93140,
+ "discounts": {
+  "1": [
+   0.5,
+   0.5,
+   0.5
+  ],
+  "2": [
+   0.655,
+   0.2439,
+   0.6294
+  ],
+  "3": [
+   0.5736,
+   0.945,
+   1.3187
+  ],
+  "4": [
+   0.5897,
+   1.1311,
+   1.5445
+  ],
+  "5": [
+   0.5464,
+   1.0166,
+   1.6044
+  ]
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "model": "kneser-ney-char-5gram",
+ "smoothing": "interpolated modified Kneser-Ney (Chen & Goodman 1998), 3 discounts per order",
+ "order": 5,
+ "lang": "quc",
+ "data": "data/processed/bible/quc",
+ "eval_split": "test",
+ "unit": "char",
+ "vocab": 78,
+ "total_steps": 1,
+ "params": 81672,
+ "train_tokens": 1175154,
+ "train_verses": 5891,
+ "test_verses": 673,
+ "test_bytes": 166464,
+ "discounts": {
+  "1": [
+   0.5,
+   0.5,
+   0.5
+  ],
+  "2": [
+   0.4938,
+   1.0124,
+   1.6239
+  ],
+  "3": [
+   0.5554,
+   1.0961,
+   1.646
+  ],
+  "4": [
+   0.6139,
+   1.1462,
+   1.6569
+  ],
+  "5": [
+   0.544,
+   1.0735,
+   1.4928
+  ]
+ }
+}

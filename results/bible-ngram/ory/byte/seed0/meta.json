@@ -1,0 +1,43 @@
+{
+ "model": "kneser-ney-byte-5gram",
+ "smoothing": "interpolated modified Kneser-Ney (Chen & Goodman 1998), 3 discounts per order",
+ "order": 5,
+ "lang": "ory",
+ "data": "data/processed/bible/ory",
+ "eval_split": "test",
+ "unit": "byte",
+ "vocab": 257,
+ "total_steps": 1,
+ "params": 11355,
+ "train_tokens": 2180494,
+ "train_verses": 5891,
+ "test_verses": 673,
+ "test_bytes": 273432,
+ "discounts": {
+  "1": [
+   0.4286,
+   0.4286,
+   0.4286
+  ],
+  "2": [
+   0.8043,
+   0.8043,
+   0.8043
+  ],
+  "3": [
+   0.8638,
+   1.6709,
+   2.1362
+  ],
+  "4": [
+   0.8418,
+   1.5674,
+   0.361
+  ],
+  "5": [
+   0.5067,
+   0.8586,
+   1.783
+  ]
+ }
+}
