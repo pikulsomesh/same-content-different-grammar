@@ -137,6 +137,8 @@ def run(args) -> dict:
         "seed": args.seed,
         "backend": trainer.name,
         "device": str(getattr(trainer, "device", trainer.name)),
+        # how a training step runs the batch (same samples and loss either way; see backend_torch)
+        "train_step": getattr(trainer, "step_impl", "padded"),
         "eval_split": args.eval_split,
         "dev_verses": len(dev_docs) if dev_docs else 0,
         "dev_bytes": int(sum(len(t.encode("utf-8")) for t in dev.texts)) if dev else 0,
