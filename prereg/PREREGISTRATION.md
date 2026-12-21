@@ -73,7 +73,7 @@ The confirmatory tests of H1–H3 run on the Bible arm; H4 runs on the Bible cou
 | Synthetic (only if the gate triggers it) | 20 or 50 | Generated from content specifications | **Confirmatory replication** of H1–H4, with the same tests and thresholds, registered here in advance |
 | Robustness (Llama-style, byte-only, 30M scale) | 6–12 | Subsets of the above | Exploratory |
 
-The UN arm cannot test H1 or H2: it has no verb-final language and no agglutinative language. **\[Proposed\]** If the synthetic arm runs, its H1–H4 results are reported beside the Bible results, and a hypothesis counts as supported only if both arms agree in direction; disagreement is reported as such.
+The UN arm cannot test H1 or H2 on natural languages: it has no verb-final language and no agglutinative language. A scale counterfactual on UN English (SOV relinearization versus identity at 5, 50 and 500 MB) is therefore \*\*confirmatory\*\* for H1b. **\[Proposed\]** If the synthetic arm runs, its H1–H4 results are reported beside the Bible results, and a hypothesis counts as supported only if both arms agree in direction; disagreement is reported as such.
 
 **Esperanto is excluded from the confirmatory H1–H3 models.** It is a constructed language with no family and a deliberately regular design, so it would act as an outlier by construction rather than as a sample of natural typology. It is trained with the Bible arm and used in RQ4 (exploratory) as a natural benchmark for an engineered language. H1–H3 therefore use 49 languages.
 
@@ -145,6 +145,20 @@ Each hypothesis has one primary test, one decision rule and three possible verdi
 - **Verdict:** supported if the 90% CI lies inside ±0.070; refuted if the 95% CI excludes 0 *and* the point estimate lies outside the bounds; inconclusive otherwise.
 - **Secondary (still registered):** the unadjusted model (word order + controls only), the model also adjusted for the morphology block, and the primary model with tokenizer B. Divergence from the primary is reported, not used to change the verdict.
 
+### H1b: The word-order effect does not grow with data size (scale counterfactual)
+
+*Why:* Arzt et al. (2026) find no SVO–SOV gap at 5 MB but an SOV penalty of about 10% at 100 MB–1 GB. The Bible arm is about 1 MB per language and the UN six contain no SOV language, so H1 alone cannot test the claim where it appears.
+
+*Statement:* With content identical, relinearizing English to SOV changes final surprisal by less than 5% at every data size up to 500 MB.
+
+- **Data:** UN English slices of 5, 50 and 500 MB (the nested slices used by the UN arm, same held-out test documents). Two variants: SOV clause relinearization and the parse-relinearize identity control, built with the same pinned parser and code as the Bible counterfactual arm.
+- **Models:** about 10M parameters at every size (fixed, not scaled), tokenizer A trained per variant, 3 seeds, same recipe as the UN arm.
+- **Test:** at each size, TOST on log₂ *b* of SOV minus identity, with bounds ±0.070, using the H4 random structure (1 | document) + (1 | seed) + (1 | variant:seed). Also the slope of the SOV penalty over log₂(size), reported with its 95% CI.
+- **Verdict:** supported if all three sizes pass TOST; refuted if at any size the 95% CI excludes 0 and the estimate lies outside ±0.070; inconclusive otherwise.
+- **Secondary:** a consistently head-final variant (SOV + postpositions + prenominal relatives, as in RQ4’s consistent\_head\_final) at the same sizes, and the natural OpenSubtitles Turkish and Persian results against English as a looser, non-counterfactual complement.
+- **Limits:** relinearized English is not natural SOV language (no case marking, no head-final morphology); parser errors at scale are reported as the share of sentences changed and a 100-sentence hand check per size.
+- **Order:** built and registered before any UN run is scored.
+
 ### H2: The agglutinative–fusional gap vanishes
 
 *Statement:* With content-matched data and byte-level input, agglutinative and fusional languages differ in final surprisal by less than 5%.
@@ -183,7 +197,7 @@ Each hypothesis has one primary test, one decision rule and three possible verdi
 
 ### Multiplicity
 
-H1–H4 are separate claims, each tested once at α = 0.05. Holm correction applies within H4. Secondary analyses are reported with their uncorrected intervals and labelled secondary.
+H1, H1b, H2, H3 and H4 are separate claims, each tested once at α = 0.05. Holm correction applies within H4. Secondary analyses are reported with their uncorrected intervals and labelled secondary.
 
 ## 6. Decision gate G1–G3 (about February 8, 2027)
 
