@@ -68,8 +68,13 @@ class TorchTrainer:
 
     def save(self, ckpt_dir: Path, meta: dict) -> None:
         ckpt_dir.mkdir(parents=True, exist_ok=True)
+        # RNG state too, so a resumed run draws the same dropout masks as an uninterrupted one
+        rng = {"cpu": torch.get_rng_state()}
+        if self.device.type == "mps":
+            rng["mps"] = torch.mps.get_rng_state()
         torch.save(
-            {"model": self.model.state_dict(), "opt": self.opt.state_dict(), "sched": self.sched.state_dict()},
+            {"model": self.model.state_dict(), "opt": self.opt.state_dict(), "sched": self.sched.state_dict(),
+             "rng": rng},
             ckpt_dir / "state.pt",
         )
         (ckpt_dir / "meta.json").write_text(json.dumps(meta))
@@ -79,4 +84,9 @@ class TorchTrainer:
         self.model.load_state_dict(s["model"])
         self.opt.load_state_dict(s["opt"])
         self.sched.load_state_dict(s["sched"])
+        rng = s.get("rng")  # absent in checkpoints written before RNG state was saved
+        if rng is not None:
+            torch.set_rng_state(rng["cpu"].cpu())
+            if "mps" in rng and self.device.type == "mps":
+                torch.mps.set_rng_state(rng["mps"].cpu())
         return json.loads((ckpt_dir / "meta.json").read_text())
