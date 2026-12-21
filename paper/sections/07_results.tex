@@ -15,9 +15,10 @@ label everything else exploratory.}
   $\pm5\%$ while the natural-language gap grows}. Difference in mean $\lb$ bits per held-out UN
   document between each English variant and its parse-and-relinearize identity control, at 5, 50 and
   500\,MB of training text (about 10M-parameter models; right axis in percent). Filled markers: the
-  confirmatory SOV variant; hollow: the consistently head-final secondary and the local-shuffle
+  confirmatory S-O-V-X variant; hollow: the consistently head-final secondary and the local-shuffle
   positive control. Grey band: the $\pm0.070$ equivalence bounds. Error bars: 95\% confidence intervals
-  (CIs) over seeds, descriptive; the registered test is the mixed model in \cref{sec:h1b}.
+  (CIs) over seeds, descriptive; the registered test is the mixed model in \cref{sec:h1b}. The
+  500\,MB points are provisional, from one seed, until seeds 1 and 2 finish.
   \authornote{overlay the SOV/SVO ratio of \citet{arzt2026left} at matching sizes once the real
   results replace the placeholder}.}
   \label{fig:h1b}
@@ -78,9 +79,11 @@ random effects absorb; agreement of rankings under BPE and bytes}.
     \toprule
     Hypothesis & Contrast or statistic & Estimate & Interval & Verdict \\
     \midrule
-    H1b & SOV $-$ identity, UN English, each size & \rr & 90\% CI \rr & \rr \\
+    H1b & S-O-V-X $-$ identity, UN English, each size & \rr & 90\% CI \rr & \rr \\
+    H1b control & Local shuffle $-$ identity, 500\,MB & \rr & 95\% CI \rr & must exceed $+0.070$ \\
     H1 & SOV $-$ SVO (BPE) & \rr & 90\% CI \rr & \rr \\
     H2 & Agglutinative $-$ fusional (bytes) & \rr & 90\% CI \rr & \rr \\
+    H1, H2 & Realized residual SD (low power if $>0.07$) & \rr & & \\
     H2b & Turkish fusionalized $-$ identity (BPE, bytes) & \rr & 90\% CI \rr & \rr \\
     H3 & $\Delta R^2_{\text{writing}} - \max \Delta R^2_{\text{grammar}}$ & \rr & 95\% CI \rr & \rr \\
     H4 & Transforms passing both steps & \rr & Holm-adjusted & \rr \\

@@ -41,7 +41,10 @@ family of language $l$, $a_l$ a language random intercept, and $c_{l,s}$ a seed-
 intercept. Language-level predictors are therefore tested against between-language residual
 variance, with Satterthwaite degrees of freedom from lmerTest \citep{kuznetsova2017lmertest}, and the effective sample is 49 natural languages in
 17 families (Esperanto is excluded from H1--H3) rather than the many thousands of verse rows. Every interval is also checked with a
-language-level cluster bootstrap (2,000 resamples, stratified by family).
+two-stage cluster bootstrap (2,000 draws: resample families, then languages within each drawn
+family). With 17 families, 10 of them single languages, a percentile cluster bootstrap can
+under-cover, so we also report a language-level bootstrap. \authornote{Update if the
+pre-registration adopts a wild cluster bootstrap (internal review R3-4).}
 
 \paragraph{Controls.}
 The only confirmatory control in the Bible arm is translation style. Tokens per verse, vocabulary
@@ -66,6 +69,19 @@ frozen. Gender and case enter H3 as present or absent, because exact counts are 
 several languages. A feature still missing at the freeze gets a ``not coded'' level, so that no
 language is dropped, and a sensitivity analysis without those languages is reported.
 
+\paragraph{Registered secondary outcomes.}
+Four secondaries are reported beside every H1--H3 result. (i) A compression baseline: a
+Kneser--Ney-smoothed character 5-gram model per language, trained on the same training books and
+scored on the same test verses (\cref{app:ngram}); we report the rank correlation between the
+baseline and neural rankings and refit H1--H3 on neural bits minus baseline bits. If the neural
+ranking matches the n-gram ranking, we say so. A byte 5-gram is also reported but not used for the
+refit, because in three-byte scripts it sees fewer than two characters of context. (ii) Test bits
+at each run's dev-best checkpoint, so that a language that has begun to overfit by the final epoch
+is not penalized. (iii) H1--H3 refit without editions published before 1950, since edition age is
+unbalanced across the H1 contrast. (iv) H3 refit without the six languages whose byte premium was
+computed from the Bible text itself (Javanese, Quechua, Guarani, K'iche', Iñupiaq and Assyrian
+Neo-Aramaic). The low-power rule for H1 and H2 is stated in \cref{sec:questions}.
+
 \paragraph{Tests.}
 H1 and H2 use TOST on the SOV--SVO and agglutinative--fusional coefficients of \cref{eq:lmm},
 with the writing-system block among the predictors, and bounds $\pm0.070$. H3 averages $\lb \bits$ over verses and seeds for each language and compares the
@@ -77,20 +93,24 @@ inflation factors (VIF) for every multi-predictor model.
 \subsection{Counterfactual arm}
 \label{sec:counterfactual}
 
-We parse the English and Hindi Bibles with Stanza \citep{qi2020stanza} at a pinned version and
+We parse the English, Hindi and Turkish Bibles with Stanza \citep{qi2020stanza} at a pinned version and
 apply deterministic, unit-tested transforms that each change one feature (\cref{tab:transforms},
 \cref{app:counterfactuals}). The transforms are narrow interventions, not conversions into a
 typologically coherent language of another type:
 \begin{itemize}
-  \item a \emph{core S/O/V order} permutation that reorders subject, object and verb and leaves the order
-        of adverbials, obliques and adpositions unchanged;
+  \item a \emph{core S/O/V order} permutation that reorders subject, object and verb and leaves the
+        order of adverbials, obliques and adpositions unchanged; for English SOV the result is
+        S-O-V-X, with obliques after the verb;
   \item an \emph{adposition and relative-clause order} flip, which leaves genitive and adjective
         order unchanged and is therefore not a full head-direction change; Hindi correlative
         clauses are out of scope, which weakens this manipulation for Hindi;
   \item \emph{artificial grammatical gender} added to English, with arbitrary noun-class
         assignment and agreement applied consistently on verbs, auxiliaries, copulas and
         predicative adjectives; and removal of gender agreement from Hindi (exploratory);
-  \item overt noun-phrase case added to English, on top of the existing case of English pronouns;
+  \item case marking added to English: role suffixes on head nouns and on pronouns (confirmatory),
+        with a head-noun-only variant on top of English pronoun case as exploratory;
+  \item \emph{fusionalized Turkish} (H2b): case-plus-number and person-plus-tense suffix
+        sequences merged into single portmanteau forms through a fixed one-to-one table;
   \item \emph{maximal pro-drop}, which removes every personal subject pronoun and is an upper
         bound rather than a model of discourse-conditioned pro-drop (exploratory);
   \item script changes: losslessly romanized Hindi, and approximate broad phonemic IPA
@@ -98,7 +118,7 @@ typologically coherent language of another type:
 \end{itemize}
 Word order and case marking are crossed in a $2\times2$ design on English, which tests the
 typological observation that verb-final and free orders tend to rely on case. Each transform's
-effect is the effect of that intervention on these two corpora; we do not read it as the effect of
+effect is the effect of that intervention on these corpora; we do not read it as the effect of
 being an SOV, head-final or pro-drop language.
 
 Two design choices guard against artifacts. First, every transform is compared with an
@@ -112,7 +132,10 @@ so their bits fall for a trivial reason; they are reported as exploratory.
 H4 is tested in two steps. For each transform, TOST on final $\lb\bits$ against the identity
 variant checks whether the endpoints converge within $\pm0.070$. For each transform that passes,
 an LMM on normalized AUC tests whether learning speed differs, with Holm correction across
-transforms. Both steps treat the training run as the unit of replication: besides verse and seed
+transforms; a speed effect counts only if its adjusted interval lies entirely beyond $\pm2\%$ of the
+identity control's normalized AUC. The three signed predictions (\cref{sec:questions}) are tested
+one-sided with the same margin. The main H4 result is the per-transform plot of endpoint and speed
+effects with their intervals; the existence verdict is secondary to it. Both steps treat the training run as the unit of replication: besides verse and seed
 random intercepts, the models include a random intercept for each variant--seed run. Without it,
 the thousands of test verses act as replicates of a single run; in simulation this made the
 step-one intervals about ten times too narrow.
@@ -122,13 +145,20 @@ step-one intervals about ten times too narrow.
 
 H1b uses the nested UN English slices of 5, 50 and 500\,MB and their shared held-out documents. Each
 slice is parsed and relinearized three ways with the same pinned parser and code as the Bible arm:
-the identity control, the core SOV order, and, as a registered secondary, a consistently
-head-final variant (SOV with case marking, postpositions and prenominal relative clauses). Models
-have about 10 million parameters at every size, a BPE tokenizer trained per variant, and 3 seeds.
+the identity control, S-O-V-X order (object before verb, obliques and adverbials after it), and,
+as a registered secondary, a consistently head-final variant (SOV with case marking,
+postpositions and prenominal relative clauses). The positive control shuffles tokens within fixed
+windows of three, with the same shuffle for every sentence. Models have about 10 million parameters
+at every size, a BPE tokenizer trained per variant, and 3 seeds; the 500\,MB tier first runs seed 0
+alone and borrows run-level variance from the smaller tiers in a joint model, so its verdict is
+provisional until seeds 1 and 2 finish. A capacity arm trains about 40M-parameter models at
+500\,MB (or 50\,MB if compute runs short).
 At each size, TOST compares $\lb\bits$ of SOV with identity, with bounds $\pm0.070$ and the H4
 random structure (document, seed and run intercepts); we also report the slope of the SOV effect
 over $\lb$ of the data size with its 95\% CI. H1b is supported if all three sizes pass TOST and
-refuted if at any size the 95\% CI excludes 0 and the estimate lies outside the bounds. Parser
+refuted if at any size the 95\% CI excludes 0 and the estimate lies outside the bounds; a supported
+verdict counts as evidence of no word-order cost only if the positive control's cost at 500\,MB
+exceeds the margin (95\% CI above $+0.070$). Parser
 quality at scale is reported as the share of sentences changed and a 100-sentence hand check per
 size. Natural Turkish and Persian from OpenSubtitles, against English, are a looser,
 non-counterfactual complement.
@@ -154,6 +184,12 @@ whether the synthetic arm runs. A ranking is the order of languages by mean test
 If all checks pass, no large-scale generation is needed. If only G2 fails, we generate data for
 about 20 languages, prioritizing verb-final and agglutinative ones. If G1a or G3 fails, we generate
 the full 50-language corpus.
+\label{sec:data-synthetic}A synthetic corpus would be generated from language-neutral content
+specifications by one openly licensed model (protocol in \cref{app:prereg}), and no output of the
+Claude models used for coding and evaluation help enters any training corpus. Because G1a and G2
+are dominated by differences in text length between scripts, we expect both to pass, so the
+synthetic arm is a registered contingency rather than part of the main design.
+\result{gate outcome}.
 
 \paragraph{Exploratory analyses.}
 Learning-curve plots coloured by word order and by morphological type; mediation through tokens

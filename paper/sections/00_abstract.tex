@@ -5,20 +5,23 @@ subject--verb--object (SVO) ones as training data grows from 5\,MB to 1\,GB. In 
 however, languages differ in the amount, content and quality of their training text, so the effect
 of grammar cannot be separated from the effect of data. We estimate causal effects of grammar with
 content held fixed. On the same English corpus at 5, 50 and 500\,MB of United Nations (UN)
-documents, we compare models trained on the original text with models trained on a copy whose
-subject, object and verb are reordered to SOV, and with a parse-and-relinearize identity control.
-On the New Testament in English and Hindi we apply single-feature edits (core word order,
-adposition and relative-clause order, artificial gender, case marking, script) and measure their
+documents, we compare models trained on a parse-and-relinearize identity copy with models trained
+on a copy in which the object precedes the verb (S-O-V-X order, obliques still after the verb), on a
+consistently head-final copy, and on a word-shuffled positive control.
+On the New Testament in English, Hindi and Turkish we apply single-feature edits (core word order,
+adposition and relative-clause order, artificial gender, case marking, fusional morphology,
+script) and measure their
 effect on final quality and on learning speed. As a descriptive backdrop we train monolingual GPT-2
 (Generative Pre-trained Transformer 2) models of about 2 to 10 million parameters from scratch on
 content-parallel New Testament text in 50 languages (49 natural languages in 17 families enter the
 confirmatory tests), scored by the bits needed to encode the same held-out verses. All hypotheses,
-tests and equivalence margins were pre-registered before any held-out text was scored.
+tests and equivalence margins were registered before any reported run was trained; one pipeline
+pilot scored the test books once before the guard against this existed, which we disclose.
 \result{one sentence: the SOV effect at 5, 50 and 500\,MB with intervals, and whether it grows with
-data}.
+data; say the 500\,MB result is provisional until it has 3 seeds}.
 \result{one sentence: the largest single-feature effect on the Bible, with size and interval, and
 whether it acts on speed or on the endpoint}.
-\result{one sentence: how much of the cross-language spread the writing system accounts for, and the
-H1 and H2 verdicts}.
+\result{one sentence: how much of the cross-language spread the writing system accounts for; the
+cross-language word-order and morphology tests can only bound those effects}.
 We release code, trained models, per-checkpoint metrics and the pre-registration.
 \end{abstract}

@@ -40,6 +40,12 @@ these text statistics. \authornote{The internal review recommends a registered n
 baseline; cite its result here once it exists.}
 
 \paragraph{Morphology and tokenization.}
+The agglutinative--fusional distinction itself is contested in typology:
+\citet{haspelmath2009agglutination} tested whether the properties that define agglutination
+(separate exponents, invariant morphemes, uniform affixes) co-occur across nominal and verbal
+inflection in a world-wide sample of 30 languages, and found no support for agglutination as a
+holistic type. Our H2 uses the holistic label because prior LM work does, and adds a continuous
+flexivity measure from Grambank as a registered secondary; the causal test is H2b.
 \citet{arnett2025why} tested three explanations for why agglutinative languages receive higher
 perplexity than fusional ones: how well tokenizers align with morpheme boundaries, tokenization
 quality, and dataset size (morpheme alignment was tested on 22 languages with morpheme annotations). Neither tokenizer alignment
@@ -60,7 +66,12 @@ These results motivate our choice of a metric that does not depend on tokens, an
 our byte-level tokenizer control.
 
 \paragraph{Word order.}
-Two efficiency accounts predict which orders should be easier to process. \citet{futrell2015large}
+Our English SOV variant keeps obliques and adverbials after the verb. This S-O-V-X order is
+attested but rare: in WALS feature 84A it is found in 45 of 500 languages, mostly in West Africa
+(Mande and Senufo) \citep{dryer2013order}, and \citet{dryer1992greenbergian} found verb--adpositional
+phrase order to be the strongest of the Greenbergian correlations. The verb-final languages behind
+the natural-language SOV gap place obliques before the verb. Two efficiency accounts predict which
+orders should be easier to process. \citet{futrell2015large}
 found that total dependency length in treebanks of 37 languages from 10 families is shorter than in
 random baselines, in every language. \citet{hahn2020universals} optimized counterfactual grammars for
 51 languages for a mix of parseability and predictability and recovered all eight Greenberg

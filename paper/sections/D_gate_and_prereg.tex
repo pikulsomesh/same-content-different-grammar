@@ -2,7 +2,10 @@
 \label{app:prereg}
 
 The pre-registration (\path{prereg/PREREGISTRATION.md} in the repository) was frozen at the git
-tag \texttt{prereg-v1} \tbd{date and SHA-256 hash of the file} before any held-out book was scored.
+tag \texttt{prereg-v1} \tbd{date and SHA-256 hash of the file} before any reported run was trained.
+One earlier pipeline pilot, run before the trainer had a guard against scoring the test split,
+scored the test books once under a provisional configuration; what was seen is listed in the
+disclosure row of the change table below, and no registered choice was changed in response.
 It fixes the hypotheses, models, tests, thresholds, exclusion rules and the gate script. Changes
 after the tag are listed with their dates and reasons in \path{prereg/DEVIATIONS.md}; every
 deviation is reported here.
