@@ -255,6 +255,51 @@ def hypotheses_section(conf: dict) -> list[str]:
     return L
 
 
+def verse_section(vd: dict) -> list[str]:
+    """Exploratory per-verse difficulty (scdg.analysis.verses); not registered."""
+    if not vd:
+        return []
+    L = ["\n## Which verses are hard everywhere? — exploratory, not registered\n"]
+    if vd.get("status") != "ok":
+        return L + [f"Skipped: {vd.get('reason')}.\n"]
+    c = vd["correlation"]
+    L.append(f"{vd['arm']}, tokenizer {vd['tokenizer']}, {c['n_langs']} languages x {c['n_verses']} shared test verses. "
+             "Per-content difficulty S = log2 bits centred within language, minus the within-language fit on content "
+             f"length ({vd['length_measure']}). Proper-noun density: {vd['proper_noun_density']}. Definitions and "
+             "thresholds: `src/scdg/analysis/verses.py`; content types: `data/bible/verse_sections.csv` (provisional).\n")
+    tokline = "; ".join(f"{k.replace('verse_mean_rho_', 'verse means, ').replace('_vs_', ' vs ')} rho {_f(v)}"
+                        for k, v in c.items() if k.startswith("verse_mean_rho_"))
+    L.append(f"- Cross-language agreement of S: mean pairwise Spearman rho {_f(c['mean_pairwise_rho_S'])} (median "
+             f"{_f(c['median_pairwise_rho_S'])}, min {_f(c['min_pairwise_rho_S'])}); within family "
+             f"{_f(c['within_family_rho_S'])}, between families {_f(c['between_family_rho_S'])}. Total difficulty D "
+             f"(length included): {_f(c['mean_pairwise_rho_D'])}.")
+    L.append(f"- Split-half reliability of verse means across languages (Spearman-Brown) {_f(c['split_half_reliability_S'])}; "
+             f"seed noise ceiling within a language {_f(c['seed_noise_ceiling_S'])}; share of S variance that is shared "
+             f"across languages {_f(c['share_variance_shared_S'])}." + (f" {tokline}." if tokline else ""))
+    L.append(f"- **{vd['n_hard_everywhere']} verses hard everywhere** (top quintile of S in >= 75% of languages); "
+             f"**{vd['n_hard_in_some']} hard in some** (top quintile in >= 20% and bottom half in >= 25%); "
+             f"{vd['n_language_specific_pairs']} verse-language pairs more than 3 robust SDs harder than the verse's "
+             "cross-language mean.\n")
+    if vd.get("hard_everywhere"):
+        L.append("Hardest verses everywhere:\n")
+        L.append(_table(vd["hard_everywhere"]))
+    if vd.get("hard_in_some"):
+        L.append("\nMost language-specific hard verses:\n")
+        L.append(_table(vd["hard_in_some"]))
+    if vd.get("language_specific_by_lang"):
+        L.append("\nLanguages with the most language-specific hard verses:\n")
+        L.append(_table(vd["language_specific_by_lang"]))
+    if vd.get("by_type"):
+        L.append("\nBy content type:\n")
+        L.append(_table(vd["by_type"]))
+    reg = pd.DataFrame(vd.get("regression") or [])
+    if not reg.empty:
+        L.append("\nVerse-level OLS (HC3 SEs; continuous predictors per 1 SD; content type vs `argument`). Outcomes: "
+                 "mean_S per-content difficulty, sd_S_across_langs language-specificity:\n")
+        L.append(_table(reg[["outcome", "term", "coef", "ci_lo", "ci_hi", "p", "n", "r2"]]))
+    return L
+
+
 def write(out: Path, summary: dict, ranks: pd.DataFrame, eff: pd.DataFrame, arm: str, tok: str) -> Path:
     L = ["# Analysis report\n"]
     if summary.get("fake"):
@@ -346,6 +391,8 @@ def write(out: Path, summary: dict, ranks: pd.DataFrame, eff: pd.DataFrame, arm:
         cols = ["tokenizer", "base", "variant", "cls", "control", "n_seeds", "d_mean_log2_bits", "p_mean_log2_bits",
                 "d_auc_norm", "p_auc_norm"]
         L.append(_table(eff[cols]))
+
+    L += verse_section(summary.get("verse_difficulty") or {})
 
     L.append("\n## Figures (exploratory displays)\n")
     for f in summary["figures"]:
