@@ -70,6 +70,7 @@ def test_registered_r_models_recover_fake_truth(fake_tree, tmp_path):
     assert c["H2"]["robustness"]["without_low_confidence_morphology"]["n_obs"] < c["H2"]["primary"]["n_obs"]
     # H3: writing (byte premium) dominates in the fake
     assert c["H3"]["primary"]["D"] > 0
+    assert "without_bible_byte_premium" in c["H3"]["robustness"]
     # H4: sov converges and is slower; nogender converges without a speed change
     t = {(x["base"], x["variant"]): x for x in c["H4"]["transforms"]}
     assert t[("eng", "sov")]["converges"] and t[("eng", "sov")]["speed_effect"]

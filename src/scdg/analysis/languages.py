@@ -53,6 +53,9 @@ def build(repo: str | Path = ".", byte_premium: str = "published") -> pd.DataFra
     out["script_type"] = coded["script_type"].map(lambda v: _map(v, SCRIPT))
     out["byte_premium"] = coded["byte_premium"].astype(float)
     out["byte_premium_source"] = "published (Arnett et al. 2024)"
+    # Byte premiums Arnett et al. computed from the Bible itself are partly circular as an H3 predictor
+    # (paper review C1); H3 is rerun without them.
+    out["bp_from_bible"] = coded["byte_premium_source"].eq("bible")
     if byte_premium == "corpus":
         cov = pd.read_csv(repo / "data/bible/covariates.csv").set_index("lang")["byte_premium"]
         out["byte_premium"] = out["lang"].map(cov).astype(float)

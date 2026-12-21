@@ -135,6 +135,8 @@ def export(res, languages: pd.DataFrame, out: Path, arm: str = "bible", n_boot: 
         blocks={b: [c for c in cols if c in kinds] for b, cols in BLOCKS.items()},
         kinds=kinds, controls=[c for c in CONTROLS if c in kinds], skipped_columns=sorted(set(skipped)),
         transforms=transforms, identity=IDENTITY, quality_risk_langs=risk, files=files,
+        bp_from_bible_langs=languages.loc[languages.get("bp_from_bible", pd.Series(False, index=languages.index))
+                                          .fillna(False).astype(bool), "lang"].tolist(),
         morph_low_confidence_langs=languages.loc[languages.get("morph_low_confidence", pd.Series(False, index=languages.index))
                                                  .fillna(False).astype(bool), "lang"].tolist(),
         coding_sensitivity=[c for c in CODING_SENSITIVITY if set(c["langs"]) & set(languages["lang"])],

@@ -149,9 +149,20 @@ lang_coef <- function(fixed, d, term) {
   b <- if (inherits(fit, "lm")) coef(fit) else fixef(fit)
   if (term %in% names(b)) unname(b[term]) else NA_real_
 }
+# Two-stage family cluster bootstrap (paper review M4): resample families with replacement, then
+# languages within each drawn family. A family drawn twice enters as two distinct families, so the
+# family random intercept sees the resampled structure. Within-family stratification alone would keep
+# the ~10 single-language families fixed in every draw and understate uncertainty.
 family_boot <- function(d) {
-  idx <- unlist(lapply(split(seq_len(nrow(d)), d$family), function(i) i[sample.int(length(i), length(i), replace = TRUE)]))
-  d[idx, , drop = FALSE]
+  fams <- unique(as.character(d$family))
+  drawn <- sample(fams, length(fams), replace = TRUE)
+  parts <- lapply(seq_along(drawn), function(k) {
+    rows <- which(as.character(d$family) == drawn[k])
+    x <- d[rows[sample.int(length(rows), length(rows), replace = TRUE)], , drop = FALSE]
+    x$family <- paste0(drawn[k], "#", k)
+    x
+  })
+  do.call(rbind, parts)
 }
 robust_coef <- function(fixed, d, term, full_verdict_fun) {
   boot <- replicate(NB, lang_coef(fixed, family_boot(d), term))
@@ -287,7 +298,11 @@ if (!is.null(lb) && length(blocks$writing) > 0 && sum(lengths(blocks[names(block
   bt <- unname(unlist(blocks))
   h3$vif_all_blocks <- as.list(setNames(sapply(bt, function(t) vif_term(rhs(bt), lb, t)), bt))
   if (!is.null(ly)) h3$secondary <- list(tokenizer_B = h3_run(ly, max(50, NB %/% 4)))
-  if (length(not_coded_langs)) h3$robustness <- list(without_not_coded = h3_run(drop_langs(lb, not_coded_langs), max(50, NB %/% 4)))
+  h3$robustness <- list()
+  if (length(not_coded_langs))
+    h3$robustness$without_not_coded <- h3_run(drop_langs(lb, not_coded_langs), max(50, NB %/% 4))
+  if (length(spec$bp_from_bible_langs))
+    h3$robustness$without_bible_byte_premium <- h3_run(drop_langs(lb, spec$bp_from_bible_langs), max(50, NB %/% 4))
   res$H3 <- h3
 } else res$H3 <- list(verdict = "not run", reason = "writing block or grammatical blocks missing from the language table")
 
