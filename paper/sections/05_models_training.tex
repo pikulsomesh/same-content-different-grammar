@@ -6,16 +6,16 @@ Every reported model is a decoder-only GPT-2 transformer \citep{radford2019langu
 normalization, Gaussian error linear unit (GELU) activations, learned absolute position embeddings
 and input and output embeddings tied, implemented following nanoGPT \citep{karpathy2022nanogpt}. No
 pretrained weights and no pretrained tokenizer are used. Bible-arm models have 4 layers, 4 attention
-heads and width 192. Each verse is one sequence, never truncated: BPE runs use 1,024 positions, and
-byte-level runs use 6,144 positions, since the longest unit is 5,146 bytes. With the learned
-position table, BPE models have about 2.8 million parameters and byte-level models about 3.0
-million; the run fails before training if any verse exceeds its context. Scale-arm models have
-about 10 million parameters (8 layers, width 320). \tbd{frozen sizes after the pooled
-pilot sweep}. As a robustness check, a Llama-style variant \citep{touvron2023llama} replaces layer normalization
+heads and width 128, the size the pooled pilot sweep chose over width 192. Each verse is one sequence,
+never truncated: BPE runs use 1,024 positions, and byte-level runs use 6,144 positions, since the
+longest unit is 5,146 bytes. With the learned position table, BPE models have 1.45 million
+parameters and byte-level models 1.61 million, with the same 0.79 million outside the embeddings;
+the run fails before training if any verse exceeds its context. Scale-arm models have about 10
+million parameters (8 layers, width 320). As a robustness check, a Llama-style variant \citep{touvron2023llama} replaces layer normalization
 with root mean square layer normalization (RMSNorm) \citep{zhang2019root}, the feed-forward layer
 with SwiGLU \citep{shazeer2020glu}, and learned positions with rotary position embeddings (RoPE)
 \citep{su2024roformer}. It keeps the depth, width, heads, initialization and training recipe of the
-Bible arm, and the SwiGLU hidden width (516 for the Bible configuration) is chosen so that its
+Bible arm, and the SwiGLU hidden width (345 for the Bible configuration) is chosen so that its
 non-embedding parameter count matches GPT-2's within 0.01\%. It is trained with the BPE tokenizer
 and one seed on 12 languages from 10 families: English, Russian, Hindi, Turkish, Finnish, Japanese,
 Mandarin, Thai, Tamil, Arabic, Swahili and Tagalog.
@@ -33,10 +33,14 @@ All languages share one recipe: AdamW \citep{loshchilov2019decoupled} with cosin
 warmup, a fixed number of verses (or documents) per batch, so that every language takes the same
 number of optimizer steps per epoch, and the same number of epochs. The learning rate, weight decay
 and batch size come from one pooled sweep on the training books of English, Turkish and Mandarin
-and are then frozen; no language is tuned individually. Each configuration is trained with 3
+and are then frozen; no language is tuned individually. The frozen Bible recipe trains for 40
+epochs with batch 32 verses, peak learning rate $2\times10^{-3}$, weight decay 0.3, dropout 0.2 and 2\%
+warmup (\cref{tab:hparams}). The scale arms keep their own settings rather than the Bible ones, which
+were tuned on data 100 to 500 times smaller: 10 epochs at 5 and 50\,MB and 2 at 500\,MB, dropout and
+weight decay 0.1, and a learning rate and batch size chosen after registration by a check on raw UN
+English at 50\,MB that sees no transformed variant. Each configuration is trained with 3
 seeds (5 for the counterfactual arm), which set both initialization and data order. Metrics are
-recorded at 20 checkpoints, one every 5\% of training. \tbd{frozen values: learning rate, weight
-decay, batch size, epochs, warmup fraction; see \cref{tab:hparams}}.
+recorded at 20 checkpoints, one every 5\% of training.
 
 Because every language sees the same content for the same number of epochs, languages whose text
 takes more tokens also receive more compute. Our main comparisons are per unit of content; we also

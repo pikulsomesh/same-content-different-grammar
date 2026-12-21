@@ -96,6 +96,8 @@ Dec 21 & Consistent head-final stack is \texttt{case\_pron} + head-final + SOV e
 Dec 21 & Word-order transforms move only what a rule moves (non-projective parses kept); Hindi romanization made lossless; fusionalize build fails on any round-trip error; every variant gets the development split. & Audit; no. \\
 Dec 21 & Statistical-review clarifications: G3 variances are method-of-moments components; H4 step 2 uses per-verse normalized AUC. & Independent review; no. \\
 Dec 21 & Evaluation text cleaned like training text; Goldfish scoring uses development books until the tag. & Invisible marks inflated surprisal; no. \\
+Dec 21 & Scale-arm budget: 10 epochs at 5 and 50\,MB, 2 at 500\,MB; scale learning rate and batch from a variant-blind check on raw UN English after the tag; scale dropout and weight decay pinned at 0.1. & 10 epochs at 500\,MB is about 1.1B tokens and 40 hours per run, and the Bible recipe was tuned on 1\,MB; no. \\
+Dec 21 & Bible recipe frozen from the pooled pilot sweep: width 128, 40 epochs, learning rate $2\times10^{-3}$, weight decay 0.3, dropout 0.2, batch 32 (\cref{tab:hparams}). & Registered selection rule on development-book scores only; no. \\
 \end{longtable}
 }
 
