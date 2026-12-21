@@ -1,0 +1,59 @@
+"""Command line: ``python -m scdg.analysis {build,fake}``."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="python -m scdg.analysis", description=__doc__)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    b = sub.add_parser("build", help="rebuild every table, gate check, regression and figure")
+    b.add_argument("--results", default="results", help="results root (<arm>/<lang>/<tokenizer>/seed<k>.jsonl)")
+    b.add_argument("--languages", default="auto",
+                   help="language table CSV, or 'auto' to build it from typology/data/features_coded.csv and "
+                        "data/bible/selection.csv")
+    b.add_argument("--out", default="build/analysis", help="output directory")
+    b.add_argument("--arm", default="bible", help="primary arm")
+    b.add_argument("--tokenizer", default="bpe", help="primary tokenizer")
+    b.add_argument("--n-boot", type=int, default=2000,
+                   help="bootstrap draws (registered value 2000; lower only for quick checks)")
+    b.add_argument("--no-figures", action="store_true")
+    b.add_argument("--no-confirmatory", action="store_true", help="skip the R models")
+
+    f = sub.add_parser("fake", help="write a synthetic results tree with known effects")
+    f.add_argument("--out", default="build/fake/results", help="results root; languages.csv and truth.json go to its parent")
+    f.add_argument("--items", type=int, default=300)
+    f.add_argument("--seeds", type=int, default=3)
+    f.add_argument("--cf-seeds", type=int, default=5)
+    f.add_argument("--checkpoints", type=int, default=20)
+    f.add_argument("--langs", default=None, help="comma-separated subset of language codes")
+    f.add_argument("--seed", type=int, default=0)
+
+    a = ap.parse_args(argv)
+    if a.cmd == "build":
+        from .pipeline import run
+
+        s = run(a.results, a.languages, a.out, a.arm, a.tokenizer, n_boot=a.n_boot, make_figures=not a.no_figures,
+                confirmatory=not a.no_confirmatory)
+        conf = s["confirmatory"] or {}
+        verdicts = {h: (conf.get(h) or {}).get("verdict") for h in ("H1", "H2", "H3", "H4")} \
+            if conf.get("status") == "ok" else conf.get("status")
+        print(json.dumps({"gate": s["gates"]["decision"], "hypotheses": verdicts, "seconds": s["seconds"]}, indent=2))
+        print(f"report: {a.out}/report.md")
+    else:
+        from pathlib import Path
+
+        from .fake import generate
+
+        generate(a.out, n_items=a.items, seeds=a.seeds, cf_seeds=a.cf_seeds, n_checkpoints=a.checkpoints,
+                 langs=a.langs.split(",") if a.langs else None, seed=a.seed)
+        print(f"fake results: {a.out}; language table: {Path(a.out).parent / 'languages.csv'}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

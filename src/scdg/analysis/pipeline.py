@@ -1,0 +1,103 @@
+"""One-command analysis build: results tree + language table -> tables, gates, registered models, figures, report."""
+
+from __future__ import annotations
+
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from . import counterfactual, export, figures, gates, metrics, report, rstats
+from . import languages as languages_mod
+from .load import load_languages, load_results
+
+
+def _jsonable(o):
+    if isinstance(o, dict):
+        return {str(k): _jsonable(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [_jsonable(v) for v in o]
+    if isinstance(o, (np.floating, float)):
+        return None if not np.isfinite(o) else float(o)
+    if isinstance(o, np.integer):
+        return int(o)
+    if isinstance(o, np.bool_):
+        return bool(o)
+    return o
+
+
+def is_fake(results: Path) -> bool:
+    return (Path(results).parent / "truth.json").exists()
+
+
+def run(
+    results: str | Path,
+    languages: str | Path,
+    out: str | Path,
+    arm: str = "bible",
+    tokenizer: str = "bpe",
+    n_boot: int = 2000,
+    make_figures: bool = True,
+    confirmatory: bool = True,
+    repo: str | Path = ".",
+) -> dict:
+    t0 = time.time()
+    out = Path(out)
+    tables, figdir, model_dir = out / "tables", out / "figures", out / "model_data"
+    tables.mkdir(parents=True, exist_ok=True)
+    fake = is_fake(Path(results))
+
+    res = load_results(results)
+    if str(languages) == "auto":
+        langs = languages_mod.build(repo)
+        languages = "built from typology/data/features_coded.csv + data/bible/selection.csv"
+    else:
+        langs = load_languages(languages)
+    langs.to_csv(tables / "languages_used.csv", index=False)
+    runs = res.runs
+    curves = metrics.mean_curves(res.curves)
+    seed_sum = pd.concat([metrics.seed_summary(runs, v)
+                          for v in ("mean_log2_bits", "final_bits_per_item", "auc_norm")], ignore_index=True)
+    ranks = metrics.rankings(runs, n_boot=n_boot)
+    runs.to_csv(tables / "runs.csv", index=False)
+    curves.to_csv(tables / "curves_seed_mean.csv", index=False)
+    seed_sum.to_csv(tables / "seed_summary.csv", index=False)
+    ranks.to_csv(tables / "rankings.csv", index=False)
+
+    gate = gates.run_gates(runs, langs, n_boot=n_boot)
+    eff = counterfactual.effects(runs, arm)
+    eff.to_csv(tables / "counterfactual_descriptive.csv", index=False)
+
+    spec = export.export(res, langs, model_dir, arm=arm, n_boot=n_boot)
+    conf = rstats.run_confirmatory(model_dir, out / "confirmatory.json") if confirmatory else \
+        dict(status="skipped", reason="--no-confirmatory")
+
+    figs = []
+    if make_figures:
+        figures.set_note("SIMULATED RESULTS (fake data for pipeline testing)" if fake else None)
+        figs += figures.learning_curves(curves, langs, figdir, arm, tokenizer)
+        figs += figures.ranking_forest(seed_sum, langs, figdir, arm)
+        g1b = next(c for c in gate["checks"] if c["gate"] == "G1b")
+        figs += figures.tokenizer_agreement(ranks, figdir, arm, rho=g1b.get("value"))
+        figs += figures.scale_slopes(runs, figdir, ("un-5mb", "un-50mb", "un-500mb"), "fig4a_scale_un",
+                                     "UN six: do rankings hold as data grows? (G2 gate: 5 MB vs 500 MB)")
+        figs += figures.scale_slopes(runs, figdir, ("os-5mb", "os-smax"), "fig4b_scale_opensubtitles",
+                                     "OpenSubtitles ten (reported beside G2)")
+        if not eff.empty:
+            figs += figures.counterfactual_forest(eff, figdir, tokenizer)
+
+    summary = _jsonable(dict(
+        results=str(results), languages=str(languages), fake=fake,
+        n_runs=int(len(runs)), arms=res.arms,
+        n_langs={a: int(runs.loc[runs["arm"] == a, "lang"].nunique()) for a in res.arms},
+        failed_runs=runs.loc[runs["failed"], ["arm", "lang", "tokenizer", "seed"]].to_dict("records"),
+        gates=gate, confirmatory=conf, model_spec=spec, not_coded=languages_mod.coverage(langs),
+        morphology_source=str(langs["morphology_source"].iloc[0]) if "morphology_source" in langs else None,
+        figures=[str(p.relative_to(out)) for p in figs],
+        seconds=round(time.time() - t0, 1),
+    ))
+    (out / "summary.json").write_text(json.dumps(summary, indent=2))
+    report.write(out, summary, ranks, eff, arm, tokenizer)
+    return summary

@@ -1,0 +1,73 @@
+name: Analysis
+
+# Tests the analysis pipeline (Python + the registered R models) on synthetic results, and rebuilds the
+# real analysis whenever results/ changes on main. Figures, tables and report.md are uploaded as artifacts.
+
+on:
+  pull_request:
+    paths:
+      - "src/scdg/analysis/**"
+      - "tests/analysis/**"
+      - "scripts/analyze.py"
+      - "typology/data/**"
+      - "data/bible/selection.csv"
+      - ".github/workflows/analysis.yml"
+  push:
+    branches: [main]
+    paths:
+      - "src/scdg/analysis/**"
+      - "results/**"
+      - "typology/data/**"
+      - "data/bible/selection.csv"
+  workflow_dispatch:
+    inputs:
+      n_boot:
+        description: "Bootstrap draws (registered value: 2000)"
+        default: "2000"
+
+concurrency:
+  group: analysis-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  analysis:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install R with lme4 and lmerTest (Ubuntu 24.04 packages, versions recorded in the report)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends r-base-core r-cran-lme4 r-cran-lmertest r-cran-jsonlite
+          Rscript -e 'cat(R.version.string, "lme4", as.character(packageVersion("lme4")), "lmerTest", as.character(packageVersion("lmerTest")), "\n")'
+      - name: Install Python package with analysis extras
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev,analysis]"
+      - name: Analysis tests
+        run: pytest -q tests/analysis
+      - name: End-to-end build on fake results
+        run: python scripts/analyze.py --fake --n-boot 200
+      - name: Build on real results (if any runs are committed)
+        run: |
+          if ls results/*/*/*/seed* >/dev/null 2>&1; then
+            python scripts/analyze.py --n-boot "${{ inputs.n_boot || '2000' }}"
+          else
+            echo "no runs under results/ yet"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: analysis-build
+          path: |
+            build/fake-analysis/
+            build/analysis/
+          if-no-files-found: ignore

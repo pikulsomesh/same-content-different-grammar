@@ -13,3 +13,4 @@ checkpoints/
 *.pt
 *.npz
 !tests/fixtures/**
+build/

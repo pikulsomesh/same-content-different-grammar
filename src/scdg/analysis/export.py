@@ -1,0 +1,119 @@
+"""Write model-ready tables and a spec for the registered R models (``confirmatory.R``)."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+
+SESOI = 0.070  # 5% of verse bits on the log2 scale (prereg section 5)
+
+# Blocks (prereg section 5, H3). Columns absent from the language table are skipped and listed.
+BLOCKS = {
+    "writing": ["log_bp", "script_type"],
+    "syntax": ["word_order", "adposition_order", "relclause_order"],
+    "morphology": ["morphology", "gender", "case"],
+    "pragmatics": ["pro_drop", "politeness_pronouns", "evidentiality"],
+}
+CONTROLS = ["translation_style"]
+
+# Counterfactual transforms (prereg section 5, H4), named as in scdg.counterfactual.registry.VARIANTS.
+# Information-preserving single-feature transforms are confirmatory; lossy ones exploratory; anything
+# else (e.g. the sov_case / vso_case cells of the 2 x 2 design) is exploratory.
+CONFIRMATORY_TRANSFORMS = {"svo", "sov", "vso", "postpositions", "prepositions", "relcl_pre", "relcl_post",
+                           "head_final", "head_initial", "case", "romanize", ("eng", "gender_add")}
+LOSSY_TRANSFORMS = {"prodrop", "ipa", ("hin", "gender_remove")}
+IDENTITY = "identity"
+
+# Languages left out of the confirmatory H1-H3 models (prereg section 2): Esperanto is constructed.
+EXCLUDE_CONFIRMATORY = {"epo"}
+
+
+def transform_class(base: str, variant: str) -> str:
+    if variant in CONFIRMATORY_TRANSFORMS or (base, variant) in CONFIRMATORY_TRANSFORMS:
+        return "confirmatory"
+    if variant in LOSSY_TRANSFORMS or (base, variant) in LOSSY_TRANSFORMS:
+        return "exploratory (lossy)"
+    return "exploratory (not a registered single-feature transform)"
+
+
+def _shared_items(d: pd.DataFrame) -> pd.DataFrame:
+    n_runs = d.groupby(["lang", "seed"]).ngroups
+    counts = d.groupby("item")[["lang", "seed"]].apply(lambda g: len(g.drop_duplicates()))
+    return d[d["item"].isin(counts[counts == n_runs].index)]
+
+
+def language_predictors(languages: pd.DataFrame) -> tuple[pd.DataFrame, dict, list[str]]:
+    lt = languages.copy()
+    if "byte_premium" in lt:
+        lt["log_bp"] = np.log(lt["byte_premium"].astype(float))
+    lt["word_order3"] = np.where(lt["word_order"].isin(["SOV", "SVO"]), lt["word_order"], "other")
+    kinds, skipped = {}, []
+    for cols in BLOCKS.values():
+        for c in cols:
+            if c not in lt or lt[c].isna().any() or lt[c].nunique() < 2:
+                skipped.append(c)
+            else:
+                kinds[c] = "num" if pd.api.types.is_numeric_dtype(lt[c]) else "cat"
+    for c in CONTROLS:
+        if c in lt and lt[c].notna().all() and lt[c].nunique() > 1:
+            kinds[c] = "cat"
+        else:
+            skipped.append(c)
+    return lt, kinds, skipped
+
+
+def export(res, languages: pd.DataFrame, out: Path, arm: str = "bible", n_boot: int = 2000, seed: int = 0) -> dict:
+    out.mkdir(parents=True, exist_ok=True)
+    lt, kinds, skipped = language_predictors(languages)
+    keep_cols = ["lang", "family", "word_order3", *[c for c in kinds if c not in ("family", "word_order3")]]
+    if "name" in lt:
+        keep_cols.append("name")
+    lt = lt[list(dict.fromkeys(keep_cols))]
+    files = {}
+
+    items = res.items
+    nat = items[(items["arm"] == arm) & items["variant"].isna() & ~items["lang"].isin(EXCLUDE_CONFIRMATORY)]
+    for tok in sorted(nat["tokenizer"].unique()):
+        d = _shared_items(nat[nat["tokenizer"] == tok])
+        d = d[["lang", "seed", "item", "log2_bits"]].rename(columns={"item": "verse", "log2_bits": "y"})
+        d = d.merge(lt, on="lang", how="inner")
+        d.insert(0, "tokenizer", tok)
+        p = out / f"{arm}_{tok}_verses.csv"
+        d.to_csv(p, index=False)
+        files[f"verses_{tok}"] = p.name
+        lang_level = d.groupby("lang", as_index=False)["y"].mean().merge(lt, on="lang")
+        p = out / f"{arm}_{tok}_languages.csv"
+        lang_level.to_csv(p, index=False)
+        files[f"languages_{tok}"] = p.name
+
+    cf = items[items["variant"].notna() & items["arm"].isin([arm, f"{arm}-cf"])]
+    transforms = {}
+    if not cf.empty:
+        cf = cf[["tokenizer", "base", "variant", "seed", "item", "log2_bits", "auc_norm"]].rename(
+            columns={"item": "verse", "log2_bits": "y", "auc_norm": "auc"})
+        p = out / "counterfactual_verses.csv"
+        cf.to_csv(p, index=False)
+        files["cf_verses"] = p.name
+        runs = res.counterfactual(arm)
+        p = out / "counterfactual_runs.csv"
+        runs[["tokenizer", "base", "variant", "seed", "mean_log2_bits", "auc_norm"]].to_csv(p, index=False)
+        files["cf_runs"] = p.name
+        for b, v in cf[["base", "variant"]].drop_duplicates().itertuples(index=False):
+            if v != IDENTITY:
+                transforms[f"{b}/{v}"] = transform_class(b, v)
+
+    risk = languages.loc[languages.get("high_risk", pd.Series(False, index=languages.index)).fillna(False).astype(bool),
+                         "lang"].tolist()
+    spec = dict(
+        sesoi=SESOI, alpha=0.05, n_boot=n_boot, seed=seed, primary_tokenizer="bpe", control_tokenizer="byte",
+        blocks={b: [c for c in cols if c in kinds] for b, cols in BLOCKS.items()},
+        kinds=kinds, controls=[c for c in CONTROLS if c in kinds], skipped_columns=sorted(set(skipped)),
+        transforms=transforms, identity=IDENTITY, quality_risk_langs=risk, files=files,
+        excluded_from_confirmatory=sorted(EXCLUDE_CONFIRMATORY & set(languages["lang"])),
+    )
+    (out / "spec.json").write_text(json.dumps(spec, indent=2))
+    return spec
