@@ -1,0 +1,62 @@
+# Commit finished training runs to results/ (the analysis and train-matrix's skip-if-done both read
+# committed results). Downloads every complete per-run artifact not yet on main, commits them on a
+# fresh branch results/incoming-<run id> and pushes it; a pull request from that branch (auto-merge)
+# lands them. Metrics only: checkpoints and weights artifacts are never committed.
+name: Collect results
+
+on:
+  workflow_dispatch:
+    inputs:
+      arm:
+        description: "Only this arm (empty: all arms)"
+        default: ""
+  schedule:
+    - cron: "17 * * * *"   # hourly; dispatch by hand for a faster pickup
+
+permissions:
+  contents: write
+  actions: write        # dispatch CI on the results branch (GITHUB_TOKEN pushes don't trigger it)
+  pull-requests: write
+
+concurrency:
+  group: collect-results
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch finished runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          arm='${{ inputs.arm }}'
+          python scripts/launch/fetch_results.py --repo "$GITHUB_REPOSITORY" ${arm:+--arm "$arm"} | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Push results branch
+        run: |
+          if [ -z "$(git status --porcelain results)" ]; then echo "nothing new"; exit 0; fi
+          b="results/incoming-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$b"
+          git add results
+          git commit -qm "Results: $(git diff --cached --name-only | grep -c verse_bits.tsv) finished runs"
+          git push -q origin "$b"
+          echo "branch=$b" >> "$GITHUB_OUTPUT"
+          echo "Pushed $b" | tee -a "$GITHUB_STEP_SUMMARY"
+        id: push
+      - name: Open auto-merge pull request (best effort)
+        if: steps.push.outputs.branch != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          B: ${{ steps.push.outputs.branch }}
+        run: |
+          # Needs "Allow GitHub Actions to create and approve pull requests"; otherwise open it by hand.
+          gh workflow run ci.yml --ref "$B" || echo "::warning::could not dispatch CI on $B"
+          url=$(gh pr create --base main --head "$B" --title "Results: $B" \
+                --body "Finished training runs collected by the Collect results workflow (metrics only)." ) \
+            || { echo "::warning::could not open a PR for $B; open it by hand"; exit 0; }
+          echo "$url" | tee -a "$GITHUB_STEP_SUMMARY"
+          gh pr merge "$url" --auto --squash || echo "::warning::auto-merge not enabled for $url"

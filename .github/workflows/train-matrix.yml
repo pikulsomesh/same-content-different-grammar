@@ -50,7 +50,7 @@ permissions:
 jobs:
   plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 90   # the counterfactual build parses two Bibles with Stanza (cached afterwards)
+    timeout-minutes: 240  # counterfactual build parses two Bibles with Stanza; OpenSubtitles build downloads ~10 GB from OPUS (cached afterwards)
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       count: ${{ steps.plan.outputs.count }}
@@ -143,7 +143,7 @@ jobs:
           LANG_DIR: ${{ matrix.lang }}
         run: |
           base="${LANG_DIR%%-cf-*}"   # counterfactual variants inherit their base text's licence
-          ok=$(python scripts/launch/weights_allowed.py "$base")
+          ok=$(python scripts/launch/weights_allowed.py "$base" "${{ inputs.arm }}")
           echo "allowed=$ok" >> "$GITHUB_OUTPUT"
           if [ "$ok" = true ] && python -c "import scdg.release.export" 2>/dev/null; then
             python -m scdg.release.export --workdir "$RUNNER_TEMP/work" --out "$RUNNER_TEMP/weights"

@@ -1,0 +1,11 @@
+# Scale arms (UN un-5mb/un-50mb/un-500mb and OpenSubtitles os-5mb/os-smax): the Bible recipe with the
+# ~10M-parameter "main" model of the pre-registration (§3) and of scripts/bench/common.py.
+# PROVISIONAL: inherits every training setting from bible.yaml, so it freezes when bible.yaml freezes.
+base: bible.yaml
+model:
+  block_size: 512    # one sentence or subtitle line per item; longer items are scored by sliding window
+  n_layer: 8
+  n_head: 5
+  n_embd: 320        # ~9.9M non-embedding params; ~12.5M with the BPE 8,192 embeddings
+tokenizer:
+  vocab_size: 8192
