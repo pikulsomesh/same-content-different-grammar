@@ -25,7 +25,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from .morph import GenderRemover
+from .morph import GenderRemover, audit_gender_remove
 from .registry import TEXT_TRANSFORMS, TRANSFORMS, Variant, variants_for
 from .sentence import Sentence, read_conllu, render
 
@@ -125,6 +125,14 @@ def main(argv: list[str] | None = None) -> int:
         tree_fns["gender_remove"] = GenderRemover().fit(s for ss in parsed["train"].values() for s in ss)
     for v in variants:
         stats = build_variant(v, args.src, parsed, args.out_root, tree_fns)
+        if "gender_remove" in v.tree:
+            audit = {split: audit_gender_remove((s for ss in parsed[split].values() for s in ss),
+                                                tree_fns["gender_remove"]) for split in SPLITS}
+            stats["gender_remove_audit"] = audit
+            path = args.out_root / v.dirname / "cf_stats.json"
+            path.write_text(json.dumps(stats, indent=2, ensure_ascii=False) + "\n")
+            print(f"{v.dirname}: residual feminine forms {audit['train']['residual_feminine']}/"
+                  f"{audit['train']['agreement_targets']} train agreement targets", file=sys.stderr)
         tr = stats["splits"]["train"]
         print(f"{v.dirname}: {tr['lines_changed_vs_identity']}/{tr['lines']} train lines changed",
               file=sys.stderr)

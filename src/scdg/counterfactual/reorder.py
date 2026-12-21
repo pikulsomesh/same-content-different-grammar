@@ -1,4 +1,7 @@
-"""Word-order transforms: clause order (S, O, V) and head direction (adpositions, relative clauses).
+"""Word-order transforms: core argument order (S, O, V) and adposition / relative-clause order.
+
+These are narrow interventions: clause transforms permute only the S, O and V blocks, and the
+head-direction bundles move only adpositions and relative clauses (not genitives or adjectives).
 
 All reorderings use one recursive linearizer. Each head word and the subtrees of its dependents form
 "units"; an ``arrange`` rule may permute the units of a head, and every subtree is then linearized

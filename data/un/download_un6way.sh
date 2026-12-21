@@ -20,18 +20,39 @@ PARTS=(UNv1.0.6way.tar.gz.00 UNv1.0.6way.tar.gz.01 UNv1.0.6way.tar.gz.02 UNv1.0.
 mkdir -p "$DEST"
 cd "$DEST"
 
+# Without an explicit template, read the part links off the official download page (the old
+# conferences.unite.un.org address now returns an HTML page instead of the archive).
+PAGE_URL="${UN_6WAY_PAGE_URL:-https://www.un.org/dgacm/en/content/uncorpus/download}"
+declare -A FOUND=()
+if [[ -z "${UN_6WAY_URL_TEMPLATE:-}" ]]; then
+  if page=$(curl --fail --location -sS -A "$UA" "$PAGE_URL"); then
+    while IFS= read -r href; do
+      for part in "${PARTS[@]}"; do
+        if [[ "$href" == *"$part"* && -z "${FOUND[$part]:-}" ]]; then
+          [[ "$href" == /* && "$href" != //* ]] && href="https://www.un.org${href}"
+          FOUND[$part]="${href//&amp;/&}"
+        fi
+      done
+    done < <(grep -oiE 'href="[^"]+"' <<<"$page" | sed -E 's/^href="//I; s/"$//')
+    for part in "${PARTS[@]}"; do echo "link for $part: ${FOUND[$part]:-not found on $PAGE_URL}"; done
+  else
+    echo "warning: could not read $PAGE_URL; falling back to the URL template" >&2
+  fi
+fi
+
 for part in "${PARTS[@]}"; do
   if [[ -s "$part" ]]; then
     echo "have $part"
     continue
   fi
-  url="${TEMPLATE//\{part\}/$part}"
+  url="${FOUND[$part]:-${TEMPLATE//\{part\}/$part}}"
   echo "fetching $part"
   # -C - resumes an interrupted download; --fail makes HTTP errors fatal.
   curl --fail --location -A "$UA" --retry 5 --retry-delay 10 -C - -o "$part.partial" "$url"
   # Guard against an HTML error page saved as data.
   if grep -qai '<html' <(head -c 512 "$part.partial"); then
-    echo "error: $part looks like an HTML page, not data; check the URL template" >&2
+    echo "error: $part looks like an HTML page, not data; check the URL ($url)" >&2
+    grep -oiE '<title>[^<]*' "$part.partial" | head -1 >&2 || true
     rm -f "$part.partial"
     exit 1
   fi

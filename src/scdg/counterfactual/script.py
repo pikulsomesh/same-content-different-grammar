@@ -219,3 +219,15 @@ def _ipa_run(run: str) -> str:
 def ipa(text: str) -> str:
     """Devanagari Hindi -> broad IPA with schwa deletion, keeping all other characters."""
     return _DEVA_RUN.sub(lambda m: _ipa_run(m.group(0)), text)
+
+
+# ----- Vietnamese: strip written tone (linguist review Q34, supplementary) ---------------------
+# The five tone diacritics; vowel-quality marks (circumflex, breve, horn) and đ are kept.
+VI_TONE_MARKS = {"\u0300", "\u0301", "\u0303", "\u0309", "\u0323"}
+
+
+def vi_strip_tones(text: str) -> str:
+    """Remove the five Vietnamese tone marks (huyền, sắc, ngã, hỏi, nặng) and keep everything else:
+    "Việt Nam" -> "Viêt Nam". Isolates written tone; the output is ambiguous by design."""
+    decomposed = unicodedata.normalize("NFD", text)
+    return unicodedata.normalize("NFC", "".join(c for c in decomposed if c not in VI_TONE_MARKS))

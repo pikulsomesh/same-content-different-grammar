@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
-from . import morph, prodrop, reorder, script
+from . import impossible, morph, prodrop, reorder, script
 from .sentence import Sentence
 
 TreeTransform = Callable[[Sentence], Sentence]
@@ -27,7 +27,9 @@ TRANSFORMS: dict[str, TreeTransform] = {
     "relcl_pre": reorder.relcl_pre, "relcl_post": reorder.relcl_post,
     "head_final": reorder.head_final, "head_initial": reorder.head_initial,
     # morphology
-    "gender_add": morph.gender_add, "gender_remove": morph.gender_remove, "case": morph.case,
+    "gender_add": morph.gender_add, "gender_remove": morph.gender_remove, "case": morph.case, "case_pron": morph.case_pron,
+    # positive control (H1b)
+    "localshuffle": impossible.localshuffle,
     # pragmatics
     "prodrop": prodrop.prodrop,
 }
@@ -35,6 +37,7 @@ TRANSFORMS: dict[str, TreeTransform] = {
 TEXT_TRANSFORMS: dict[str, TextTransform] = {
     "romanize": script.romanize,
     "ipa": script.ipa,
+    "vi_strip_tones": script.vi_strip_tones,
 }
 
 
@@ -69,26 +72,28 @@ def _v(lang, name, feature, tree=(), text=(), note=""):
 # control. word order x case is a 2 x 2 on English: identity, sov, case, sov_case.
 VARIANTS: dict[str, Variant] = {v.dirname: v for v in [
     _v("eng", "identity", "control"),
-    _v("eng", "sov", "clause order", ["sov"]),
-    _v("eng", "vso", "clause order", ["vso"]),
-    _v("eng", "postpositions", "head direction", ["postpositions"]),
-    _v("eng", "relcl_pre", "head direction", ["relcl_pre"]),
-    _v("eng", "head_final", "head direction", ["head_final"], note="postpositions + prenominal relative clauses"),
-    _v("eng", "gender_add", "gender", ["gender_add"]),
-    _v("eng", "case", "case marking", ["case"]),
-    _v("eng", "sov_case", "clause order x case marking", ["sov", "case"]),
-    _v("eng", "vso_case", "clause order x case marking", ["vso", "case"]),
-    _v("eng", "prodrop", "pro-drop", ["prodrop"]),
+    _v("eng", "sov", "core argument order (S/O/V)", ["sov"], note="permutes S, O and V blocks only; not a full verb-final grammar"),
+    _v("eng", "vso", "core argument order (S/O/V)", ["vso"], note="permutes S, O and V blocks only; not a full verb-initial grammar"),
+    _v("eng", "postpositions", "adposition order", ["postpositions"]),
+    _v("eng", "relcl_pre", "relative clause order", ["relcl_pre"]),
+    _v("eng", "head_final", "adposition + relative clause order", ["head_final"], note="postpositions + prenominal relative clauses"),
+    _v("eng", "gender_add", "gender", ["gender_add"], note="artificial grammatical gender (hash-assigned noun classes)"),
+    _v("eng", "case", "case marking", ["case"], note="exploratory: overt NP case on noun heads, added to English's existing pronoun case"),
+    _v("eng", "case_pron", "case marking", ["case_pron"], note="confirmatory H4 case transform: pronouns take the role suffixes too (one case system)"),
+    _v("eng", "sov_case_pron", "core argument order x case marking", ["sov", "case_pron"], note="2 x 2 cell with the confirmatory case transform"),
+    _v("eng", "sov_case", "core argument order x case marking", ["sov", "case"]),
+    _v("eng", "vso_case", "core argument order x case marking", ["vso", "case"]),
+    _v("eng", "prodrop", "maximal pro-drop", ["prodrop"], note="upper bound: every personal subject pronoun deleted, not discourse-conditioned"),
     _v("hin", "identity", "control"),
-    _v("hin", "svo", "clause order", ["svo"]),
-    _v("hin", "vso", "clause order", ["vso"]),
-    _v("hin", "prepositions", "head direction", ["prepositions"]),
-    _v("hin", "relcl_post", "head direction", ["relcl_post"]),
-    _v("hin", "head_initial", "head direction", ["head_initial"], note="prepositions + postnominal relative clauses"),
+    _v("hin", "svo", "core argument order (S/O/V)", ["svo"], note="permutes S, O and V blocks only; not a full verb-medial grammar"),
+    _v("hin", "vso", "core argument order (S/O/V)", ["vso"], note="permutes S, O and V blocks only; not a full verb-initial grammar"),
+    _v("hin", "prepositions", "adposition order", ["prepositions"]),
+    _v("hin", "relcl_post", "relative clause order", ["relcl_post"], note="weak: ~2% of sentences; Hindi correlatives (jo ... vah) out of scope"),
+    _v("hin", "head_initial", "adposition + relative clause order", ["head_initial"], note="prepositions + postnominal relative clauses"),
     _v("hin", "gender_remove", "gender", ["gender_remove"]),
-    _v("hin", "prodrop", "pro-drop", ["prodrop"], note="drop all remaining subject pronouns"),
+    _v("hin", "prodrop", "maximal pro-drop", ["prodrop"], note="upper bound: every remaining personal subject pronoun deleted"),
     _v("hin", "romanize", "script", text=["romanize"], note="ISO 15919 Latin transliteration"),
-    _v("hin", "ipa", "script", text=["ipa"], note="broad IPA with rule-based schwa deletion"),
+    _v("hin", "ipa", "script", text=["ipa"], note="approximate broad phonemic IPA (rule-based schwa deletion)"),
 ]}
 
 

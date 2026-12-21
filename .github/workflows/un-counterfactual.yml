@@ -1,6 +1,7 @@
 # UN English scale counterfactual (prereg H1b): parse the 500 MB English slice and the held-out
 # splits with the pinned Stanza parser across chained hosted runners, then build eng-cf-identity,
-# eng-cf-sov and eng-cf-consistent_head_final at 5 / 50 / 500 MB.
+# eng-cf-sov, eng-cf-consistent_head_final and the eng-cf-localshuffle positive control at 5 / 50 / 500 MB.
+# Set parse_run_id to rebuild the variants from an earlier run's parse artifacts without re-parsing.
 #
 # GitHub-terms guardrails (brief §13): at most max_parallel parse jobs at once (project cap: 15 hosted
 # jobs across workflows), each shard sized to finish in a few hours, only text artifacts leave the
@@ -17,18 +18,23 @@ on:
         default: "12"
       shard_timeout_minutes:
         default: "330"
+      parse_run_id:
+        description: "Reuse the parse artifacts of this earlier run (skips download and parsing)"
+        default: ""
       un_url_template:
         description: "Optional UN_6WAY_URL_TEMPLATE override for data/un/download_un6way.sh"
         default: ""
 
 permissions:
   contents: read
+  actions: read   # download parse artifacts of an earlier run (parse_run_id)
 
 env:
   PARSE_SPLITS: train_500MB,valid,test
 
 jobs:
   slices:
+    if: inputs.parse_run_id == ''
     runs-on: ubuntu-latest
     timeout-minutes: 120
     outputs:
@@ -62,12 +68,13 @@ jobs:
         with:
           name: un-en-slices
           path: data/processed/un-en
-          retention-days: 14
+          retention-days: 30
       - id: plan
         run: python -c "import json; print('shards=' + json.dumps(list(range(int('${{ inputs.shards }}')))))" >> "$GITHUB_OUTPUT"
 
   parse:
     needs: slices
+    if: inputs.parse_run_id == ''
     runs-on: ubuntu-latest
     timeout-minutes: ${{ fromJSON(inputs.shard_timeout_minutes) }}
     strategy:
@@ -104,10 +111,11 @@ jobs:
         with:
           name: un-en-parse-${{ matrix.shard }}
           path: parsed
-          retention-days: 7
+          retention-days: 30
 
   build:
     needs: [slices, parse]
+    if: always() && (inputs.parse_run_id != '' || needs.parse.result == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 240
     steps:
@@ -122,12 +130,16 @@ jobs:
         with:
           name: un-en-slices
           path: data/processed/un-en
+          run-id: ${{ inputs.parse_run_id || github.run_id }}
+          github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
         with:
           pattern: un-en-parse-*
           path: parsed
           merge-multiple: true
-      - name: Build eng-cf-{identity,sov,consistent_head_final} at 5/50/500 MB
+          run-id: ${{ inputs.parse_run_id || github.run_id }}
+          github-token: ${{ github.token }}
+      - name: Build eng-cf-{identity,sov,consistent_head_final,localshuffle} at 5/50/500 MB
         run: |
           gunzip parsed/*.conllu.gz
           python -m scdg.counterfactual.slices --src data/processed/un-en/en --ids data/processed/un-en/ids \
@@ -135,11 +147,11 @@ jobs:
           cat build.log
           { echo "## H1b: share of sentences changed"; echo; cat build.log; } >> "$GITHUB_STEP_SUMMARY"
           mkdir -p report
-          for v in identity sov consistent_head_final; do cp "out/eng-cf-$v/cf_stats.json" "report/eng-cf-$v.json"; done
+          for v in identity sov consistent_head_final localshuffle; do cp "out/eng-cf-$v/cf_stats.json" "report/eng-cf-$v.json"; done
           cp -r out/eng-cf-handcheck report/handcheck
           cp data/processed/un-en/manifest.json report/un_manifest.json
           cp data/processed/un-en/UNv1.0.6way.parts.sha256 report/
-          tar -C out -czf un-eng-cf.tar.gz eng-cf-identity eng-cf-sov eng-cf-consistent_head_final
+          tar -C out -czf un-eng-cf.tar.gz eng-cf-identity eng-cf-sov eng-cf-consistent_head_final eng-cf-localshuffle
       - uses: actions/upload-artifact@v4
         with:
           name: un-eng-cf-report
