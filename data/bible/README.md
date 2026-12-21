@@ -56,11 +56,20 @@ BibleNLP snapshot (catalogue dated July 2024).
   longer ending of Mark, JHN 7:53–8:11), which stay missing. English (KJV) verse numbers in
   2 Corinthians 13 and 3 John are remapped to the original versification.
 - **Intersection.** A unit is kept only if every language has text for every verse in it.
-  Result: **6,853 units covering 7,869 of 7,957 NT verses**; 813 units span 2+ verses.
-- **Split.** Whole books: test 685 units (10.0%), dev 259 (3.8%), train 5,909. Mark (the
+- **Duplicated chapters.** A chapter in which at least half of the verses (and at least 3) have
+  text identical to verses of one other chapter is a copy; its units are dropped in every
+  language (when two chapters match each other, the one with the larger share, or the later
+  one, is the copy). The Zulu source repeats ROM 11:1–21 as ROM 12 and EPH 2:1–21 as EPH 3, so
+  ROM 12 (18 units, train) and EPH 3 (12 units, test) are dropped. `align_report.json` lists them
+  under `duplicate_chapters` and `duplicate_chapter_dropped_units`.
+  Result: **6,823 units covering 7,827 of 7,957 NT verses**; 803 units span 2+ verses.
+- **Split.** Whole books: test 673 units (9.9%), dev 259 (3.8%), train 5,891. Mark (the
   hyperparameter-tuning book) is in train. Changing either book list needs an entry in
   `prereg/DEVIATIONS.md`.
-- Text is NFC-normalized with whitespace collapsed; nothing else is changed.
+- Text is NFC-normalized with whitespace collapsed and invisible layout marks removed. Portuguese
+  and Thai (both KJV-tradition editions) append the KJV epistle subscriptions ("Escrita de Roma…",
+  "[เขียนถึง…]") to the last verse of Romans–Hebrews; these are cut (`strip_subscriptions`; 13
+  verses each, listed under `subscriptions_stripped` in `align_report.json`). Nothing else is changed.
 
 Training sizes range from 0.66 MB (Mandarin) to 3.7 MB (Burmese) of UTF-8, which is the byte
 premium the analysis models as a covariate.
@@ -126,7 +135,7 @@ romanized text into exactly the same pieces as the Arabic (126,415 pre-tokens in
 character, so `deromanize(romanize(x)) == x` holds for every accepted input. Example (GAL 1:1):
 مِنْ بُولُسَ، وَهُوَ رَسُولٌ → *minᵒ buwlusa, wahuwa rasuwlú*.
 
-On the processed corpus all 6,853 units convert back byte for byte and no two word types merge
+On the processed corpus all 6,823 units convert back byte for byte and no two word types merge
 (`python -m scdg.arabic_translit check data/processed/bible/arb data/processed/bible/arb-latn`).
 Character counts and whitespace words are identical; UTF-8 size falls from 1.67 to 1.20 MB in
 train (Arabic letters take 2 bytes, most Latin ones 1), so compare the pair in bits per verse,

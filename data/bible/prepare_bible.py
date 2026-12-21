@@ -168,6 +168,39 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+# Editions that append the KJV-style epistle subscriptions ("Written from Rome ... by Tychicus") to the
+# final verse of a Pauline epistle or Hebrews. They are not Bible text, so they are cut. The rule is
+# narrow: only these languages, only the last verse of these books, and only a trailing segment that
+# names the writing (Portuguese "escrita", after the closing "Amém"; Thai a bracketed note with เขียน).
+SUBSCRIPTION_BOOKS = frozenset("ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB".split())
+SUBSCRIPTION_PATTERNS = {
+    # everything after the last "Amém." / "Amém!" when that tail says the letter was "escrita"
+    "por": re.compile(r"(?<=Amém[.!])(?=(?:(?!Amém).)*\b[Ee]scrita\b)(?:(?!Amém).)*$"),
+    # a final bracketed note that says the letter was written (เขียน)
+    "tha": re.compile(r"\s*\[[^\[\]]*เขียน[^\[\]]*\]$"),
+}
+
+
+def strip_subscriptions(lang: str, lines: list[str], vref: list[str]) -> tuple[list[str], list[str]]:
+    """Cut epistle subscriptions from the last verse of each book in ``SUBSCRIPTION_BOOKS``.
+    Returns the new lines and the refs that were changed."""
+    pat = SUBSCRIPTION_PATTERNS.get(lang)
+    if pat is None:
+        return lines, []
+    last = {}
+    for i, r in enumerate(vref):
+        if book_of(r) in SUBSCRIPTION_BOOKS:
+            last[book_of(r)] = i
+    lines, changed = list(lines), []
+    for i in last.values():
+        if i < len(lines) and lines[i] and lines[i] != RANGE:
+            new = pat.sub("", lines[i]).strip()
+            if new != lines[i]:
+                lines[i] = new
+                changed.append(vref[i])
+    return lines, changed
+
+
 # --------------------------------------------------------------------------------------------
 # fetch
 # --------------------------------------------------------------------------------------------
@@ -304,6 +337,57 @@ def has_ot(lines: list[str], vref: list[str], min_fraction: float = 0.9) -> bool
     return bool(ot) and filled / len(ot) >= min_fraction
 
 
+# A chapter is a copy of another when at least this share of its verses (and at least
+# DUP_CHAPTER_MIN_VERSES verses) have text identical to verses of one other chapter. The Zulu source
+# repeats EPH 2 as EPH 3 and ROM 11 as ROM 12, so those verses carry the wrong content.
+DUP_CHAPTER_MIN_SHARE = 0.5
+DUP_CHAPTER_MIN_VERSES = 3
+
+
+def chapter_of(ref: str) -> str:
+    return ref.split(":", 1)[0]
+
+
+def duplicate_chapters(lines: list[str], vref: list[str], idx: list[int]) -> list[dict]:
+    """Chapters of one language whose verse texts largely repeat another chapter's.
+
+    For each chapter C the verses whose exact text also occurs in some other chapter C' are counted
+    per C'. C is flagged when, for one C', the count is >= ``DUP_CHAPTER_MIN_SHARE`` of C's verses
+    with text (and >= ``DUP_CHAPTER_MIN_VERSES``). When two chapters flag each other, only the copy
+    is kept as flagged: the one with the larger share, or the later one on a tie (the original
+    comes first)."""
+    where: dict[str, set] = {}
+    by_chapter: dict[str, list[int]] = {}
+    order = {}
+    for i in idx:
+        t = lines[i]
+        if not t or t == RANGE:
+            continue
+        c = chapter_of(vref[i])
+        order.setdefault(c, len(order))
+        where.setdefault(t, set()).add(c)
+        by_chapter.setdefault(c, []).append(i)
+    best = {}
+    for c, ii in by_chapter.items():
+        counts = Counter(c2 for i in ii for c2 in where[lines[i]] - {c})
+        if not counts:
+            continue
+        c2, n = max(counts.items(), key=lambda kv: (kv[1], -order[kv[0]]))
+        share = n / len(ii)
+        if n >= DUP_CHAPTER_MIN_VERSES and share >= DUP_CHAPTER_MIN_SHARE:
+            best[c] = {"chapter": c, "copy_of": c2, "identical_verses": n, "verses": len(ii),
+                       "share": round(share, 3)}
+    out = []
+    for c, d in best.items():
+        other = best.get(d["copy_of"])
+        if other and other["copy_of"] == c:
+            mine, theirs = (d["share"], order[c]), (other["share"], order[d["copy_of"]])
+            if mine < theirs:
+                continue  # c is the original; the other chapter is the copy
+        out.append(d)
+    return sorted(out, key=lambda d: order[d["chapter"]])
+
+
 def build_units(
     texts: dict[str, list[str]], vref: list[str], books: list[str]
 ) -> tuple[list[dict], dict]:
@@ -313,9 +397,17 @@ def build_units(
     in one book. Verses are merged when any language marks a verse ``<range>`` (its text sits in
     the previous verse) and for every ``VERSIFICATION_GROUPS`` pair. A unit is kept only if every
     language has non-empty text for every verse of the unit (``<range>`` counts as present).
+    A unit that touches a chapter some language duplicates from another chapter
+    (``duplicate_chapters``) is dropped in every language.
     """
     book_set = set(books)
     idx = [i for i, r in enumerate(vref) if book_of(r) in book_set]
+    dup_chapters = {}
+    for lang, lines in texts.items():
+        found = duplicate_chapters(lines, vref, idx)
+        if found:
+            dup_chapters[lang] = found
+    bad_chapters = {d["chapter"] for found in dup_chapters.values() for d in found}
     # join[k] = True means verse idx[k] is merged with verse idx[k-1].
     join = [False] * len(idx)
     for lines in texts.values():
@@ -339,7 +431,11 @@ def build_units(
 
     kept, dropped_by = [], Counter()
     n_dropped = 0
+    dup_dropped: list[str] = []
     for g in groups:
+        if any(chapter_of(vref[i]) in bad_chapters for i in g):
+            dup_dropped.append(unit_id([vref[i] for i in g]))
+            continue
         missing = [lang for lang, lines in texts.items() if any(not lines[i] for i in g)]
         # A unit whose first verse is <range> in some language has no anchor text: drop it.
         orphan = [lang for lang, lines in texts.items() if lines[g[0]] == RANGE]
@@ -359,7 +455,13 @@ def build_units(
         "dropped_units": n_dropped,
         "merged_units": sum(1 for u in kept if len(u["verses"]) > 1),
         "drops_involving_language": dict(dropped_by.most_common()),
+        "duplicate_chapters": dup_chapters,
+        "duplicate_chapter_dropped_units": dup_dropped,
     }
+    for lang, found in dup_chapters.items():
+        for d in found:
+            print(f"{lang}: {d['chapter']} repeats {d['copy_of']} ({d['identical_verses']}/{d['verses']} "
+                  "verses identical); its units are dropped in every language", file=sys.stderr)
     return kept, report
 
 
@@ -394,12 +496,15 @@ def cmd_align(args) -> None:
     raw, out = Path(args.raw), Path(args.out)
     vref = read_vref(raw / "ebible" / "vref.txt")
     langs = [r["lang"] for r in read_selection(Path(args.selection))]
-    texts = {}
+    texts, subscriptions = {}, {}
     for lang in langs:
         lines = (raw / "aligned" / f"{lang}.txt").read_text(encoding="utf-8").split("\n")
         texts[lang] = lines[: len(vref)]
         if len(texts[lang]) != len(vref):
             raise SystemExit(f"{lang}: aligned file shorter than vref")
+        texts[lang], changed = strip_subscriptions(lang, texts[lang], vref)
+        if changed:
+            subscriptions[lang] = changed
     if args.scope == "auto":
         nt_only = [lang for lang in langs if not has_ot(texts[lang], vref)]
         scope = "nt" if nt_only else "full"
@@ -407,7 +512,8 @@ def cmd_align(args) -> None:
         nt_only, scope = [], args.scope
     books = NT_BOOKS if scope == "nt" else CANON
     units, report = build_units(texts, vref, books)
-    report.update({"scope": scope, "languages": len(langs), "nt_only_languages": nt_only})
+    report.update({"scope": scope, "languages": len(langs), "nt_only_languages": nt_only,
+                   "subscriptions_stripped": subscriptions})
 
     (out / "aligned").mkdir(parents=True, exist_ok=True)
     with open(out / "units.tsv", "w", encoding="utf-8") as fh:
