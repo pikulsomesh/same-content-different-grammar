@@ -117,9 +117,8 @@ def markdown_report(scores: dict[str, dict], rows: list[dict], meta: dict) -> st
 def stanza_parse_pretokenized(lang: str, sents: Sequence[Sentence], batch: int = 256) -> list[Sentence]:
     import stanza
 
-    from .parse import STANZA_LANG, check_torch
+    from .parse import STANZA_LANG
 
-    check_torch()
     code = STANZA_LANG.get(lang, lang)
     procs = "tokenize,pos,lemma,depparse"
     stanza.download(code, processors=procs, verbose=False)
