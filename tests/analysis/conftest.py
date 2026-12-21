@@ -30,3 +30,33 @@ def loaded(fake_tree):
 
     root, langs, _ = fake_tree
     return load_results(root), load_languages(langs)
+
+
+def write_run_dir(root, arm="bible", lang="eng", tok="bpe", seed=0, totals=(100.0, 40.0, 30.0, 20.0),
+                  final=(8.0, 12.0), dev=None, meta_extra=None, finished=True):
+    """Write one run in the trainer's run-directory format; returns its path.
+
+    ``totals`` are test_bits_total at evenly spaced checkpoints, the first at step 0 (untrained model).
+    ``dev`` gives dev_bits_total per checkpoint (``None`` entries allowed). ``finished=False`` mimics a run
+    stopped early (e.g. by a non-finite loss): no final evaluation and no verse_bits.tsv.
+    """
+    import json
+
+    d = Path(root) / arm / lang / tok / f"seed{seed}"
+    d.mkdir(parents=True, exist_ok=True)
+    n = len(totals) - 1
+    total_steps = 10 * n
+    (d / "meta.json").write_text(json.dumps({"total_steps": total_steps, **(meta_extra or {})}))
+    k = len(totals) if finished else max(1, len(totals) - 2)
+    recs = []
+    for i in range(k):
+        scale = totals[i] / sum(final)
+        rec = {"step": 10 * i, "test_bits_total": totals[i], "verse_bits": [round(b * scale, 4) for b in final]}
+        if dev is not None:
+            rec["dev_bits_total"] = dev[i]
+        recs.append(json.dumps(rec))
+    (d / "curve.jsonl").write_text("\n".join(recs) + "\n")
+    if finished:
+        rows = "".join(f"v{j}\t{b}\t3\t9\n" for j, b in enumerate(final))
+        (d / "verse_bits.tsv").write_text("verse_id\tbits\ttokens\tbytes\n" + rows)
+    return d

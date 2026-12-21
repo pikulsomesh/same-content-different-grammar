@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 import warnings
 from dataclasses import dataclass
 from pathlib import Path
@@ -110,9 +111,21 @@ def _read_dir_run(path: Path, key: RunKey) -> Run:
         item_curve=curve,
         n_params=float(meta.get("params", np.nan)),
         train_tokens=float(meta.get("train_tokens", np.nan)),
-        dev_bits=np.array([r["dev_bits_total"] for r in recs], dtype=float)
-        if all("dev_bits_total" in r for r in recs) else None,
+        dev_bits=_dev_bits(recs),
     )
+
+
+def _dev_bits(recs: list[dict]) -> np.ndarray | None:
+    """Dev-book bits per checkpoint, or None unless every checkpoint has a finite value.
+
+    The trainer writes ``dev_bits_total: null`` when no dev split was scored; a missing or non-finite value at any
+    checkpoint would make the dev-best checkpoint arbitrary (np.argmin returns the first NaN), so the dev-best
+    secondary is then left undefined (NaN) rather than silently using the 5% checkpoint.
+    """
+    vals = [r.get("dev_bits_total") for r in recs]
+    if not vals or not all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) for v in vals):
+        return None
+    return np.array(vals, dtype=float)
 
 
 def read_run(path: Path, root: Path) -> Run:

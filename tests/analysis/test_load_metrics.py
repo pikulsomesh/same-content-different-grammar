@@ -91,3 +91,24 @@ def test_rankings_order_and_intervals(loaded):
     assert (g["rank_lo"] <= g["rank"]).all() and (g["rank"] <= g["rank_hi"]).all()
     means = res.runs[(res.runs["arm"] == "bible") & (res.runs["tokenizer"] == "bpe")].groupby("lang")["mean_log2_bits"].mean()
     assert g["rank"].idxmin() == means.idxmin()
+
+
+@pytest.mark.parametrize("dev", [[None] * 4, [50.0, None, 40.0, 45.0], [50.0, float("nan"), 40.0, 45.0]])
+def test_dev_best_needs_finite_dev_bits_at_every_checkpoint(tmp_path, dev):
+    from conftest import write_run_dir
+
+    root = tmp_path / "results"
+    write_run_dir(root, dev=dev)
+    res = load_results(root)
+    assert res.items["log2_bits_devbest"].isna().all()
+    assert "devbest_frac" not in res.runs or res.runs["devbest_frac"].isna().all()
+
+
+def test_dev_best_picks_lowest_dev_checkpoint(tmp_path):
+    from conftest import write_run_dir
+
+    root = tmp_path / "results"
+    write_run_dir(root, dev=[50.0, 45.0, 30.0, 35.0])
+    res = load_results(root)
+    assert res.runs.loc[0, "devbest_frac"] == pytest.approx(2 / 3)
+    assert res.items["log2_bits_devbest"].notna().all()
