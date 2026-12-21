@@ -37,7 +37,16 @@ def _tost_line(name: str, t: dict) -> str:
             f"95% CI {_f(t['ci95'])}, Satterthwaite df {_f(t['df'], 1)}, TOST p {_f(t.get('p_tost'))} → "
             f"**{t['verdict']}**. Model: {t.get('model_used')}"
             + ("" if t.get("converged", True) else " (did not converge)")
-            + (", singular fit" if t.get("singular") else "") + ".")
+            + (", singular fit" if t.get("singular") else "") + ("; " + t["singular_rule"] if t.get("singular_rule") else "")
+            + "." + (_tost_line_inner(t["singular_original_fit"]) if t.get("singular_original_fit") else ""))
+
+
+def _tost_line_inner(t: dict) -> str:
+    """The singular original fit, reported beside the refit that gives the verdict (prereg section 7)."""
+    if not t or "est" not in t:
+        return " Singular original fit: not estimable."
+    return (f" Singular original fit ({t.get('model_used')}): estimate {_f(t['est'])}, 90% CI {_f(t['ci90'])}, "
+            f"95% CI {_f(t['ci95'])} → {t['verdict']}.")
 
 
 WRITING_LABELS = {"plus_grapheme_inventory": "primary block + log2 grapheme inventory",
@@ -57,8 +66,12 @@ def _robust(r: dict | None) -> list[str]:
     L = []
     b = r.get("bootstrap_lofo")
     if b:
-        L.append(f"- Robustness, {b['level']}: estimate {_f(b['estimate'])}, family cluster bootstrap 95% CI "
-                 f"{_f(b['boot_ci95'])} ({b['n_boot']} draws, {b['boot_failed']} failed); leave-one-family-out range "
+        w = b.get("wild_cluster") or {}
+        wl = (f"wild cluster bootstrap (Rademacher, family level, {w.get('n_families')} families; OLS estimate "
+              f"{_f(w.get('estimate_ols'))}, CR1 SE {_f(w.get('se_cr1'))}) 95% CI {_f(w.get('ci95'))}, 90% CI "
+              f"{_f(w.get('ci90'))}, WCR p {_f(w.get('p_wild'))} ({w.get('n_boot')} draws, {w.get('boot_failed')} failed)"
+              if w else "wild cluster bootstrap not estimable")
+        L.append(f"- Robustness, {b['level']}: estimate {_f(b['estimate'])}; {wl}; leave-one-family-out range "
                  f"{_f(b['lofo_range'])}; families that move the result across a bound or zero: "
                  f"{', '.join(_names(b['lofo_flagged'])) or 'none'}.")
     if r.get("without_quality_risk"):
@@ -100,7 +113,8 @@ def hypotheses_section(conf: dict) -> list[str]:
     L.append(f"{conf['r_version']}, lme4 {conf['lme4']}, lmerTest {conf['lmerTest']}. SESOI ±{conf['sesoi']} log2 bits "
              f"(about 5%). Verdicts: supported / refuted / inconclusive, as defined in prereg section 5.\n")
     rows = [dict(hypothesis=h, verdict=conf.get(h, {}).get("verdict", "n/a")
-                 + (" (low-powered)" if conf.get(h, {}).get("low_powered") else ""))
+                 + (" (low-powered)" if conf.get(h, {}).get("low_powered") else "")
+                 + (" (tokenizer-dependent)" if conf.get(h, {}).get("tokenizer_dependent") else ""))
             for h in ("H1", "H1b", "H2", "H2b", "H3", "H4")]
     L.append(_table(rows))
 
@@ -117,27 +131,7 @@ def hypotheses_section(conf: dict) -> list[str]:
     else:
         L.append(f"Not run: {h.get('reason')}")
 
-    h = conf.get("H1b", {})
-    L.append(f"\n### H1b: {h.get('claim', 'word order across UN data sizes')}\n")
-    if "per_size" in h:
-        for r in h["per_size"]:
-            L.append(_tost_line(f"{r['size_mb']} MB (SOV − identity)" + (" — provisional, one seed, joint model" if r.get("provisional") else ""), r))
-        s = h.get("slope_per_doubling") or {}
-        if "est" in s:
-            L.append(f"- Change in the SOV penalty per doubling of data: {_f(s['est'], 4)} log2 bits, 95% CI {_f(s['ci95'], 4)}.")
-        pc = h.get("positive_control") or {}
-        if "est" in pc:
-            L.append(f"- Positive control ({pc['variant']} − identity, {pc['size_mb']} MB, {pc['n_seeds']} seeds): "
-                     f"{_f(pc['est'], 4)} log2 bits, 95% CI {_f(pc['ci95'], 4)}; passes (CI above +SESOI): "
-                     f"**{pc['pass']}**." + (f" {pc['note']}." if pc.get("note") else ""))
-        else:
-            L.append("- Positive control (local shuffle): not run yet; H1b cannot be called informative until it is.")
-        chf = [r for r in (h.get("consistent_head_final") or []) if r]
-        for r in chf:
-            L.append(_tost_line(f"Secondary, consistent head-final − identity, {r['size_mb']} MB", r))
-        L.append(f"- Verdict: **{h['verdict']}**" + (" (provisional until every size has 3 seeds)." if h.get("provisional") else "."))
-    else:
-        L.append(f"Not run: {h.get('reason')}")
+    L += _h1b_section(conf.get("H1b", {}))
 
     h = conf.get("H2", {})
     L.append(f"\n### H2: {h.get('claim', 'morphology')}\n")
@@ -168,8 +162,20 @@ def hypotheses_section(conf: dict) -> list[str]:
         for k, v in (h.get("secondary") or {}).items():
             if v:
                 L.append(_tost_line(f"Secondary, {k.replace('_', ' ')}", v))
+        L.append("- Tokenizer A gives the verdict, bytes are reported beside it: "
+                 + ("**tokenizer-dependent** (the two verdicts differ)." if h.get("tokenizer_dependent")
+                    else "the two verdicts agree or bytes were not run."))
     else:
         L.append(f"Not run: {h.get('reason')}")
+    for v, sv in (h.get("secondary_variants") or {}).items():
+        if not sv or "tokenizer_A" not in sv:
+            L.append(f"- Secondary variant {v}: {(sv or {}).get('verdict', 'not run')}.")
+            continue
+        L.append(_tost_line(f"Secondary variant {v} − identity, tokenizer A", sv.get("tokenizer_A") or {}))
+        if sv.get("tokenizer_B"):
+            L.append(_tost_line(f"Secondary variant {v} − identity, tokenizer B", sv["tokenizer_B"]))
+        if sv.get("tokenizer_dependent"):
+            L.append(f"- Secondary variant {v}: tokenizer-dependent (BPE and byte verdicts differ).")
 
     h = conf.get("H3", {})
     L.append(f"\n### H3: {h.get('claim', 'writing system')}\n")
@@ -177,9 +183,15 @@ def hypotheses_section(conf: dict) -> list[str]:
         p = h["primary"]
         gains = ", ".join(f"{k} {_f(v)}" for k, v in p["delta_adj_r2"].items())
         L.append(f"- Gain in adjusted marginal R² over controls: {gains}.")
-        L.append(f"- D = writing − best grammatical block = {_f(p['D'])}, 95% CI {_f(p['ci95'])} "
-                 f"({p['n_boot']} family cluster bootstrap draws, {p['boot_failed']} failed, {p['n_langs']} languages) "
-                 f"→ **{p['verdict']}**.")
+        L.append("- Intersection–union test: D_g = writing − g for each grammatical block, one-sided 95% lower bound "
+                 f"from a language-level bootstrap ({p['n_boot']} draws, {p['boot_failed']} failed, {p['n_langs']} "
+                 "languages); supported if every lower bound is above 0, refuted if a Holm-adjusted D_g is below 0.")
+        L.append(_table(_h3_rows(p)))
+        L.append(f"- Verdict: **{p['verdict']}**.")
+        fs = p.get("family_bootstrap_sensitivity")
+        if fs:
+            L.append(f"- Sensitivity, two-stage family bootstrap ({fs['n_boot']} draws, {fs['boot_failed']} failed): "
+                     f"lower bounds {_h3_bounds(fs)} → {fs['verdict']}.")
         L.append("- Blocks: " + "; ".join(f"{k} = {', '.join([v] if isinstance(v, str) else v) or '(none coded)'}"
                                          for k, v in h["blocks"].items()))
         vif = h.get("vif_all_blocks") or {}
@@ -187,18 +199,16 @@ def hypotheses_section(conf: dict) -> list[str]:
         L.append(f"- Terms with VIF > 5 in the all-blocks model: {', '.join(f'{k} {_f(v, 1)}' for k, v in high.items()) or 'none'}.")
         if h.get("secondary"):
             s = h["secondary"]["tokenizer_B"]
-            L.append(f"- Secondary, tokenizer B: D = {_f(s['D'])}, 95% CI {_f(s['ci95'])} → {s['verdict']}.")
+            L.append(f"- Secondary, tokenizer B: {_h3_short(s)}.")
         for key, lab in (("without_not_coded", "without languages that have any `not coded` feature"),
                          ("without_bible_byte_premium", "without the languages whose byte premium was computed from the Bible"),
                          ("without_pre1950_editions", "without editions published before 1950"),
                          ("exploratory_without_goldfish_bible", "exploratory, without languages whose Goldfish model may have seen Bible text")):
             s = (h.get("robustness") or {}).get(key)
             if s:
-                L.append(f"- Sensitivity, {lab} ({s['n_langs']} languages): D = {_f(s['D'])}, 95% CI {_f(s['ci95'])} → "
-                         f"{s['verdict']}.")
+                L.append(f"- Sensitivity, {lab} ({s['n_langs']} languages): {_h3_short(s)}.")
         for key, s in ((h.get("robustness") or {}).get("writing_block") or {}).items():
-            L.append(f"- Sensitivity, writing block: {WRITING_LABELS.get(key, key)}: D = {_f(s['D'])}, "
-                     f"95% CI {_f(s['ci95'])} → {s['verdict']}.")
+            L.append(f"- Sensitivity, writing block: {WRITING_LABELS.get(key, key)}: {_h3_short(s)}.")
     else:
         L.append(f"Not run: {h.get('reason')}")
 
@@ -220,7 +230,7 @@ def hypotheses_section(conf: dict) -> list[str]:
         sg = h.get("signed") or {}
         if sg:
             L.append("\nSigned predictions (one-sided, same speed SESOI):\n")
-            L.append(_table([dict(prediction=v.get("claim", k), auc_diff=v.get("est"), one_sided_bound=v.get("bound95_one_sided"),
+            L.append(_table([dict(prediction=v.get("claim", k), status=v.get("status"), auc_diff=v.get("est"), one_sided_bound=v.get("bound95_one_sided"),
                                   threshold=v.get("threshold"), verdict=v.get("verdict")) for k, v in sg.items()]))
         L.append("Both steps use (1|verse) + (1|seed) + (1|variant:seed), so runs, not verses, are the replicates.")
     else:
@@ -236,7 +246,7 @@ def hypotheses_section(conf: dict) -> list[str]:
             if b.get("H2"):
                 L.append(_tost_line(f"{col}: H2 agglutinative − fusional", b["H2"]))
             if b.get("H3"):
-                L.append(f"- {col}: H3 D = {_f(b['H3']['D'])}, 95% CI {_f(b['H3']['ci95'])} → {b['H3']['verdict']}.")
+                L.append(f"- {col}: H3 {_h3_short(b['H3'])}.")
     db = conf.get("dev_best_checkpoint") or {}
     if db:
         L.append("\n### Secondary: test bits at the dev-best checkpoint\n")
@@ -245,7 +255,7 @@ def hypotheses_section(conf: dict) -> list[str]:
         if db.get("H2"):
             L.append(_tost_line("H2 agglutinative − fusional", db["H2"]))
         if db.get("H3"):
-            L.append(f"- H3 D = {_f(db['H3']['D'])}, 95% CI {_f(db['H3']['ci95'])} → {db['H3']['verdict']}.")
+            L.append(f"- H3 {_h3_short(db['H3'])}.")
     cs = conf.get("coding_sensitivity") or []
     if cs:
         L.append("\n### Coding sensitivity (prereg section 7)\n")
@@ -425,3 +435,81 @@ def write(out: Path, summary: dict, ranks: pd.DataFrame, eff: pd.DataFrame, arm:
     p = out / "report.md"
     p.write_text("\n".join(L) + "\n")
     return p
+
+
+def _h3_bounds(p: dict) -> str:
+    lo = p.get("lower95_one_sided") or {}
+    return ", ".join(f"{k} {_f(v)}" for k, v in lo.items()) or "n/a"
+
+
+def _h3_rows(p: dict) -> list[dict]:
+    D = p.get("D") or {}
+    return [dict(block=k, D_g=v, lower95_one_sided=(p.get("lower95_one_sided") or {}).get(k),
+                 p_holm=(p.get("p_holm") or {}).get(k), upper_holm=(p.get("upper_holm") or {}).get(k)) for k, v in D.items()]
+
+
+def _h3_short(s: dict) -> str:
+    D = s.get("D") or {}
+    return ("D_g " + ", ".join(f"{k} {_f(v)}" for k, v in D.items()) + f"; one-sided 95% lower bounds {_h3_bounds(s)} → "
+            f"{s.get('verdict')}")
+
+
+def _h1b_section(h: dict) -> list[str]:
+    L = [f"\n### H1b: {h.get('claim', 'word order across UN data sizes')}\n"]
+    if "per_size" not in h:
+        L.append(f"Not run: {h.get('reason')}")
+        for v, sv in (h.get("secondary") or {}).items():
+            L += _h1b_variant_lines(f"Secondary, {v}", sv)
+        return L
+    L += _h1b_variant_lines(f"Primary, {h.get('primary_variant', 'xov')}", h)
+    rsd = h.get("realized_run_sd")
+    L.append(f"- Realized run-level SD of log2 b: {_f(rsd, 4)} (registered power: support needs below about 0.03 with "
+             "3 seeds, 0.02 at the single-seed 500 MB tier).")
+    if h.get("refutation_pattern"):
+        L.append(f"- Refutation pattern (registered slope): {h['refutation_pattern']}.")
+    for v, sv in (h.get("secondary") or {}).items():
+        L += _h1b_variant_lines(f"Secondary, {v}", sv)
+    pc = h.get("positive_control") or {}
+    if pc.get("ran"):
+        L.append(f"- Positive control (graded local shuffle): {pc.get('rule')}.")
+        rows = []
+        for ps in pc.get("per_size") or []:
+            for r in ps.get("doses") or []:
+                rows.append(dict(size_mb=ps["size_mb"], dose=r.get("variant"), p=r.get("p_dose"), est=r.get("est"),
+                                 ci95=r.get("ci95"), n_seeds=r.get("n_seeds"), in_window=r.get("in_window"),
+                                 excludes_0=r.get("excludes_0")))
+        L.append(_table(rows, nd=4))
+        L.append("- Sensitivity shown: " + "; ".join(f"{ps['size_mb']} MB {_f(ps.get('shown'))} ({ps.get('basis')})"
+                                                    for ps in pc.get("per_size") or []) + ".")
+        cs = pc.get("slope_per_doubling") or {}
+        if "est" in cs:
+            L.append(f"- Control slope per doubling ({cs.get('variant')}): {_f(cs['est'], 4)}, 95% CI {_f(cs.get('ci95'), 4)}"
+                     + ("; the control's cost shrinks with size, so a verb-final slope is not read as growth."
+                        if h.get("control_cost_shrinks") else "."))
+    else:
+        L.append("- Positive control (local shuffle doses): not run yet; H1b cannot be called informative until it is.")
+    pn = h.get("parse_noise") or {}
+    for r in pn.get("per_size") or []:
+        L.append(_tost_line(f"Parse-noise control ({pn.get('variant')}) − identity, {r['size_mb']} MB", r))
+    chf = h.get("consistent_head_final") or []
+    for r in (chf if isinstance(chf, list) else []):
+        if r:
+            L.append(_tost_line(f"Secondary, consistent head-final − identity, {r['size_mb']} MB", r))
+    L.append(f"- Verdict: **{h['verdict']}**" + (" (provisional until every size has 3 seeds)." if h.get("provisional") else "."))
+    return L
+
+
+def _h1b_variant_lines(label: str, h: dict) -> list[str]:
+    if not h or "per_size" not in h:
+        return [f"- {label}: {(h or {}).get('verdict', 'not run')}."]
+    L = []
+    for r in h["per_size"]:
+        L.append(_tost_line(f"{label}, {r['size_mb']} MB (− identity)"
+                            + (" — provisional, one seed, joint model" if r.get("provisional") else ""), r)
+                 + f" Holm across sizes: p {_f(r.get('p_holm'))}, CI {_f(r.get('ci_holm'))}.")
+    s = h.get("slope_per_doubling") or {}
+    if "est" in s:
+        L.append(f"- {label}: change in the cost per doubling of data {_f(s['est'], 4)} log2 bits, 95% CI {_f(s.get('ci95'), 4)} "
+                 "(descriptive).")
+    L.append(f"- {label}: verdict {h.get('verdict')}.")
+    return L
