@@ -218,3 +218,30 @@ def test_un_six_way_layout(tmp_path):
     assert sorted(p.name for p in (out / "un-500mb").iterdir()) == ["arb", "cmn", "eng", "fra", "rus", "spa"]
     ids = lines(out / "un-5mb" / "arb" / "test_ids.txt")
     assert ids == lines(out / "un-500mb" / "cmn" / "test_ids.txt") and ids[0].startswith("doc/")
+
+
+def test_variant_collision_drops_the_row_everywhere(built, tmp_path):
+    """A variant that renders a training sentence exactly like a held-out one (word reordering can do
+    that) gets that training row removed from every language and variant, so arms stay parallel."""
+    sl_dir = _with_variants(built, tmp_path)
+    held = lines(sl_dir / "eng-cf-sov" / "test.txt")[0]
+    rows = lines(sl_dir / "eng-cf-sov" / "train_60KB.txt")
+    victim = rows[3]
+    rows[3] = held
+    (sl_dir / "eng-cf-sov" / "train_60KB.txt").write_text("\n".join(rows) + "\n", encoding="utf-8")
+    victim_row = sl_ids(built, "train_60KB")[3][0]
+    out = tmp_path / "arms"
+    with pytest.raises(SystemExit, match="more than"):  # default cap 0.01% < 1 row of this tiny corpus
+        lay.main(["--slices", str(sl_dir), "--out", str(out), "--arm", "un-50mb=train_60KB"])
+    lay.main(["--slices", str(sl_dir), "--out", str(out), "--arm", "un-5mb=train_20KB",
+              "--arm", "un-50mb=train_60KB", "--max-drop", "0.01"])
+    layout = json.loads((out / "layout.json").read_text(encoding="utf-8"))
+    assert layout["checks"]["dropped_training_rows"] == [victim_row]
+    assert layout["checks"]["heldout_leaks"]["eng-cf-sov"] == 1
+    n = len(rows) - 1
+    for d in ("eng", "pes", "tur", "cmn", "eng-cf-sov", "eng-cf-identity"):
+        assert len(lines(out / "un-50mb" / d / "train.txt")) == n
+    assert held not in lines(out / "un-50mb" / "eng-cf-sov" / "train.txt")
+    assert victim not in lines(out / "un-50mb" / "eng-cf-sov" / "train.txt")
+    en_src = lines(sl_dir / "en" / "train_60KB.txt")
+    assert lines(out / "un-50mb" / "eng" / "train.txt") == en_src[:3] + en_src[4:]
