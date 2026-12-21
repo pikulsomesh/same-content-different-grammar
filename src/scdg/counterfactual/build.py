@@ -142,6 +142,9 @@ def build_variant(variant: Variant, src: Path, parsed: dict[str, dict[int, list[
         bad = {split: v for split, v in bad.items() if v}
         if bad and key == "fusion":  # H2b's primary tables are registered bijective: any collision fails the build
             raise ValueError(f"{variant.dirname}: {name} is not injective on this corpus: {bad}")
+        if key == "flexive":
+            stats["flexive_lossless"] = not bad
+            (out_dir / "cf_stats.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False) + "\n")
         if bad:
             # flexive is an H2b secondary: on the real Turkish Bible it has a few type collisions, so it is built,
             # marked not lossless in cf_stats.json, and reported as such (awaiting a pre-registration ruling)

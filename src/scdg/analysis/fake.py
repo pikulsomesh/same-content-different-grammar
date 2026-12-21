@@ -312,6 +312,8 @@ def generate(
         train_tokens = int(tokens.sum() * 40)
         meta = dict(language=lang, tokenizer=tok, seed=s, backend="fake", params=n_params, total_steps=total_steps,
                     train_tokens=train_tokens, test_verses=n_items, fake=True)
+        if lang.endswith("-cf-flexive"):
+            meta["cf_lossless"] = {"flexive_lossless": True}  # the registered secondary (pre-registration PR 103)
         (out / "meta.json").write_text(json.dumps(meta))
         with (out / "curve.jsonl").open("w") as fh:
             for st in steps:

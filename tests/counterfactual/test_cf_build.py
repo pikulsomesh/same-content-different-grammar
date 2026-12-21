@@ -164,7 +164,7 @@ def test_build_marks_flexive_collisions_not_lossless(tmp_path, monkeypatch):
         for k in ("roundtrip_errors", "output_types_with_several_sources", "fused_types_also_unchanged",
                   "stems_with_several_classes"):
             assert stats["flexive"][split][k] == 0
-    assert "flexive_lossless" not in stats
+    assert stats["flexive_lossless"] is True
     with monkeypatch.context() as m:  # a round-trip error
         m.setattr(F, "defuse", lambda word, cls=0: word)
         with pytest.warns(UserWarning, match="flexivize is not injective"):

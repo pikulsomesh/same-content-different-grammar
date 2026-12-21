@@ -171,3 +171,16 @@ def test_run_commit_must_descend_from_the_prereg_tag(tmp_path):
         load_results(tree("unknown", "f" * 40), repo=repo)
     for ok in (post, fake, nosha):  # post-tag, dry-run marker and fake trees without a commit still load
         assert len(load_results(ok, repo=repo).runs) == 1
+
+
+def test_flexive_is_secondary_only_when_its_build_is_lossless():
+    import pandas as pd
+
+    from scdg.analysis.export import flexive_is_lossless, transform_class
+
+    runs = lambda *v: pd.DataFrame(dict(base="tur", variant="flexive", flexive_lossless=list(v)))
+    assert flexive_is_lossless(runs(True, True))
+    assert not flexive_is_lossless(runs(True, False))
+    assert not flexive_is_lossless(runs(None, None))  # not recorded: not shown to be lossless
+    assert transform_class("tur", "flexive", True) == "H2b secondary (registered)"
+    assert transform_class("tur", "flexive", False).startswith("exploratory (lossy")

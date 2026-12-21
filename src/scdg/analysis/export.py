@@ -108,12 +108,21 @@ def coding_sensitivity(languages: pd.DataFrame) -> list[dict]:
 EXCLUDE_CONFIRMATORY = {"epo"}
 
 
-def transform_class(base: str, variant: str) -> str:
+def flexive_is_lossless(runs: pd.DataFrame) -> bool:
+    """Pre-registration PR 103: tur-cf-flexive stays the H2b secondary only if every run's build recorded
+    flexive_lossless = true (cf_stats.json, every split); otherwise, or when not recorded, it is exploratory."""
+    if "flexive_lossless" not in runs:
+        return False
+    f = runs.loc[(runs["base"] == "tur") & (runs["variant"] == "flexive"), "flexive_lossless"]
+    return len(f) > 0 and bool(f.map(lambda x: x is True or x == 1.0).all())
+
+
+def transform_class(base: str, variant: str, flexive_lossless: bool = True) -> str:
     """H4 class of a counterfactual variant; only "confirmatory" enters the Holm family and the existence verdict."""
     if (base, variant) == H2B:
         return "H2b (separate registered claim)"
     if (base, variant) in H2B_SECONDARY:
-        return "H2b secondary (registered)"
+        return "H2b secondary (registered)" if flexive_lossless else "exploratory (lossy: flexive build not injective)"
     if (base, variant) in CONFIRMATORY_TRANSFORMS:
         return "confirmatory"
     if (base, variant) == ("eng", "sov_case_pron"):
@@ -208,9 +217,10 @@ def export(res, languages: pd.DataFrame, out: Path, arm: str = "bible", n_boot: 
         p = out / "counterfactual_runs.csv"
         runs[["tokenizer", "base", "variant", "seed", "mean_log2_bits", "auc_norm"]].to_csv(p, index=False)
         files["cf_runs"] = p.name
+        flex_ok = flexive_is_lossless(runs)
         for b, v in cf[["base", "variant"]].drop_duplicates().itertuples(index=False):
             if v != IDENTITY:
-                transforms[f"{b}/{v}"] = transform_class(b, v)
+                transforms[f"{b}/{v}"] = transform_class(b, v, flex_ok)
 
     # H1b (prereg section 5): verb-final English (primary) and S-O-V-X (secondary) vs identity in the UN scale arm,
     # per data size. Also consistent head-final (secondary), the graded local-shuffle positive control and the
@@ -228,7 +238,8 @@ def export(res, languages: pd.DataFrame, out: Path, arm: str = "bible", n_boot: 
                          "lang"].tolist()
     spec = dict(
         baselines=sorted(baselines), sesoi=SESOI, speed_sesoi_frac=SPEED_SESOI_FRAC, positive_control=POSITIVE_CONTROL,
-        h2b=dict(base=H2B[0], variant=H2B[1], secondary=[v for b, v in H2B_SECONDARY if b == H2B[0]]),
+        h2b=dict(base=H2B[0], variant=H2B[1],
+                 secondary=[v for b, v in H2B_SECONDARY if b == H2B[0] and transforms.get(f"{b}/{v}", "").startswith("H2b")]),
         h1b=dict(primary=H1B_PRIMARY, secondary=H1B_SECONDARY, doses=POSITIVE_CONTROL_DOSES,
                  dose_at_largest=H1B_DOSE_AT_LARGEST, parse_noise=PARSE_NOISE),
         h4_signed=H4_SIGNED, h4_signed_exploratory=H4_SIGNED_EXPLORATORY, alpha=0.05, n_boot=n_boot, seed=seed, primary_tokenizer="bpe", control_tokenizer="byte",

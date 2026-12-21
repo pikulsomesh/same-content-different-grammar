@@ -39,6 +39,7 @@ class Run:
     train_tokens: float = np.nan
     dev_bits: np.ndarray | None = None  # (C,) dev-book bits at each checkpoint, when the trainer logs them
     nonfinite_loss: bool = False  # a logged training loss is NaN or inf (prereg section 8: a failed run)
+    cf_lossless: dict | None = None  # counterfactual build flags copied by the trainer from cf_stats.json
 
 
 def _nonfinite(v) -> bool:
@@ -165,6 +166,7 @@ def _read_dir_run(path: Path, key: RunKey, tag: str | None = None, repo: Path | 
         if all(r.get("dev_bits_total") is not None for r in recs)
         and np.isfinite([r["dev_bits_total"] for r in recs]).all() else None,
         nonfinite_loss=_loss_nonfinite(meta, recs),
+        cf_lossless=meta.get("cf_lossless"),
     )
 
 
@@ -269,6 +271,7 @@ def load_results(root: str | Path, repo: str | Path | None = provenance.REPO) ->
             mean_log2_bits=float(log2b.mean()), auc_norm=float(normalized_auc(r.frac, mean_bits)),
             tokens_per_item=float(np.nanmean(r.item_tokens)) if np.isfinite(r.item_tokens).any() else np.nan,
             n_params=r.n_params, train_tokens=r.train_tokens, has_item_curves=r.item_curve is not None,
+            flexive_lossless=(r.cf_lossless or {}).get("flexive_lossless"),
             failed=failed,
         ))
         it = pd.DataFrame({**k, "base": base, "variant": variant, "item": r.item_ids, "bits": r.final_bits, "log2_bits": log2b,
