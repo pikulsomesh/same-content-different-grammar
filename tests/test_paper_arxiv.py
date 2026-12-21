@@ -24,6 +24,7 @@ def _load(name):
 
 arx = _load("make_arxiv")
 chk = _load("check_log")
+pages = _load("check_pages")
 
 
 def test_strip_comments_keeps_output():
@@ -124,3 +125,14 @@ def test_check_log_unwraps_long_lines():
     wrapped = line[:79] + "\n" + line[79:] + "\n"
     failures, _ = chk.check(wrapped)
     assert failures and "a_really_long" in failures[0]
+
+
+def test_check_pages_reads_main_text_end(tmp_path):
+    aux = tmp_path / "neurips.aux"
+    aux.write_text("\\newlabel{maintext:end}{{6}{9}{Limitations}{section*.3}{}}\n")
+    assert pages.end_page(aux.read_text()) == 9
+    assert pages.main([str(aux), "--max-pages", "9"]) == 0
+    assert pages.main([str(aux), "--max-pages", "8"]) == 1
+    aux.write_text("\\newlabel{other}{{1}{2}}\n")
+    assert pages.main([str(aux)]) == 2
+

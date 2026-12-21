@@ -1,70 +1,19 @@
 \section{Limitations}
 \label{sec:limitations}
 
-\paragraph{Content-parallel, not identical.}
-Every Bible text is a separate translation of one source, and in the UN corpus most languages are
-translated from English, so the content is parallel rather than identical. Translations differ in
-era, register and style. In choosing Bible texts we avoided translations made from an English
-Bible; the one exception is Thai. Edition age is unbalanced across the H1 contrast: four SVO texts
-in the confirmatory sample date from 1876 to 1938 (Russian, French, Mandarin, Finnish), while the
-oldest SOV text is from 1961 (Korean). Translation style is a registered control, and a registered secondary refits H1--H3 without
-editions published before 1950 (\cref{sec:lmm}). We measure translation noise directly on eight languages (G3) and use natively
-written Crossmodal-3600 captions as a secondary test, but the Bible results describe learning from
-translations.
-
-\paragraph{Domain and scale.}
-The New Testament is a single, often archaic-register domain of at most a few megabytes per
-language, and the test books are all epistles, a genre that differs from much of the training text
-(Gospels, Acts, Revelation). The arm sits at the scale where
-\citet{arzt2026left} found no word-order preference. H1b reaches 500\,MB, but on one language with a
-fixed 10M-parameter model; at that size the model may be capacity-bound, unlike the 125M-parameter
-Goldfish models at which \citet{arzt2026left} observe the gap, and relinearized English is not a
-natural SOV language. Conclusions about models of billions
-of parameters trained on web data do not follow from this study.
-
-\paragraph{Small models.}
-Reported models have about 1.5 to 10 million parameters, with an approximately 40M-parameter
-capacity arm for H1b. Rankings of languages and the size of grammatical effects may change with
-model size; the exploratory 3M and 30M check (\cref{sec:results-robust}) covers six languages with
-one seed.
-
-\paragraph{Typological coding.}
-WALS and Grambank codes are categorical and hide gradient variation, such as how strongly a
-language prefers its dominant order. Features are correlated across real languages, and with 49
-natural languages in 17 families the cross-language tests have low power, which we registered in
-advance. We therefore make causal claims only from the counterfactual arm. Some codes are
-disputed among specialists; we report five coding sensitivity analyses: vocalized Syriac as an
-alphabet rather than an abjad, the two creoles as their own group rather than Indo-European,
-Burmese without case, Igbo as nominative--accusative, and Assyrian Neo-Aramaic as
-nominative--accusative rather than split.
-
-\paragraph{Counterfactual transforms.}
-Transforms are applied to three base languages (English, Hindi and Turkish) and depend on an
-automatic parser whose errors fall disproportionately on the sentences a transform changes. On
-Universal Dependencies development sets with gold tokenization, Stanza 1.15.1 reaches a labelled
-attachment score of 88.3\% for English and 92.9\% for Hindi, but the transformed output from the
-predicted parse matches the output from the gold parse for only 73.9\% of the sentences that English
-SOV changes (59\% of sentences), 77.0\% for English head-final, 70.1\% for English SOV with case
-marking and 70.2\% for the verb-final H1b variant; Hindi SVO (63.6\%), Hindi VSO (67.6\%) and
-consistently head-final English (64.8\%) fall below the 70\% threshold and are exploratory. Between 23\% and 30\% of the changed sentences in the confirmatory word-order and head-direction
-variants are therefore not the intended order, which biases their effects toward the effect of irregular order
-\citep{mayermartins2026vocabulary}; the identity control does not remove errors specific to a
-transform. They are
-narrow interventions: the word-order transform permutes only subject, object and verb, the
-adposition and relative-clause flip leaves genitive and adjective order unchanged, English gender
-is artificial, and pro-drop is maximal rather than discourse-conditioned. Each produces a pattern that is attested in isolation but
-does not co-occur with the rest of the base language's grammar, so its effect is not the effect of
-being a different language type. 
-
-\paragraph{Tokenization and compute.}
-Per-language BPE and byte-level input are two of many possible tokenizers, and token premiums
-persist even under controlled conditions \citep{arnett2025explaining}. Equal epochs over equal
-content give token-hungry languages more compute; the per-FLOP view is exploratory.
-
-\paragraph{Language coverage and data quality.}
-Eight languages of the planned sample had no usable open New Testament and were replaced before
-training (\cref{sec:data-languages}), which removed two controlled pairs and three families.
-Several texts are old or non-standard varieties: Greek (1850), Malagasy and M\=aori (19th century,
-M\=aori without macrons), Korean (1961), Caribbean Javanese and Eastern Bolivian Guarani; Thai was
-translated from an English Bible. A registered robustness check refits H1--H3 without the seven highest-risk texts: Greek, Korean,
-Javanese, Malagasy, M\=aori, Zulu and Guarani.
+\Cref{app:limitations} discusses each point in full.
+\emph{Translated, content-parallel text.} Every Bible text is a separate translation, and most UN
+languages are translated from English, so the content is parallel, not identical; translation style
+is a registered control and translation noise is measured directly on eight languages (G3).
+\emph{Scale and model size.} The Bible arm uses about 1.5M parameters and at most a few megabytes per
+language, where a character 5-gram is a strong baseline, and its BPE and byte-level runs end in
+different training regimes. H1b uses one language, one corpus and a fixed 10M-parameter model, so it
+cannot speak to models of billions of parameters; along its size axis data and repetition change
+together, and 500\,MB has one seed in this version.
+\emph{Edits, not languages.} Each transform depends on an automatic parser, and 23--30\% of the
+sentences that the confirmatory word-order edits change do not come out in the intended order. The
+edits are narrow: verb-final English keeps its prepositions, English gender is artificial, and no
+edit turns English into an SOV language. Effects are effects of these interventions on these corpora.
+\emph{Cross-language power.} With 49 natural languages in 17 families and features entangled with
+script and family, H1--H3 have low power, which we registered in advance; categorical codes hide
+gradient variation, and uncoded features partly measure documentation coverage.

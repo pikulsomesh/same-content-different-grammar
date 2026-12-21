@@ -1,7 +1,17 @@
 # Paper: Same Content, Different Grammar
 
-arXiv preprint draft (named author). A NeurIPS submission is planned later: swap the preamble in
-`main.tex` for the official style file with its anonymous option; `sections/` stays unchanged.
+arXiv preprint draft (named author), plus a NeurIPS-length build of the same sections. Both share
+`preamble.tex` (draft markers, figure macros, notation) and every file in `sections/`.
+
+## Structure
+
+The main body is written to fit the NeurIPS limit of nine content pages: abstract, introduction,
+short related work, one study-design section (`03_design.tex`), results, discussion and a short
+limitations section. Everything else is in appendices: the full design (`app_design*.tex`, which
+keeps the old section labels such as `sec:lmm`, `sec:h1b`, `sec:gate`), additional results
+(`H_additional_results.tex`), extended related work and limitations (`app_related.tex`,
+`app_limitations.tex`), then the existing appendices. Add detail to the appendix files, not to the
+main body: the main text must stay within nine pages once the results are filled in.
 
 ## Build
 
@@ -10,7 +20,16 @@ cd paper && make          # latexmk -pdf; needs TeX Live (latex-extra, bibtex)
 make check                # fail on undefined references/citations or overfull boxes > 5pt (OVERFULL_PT=...)
 make arxiv                # final arXiv bundle, arxiv.tar.gz (refuses drafts and placeholder figures)
 make arxiv-draft          # same bundle from the draft, arxiv-draft.tar.gz, for checking only
+make neurips              # neurips.pdf: same sections in a NeurIPS layout, statements and checklist after the appendices
+make check-neurips        # log checks plus: main text (up to \label{maintext:end}) ends by page 9 (MAX_PAGES=...)
 ```
+
+`neurips.tex` approximates the NeurIPS layout (US letter, 5.5 x 9 inch text, 10pt Times, no paragraph
+indent), because the NeurIPS 2027 style file is not released yet and this environment cannot download
+earlier ones. When `neurips_2027.sty` is out, drop it into `paper/`, replace the LAYOUT block in
+`neurips.tex` with `\usepackage{neurips_2027}` and re-run `make check-neurips`. On Dec 21, 2026, with
+results still placeholders, the main text ends on page 8, which leaves about one page for the results
+text.
 
 Same toolchain as arXiv (TeX Live 2025) in Docker:
 `docker run --rm -v "$PWD":/p -w /p texlive/texlive:TL2025-historic make arxiv-draft`.
@@ -54,8 +73,7 @@ says which commit produced them. Figure files: `fig0_h1b_scale` (Figure 1, H1b h
 ## NeurIPS checklist
 
 `sections/F_neurips_checklist.tex` holds draft answers to the NeurIPS paper checklist. The arXiv build does not
-include it; for the NeurIPS version, `\input` it after the appendices and re-check it against that year's
-template. Supporting documents: `release/datasheets/` (one datasheet per corpus) and `release/cards/`.
+include it; `neurips.tex` inputs it after the appendices. Re-check it against that year's template. Supporting documents: `release/datasheets/` (one datasheet per corpus) and `release/cards/`.
 
 ## Draft markers
 

@@ -1,4 +1,4 @@
-\section{Models and training}
+\subsection{Models and training}
 \label{sec:models}
 
 \paragraph{Architecture.}
@@ -50,6 +50,6 @@ report results per floating-point operation (FLOP), estimated as $6 \times \text
 \paragraph{Hardware and software.}
 Bible-arm runs are short and run on GitHub-hosted Linux runners (4 CPUs); scale-arm runs use an
 Apple M2 Mac Mini with 16\,GB of memory. The Bible arm uses one framework throughout.
-\tbd{framework chosen by the week-1 benchmark (PyTorch on CPU was about 4 times faster than MLX
-\citep{mlx2023} on Linux runners in the provisional config); measured throughput; total compute in
-\cref{app:repro}}.
+Every reported run uses PyTorch on CPU, which was about four times faster than MLX
+\citep{mlx2023} on Linux runners in the week-1 benchmark; measured throughput and total compute are
+in \cref{app:repro}.

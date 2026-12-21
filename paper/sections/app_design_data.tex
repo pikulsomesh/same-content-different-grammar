@@ -1,7 +1,7 @@
-\section{Data}
+\subsection{Data}
 \label{sec:data}
 
-\subsection{Language sample}
+\subsubsection{Language sample}
 \label{sec:data-languages}
 
 We train on 50 languages from 18 families in the Glottolog classification (\cref{tab:languages},
@@ -49,7 +49,7 @@ Igbo, Assyrian Neo-Aramaic and Azerbaijani. The swaps remove the Arabic--Maltese
 Vietnamese--Khmer pairs and the Kartvelian, Mongolic and Basque families, and add the Mayan,
 Nilotic, Eskimo--Aleut and constructed categories.
 
-\subsection{Bible arm}
+\subsubsection{Bible arm}
 \label{sec:data-bible}
 
 We take one translation per language: 43 from the eBible corpus \citep{akerman2023ebible}, which
@@ -95,7 +95,7 @@ measure how much a different translation of the same text changes the result, ei
 that have two or more eBible translations are also trained on each additional translation
 (\cref{sec:gate}).
 
-\subsection{Scale arm}
+\subsubsection{Scale arm}
 \label{sec:data-un}
 
 The Bible is small: the arm sits near the 5\,MB scale at which \citet{arzt2026left} found no
@@ -116,7 +116,7 @@ OpenSubtitles languages (with English as the shared anchor) form a secondary one
 The ten-way OpenSubtitles overlap holds 19.7\,MB of English, so this set uses nested slices of
 5\,MB and $S_{\max} = 15$\,MB (\cref{app:data-opensubs}).
 
-\subsection{Evaluation data}
+\subsubsection{Evaluation data}
 \label{sec:data-eval}
 
 The primary evaluation is held-out text from the training corpus itself (Bible books or UN

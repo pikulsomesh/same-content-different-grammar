@@ -3,13 +3,25 @@
 # arXiv bundle: make arxiv (final; refuses drafts and placeholder figures), make arxiv-draft (test bundle)
 # Regenerate inputs: make tables (from the repo's CSVs), make figures (simulated placeholders),
 # make figures-real (from results/, once the registered runs are in).
+# NeurIPS-length build (same sections, NeurIPS layout, checklist): make neurips; page limit: make check-neurips
 OVERFULL_PT ?= 5
+MAX_PAGES ?= 9
 PYTHON ?= python3
 
 all: main.pdf
 
-main.pdf: main.tex references.bib sections/*.tex tables/*.tex figures/*.pdf figures/source.tex
+main.pdf: main.tex preamble.tex references.bib sections/*.tex tables/*.tex figures/*.pdf figures/source.tex
 	latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+
+neurips: neurips.pdf
+
+neurips.pdf: neurips.tex preamble.tex references.bib sections/*.tex tables/*.tex figures/*.pdf figures/source.tex
+	latexmk -pdf -interaction=nonstopmode -halt-on-error neurips.tex
+
+# Main text within MAX_PAGES pages, plus the same log checks as the arXiv build.
+check-neurips: neurips.pdf
+	$(PYTHON) scripts/check_log.py neurips.log --overfull-pt $(OVERFULL_PT)
+	$(PYTHON) scripts/check_pages.py neurips.aux --max-pages $(MAX_PAGES)
 
 tables:
 	python scripts/make_tables.py
@@ -33,6 +45,7 @@ arxiv-draft: main.pdf
 
 clean:
 	latexmk -C
+	latexmk -C neurips.tex
 	rm -f main.bbl arxiv.tar.gz arxiv-draft.tar.gz
 
-.PHONY: all check arxiv arxiv-draft clean tables figures figures-real
+.PHONY: all neurips check-neurips check arxiv arxiv-draft clean tables figures figures-real

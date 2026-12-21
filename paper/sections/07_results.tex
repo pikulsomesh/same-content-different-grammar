@@ -24,10 +24,13 @@ label everything else exploratory.}
   \label{fig:h1b}
 \end{figure}
 
-\result{H1b: TOST at each size, the slope over $\lb$ size with CI, and the consistently head-final
-secondary; parser share-changed and hand-check accuracy per size; comparison with the Arzt et al.\
-gap at matching sizes; OpenSubtitles Turkish and Persian against English as the looser
-complement}.
+\result{H1b, estimates first and verdicts second: verb-final minus identity at 5 and 50\,MB with
+90\% CIs, each beside the gap \citet{arzt2026left} report at the same size (about 0 at 5\,MB, 6\% at
+100\,MB); the one-seed 500\,MB estimate, labelled provisional; the slope over $\lb$ size with its
+95\% CI, with a growth claim only if that interval excludes zero; the positive-control dose that
+shows sensitivity at each size; the S-O-V-X and head-final secondaries; the parse-noise bound and
+the hand-check accuracy per size; tokens seen and dev-best epoch per size. Copy the paragraph from
+\path{paper/scenarios/h1b.md} that matches the verdict}.
 
 \subsection{Single-feature edits on the Bible (H4)}
 \label{sec:results-rq3}
@@ -42,12 +45,17 @@ complement}.
   \label{fig:counterfactual}
 \end{figure}
 
-\result{H4: which transforms converge at the endpoint, which change speed, effect sizes with
-Holm-adjusted intervals; the $2\times2$ word order $\times$ case interaction; exploratory lossy
-transforms (pronoun dropping, IPA)}.
+\result{H4: which edits converge at the endpoint and which change speed, with Holm-adjusted
+intervals; the three signed predictions; the speed sensitivity from the 20\% checkpoint beside the
+primary speed measure. H2b: fusional minus agglutinative Turkish under BPE (verdict) and bytes
+(reported). One sentence on the exploratory lossy edits}.
 
-\subsection{RQ1: Languages differ on content-parallel text}
+\subsection{Across 50 languages on content-parallel text (H1--H3)}
 \label{sec:results-rq1}
+\label{sec:results-rq2}
+
+\authornote{Internal review round 3 (\path{paper/REVIEW3.md}, fix 1): add the character 5-gram to
+the ranking figure; owned by the figure scripts.}
 
 \begin{figure}[t]
   \centering
@@ -60,76 +68,44 @@ transforms (pronoun dropping, IPA)}.
   \label{fig:curves}
 \end{figure}
 
-Per-language final values with seed intervals are in \cref{fig:rankings}, and the agreement of
-rankings under the two tokenizers in \cref{fig:tokenizers} (\cref{app:figures}).
-\result{spread of final bits per verse across the 50 languages with seed CIs; which languages are
-easiest and hardest; how much of the between-language variance the verse, family and language
-random effects absorb; agreement of rankings under BPE and bytes}.
-
-\subsection{RQ2: Which typological layers explain the differences}
-\label{sec:results-rq2}
+\result{Lead with the comparison against the character 5-gram: the Spearman correlation between the
+neural and 5-gram rankings, and neural minus 5-gram bits per language. Name the languages where the
+neural model does no better than the 5-gram and say which explanation the data favour (bytes per BPE
+token, character inventory, the context a character 5-gram spans in logographic and syllabic
+scripts); the arm measures learning at about 1M parameters and 1\,MB, where a 5-gram is competitive.
+Then the spread of final bits with seed intervals and the G3 translation share beside it, as in
+\citet{mielke2019what}. Per-language values are in \cref{fig:rankings} and tokenizer agreement in
+\cref{fig:tokenizers} (\cref{app:figures})}.
 
 \begin{table}[t]
   \centering
-  \caption{Pre-registered tests. Estimates are differences in $\lb$ bits per verse
-  ($\pm0.070 \approx \pm5\%$). Verdicts follow the rules in \cref{app:prereg}.}
+  \caption{Pre-registered tests. Estimates are differences in $\lb$ bits per held-out unit
+  ($\pm0.070 \approx \pm5\%$) at the final checkpoint; the dev-best column repeats the estimate at
+  each run's best development checkpoint (registered secondary). Interval levels follow the test:
+  90\% for equivalence (TOST), 95\% two-sided for the positive control, one-sided 95\% for the H3
+  intersection--union test. Verdict rules are in \cref{app:prereg}. Rows in grey are secondary.}
   \label{tab:hypotheses}
   \small
-  \begin{tabular}{@{}llccc@{}}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}llcccc@{}}
     \toprule
-    Hypothesis & Contrast or statistic & Estimate & Interval & Verdict \\
+    Test & Contrast or statistic & Estimate & Interval & Dev-best & Verdict \\
     \midrule
-    H1b & Verb-final $-$ identity, UN English, each size & \rr & 90\% CI \rr & \rr \\
-    H1b control & Graded local shuffle $-$ identity, each size & \rr & 95\% CI \rr & sensitivity \rr \\
-    H1 & SOV $-$ SVO (BPE) & \rr & 90\% CI \rr & \rr \\
-    H2 & Agglutinative $-$ fusional (bytes) & \rr & 90\% CI \rr & \rr \\
-    H1, H2 & Realized residual SD (low power if $>0.07$) & \rr & & \\
-    H2b & Turkish fusionalized $-$ identity (BPE, bytes) & \rr & 90\% CI \rr & \rr \\
-    H3 & $\Delta R^2_{\text{writing}} - \Delta R^2_{g}$, each block $g$ & \rr & one-sided 95\% \rr & \rr \\
-    H4 & Transforms passing both steps & \rr & Holm-adjusted & \rr \\
+    H1b & Verb-final $-$ identity, UN English, 5 / 50 / 500\,MB & \rr & \rr & \rr & \rr \\
+    \textcolor{gray}{H1b} & \textcolor{gray}{Parse-noise control (systematic-error bound)} & \rr & \rr & & \\
+    \textcolor{gray}{H1b} & \textcolor{gray}{Graded local shuffle $-$ identity, each size} & \rr & \rr & & \rr \\
+    H2b & Turkish fusionalized $-$ identity (BPE; bytes) & \rr & \rr & \rr & \rr \\
+    H4 & Edits passing both steps (of 7) & \rr & Holm & & \rr \\
+    H1 & SOV $-$ SVO (BPE) & \rr & \rr & \rr & \rr \\
+    H2 & Agglutinative $-$ fusional (bytes) & \rr & \rr & \rr & \rr \\
+    H1, H2 & Residual SD (low power if $>0.07$) & \rr & & & \\
+    H3 & $\Delta R^2_{\text{writing}} - \Delta R^2_{g}$, each block $g$ & \rr & \rr & & \rr \\
+    \textcolor{gray}{5-gram} & \textcolor{gray}{Spearman $\rho$, neural vs character 5-gram} & \rr & \rr & & \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\result{H1: TOST verdict, estimate and CI; whether adjusting for morphology and writing system or
-switching to bytes changes it. Direct comparison with the 10\% SOV penalty reported by
-\citet{arzt2026left} at 1\,GB}.
-
-\result{H2: TOST verdict under bytes; secondary test of whether the gap shrinks from BPE to bytes}.
-
-\result{H3: block-wise $\Delta R^2$ for writing system, syntax, morphology and pragmatics with
-bootstrap CIs; VIFs; leave-one-family-out stability}.
-
-\result{Script contrasts: Uyghur in Arabic versus Latin script (same translation; primary) and
-Arabic versus romanized Arabic (secondary). Near-matched pairs
-(exploratory): Hindi--Urdu, Turkish--Uyghur, Turkish--Azerbaijani and the other
-pairs in \cref{sec:data-languages}}.
-
-\subsection{Language rankings across scale}
-\label{sec:results-scale}
-
-\Cref{fig:scale} (\cref{app:figures}) shows the rankings at each size.
-\result{UN and OpenSubtitles arm: rankings at 5, 50 and 500\,MB; whether the gap between languages
-grows or shrinks with data; comparison with the trend in \citet{arzt2026left}}.
-
-\subsection{Decision gate}
-\label{sec:results-gate}
-
-The data behind G2 and G3 are described in \cref{app:data-un,app:data-opensubs,app:data-g3}, and
-the n-gram baseline comparison in \cref{app:ngram}.
-\result{G1a minimum Spearman $\rho$ (BPE and bytes); G1b $\rho$; G2 $\rho$ with its bootstrap
-distribution over seeds, for all scale-arm languages and for the UN six only; G3 variance share;
-the resulting gate outcome and whether the synthetic arm ran}.
-
-\subsection{RQ4: Is a machine-friendly language worth designing? (Exploratory)}
-\label{sec:results-rq4}
-
-\result{engineered English variant versus the best natural language; content specifications as a
-51st ``language'', compared on task outputs rather than raw bits}.
-
-\subsection{Robustness}
-\label{sec:results-robust}
-
-\result{Llama-style architecture on 12 languages; byte-level control; 3M and 30M scale check;
-dropping the seven highest-risk texts (Greek, Korean, Javanese, Malagasy, M\=aori, Zulu,
-Guarani); secondary evaluation on FLORES-200 and Crossmodal-3600}.
+\result{One paragraph for H1--H3: the realized residual SD and whether the low-power rule fired; H1
+and H2 estimates as bounds; H3 block-wise gains with their bootstrap bounds and the refit on neural
+minus 5-gram bits; the Uyghur two-script contrast. Exploratory pairs and coding sensitivity go to
+\cref{app:results}}.

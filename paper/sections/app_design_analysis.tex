@@ -1,7 +1,7 @@
-\section{Metrics and analysis}
+\subsection{Metrics and analysis}
 \label{sec:analysis}
 
-\subsection{Metrics}
+\subsubsection{Metrics}
 \label{sec:metrics}
 
 \paragraph{Verse surprisal (primary).}
@@ -25,7 +25,7 @@ the fraction of training content seen, by the trapezoid rule over the 20 checkpo
 by the run's final surprisal. Raw AUC mostly restates the endpoint; the normalized AUC measures the
 shape of the curve, which is what H4 is about.
 
-\subsection{Mixed-effects models}
+\subsubsection{Mixed-effects models}
 \label{sec:lmm}
 
 Confirmatory tests use linear mixed-effects models (LMMs) fitted with lme4 \citep{bates2015fitting}
@@ -92,7 +92,7 @@ bound from a language-level bootstrap (2,000 draws) above zero. The two-stage fa
 (families, then languages within them) is a sensitivity check. H4 is described in \cref{sec:counterfactual}. Collinearity is reported as variance
 inflation factors (VIF) for every multi-predictor model.
 
-\subsection{Counterfactual arm}
+\subsubsection{Counterfactual arm}
 \label{sec:counterfactual}
 
 We parse the English, Hindi and Turkish Bibles with Stanza \citep{qi2020stanza} at a pinned version and
@@ -157,7 +157,7 @@ random intercepts, the models include a random intercept for each variant--seed 
 the thousands of test verses act as replicates of a single run; in simulation this made the
 step-one intervals about ten times too narrow.
 
-\subsection{Scale counterfactual (H1b)}
+\subsubsection{Scale counterfactual (H1b)}
 \label{sec:h1b}
 
 H1b uses the nested UN English slices of 5, 50 and 500\,MB and their shared held-out documents. Each
@@ -190,7 +190,7 @@ capacity arm trains about 40M-parameter models at 500\,MB (or 50\,MB if compute 
 Turkish and Persian from OpenSubtitles, against English, are a looser, non-counterfactual
 complement.
 
-\subsection{Decision gate}
+\subsubsection{Decision gate}
 \label{sec:gate}
 
 A pre-registered gate, computed by a script that is committed before any of its inputs exist, decides
