@@ -136,3 +136,9 @@ def test_committed_selection_and_book_lists():
     assert not test & dev
     assert (test | dev) <= set(pb.NT_BOOKS)
     assert "MRK" not in test | dev  # Mark is the hyperparameter-tuning book
+
+
+def test_normalize_drops_invisible_layout_marks_keeps_zwnj():
+    normalize = pb.normalize
+    assert normalize("က\u200bခ \u200cپ\ufeff  x\u200e\u200f") == "ကခ \u200cپ x"
+    assert normalize("می\u200cروم") == "می\u200cروم"  # Persian ZWNJ is orthographic
