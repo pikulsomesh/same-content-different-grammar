@@ -59,6 +59,8 @@ shared by both sides of the comparison.
 | `hin-cf-romanize` | writing system | Devanagari → Latin (ISO 15919 letters), spelling-faithful |
 | `vie-cf-notone` | written tone | tone marks stripped (no parse; control = `vie`) |
 | `hin-cf-ipa` | writing system | Devanagari → approximate broad phonemic IPA (rule-based schwa deletion) |
+| `tur-cf-identity` | control | nothing (parse + render) |
+| `tur-cf-fusionalize` | morphological type (H2b) | noun and finite-verb suffix chains → one portmanteau ending per feature bundle |
 
 All transforms are also available individually and composably (`scdg.counterfactual.TRANSFORMS`,
 `apply(sent, ["sov", "case"])`), for the RQ4 engineered variant.
@@ -151,6 +153,43 @@ vowel (परमेश्वर → paramēśvara). `ipa` is broad phonemic IPA 
 deletion (Ohala 1983; Choudhury, Basu & Sarkar 2004), homorganic nasals for anusvara before stops
 and nasalized vowels otherwise (परमेश्वर → pərmeːʃʋər). Both turn । and ॥ into "." and Devanagari
 digits into ASCII.
+
+**Fusionalize (Turkish, prereg H2b).** Code: `fusion.py`; check: `scripts/tur_fusion_check.py`
+(workflow **Turkish fusion check (H2b)**). Turkish strings one suffix per meaning; the transform
+replaces each inflectional chain with one invented ending chosen by the whole feature bundle, as
+in a fusional language, and changes nothing else.
+
+- *Nouns* (NOUN, PROPN; bundle from the parser's `Number`, `Person[psor]`/`Number[psor]`, `Case`):
+  number + possessor + case, 111 bundles (`ev-ler-imiz-de` → `ev` + ending(Plur, 1pl, Loc)). The
+  zero-marked singular nominative stays unmarked. Proper-name suffixes after an apostrophe are fused
+  after it (`İsa'nın` → `İsa'` + ending).
+- *Finite verbs* (VERB with `Person`; participles, converbs and verbal nouns are out of scope):
+  tense/aspect/mood + copula (past, evidential, conditional, `-DIr`) + person/number, 329 bundles
+  (`gel-iyor-du-m` → `gel` + ending). Voice, ability and negation stay in the stem; the negative
+  aorist `-mAz` is its own cell, and the aorist's lexical `-Ar`/`-Ir`/`-r` classes are separate
+  cells, like conjugation classes. A past copula that the treebank splits off as an AUX word
+  (`geliyor` + `du`) is merged into the verb.
+- *The table* is fixed and bijective: every bundle gets its own CVC ending whose vowel is an
+  archiphoneme (`A` = a/e, `I` = ı/i/u/ü) that harmonizes with the stem, so vowel harmony, a
+  separate feature, is untouched. All endings have three letters (a suffix code) and none is a
+  Turkish suffix; the order of endings (`_fusion_table.py`) was frozen once, rarest word-final
+  trigram first over UD Turkish and the Turkish Bible.
+- *Information preserving*: a chain is fused only if regenerating it from stem + bundle with
+  Turkish morphophonology (harmony, d/t and c/ç assimilation, y/n/s buffers, k → ğ) gives back the
+  exact letters, so `fusion.defuse` restores every fused word. The verb stem must be the lemma plus
+  voice/ability/negation material; otherwise the word is left as it was and counted as uncovered.
+  The build writes coverage, round-trip errors and two type-level injectivity counts (fused types
+  with several sources; fused types that also occur unchanged) to `cf_stats.json` under `fusion`.
+- *Known leaks*: stem allomorphs that the chain conditioned remain (`kitab-` before a vowel-initial
+  suffix, `başl-` before `-Iyor`), so the stem still carries a little of what the ending encodes.
+
+On gold UD Turkish test trees (`python scripts/tur_fusion_check.py`): IMST (1,100 sentences)
+fuses 96.7% of in-scope nouns and 98.8% of finite verbs; BOUN (979) 93.1% and 86.2% (BOUN
+lemmatizes derived verbs to their noun root and tags some nominal predicates VERB). Round-trip
+errors 0, ambiguous output types 0 on both. The surface-derived tense/aspect/mood agrees with the
+gold features for 99.6% (IMST) and 95.7% (BOUN) of fused verbs. Parse-and-render reproduces the
+treebank text for 99.9% / 99.2% of sentences. Stanza's accuracy on these sets and coverage on the
+parsed Bible come from the workflow (artifact `tur-fusion-report`).
 
 ## Coverage on gold UD trees (dev sets)
 

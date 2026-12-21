@@ -94,6 +94,11 @@ def build_variant(variant: Variant, src: Path, parsed: dict[str, dict[int, list[
         stats["splits"][split] = {"lines": n, "lines_changed_vs_identity": changed,
                                   "lines_missing_parse": missing, "utf8_bytes": n_bytes,
                                   "whitespace_words": n_words}
+    if "fusionalize" in variant.tree:  # prereg H2b: rule coverage and the injectivity check
+        from .fusion import corpus_report
+
+        stats["fusion"] = {split: corpus_report(s for ss in parsed[split].values() for s in ss)
+                           for split in SPLITS}
     ids = src / "test_ids.txt"
     if ids.exists():
         shutil.copyfile(ids, out_dir / "test_ids.txt")

@@ -22,8 +22,9 @@ from pathlib import Path
 
 from .sentence import Sentence, Word, format_conllu, mark_sentence_initial
 
-STANZA_LANG = {"eng": "en", "hin": "hi"}
-PROCESSORS = {"en": "tokenize,mwt,pos,lemma,depparse", "hi": "tokenize,pos,lemma,depparse"}
+STANZA_LANG = {"eng": "en", "hin": "hi", "tur": "tr"}
+PROCESSORS = {"en": "tokenize,mwt,pos,lemma,depparse", "hi": "tokenize,pos,lemma,depparse",
+              "tr": "tokenize,mwt,pos,lemma,depparse"}
 SPLITS = ("train", "test")
 
 
