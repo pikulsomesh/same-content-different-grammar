@@ -273,7 +273,7 @@ All confirmatory models are linear mixed-effects models (LMMs) on log₂ verse b
 
 Supplementary counterfactual: tone-stripped Vietnamese (written tone). Tone enters the models as a covariate; there is no controlled tone pair.
 
-**Coding sensitivity analyses (registered, from two linguist reviews that disagreed):** H1–H3 are refit once per alternative coding, each changed alone: creoles (Haitian Creole, Tok Pisin) as their own family instead of Glottolog Indo-European; vocalized Syriac as alphabet instead of abjad; Burmese case as none; Igbo alignment as nominative-accusative; Assyrian Neo-Aramaic alignment as nominative-accusative instead of split. A result whose verdict changes under any of these is reported as coding-sensitive.
+**Coding sensitivity analyses (registered, from two linguist reviews that disagreed):** H1–H3 are refit once per alternative coding, each changed alone: creoles (Haitian Creole, Tok Pisin) as their own family instead of Glottolog Indo-European; vocalized Syriac as alphabet instead of abjad; Burmese case as none. A result whose verdict changes under any of these is reported as coding-sensitive. Alignment is not in any H1–H3 block, so the alternative alignment codings (Igbo nominative-accusative; Assyrian Neo-Aramaic nominative-accusative instead of split) apply only to exploratory analyses.
 
 **Exploratory analyses (labelled as such):** learning-curve figures coloured by word order and by morphological type; mediation through tokens per verse; dominance analysis of the four blocks; individual WALS features; UN-arm scale trends; Llama-style and 30M-scale robustness; RQ4 engineered variant and the content-spec “language”; compute-normalized comparisons.
 
