@@ -36,9 +36,8 @@ the same in another, against the idea that all languages are equally complex.
 \citet{koplenig2023languages} trained compressors, including a Transformer-XL-based one, on 1,293
 languages and on parallel New Testament text in 504 languages, and found that languages with more
 speakers tend to be harder to learn. These studies establish that difficulty varies across languages; they do not separate grammar from writing system and translation, and they do not intervene
-on grammar. A compression baseline on our own data would show how much our neural rankings add to
-these text statistics. \authornote{The internal review recommends a registered n-gram or PPM
-baseline; cite its result here once it exists.}
+on grammar. A registered character 5-gram baseline on our own data (\cref{app:ngram}) shows how much our
+neural rankings add to these text statistics.
 
 \paragraph{Morphology and tokenization.}
 The agglutinative--fusional distinction itself is contested in typology:
@@ -184,7 +183,3 @@ We code features from the World Atlas of Language Structures (WALS) \citep{dryer
 Grambank \citep{skirgard2023grambank}, with URIEL and lang2vec \citep{littell2017uriel} as a
 cross-check, and cite WALS feature numbers for every feature used.
 
-\authornote{Literature checked through Dec 21, 2026 (see paper/positioning.md and the reference
-audit in paper/README.md). PARALLEL-10 is described only inside \citet{yang2026apples}, which cites
-it as forthcoming work (Yang, Arnett and Wilcox, 2026, ``Crosslingual language models'', no venue);
-re-check before posting, since that paper is the closest potential scoop for RQ1.}

@@ -38,7 +38,7 @@ relative clauses. On gold Universal Dependencies trees the verb-final transform 
 output from predicted and gold parses for 70.2\% of the sentences it changes, just above the
 registered 70\% threshold; the head-final variant falls below it and is exploratory.
 
-Models have about 10M parameters at every size (8 layers, width 320) and a BPE tokenizer trained per
+Models have about 10M non-embedding parameters at every size (8 layers, width 320; 12.5M with the BPE embeddings) and a BPE tokenizer trained per
 variant, with 3 seeds. They train for 10 epochs at 5 and 50\,MB and for 2 epochs at 500\,MB, which
 still gives twice the tokens of the 50\,MB tier; data size and repetition therefore change together
 along the size axis. At each size TOST compares verb-final with identity; the slope over $\lb$ size

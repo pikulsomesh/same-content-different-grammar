@@ -42,7 +42,7 @@ character carries a syllable or morpheme, so a 5-character window already spans 
 5-gram is near its ceiling (a character 8-gram gains under 0.01 there, against 0.07--0.27 elsewhere).
 A byte-level BPE vocabulary of 4,096 spends most of its merges on assembling 3-byte characters (Mandarin
 averages 1.45 characters per token), so even a token 4-gram trails the character 5-gram in these
-languages while beating it in 45 of the other 48. Measured against an n-gram on its own tokens, the
+languages while beating it in every other language but three (Hebrew, Thai and Telugu, all within 0.015). Measured against an n-gram on its own tokens, the
 network gains as much in Japanese and Korean as elsewhere; only Mandarin, with the fewest training
 tokens and the most passes over them, gains nothing and overfits most. Across languages the unit term
 tracks the neural minus 5-gram gap with Spearman 0.95. The character 5-gram is script-neutral in
