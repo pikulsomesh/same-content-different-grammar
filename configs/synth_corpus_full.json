@@ -1,0 +1,25 @@
+{
+  "name": "phase2-full",
+  "outcome": "G1a_or_G3_fails",
+  "languages": [],
+  "exclude": [],
+  "n_specs": 1500,
+  "base_seed": 20270101,
+  "max_sentences": 12,
+  "spec_filler": "local-gemma-4-26b-a4b",
+  "generator": "local-gemma-4-26b-a4b",
+  "max_spec_attempts": 3,
+  "max_realize_attempts": 3,
+  "dedup_threshold": 0.8,
+  "budget_usd": 60.0,
+  "workers": 4,
+  "names_mode": "fixed",
+  "glotlid_model": null,
+  "byte_premiums": {},
+  "split": {
+    "test": 0.1,
+    "dev": 0.05
+  },
+  "max_unit_bytes": 6000,
+  "out_root": "data/processed/synth"
+}
