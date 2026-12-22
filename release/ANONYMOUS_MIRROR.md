@@ -13,15 +13,17 @@ was renamed Evaluations & Datasets) may change.
 | Code | Zip in the supplementary material, plus a browsable mirror at `https://anonymous.4open.science/r/scdg` | `python scripts/release/anonymize.py --out /tmp/scdg-anon` |
 | Results (metrics) | Inside the zip (`results/`; a few MB) | the same |
 | Model weights | Not needed to check the claims. If wanted, a separate Hugging Face account with no link to the author (e.g. `scdg-anon`), private repos shared by link, or public | `hf_push.py --namespace scdg-anon` after building the staging tree from the anonymized checkout |
-| Paper | The anonymous PDF (built from `paper/` with the anonymous author block); `paper/` itself is left out of the mirror | paper thread |
+| Paper | `paper/neurips.pdf` (`make neurips`: anonymous authors, mirror URL); `paper/` itself is left out of the mirror | `cd paper && make neurips`, then `--check-pdf` |
 
 ## Steps (about a week before the deadline)
 
 1. Freeze `main`, tag `neurips2027-submission`.
 2. `python scripts/release/anonymize.py --out /tmp/scdg-anon` — copies only git-tracked files (no history,
-   no commit authors), applies `release/anon_terms.txt`, leaves out `paper/`, `CITATION.cff` and the terms
-   file, then scans every byte for the author's name, GitHub login, email, the named repository URL and
-   project-tool session links, and refuses to zip if anything survives.
+   no commit authors); leaves out `paper/`, `.github/`, the project page, these notes, `CITATION.cff` and the
+   terms file; drops `<!-- anon:remove -->` blocks; applies `release/anon_terms.txt`; swaps this repository's
+   commit hashes for pseudonyms; then scans every file name and byte and refuses to zip if anything survives.
+   Then `cd paper && make neurips && cd .. && python scripts/release/anonymize.py --check-pdf paper/neurips.pdf`
+   (needs poppler-utils) checks the PDF's text, metadata and links.
 3. Read the zip once by hand: `grep -ri` for the name, first-person phrases such as "my Mac Mini", and the
    Hugging Face namespace. Check notebooks and figures' embedded metadata if any were added.
 4. Upload the zip as supplementary material. For the browsable mirror, push `/tmp/scdg-anon` to a new

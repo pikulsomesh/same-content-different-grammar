@@ -51,7 +51,11 @@
 \setlist{itemsep=1pt,topsep=3pt}
 
 \newif\ifdraft \drafttrue
+% Double-blind: the anonymous code mirror (release/ANONYMOUS_MIRROR.md), and no commit hash in the results stamp.
+\newcommand{\coderepo}{\url{https://anonymous.4open.science/r/scdg}}
+\newcommand{\preregcommit}{(hash withheld for review)}
 \input{preamble}
+\renewcommand{\ResStamp}{interim build}
 
 \title{Same Content, Different Grammar:\\
 Which Human Languages Do Small Language Models Learn Fastest?}

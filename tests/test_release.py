@@ -11,6 +11,9 @@ from scdg.release import licenses as L
 from scdg.release.anonymize import anonymize
 from scdg.release.export import find_runs, stage
 
+# The terms file lists the identity strings, so the anonymous mirror does not carry it.
+needs_terms = pytest.mark.skipif(not (ROOT / "release" / "anon_terms.txt").exists(), reason="no anon_terms.txt")
+
 
 @pytest.mark.parametrize(
     "text,cls",
@@ -143,6 +146,7 @@ def test_hf_push_dry_run_and_upload_guard(runs_root, tmp_path):
     assert out.returncode != 0 and "nothing uploaded" in out.stderr
 
 
+@needs_terms
 def test_anonymize(tmp_path):
     repo = tmp_path / "repo"
     (repo / "paper").mkdir(parents=True)
@@ -163,6 +167,7 @@ def test_anonymize(tmp_path):
     assert any("blob.bin" in leak for leak in rep.leaks) and rep.zip_bytes == 0
 
 
+@needs_terms
 def test_repository_anonymizes_cleanly(tmp_path):
     rep = anonymize(ROOT, tmp_path / "anon", ROOT / "release" / "anon_terms.txt", make_zip=False)
     assert not rep.leaks, rep.leaks
@@ -290,3 +295,30 @@ def test_fetch_weights_picks_matching_commit_and_unpacks_only_expected_files(tmp
         z.writestr("../evil", "x")
     unpack(buf.getvalue(), tmp_path / "d")
     assert sorted(p.name for p in tmp_path.rglob("*") if p.is_file()) == ["model.safetensors"]
+
+
+@needs_terms
+def test_anonymize_drops_marked_blocks_and_own_commits(tmp_path):
+    from scdg.release.anonymize import anonymize
+
+    repo, sha = tmp_path / "repo", "0123abc" + "d" * 33
+    repo.mkdir()
+    (repo / "README.md").write_text(
+        f"keep {sha[:7]} and other 9999999\n<!-- anon:remove -->\nsecret preprint\n<!-- anon:end -->\nend\n")
+    (repo / "meta.json").write_text(f'{{"git_sha": "{sha}"}}')
+    rep = anonymize(repo, tmp_path / "out", ROOT / "release" / "anon_terms.txt",
+                    files=["README.md", "meta.json"], make_zip=False)
+    text = (tmp_path / "out" / "README.md").read_text()
+    full = json.loads((tmp_path / "out" / "meta.json").read_text())["git_sha"]
+    assert not rep.leaks
+    assert sha[:7] not in text and "secret" not in text and "9999999" in text and "end" in text
+    assert len(full) == 40 and full != sha and full[:7] in text
+
+
+def test_neurips_build_uses_the_anonymous_code_url():
+    paper = ROOT / "paper"
+    if not paper.is_dir():
+        pytest.skip("paper/ is not part of the anonymous mirror")
+    assert "anonymous.4open.science" in (paper / "neurips.tex").read_text()
+    for f in (paper / "sections").glob("*.tex"):
+        assert "pikulsomesh" not in f.read_text(), f.name

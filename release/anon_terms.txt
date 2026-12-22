@@ -3,8 +3,11 @@
 # present anywhere in the mirror. This file itself is never copied into the mirror.
 https://github.com/pikulsomesh/same-content-different-grammar => https://anonymous.4open.science/r/scdg
 github.com/pikulsomesh/same-content-different-grammar => anonymous.4open.science/r/scdg
+https://pikulsomesh.github.io/same-content-different-grammar => https://anonymous.4open.science/r/scdg
+pikulsomesh.github.io/same-content-different-grammar => anonymous.4open.science/r/scdg
 pikulsomesh@gmail.com => anonymous@example.org
 pikulsomesh => anonymous
+pikul => anonymous
 Somesh Mohapatra => Anonymous Author
 Sovesh Mohapatra => Anonymous Author
 Mohapatra, Somesh => Author, Anonymous

@@ -8,10 +8,14 @@ data grows. In those comparisons, though, languages differ in how much text they
 it is, so grammar and data are tangled together. This study holds the content fixed and changes only the language,
 or only one feature of its grammar, and measures how many bits a model needs to encode the same held-out text.
 
+<!-- anon:remove -->
 - **Project page:** <https://pikulsomesh.github.io/same-content-different-grammar/> (built from [`docs/`](docs/))
+<!-- anon:end -->
 - **Pre-registration:** [`prereg/PREREGISTRATION.md`](prereg/PREREGISTRATION.md), with every later change dated in [`prereg/DEVIATIONS.md`](prereg/DEVIATIONS.md)
+<!-- anon:remove -->
 - **Run progress:** [`results/PROGRESS.md` on the `progress` branch](https://github.com/pikulsomesh/same-content-different-grammar/blob/progress/results/PROGRESS.md), rebuilt hourly
 - **Paper:** arXiv preprint in preparation (LaTeX source in [`paper/`](paper/)); see [Citation](#citation)
+<!-- anon:end -->
 
 > **Status (December 2026):** training is under way. No results are reported here yet. Every result
 > slot on this page and on the project page is a placeholder until the pre-registered analysis has run on
@@ -161,7 +165,9 @@ cd paper && make && make check             # main.pdf
 make check-neurips                         # NeurIPS-length build and page limit
 ```
 
+<!-- anon:remove -->
 Details, including the generated tables and figures: [`paper/README.md`](paper/README.md).
+<!-- anon:end -->
 
 ## Data, licenses and what is released
 
@@ -200,8 +206,12 @@ and [`release/README.md`](release/README.md). Datasheets: [`release/datasheets/`
 | `scripts/` | Command-line entry points (`reproduce.py`, `analyze.py`, `progress.py`, ...) |
 | `results/` | Per-run metrics (small JSON and TSV only); every figure rebuilds from here |
 | `release/` | Licenses, datasheets, model-card templates, upload and anonymization scripts |
+<!-- anon:remove -->
 | `paper/` | LaTeX source of the preprint |
+<!-- anon:end -->
+<!-- anon:remove -->
 | `docs/` | Project page (GitHub Pages) and method notes |
+<!-- anon:end -->
 | `tests/` | Unit tests and the CI smoke run |
 
 ### Architectures
@@ -221,6 +231,7 @@ and [`release/README.md`](release/README.md). Datasheets: [`release/datasheets/`
 - **Identity control:** the base text parsed and rewritten in its original order by the same code path as a counterfactual variant, so pipeline artifacts affect both sides equally.
 - **MLX:** Apple's array framework for machine learning on Apple silicon.
 
+<!-- anon:remove -->
 ## Citation
 
 The preprint is not on arXiv yet. Until it is, please cite the repository:
@@ -235,6 +246,7 @@ The preprint is not on arXiv yet. Until it is, please cite the repository:
 }
 ```
 
+<!-- anon:end -->
 ## Contributing and license
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md). Code is MIT-licensed ([`LICENSE`](LICENSE)); data licenses follow each
