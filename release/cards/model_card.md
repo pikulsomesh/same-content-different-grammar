@@ -16,11 +16,12 @@ tags:
 
 Small monolingual GPT-2 (Generative Pre-trained Transformer 2) language models trained from scratch on
 **$language_name** (`$lang`) for the study *Same Content, Different Grammar: Which Human Languages Do Small
-Language Models Learn Fastest?* Every language in the study is trained with an identical architecture,
-recipe and evaluation on text with the same content, so differences between languages reflect grammar and
-writing system rather than what the text says.
+Language Models Learn Fastest?* Within each arm of the study, every language is trained with the same
+architecture, recipe and evaluation on parallel text (the same content), so that differences between languages
+are not differences in what the text says. Translation style and writing system still differ.
 
-Code, configuration and the pre-registration: $github_url
+Code and configuration: $github_url. The pre-registration is tagged
+[`prereg-v1`]($github_url/tree/prereg-v1); later changes are dated in `prereg/DEVIATIONS.md`.
 
 This card was generated from each run's `meta.json` and `curve.jsonl` by `scdg.release.cards`
 (code version $code_version, commit `$git_sha`).
@@ -46,7 +47,7 @@ $recipe_table
 ## How to load
 
 ```python
-# pip install "scdg[release] @ git+$github_url"
+# pip install "scdg[release,torch] @ git+$github_url"
 from huggingface_hub import snapshot_download
 from scdg.release.export import load_released
 from scdg.tokenizers import load_tokenizer
@@ -74,8 +75,8 @@ unlike per-token perplexity.
 
 ## Intended use and limitations
 
-- Research on how grammar and script affect learning in small language models. These are 1–10 million
-  parameter models trained on a few megabytes of text; they are **not** useful text generators.
+- Research on how grammar and script affect learning in small language models. These models have $model_size
+  parameters and are trained on one narrow domain; they are **not** useful text generators.
 - $domain_note
 - Do not use these models for any decision about people or for content moderation.
 
@@ -89,10 +90,10 @@ released; their metrics are, in the results dataset. Code is MIT.
 ## Citation
 
 ```bibtex
-@misc{scdg2027,
+@misc{mohapatra2026scdg,
   title  = {Same Content, Different Grammar: Which Human Languages Do Small Language Models Learn Fastest?},
   author = {Mohapatra, Somesh},
-  year   = {2027},
+  year   = {2026},
   note   = {arXiv preprint, identifier to be added}
 }
 ```

@@ -41,7 +41,7 @@
 
   <section id="design">
     <h2>Design at a glance</h2>
-    <p>Every model is a small GPT-2-style decoder (about 2–10 million parameters) trained from scratch on one language, with one frozen recipe per arm. The primary metric is <em>verse surprisal</em>: the total bits a model needs to encode a held-out unit of text. Because that text says the same thing in every language, bits are comparable across languages and tokenizers. Each language is trained with its own BPE tokenizer and with raw bytes, over several seeds.</p>
+    <p>Every model is a small GPT-2-style decoder (about 1.5 million parameters in the Bible arm and 12.5 million in the scale arm) trained from scratch on one language, with one frozen recipe per arm. The primary metric is <em>verse surprisal</em>: the total bits a model needs to encode a held-out unit of text. Because that text says the same thing in every language, bits are comparable across languages and tokenizers. Each language is trained with its own BPE tokenizer and with raw bytes, over several seeds.</p>
     <div class="table-scroll">
     <table>
       <thead><tr><th>Arm</th><th>Languages</th><th>Data</th><th>Role</th></tr></thead>

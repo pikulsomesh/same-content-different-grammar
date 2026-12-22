@@ -16,7 +16,8 @@ Learning curves and per-item surprisal for every model trained in *Same Content,
 ($n_runs runs, $n_langs languages). The files contain numbers only, no source text, so they are released for
 every run, including runs whose training text does not allow releasing model weights.
 
-Code and the pre-registration: $github_url
+Code: $github_url. The pre-registration is tagged `prereg-v1` there; later changes are dated in
+`prereg/DEVIATIONS.md`.
 
 ## Contents
 
@@ -35,7 +36,8 @@ $arms_table
 
 Release tier per run (`weights+metrics` means the model is also on the Hub; `metrics-only` means the training
 text's license has NoDerivatives or NonCommercial terms; `weights-pending` means the license is still
-being checked, so weights wait while metrics are already here):
+being checked, so weights wait while metrics are already here; the n-gram baselines are `metrics-only`
+because they have no model file):
 
 | Tier | Runs |
 | --- | --- |
@@ -56,10 +58,10 @@ Training-data attribution for each run is in `runs.csv` and in the repository's 
 ## Citation
 
 ```bibtex
-@misc{scdg2027,
+@misc{mohapatra2026scdg,
   title  = {Same Content, Different Grammar: Which Human Languages Do Small Language Models Learn Fastest?},
   author = {Mohapatra, Somesh},
-  year   = {2027},
+  year   = {2026},
   note   = {arXiv preprint, identifier to be added}
 }
 ```

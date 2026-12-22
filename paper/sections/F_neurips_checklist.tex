@@ -1,7 +1,7 @@
-% NeurIPS Paper Checklist: DRAFT answers (December 21, 2026).
+% NeurIPS Paper Checklist: DRAFT answers (updated December 22, 2026).
 % Not \input by the arXiv build (main.tex). For the NeurIPS submission, \input this file after the
 % references and appendices, as the official template requires, and re-check the questions against the
-% NeurIPS 2027 checklist text: the 16 questions below follow the 2025 template and may change.
+% NeurIPS 2027 checklist text: the 16 questions below match the 2026 checklist and may change.
 % The official style file defines \answerYes, \answerNo, \answerNA and \answerTODO; these fallbacks let the
 % draft compile without it.
 \providecommand{\answerYes}[1]{\textcolor{blue}{[Yes] #1}}
@@ -41,11 +41,12 @@
   \item[] Question: Does the paper fully disclose all the information needed to reproduce the main experimental
   results of the paper to the extent that it affects the main claims and/or conclusions of the paper?
   \item[] Answer: \answerYes{}
-  \item[] Justification: The recipe is identical for every language and frozen before scoring (\cref{tab:hparams},
+  \item[] Justification: The recipe is identical for every language within an arm and was frozen before any
+  reported run (\cref{tab:hparams},
   \cref{app:repro}); data selection rules, alignment and splits (\cref{sec:data}, \cref{app:languages}); every
   transform's exact rule (\cref{app:counterfactuals}); the pre-registration and its deviations log
-  (\cref{app:prereg}). Each run records its configuration and git commit in \texttt{meta.json}, and one command
-  rebuilds every figure and table from the released metrics.
+  (\cref{app:prereg}). Each run records its configuration and git commit in \texttt{meta.json}, and
+  \path{scripts/analyze.py} rebuilds the figures and result tables from the released metrics.
 
 \item {\bf Open access to data and code}
   \item[] Question: Does the paper provide open access to the data and code, with sufficient instructions to
@@ -54,26 +55,32 @@
   \item[] Justification: Code (MIT), configurations, the pre-registration, metrics for every run and
   per-corpus datasheets are released (anonymous mirror for review). Training text is not redistributed because
   several translations forbid it (ND/NC) and OpenSubtitles grants no license; instead, scripts rebuild every
-  training set from the original public sources at pinned versions and record SHA-256 manifests of every split.
+  training set from the original public sources at pinned versions. SHA-256 hashes of the Bible splits are
+  released, and counterfactual and UN runs record the hashes of the data they used.
+  \authornote{Before submitting: commit the UN and OpenSubtitles manifests, build the anonymous mirror and
+  give its URL.}
 
 \item {\bf Experimental setting/details}
   \item[] Question: Does the paper specify all the training and test details (e.g., data splits,
   hyperparameters, how they were chosen, type of optimizer) necessary to understand the results?
   \item[] Answer: \answerYes{}
   \item[] Justification: Splits are whole held-out books identical across languages (\cref{sec:data-bible});
-  hyperparameters, optimizer and how they were chosen (a pooled pilot sweep on dev books of three languages,
-  frozen before any test book was scored) are in \cref{sec:models} and \cref{tab:hparams}.
+  hyperparameters, optimizer and how they were chosen (a pooled pilot sweep on dev books of three languages) are in \cref{sec:models} and \cref{tab:hparams}. One early pipeline pilot under a provisional
+  configuration did score test books before the freeze; it is disclosed in the deviations log and no choice was
+  changed in response.
 
 \item {\bf Experiment statistical significance}
   \item[] Question: Does the paper report error bars suitably and correctly defined or other appropriate
   information about the statistical significance of the experiments?
   \item[] Answer: \answerYes{}
-  \item[] Justification: Every configuration runs 3 seeds (5 for counterfactuals). Registered linear mixed
+  \item[] Justification: Bible and scale configurations run 3 seeds and counterfactuals 5; the 500\,MB tier
+  currently runs one seed and the Llama robustness check and n-gram baselines one. Registered linear mixed
   models with verse, family, language and seed-within-language random intercepts (\cref{sec:lmm}) give
   confidence intervals and tests, and every interval is checked with a language-level cluster bootstrap
   (a wild cluster bootstrap at the family level for H1 and H2, a language-level bootstrap for H3). Counterfactual tests use Holm correction across transforms; the
   power simulation is registered in advance (\cref{app:prereg}).
-  \authornote{Confirm the interval type stated in every figure caption once figures are final.}
+  \authornote{Confirm the interval type stated in every figure caption, and the final seed counts, once
+  figures are final.}
 
 \item {\bf Experiments compute resources}
   \item[] Question: For each experiment, does the paper provide sufficient information on the computer
@@ -104,27 +111,29 @@
   \item[] Question: Does the paper describe safeguards that have been put in place for responsible release of
   data or models that have a high risk for misuse?
   \item[] Answer: \answerNA{}
-  \item[] Justification: The released models have 1--10M parameters, are trained on a few megabytes of Bible or UN
-  text, and cannot produce useful text; they pose no meaningful misuse risk. Model cards state that they are
+  \item[] Justification: The released models have about 1.5M (Bible) to 12.5M (UN) parameters, are trained on
+  New Testament or UN text only, and are not useful text generators; they pose no meaningful misuse risk. Model cards state that they are
   research artifacts not to be used for decisions about people.
 
 \item {\bf Licenses for existing assets}
   \item[] Question: Are the creators or original owners of assets (e.g., code, data, models), used in the paper,
   properly credited and are the license and terms of use explicitly mentioned and properly respected?
   \item[] Answer: \answerYes{}
-  \item[] Justification: Every Bible translation's title, copyright holder and license is listed in the
-  appendix table generated from the license audit; eBible/BibleNLP and Christodoulopoulos \& Steedman are cited.
+  \item[] Justification: Every Bible translation's identifier, year and license are listed in the appendix
+  table generated from the license audit, which also records titles and copyright holders; eBible/BibleNLP and Christodoulopoulos \& Steedman are cited.
   The UN corpus is acknowledged as required; OpenSubtitles is cited and linked as its terms ask. Evaluation sets
   (FLORES+, Belebele, Crossmodal-3600, MASSIVE, MultiBLiMP), typology sources (WALS, Grambank, Glottolog, URIEL)
   and tools (Stanza, UD treebanks) are cited with versions and licenses. Weights are released only where the
   text license permits; ND, NC and unlicensed sources are metrics only.
+  \authornote{The Zulu edition is still unidentified (license unknown, weights withheld): identify it, or say so
+  here. Confirm the Finnish and Korean license findings with the Bible societies.}
 
 \item {\bf New assets}
   \item[] Question: Are new assets introduced in the paper well documented and is the documentation provided
   alongside the assets?
   \item[] Answer: \answerYes{}
   \item[] Justification: Released assets (code, run metrics, typology feature table, model weights where allowed)
-  come with datasheets for every training corpus, a results dataset card and per-model cards generated from
+  come with datasheets for every existing training corpus, a results dataset card and per-model cards generated from
   each run's record, all in the repository's \texttt{release/} folder, with licenses stated.
 
 \item {\bf Crowdsourcing and research with human subjects}

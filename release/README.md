@@ -11,6 +11,7 @@ How models, metrics and the review mirror are produced. Nothing here uploads unl
 | `license_overrides.csv` | License findings that replace the selection file's entry, with evidence |
 | `anon_terms.txt` | Identity strings replaced in the anonymous mirror |
 | `cards/` | Model card and dataset card templates; model cards are filled from each run's `meta.json` and `curve.jsonl` |
+| `../data/bible/split_manifest.json` | SHA-256 of every Bible split file in the registered build |
 | `datasheets/` | One datasheet per training corpus (Bible, second translations, UN, OpenSubtitles, counterfactual variants) |
 
 ## Commands
@@ -37,8 +38,9 @@ python scripts/release/anonymize.py --out /tmp/scdg-anon
 ```
 
 Weights from GitHub-runner training arrive as `weights-<arm>-<lang>-<tok>-seed<k>` artifacts (license-gated
-in `.github/workflows/train-matrix.yml`); unpack them into `checkpoints/<arm>/<lang>/<tok>/seed<k>/` and pass
-`--weights checkpoints`. Each holds `model.safetensors` (weights only), `tokenizer.json` and `framework.txt`,
+in `.github/workflows/train-matrix.yml`). **GitHub deletes them after 90 days.** Fetch them with
+`python scripts/release/fetch_weights.py --download` (without the flag it only reports coverage), which unpacks
+into `checkpoints/<arm>/<lang>/<tok>/seed<k>/`; then pass `--weights checkpoints`. Each holds `model.safetensors` (weights only), `tokenizer.json` and `framework.txt`,
 written by `python -m scdg.release.export --workdir <run workdir> --out <dir>`.
 
 Repository layout on the Hub: one model repository per arm × language (`scdg-bible-eng`, …) with one

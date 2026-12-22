@@ -259,3 +259,34 @@ def test_render_cards_skips_metrics_only(tmp_path):
     assert "script-only control" in uig and "- uig\n" in uig
     un = (tmp_path / "cards" / "scdg-un-5mb-arb.md").read_text()
     assert "per held-out sentence" in un and "un-slices.md" in un
+
+
+def test_ngram_baselines_have_no_weights_to_release():
+    audit = L.load_audit(ROOT / "release" / "bible_licenses.csv")
+    lic = L.run_license("bible-ngram", "eng", audit)
+    assert lic["release"] == "metrics-only" and lic["weights_license"] is None
+    assert L.run_license("bible", "eng", audit)["release"] == "weights+metrics"
+
+
+def test_fetch_weights_picks_matching_commit_and_unpacks_only_expected_files(tmp_path):
+    import io
+    import zipfile
+    from types import SimpleNamespace
+
+    sys.path.insert(0, str(ROOT / "scripts" / "release"))
+    from fetch_weights import pick, unpack
+
+    audit = L.load_audit(ROOT / "release" / "bible_licenses.csv")
+    run = SimpleNamespace(arm="bible", lang="eng", tag="bpe-seed0", meta={"git_sha": "a"})
+    blocked = SimpleNamespace(arm="bible", lang="tur", tag="bpe-seed0", meta={"git_sha": "a"})
+    arts = [{"name": "weights-bible-eng-bpe-seed0", "created_at": t, "expired": False,
+             "workflow_run": {"head_sha": sha}} for t, sha in (("1", "a"), ("2", "b"))]
+    rows = pick([run, blocked], arts, audit)
+    assert len(rows) == 1 and rows[0]["artifact"]["created_at"] == "1" and rows[0]["commit_matches"]
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("model.safetensors", "w")
+        z.writestr("../evil", "x")
+    unpack(buf.getvalue(), tmp_path / "d")
+    assert sorted(p.name for p in tmp_path.rglob("*") if p.is_file()) == ["model.safetensors"]

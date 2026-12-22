@@ -119,13 +119,23 @@ RECIPE_FIELDS = [
 ]
 
 
-def _recipe(meta: dict) -> str:
+def _size(runs) -> str:
+    """Parameter range of the released checkpoints, e.g. ``1.4 to 1.6 million``."""
+    n = sorted({f"{r.meta['params'] / 1e6:.1f}" for r in runs if isinstance(r.meta.get("params"), int)}, key=float)
+    if not n:
+        return "a few million"
+    return f"{n[0]} million" if len(n) == 1 else f"{n[0]} to {n[-1]} million"
+
+
+def _recipe(meta: dict, byte: bool = False) -> str:
     cfg = meta.get("config") or {}
     rows = ["| Setting | Value |", "| --- | --- |"]
     for sec, key, label in RECIPE_FIELDS:
         v = (cfg.get(sec) or {}).get(key)
         if v is not None:
             rows.append(f"| {label} | {v} |")
+        if key == "block_size" and byte and (cfg.get("model") or {}).get("byte_block_size"):
+            rows.append(f"| Context, byte models (positions) | {cfg['model']['byte_block_size']} |")
     for key, label in (("backend", "Backend"), ("total_steps", "Optimizer steps"), ("train_verses", "Training documents"),
                        ("train_bytes", "Training bytes"), ("test_verses", "Held-out documents"), ("eval_split", "Scored split")):
         if meta.get(key) is not None:
@@ -171,7 +181,8 @@ def model_card(arm: str, lang: str, runs: list, lic: dict) -> str:
         unit=unit,
         domain_note=domain,
         runs_table="\n".join(_final(runs)),
-        recipe_table=_recipe(m0),
+        recipe_table=_recipe(m0, byte=any(r.tokenizer == "byte" for r in runs)),
+        model_size=_size(runs),
         first_tag=runs[0].tag,
         code_version=m0.get("code_version", "unknown"),
         git_sha=(m0.get("git_sha") or "unknown")[:12],
