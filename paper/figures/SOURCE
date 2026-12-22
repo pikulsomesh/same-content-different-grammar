@@ -7,3 +7,4 @@ fig4b_scale_opensubtitles: SIMULATED (analyze.py --fake), not a result
 fig5_counterfactual: SIMULATED (analyze.py --fake), not a result
 fig6_ngram_baseline: REAL, provisional: interim build 2026-12-21 22:52 UTC from main f1320a5819, 282 runs
 fig_content_share: REAL, exploratory: scripts/content_share_probe.py on main e65ccfd (BPE 50 langs x 3 seeds, byte 12 langs, n-grams)
+fig_translation_fingerprint: REAL, exploratory: scripts/translation_fingerprint_probe.py on main 3a2a3da (BPE 50 langs x 3 seeds + script controls + G3 second translations; char 5-gram)
