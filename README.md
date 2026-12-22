@@ -56,8 +56,8 @@ across languages and tokenizers. Each language is trained with a per-language BP
 | **Baselines and robustness** | Subsets | Byte 5-gram Kneser–Ney baseline; Llama-style decoder on 12 languages | Registered secondary / exploratory |
 | **Synthetic** (only if the gate calls for it) | 20 or 50 | Generated from content specifications | Confirmatory replication |
 
-Hardware: GitHub-hosted runners (Bible-scale runs take minutes each) and one Apple-silicon Mac Mini for the scale
-arm. Total cash budget is about $100.
+Hardware: GitHub-hosted runners for the Bible, counterfactual, UN and H1b runs (Bible-scale runs take minutes
+each) and one Apple-silicon Mac Mini for the OpenSubtitles and capacity arms. Total cash budget is about $100.
 
 ## Results
 

@@ -10,7 +10,7 @@ uploaded to Hugging Face or arXiv.
 | 3 | OpenSubtitles: link opensubtitles.org, cite Lison & Tiedemann (2016), no redistribution | 🟡 | Metrics-only policy enforced by `run_license` and `weights_allowed.py`; check the link is in the paper before posting |
 | 4 | Generator license (Apache 2.0) confirmed on the model card | 🟡 | Only if the synthetic arm runs. Re-check the chosen model's card and pin its revision at generation time |
 | 5 | NVIDIA free-tier trial terms permit building a research dataset | ✅ (answer: **no**) | Bake-off only. A released corpus must come from Bedrock or self-hosting |
-| 6 | GitHub hosted-runner use limited to tests, pilots, Bible arm, short overflow | 🟡 | Since Dec 21 the UN scale arm also runs on hosted runners (about 1,000 runner-hours planned), which goes beyond this item. Accepted gray area or not is the author's call |
+| 6 | GitHub hosted-runner use limited to tests, pilots, Bible arm, short overflow | ✅ (scope widened) | The UN and H1b scale runs also use hosted runners (about 1,000 runner-hours planned). The author approved keeping them there on December 21, 2026 |
 | 7 | Claude outputs never enter training data or the released corpus | ✅ | Policy in `CONTRIBUTING.md`; restated in the results dataset card and datasheets |
 | 8 | Evaluation-set licenses noted (XM3600, FLORES+, MASSIVE, Belebele, MultiBLiMP) | ✅ | `data/eval/README.md`, `release/LICENSES.md`. FLORES+ files never committed or uploaded |
 | 9 | Model weights released only where the training text allows it | ✅ | `hf_push.py` stages weights only for `weights+metrics` runs; n-gram baselines are metrics only; tests in `tests/test_release.py` |
