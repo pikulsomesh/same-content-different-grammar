@@ -1,9 +1,9 @@
 # The verse-level fingerprint belongs to the translation, not the language (exploratory)
 
 > **Exploratory, not registered, and not a gate computation.** Provisional Bible-arm results on main at
-> `e65ccfd` (Dec 22, 2026): BPE runs for the 50 languages (3 seeds each), the two same-text script controls
+> `3a2a3da` (Dec 22, 2026): BPE runs for the 50 languages (3 seeds each), the two same-text script controls
 > (`uig-latn`, `arb-latn`, 3 seeds), the G3 second translations in `results/bible-xt` (eng, spa, hin, tam with
-> 3 seeds; vie with 1), and the committed char 5-gram fits (`results/bible-ngram-char`, all 8 G3 second
+> 3 seeds; vie with 2), and the committed char 5-gram fits (`results/bible-ngram-char`, all 8 G3 second
 > translations). No training. Numbers come from
 > `python scripts/translation_fingerprint_probe.py --figure paper/figures` (about 2 s, CPU only). Figure:
 > `paper/figures/fig_translation_fingerprint.{pdf,png}`. Loading and the interaction helper are shared with
@@ -43,7 +43,7 @@ two texts have in common.
 | hin: IRV 2019 vs main | 0.15 [0.08, 0.21] | 1 (ben 0.18) |
 | tam: IRV 2019 vs main | 0.10 [0.02, 0.19] | 7 (ben 0.22, mal 0.21) |
 | eng: World English Bible vs main | 0.08 [0.00, 0.16] | 10 (hau 0.13) |
-| vie: 1934 vs main (1 seed) | 0.04 [−0.03, 0.10] | 16 (heb 0.22, pes 0.21) |
+| vie: 1934 vs main (2 seeds) | 0.04 [−0.02, 0.10] | 14 (heb 0.22, pes 0.21) |
 | other-language pairs (n = 1,225) | median 0.02, 90% range [−0.12, 0.19], max 0.40 | |
 
 1. **The fingerprint is real, not seed noise.** Reliability of the 3-seed fingerprint is median 0.98 (min
@@ -52,7 +52,7 @@ two texts have in common.
 2. **A second translation of the same language shares almost none of it.** The five second translations
    correlate 0.04–0.23 with the main translation (disattenuated, the same). On the shared-plus-unique reading,
    only 4–23% of a text's verse-level fingerprint belongs to its language; the rest belongs to the translation.
-   They sit at the 57th–97th percentile of unrelated-language pairs, and in 4 of 5 cases between 6 and 16 other
+   They sit at the 57th–97th percentile of unrelated-language pairs, and in 4 of 5 cases between 6 and 14 other
    languages are closer to the main translation than its own language's second translation is. Hindi (1
    closer, Bengali) is the exception.
 3. **It is in the text, not the network.** The char 5-gram baseline gives the same picture on all 8 G3
@@ -72,8 +72,7 @@ two texts have in common.
   literal where the main one is meaning-based, or the reverse for cmn). Indonesian is the one same-style pair
   (both meaning-based) and is still low (char 5-gram 0.07), so a style change is not needed for the
   fingerprint to differ, but 8 pairs cannot separate style from translator.
-- The second translation of vie has 1 seed, so its noise ceiling is not estimated (its main text's
-  reliability is 0.98). Its r is the lowest, consistent with the others.
+- The second translation of vie has 2 seeds (the others 3); its noise ceiling is still 0.98.
 - The other-language comparison mixes related and unrelated languages; the closest real pairs (up to 0.40)
   are mostly translations of similar style, not close relatives. This probe does not test genealogy.
 - Fingerprints are computed against a content reference from the same 50 translations; a different language
@@ -98,4 +97,4 @@ two texts have in common.
 - Byte-tokenizer runs: no G3 or script-control runs exist with the byte tokenizer, so the BPE and char 5-gram
   results are the evidence.
 - The same check on OpenSubtitles (`os-5mb`, subtitle lines) once it is complete.
-- More seeds for `vie__vie1934`.
+- A third seed for `vie__vie1934`.
