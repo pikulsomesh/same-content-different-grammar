@@ -51,6 +51,12 @@ on:
       resume_from_run:
         description: "Run id of an earlier dispatch whose timed-out jobs left ckpt-* artifacts to resume from"
         default: ""
+      runs:
+        description: "Only these runs, 'lang|tokenizer|seed' comma list (set by automatic chaining)"
+        default: ""
+      chain_depth:
+        description: "Automatic chaining hop number (the collect job re-dispatches unfinished runs up to 8 hops)"
+        default: "0"
       extra_args:
         description: "Extra scdg.train flags, e.g. '--eval-split dev --max-steps 100' for pilots (pilot arms only)"
         default: ""
@@ -113,7 +119,7 @@ jobs:
       - id: plan
         run: |
           python scripts/launch/plan.py --arm "${{ inputs.arm }}" --langs "${{ inputs.langs }}" \
-            --tokenizers "${{ inputs.tokenizers }}" --seeds "${{ inputs.seeds }}" \
+            --tokenizers "${{ inputs.tokenizers }}" --seeds "${{ inputs.seeds }}" --runs "${{ inputs.runs }}" \
             ${{ inputs.force && '--force' || '' }} >> "$GITHUB_OUTPUT"
 
   train:
@@ -261,6 +267,9 @@ jobs:
     needs: train
     if: always() && needs.train.result != 'skipped'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write   # list this run's artifacts and dispatch the next chained hop
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -270,6 +279,19 @@ jobs:
           path: ${{ runner.temp }}/runs
       - name: Merge into results/
         run: python scripts/launch/collect.py "$RUNNER_TEMP/runs" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Chain unfinished runs (resume from their checkpoints, no manual dispatch)
+        if: always() && fromJSON(inputs.chain_depth) < 8
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUTS: ${{ toJSON(inputs) }}
+          ARM: ${{ inputs.arm }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" \
+            --jq '.artifacts[].name' > "$RUNNER_TEMP/artifacts.txt"
+          python3 scripts/launch/chain.py "$ARM" "$GITHUB_RUN_ID" "$RUNNER_TEMP/artifacts.txt" > "$RUNNER_TEMP/payload.json" || exit 0
+          cat "$RUNNER_TEMP/payload.json"
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/train-matrix.yml/dispatches" \
+            --input "$RUNNER_TEMP/payload.json" && echo "chained unfinished runs" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: results-${{ inputs.arm }}-${{ github.run_id }}

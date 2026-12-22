@@ -60,6 +60,7 @@ def main(argv=None):
     p.add_argument("--seeds", default="0,1,2")
     p.add_argument("--results", default="results")
     p.add_argument("--force", action="store_true", help="re-run even if results exist")
+    p.add_argument("--runs", default="", help="only these runs, 'lang|tokenizer|seed' comma list (chained hops)")
     a = p.parse_args(argv)
     toks = [t.strip() for t in a.tokenizers.split(",") if t.strip()]
     bad = set(toks) - {"bpe", "byte"}
@@ -67,6 +68,9 @@ def main(argv=None):
         raise SystemExit(f"unknown tokenizers {sorted(bad)}")
     seeds = [int(s) for s in a.seeds.split(",") if s.strip()]
     runs, skipped = plan(a.arm, parse_langs(a.langs), toks, seeds, Path(a.results), a.force)
+    if a.runs.strip():
+        only = {tuple(r.strip().split("|")) for r in a.runs.split(",") if r.strip()}
+        runs = [r for r in runs if (r["lang"], r["tokenizer"], str(r["seed"])) in only]
     if len(runs) > MAX_MATRIX:
         raise SystemExit(f"{len(runs)} runs exceeds the {MAX_MATRIX}-job matrix limit; dispatch per tokenizer")
     print(f"{len(runs)} runs planned, {skipped} already have results", file=sys.stderr)

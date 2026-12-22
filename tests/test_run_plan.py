@@ -57,3 +57,19 @@ def test_encode_docs_chunked_matches_single_batch():
     assert len(a) == len(b) == len(texts)
     assert all((x == y).all() and x.dtype == y.dtype for x, y in zip(a, b))
     assert a[0][0] == tok.eos_id and a[0][-1] == tok.eos_id
+
+def test_chain_payload_and_runs_filter(tmp_path):
+    import chain
+    import plan as plan_mod
+
+    names = ["ckpt-un-500mb-eng-cf-xov-bpe-seed0", "un-500mb-eng-cf-xov-bpe-seed0", "ckpt-bible-hin-byte-seed2",
+             "weights-un-500mb-eng-bpe-seed0"]
+    assert chain.unfinished("un-500mb", names) == ["eng-cf-xov|bpe|0"]
+    p = chain.payload({"arm": "un-500mb", "force": False, "chain_depth": "2", "resume_from_run": ""}, 123,
+                      ["eng-cf-xov|bpe|0"])
+    assert p["inputs"]["resume_from_run"] == "123" and p["inputs"]["chain_depth"] == "3"
+    assert p["inputs"]["force"] == "false" and p["inputs"]["runs"] == "eng-cf-xov|bpe|0"
+    runs, _ = plan_mod.plan("bible", ["hin", "eng"], ["bpe", "byte"], [0, 1, 2], tmp_path / "results", False)
+    only = {("hin", "byte", "2")}
+    kept = [r for r in runs if (r["lang"], r["tokenizer"], str(r["seed"])) in only]
+    assert len(kept) == 1 and kept[0]["out"] == "results/bible/hin/byte/seed2"
