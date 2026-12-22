@@ -227,6 +227,21 @@ def build(repo: Path, results: Path, out: Path, *, n_boot: int, confirmatory: bo
         except Exception:  # the page still says what is in and what failed
             error = traceback.format_exc()
             print(error, file=sys.stderr)
+    # Synthetic arm (prereg section 2 replication of H1-H4): the same pipeline with arm "synth", then the agreement
+    # rule against the Bible build. Without synthetic runs the table still shows every verdict as Bible-only.
+    synth_summary, replication = None, None
+    if summary is not None and not error:
+        from scdg.analysis import pipeline, replication as replication_mod
+        try:
+            if (out / "results_included" / "synth").is_dir():
+                synth_summary = pipeline.run(out / "results_included", "auto", out / "analysis-synth", arm="synth",
+                                             n_boot=n_boot, make_figures=figures, confirmatory=confirmatory,
+                                             repo=repo)
+            replication = replication_mod.compare(out / "analysis",
+                                                  out / "analysis-synth" if synth_summary is not None else None)
+        except Exception:
+            error = traceback.format_exc()
+            print(error, file=sys.stderr)
 
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     sha = (main_sha or "")[:10] or "working tree"
@@ -269,6 +284,11 @@ def build(repo: Path, results: Path, out: Path, *, n_boot: int, confirmatory: bo
     else:
         md += ["## Analysis of the included runs", ""]
         md += _report_body(out / "analysis" / "report.md", "analysis/")
+        if replication is not None and replication["synthetic_required"]:
+            md += ["", *_report_body(out / "analysis" / "replication.md", "analysis/"), ""]
+        if synth_summary is not None:
+            md += ["## Synthetic arm (replication build)", ""]
+            md += _report_body(out / "analysis-synth" / "report.md", "analysis-synth/")
     (out / "INTERIM.md").write_text("\n".join(md).rstrip() + "\n", encoding="utf-8")
     status = dict(generated=now, main_sha=main_sha, tag=tag, n_runs=len(runs), n_included=n_inc,
                   error=bool(error), gate=((summary or {}).get("gates") or {}).get("decision", {}).get("outcome"))

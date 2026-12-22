@@ -19,6 +19,24 @@ BLOCKS = {
     "pragmatics": ["pro_drop", "politeness_pronouns", "evidentiality"],
 }
 CONTROLS = ["translation_style"]
+# Arms whose text is generated, not translated (prereg section 2: confirmatory replication of H1-H4 if the gate
+# triggers it). The translation-style control describes each language's Bible translation and has no counterpart in
+# generated text (one generator, one prompt), so these arms fit the same models without it (DEVIATIONS 2026-12-22).
+GENERATED_ARMS = ("synth",)
+
+
+def is_generated_arm(arm: str) -> bool:
+    return arm.startswith(GENERATED_ARMS)
+
+
+def controls_for(arm: str) -> list[str]:
+    return [] if is_generated_arm(arm) else list(CONTROLS)
+
+
+def arm_label(arm: str) -> str:
+    return "Synthetic arm" if is_generated_arm(arm) else ("Bible arm" if arm.startswith("bible") else f"{arm} arm")
+
+
 # Registered writing-block sensitivity refits for H1-H3 (prereg section 6, PR 67; covariates PR 65): (a) the
 # primary block plus log2 grapheme inventory; (b) a continuous block replacing script type.
 WRITING_SENSITIVITY = {
@@ -250,7 +268,8 @@ def export(res, languages: pd.DataFrame, out: Path, arm: str = "bible", n_boot: 
         h4_holm_family_size=len(CONFIRMATORY_TRANSFORMS), h4_signed=H4_SIGNED, h4_signed_exploratory=H4_SIGNED_EXPLORATORY, alpha=0.05, n_boot=n_boot, seed=seed, primary_tokenizer="bpe", control_tokenizer="byte",
         blocks={b: [c for c in cols if c in kinds] for b, cols in BLOCKS.items()},
         writing_sensitivity={k: cols for k, cols in WRITING_SENSITIVITY.items() if all(c in kinds for c in cols)},
-        kinds=kinds, controls=[c for c in CONTROLS if c in kinds], skipped_columns=sorted(set(skipped)),
+        kinds=kinds, controls=[c for c in controls_for(arm) if c in kinds],
+        arm=arm, arm_label=arm_label(arm), skipped_columns=sorted(set(skipped)),
         transforms=transforms, identity=IDENTITY, quality_risk_langs=risk, files=files,
         bp_from_bible_langs=languages.loc[languages.get("bp_from_bible", pd.Series(False, index=languages.index))
                                           .fillna(False).astype(bool), "lang"].tolist(),

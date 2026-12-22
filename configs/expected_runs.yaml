@@ -45,6 +45,12 @@ groups:
     tokenizers: [bpe, byte]
     seeds: [0, 1, 2, 3, 4]
 
+  - name: Synthetic, 50 languages (G3 failed; confirmatory replication of H1-H3)
+    arm: synth   # content-identical generated corpus, release asset synth-corpus-v1 (docs/synthetic-handoff.md)
+    langs: "@data/bible/selection.csv:lang"
+    tokenizers: [bpe, byte]
+    seeds: [0, 1, 2]
+
   - name: N-gram baseline, byte 5-gram
     arm: bible-ngram
     langs: "@data/bible/selection.csv:lang"

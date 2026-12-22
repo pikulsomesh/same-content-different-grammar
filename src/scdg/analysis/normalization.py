@@ -65,7 +65,8 @@ def _space_separated(langs: pd.DataFrame) -> dict[str, bool]:
 
 
 def unit_counts(items: pd.DataFrame, langs: pd.DataFrame, repo: str | Path = ".",
-                units_csv: str | Path | None = None, processed: str | Path | None = None) -> pd.DataFrame:
+                units_csv: str | Path | None = None, processed: str | Path | None = None,
+                bible_text: bool = True) -> pd.DataFrame:
     """Per (lang, item) unit counts for the languages in ``items``, with a ``units_source`` column."""
     repo = Path(repo)
     processed = Path(processed) if processed else repo / "data/processed/bible"
@@ -77,7 +78,9 @@ def unit_counts(items: pd.DataFrame, langs: pd.DataFrame, repo: str | Path = "."
         given = pd.read_csv(units_csv, dtype={"lang": str, "item": str})
     cov = None
     cov_p = repo / "data/bible/covariates.csv"
-    if cov_p.exists():
+    # The NT-mean covariates describe Bible text: never a stand-in for another corpus (the synthetic arm reads its
+    # own test text from data/processed/synth/<lang>/ or reports the units as missing).
+    if cov_p.exists() and bible_text:
         cov = pd.read_csv(cov_p, dtype={"lang": str}).set_index("lang")
     for lang, g in want.groupby("lang", sort=True):
         ids = g["item"].astype(str)
@@ -272,7 +275,9 @@ def run(res, langs: pd.DataFrame, out: Path, spec: dict | None, arm: str = "bibl
     if items.empty:
         return dict(status="not run", reason=f"no natural-language runs of arm {arm}")
     items = items.assign(item=items["item"].astype(str))
-    units = unit_counts(items, langs, repo=repo, units_csv=units_csv)
+    synth = arm.startswith("synth")
+    units = unit_counts(items, langs, repo=repo, units_csv=units_csv,
+                        processed=Path(repo) / "data/processed/synth" if synth else None, bible_text=not synth)
     nitems = normalized_items(items, units)
     vals = run_values(nitems)
     means = (vals.groupby(["arm", "tokenizer", "lang"], as_index=False)
