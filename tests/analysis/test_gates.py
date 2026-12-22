@@ -164,3 +164,20 @@ def test_residualized_g2_space_separation_only_without_singleton_levels():
     assert r["residualized_on"].startswith("log byte premium (space separation left out")
     langs["space_separated"] = [0, 0, 1, 1, 1, 1]
     assert gates.residualized(un, langs)["G2"]["residualized_on"] == "log byte premium + space separation"
+
+
+def test_g2_incomplete_until_all_six_un_languages_exist():
+    """A rho over fewer than the six UN languages is not the registered gate statistic."""
+    small = {f"l{i}": [i, i, i] for i in range(6)}
+    big = {f"l{i}": [i] for i in range(4)}  # 500 MB seed 0 for four languages only
+    g = gates.g2(pd.concat([_runs(small, "un-5mb"), _runs(big, "un-500mb")]), n_boot=5)
+    assert g["passed"] is None and g["status"].startswith("incomplete")
+    assert gates.decide([dict(gate="G1a", passed=True), g, dict(gate="G3", passed=True)])["outcome"] == "incomplete"
+
+
+def test_g2_stays_provisional_until_all_registered_seeds():
+    """Two of three seeds at 500 MB is still the seed-0 comparison (prereg: recomputed when seeds 1-2 finish)."""
+    small = {f"l{i}": [i, i, i] for i in range(6)}
+    big = {f"l{i}": [i, 10 - i] for i in range(6)}  # seed 1 would reverse the ranking
+    g = gates.g2(pd.concat([_runs(small, "un-5mb"), _runs(big, "un-500mb")]), n_boot=5)
+    assert g["provisional"] is True and g["value"] == pytest.approx(1.0)

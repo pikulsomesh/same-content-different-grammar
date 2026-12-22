@@ -29,6 +29,7 @@ THRESHOLDS = {"G1a": 0.90, "G2": 0.80, "G3": 0.20}
 PRIMARY_TOK, CONTROL_TOK = "bpe", "byte"
 G2_PRIMARY = ("un-5mb", "un-500mb")
 G2_SECONDARY = ("os-5mb", "os-smax")
+UN_SIX = ("arb", "cmn", "eng", "fra", "rus", "spa")  # the G2 gate languages (prereg section 6)
 XT_ARM = "bible-xt"
 REGISTERED_SEEDS = 3  # seeds per language and tokenizer in the Bible arm and in G3 (prereg sections 3 and 6)
 SELECTION_CSV = "data/bible/selection.csv"            # the 50-language sample (authoritative at prereg-v1)
@@ -117,7 +118,10 @@ def _scale_rho(runs, small, large, tok, n_boot, rng):
     b = runs[(runs["arm"] == large) & (runs["tokenizer"] == tok) & nat]
     if a.empty or b.empty:
         return None
-    provisional = a["seed"].nunique() < 2 or b["seed"].nunique() < 2
+    # Seed-averaged rankings need every language at both sizes with all registered seeds; until then (e.g. UN
+    # 500 MB at seed 0 only) seed-0 rankings are compared and the value is provisional (prereg section 6).
+    n_min = min(a.groupby("lang")["seed"].nunique().min(), b.groupby("lang")["seed"].nunique().min())
+    provisional = n_min < REGISTERED_SEEDS
     if provisional:
         # Prereg PR 30: while one size has only seed 0, compare seed-0 rankings at both sizes, no seed CI.
         a, b = a[a["seed"] == 0], b[b["seed"] == 0]
@@ -153,6 +157,10 @@ def g2(runs: pd.DataFrame, n_boot: int = 2000, rng: int = 0) -> dict:
                primary=prim, secondary_opensubtitles=sec)
     if prim is None:
         out.update(status=f"incomplete: no {G2_PRIMARY[0]} / {G2_PRIMARY[1]} runs", value=None, passed=None)
+    elif prim["n_langs"] < len(UN_SIX):
+        # The gate is a rho over the six UN languages: a rho over fewer is not the registered statistic.
+        out.update(status=f"incomplete: {prim['n_langs']} of {len(UN_SIX)} UN languages at both sizes", value=prim["rho"],
+                   passed=None, n_langs=prim["n_langs"], provisional=prim["provisional"])
     else:
         out.update(status="provisional (seed 0 only at one size)" if prim["provisional"] else "ok", value=prim["rho"],
                    passed=bool(prim["rho"] >= THRESHOLDS["G2"]), n_langs=prim["n_langs"], provisional=prim["provisional"])

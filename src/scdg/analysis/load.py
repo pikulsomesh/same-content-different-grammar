@@ -305,6 +305,12 @@ def load_results(root: str | Path, repo: str | Path | None = provenance.REPO) ->
     return res
 
 
+# Registered seeds per arm (prereg sections 3, 5 and 6; configs/expected_runs.yaml): Bible arm and extra translations
+# 3, Bible counterfactual arm 5, scale arms 3 (UN 500 MB starts with seed 0; seeds 1-2 follow).
+REGISTERED_SEEDS_BY_ARM = {"bible": 3, "bible-xt": 3, "bible-cf": 5, "un-5mb": 3, "un-50mb": 3, "un-500mb": 3,
+                           "os-5mb": 3, "os-smax": 3}
+
+
 def registered_runs(runs: pd.DataFrame) -> pd.DataFrame:
     """Apply the failed-run rule (prereg section 8) and return the runs that enter the analysis.
 
@@ -326,6 +332,12 @@ def registered_runs(runs: pd.DataFrame) -> pd.DataFrame:
     group = ["arm", "lang", "tokenizer"]
     clean = runs.groupby(group).filter(lambda g: not g["failed"].any())
     n_reg = clean.groupby(group)["seed"].nunique().groupby(level="arm").agg(lambda s: int(s.mode().max()))
+    # Arms with a registered seed count use it, not the most common count so far: while results arrive (or while
+    # UN 500 MB has seed 0 only and seeds 1-2 follow), the mode can be lower than the registered count and would
+    # silently drop finished seeds.
+    for a in n_reg.index:
+        if a in REGISTERED_SEEDS_BY_ARM:
+            n_reg[a] = REGISTERED_SEEDS_BY_ARM[a]
     out = []
     for key, g in runs.groupby(group, sort=False):
         n = int(n_reg.get(key[0], g["seed"].nunique()))
