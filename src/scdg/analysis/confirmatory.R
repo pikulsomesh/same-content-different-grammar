@@ -288,7 +288,21 @@ res$not_coded_langs <- not_coded_langs
 # ---------------------------------------------------------------- H1: word order (SOV vs SVO), tokenizer A
 # Primary H1 and H2 models include the writing-system block (prereg PR 30: SOV languages are mostly
 # abugida-script with high byte premium; script is not caused by word order or morphology).
+# An interim subset can be too thin for a test: one family only (byte runs early on), so no family intercept, or a
+# predictor with a single level, so no contrast. Such a test is reported as not estimable instead of stopping every
+# other one. The complete registered sample (17 families) has neither.
+degenerate <- function(d, terms) {
+  one_level <- function(v) v %in% names(d) && !is.numeric(d[[v]]) && length(unique(d[[v]])) < 2
+  if (length(unique(d$family)) < 2) return("fewer than two families in the data")
+  flat <- Filter(one_level, c(terms, ctrl))
+  if (length(flat)) return(paste("only one level of", paste(flat, collapse = ", ")))
+  NULL
+}
+not_estimable <- function(why) list(verdict = "not estimable", reason = why)
+
 h1_test <- function(d, extra = writing) {
+  why <- degenerate(d, c("word_order3", extra))
+  if (!is.null(why)) return(not_estimable(why))
   m <- fit_lmm(paste("y ~", rhs(c("word_order3", extra))), RE_VERSE, d)
   test_term(m, "word_order3SOV")
 }
@@ -314,6 +328,8 @@ if (!is.null(vb) && all(c("SOV", "SVO") %in% vb$word_order3)) {
 
 # ---------------------------------------------------------------- H2: agglutinative vs fusional, tokenizer B
 h2_test <- function(d, extra = writing) {
+  why <- degenerate(d, c("morphology", extra))
+  if (!is.null(why)) return(not_estimable(why))
   m <- fit_lmm(paste("y ~", rhs(c("morphology", extra))), RE_VERSE, d)
   test_term(m, "morphologyagglutinative")
 }
@@ -468,6 +484,8 @@ h3_iut <- function(d, nb, bl, resample) {
        n_boot = nb, boot_failed = sum(!ok), n_langs = nrow(d), verdict = verdict)
 }
 h3_run <- function(d, nb, bl = blocks, nb_family = 0) {
+  why <- degenerate(d, unname(unlist(bl)))
+  if (!is.null(why)) return(not_estimable(why))
   out <- h3_iut(d, nb, bl, lang_boot)
   out$test <- "intersection-union: every D_g = gain(writing) - gain(g) has a one-sided 95% lower bound above 0"
   out$bootstrap <- "language-level (languages resampled with replacement)"
