@@ -1,15 +1,15 @@
 # Paper results status (generated)
 
-Source: interim build 2026-12-21 22:52 UTC from main f1320a5819, 282 runs.
+Source: interim build 2026-12-22 01:33 UTC from main b50140c1f7, 400 runs.
 
 ## Arm completeness
 
-- Bible, 50 languages: 100/300 (partial, provisional)
-- Bible extras (script controls): 0/12 (not started)
-- Bible extra translations (G3): 0/24 (not started)
-- Bible counterfactual, English (H4): 0/75 (not started)
+- Bible, 50 languages: 180/300 (partial, provisional)
+- Bible extras (script controls): 6/12 (partial, provisional)
+- Bible extra translations (G3): 2/24 (partial, provisional)
+- Bible counterfactual, English (H4): 18/75 (partial, provisional)
 - Bible counterfactual, Hindi: 0/50 (not started)
-- Bible counterfactual, Turkish fusion (H2b): 0/30 (not started)
+- Bible counterfactual, Turkish fusion (H2b): 6/30 (partial, provisional)
 - N-gram baseline, byte 5-gram: 50/50 (complete)
 - N-gram baseline, char 5-gram (registered refit): 50/50 (complete)
 - Llama-style robustness (12 languages): 0/12 (not started)
@@ -18,20 +18,20 @@ Source: interim build 2026-12-21 22:52 UTC from main f1320a5819, 282 runs.
 - UN 500 MB (G2), seed 0: 0/6 (not started)
 - UN H1b + positive control, 5/50 MB: 0/48 (not started)
 - UN H1b + positive control, 500 MB seed 0: 0/6 (not started)
-- OpenSubtitles 5 MB / S_max (G2 secondary): 6/60 (partial, provisional)
+- OpenSubtitles 5 MB / S_max (G2 secondary): 12/60 (partial, provisional)
 - UN 500 MB seeds 1-2 (later): 0/22 (not started)
 
 ## Tests
 
 - H1b: pending (runs not started; 0/76 runs)
-- H1: pending (no verdict yet; 100/300 runs)
-- H2: pending (no verdict yet; 100/300 runs)
-- H2b: pending (runs not started; 0/30 runs)
-- H3: pending (no verdict yet; 100/300 runs)
-- H4: pending (runs not started; 0/125 runs)
-- G1a: pending (no verdict yet; 100/300 runs)
+- H1: pending (no verdict yet; 180/300 runs)
+- H2: pending (no verdict yet; 180/300 runs)
+- H2b: pending (no verdict yet; 6/30 runs)
+- H3: pending (no verdict yet; 180/300 runs)
+- H4: pending (no verdict yet; 18/125 runs)
+- G1a: pending (no verdict yet; 180/300 runs)
 - G2: pending (runs not started; 0/46 runs)
-- G3: pending (no verdict yet; 100/324 runs)
+- G3: pending (no verdict yet; 182/324 runs)
 
 ## Figures
 
@@ -41,5 +41,5 @@ Source: interim build 2026-12-21 22:52 UTC from main f1320a5819, 282 runs.
 - fig3_tokenizer_agreement: prov
 - fig4a_scale_un: sim
 - fig4b_scale_opensubtitles: sim
-- fig5_counterfactual: sim
+- fig5_counterfactual: prov
 - fig6_ngram_baseline: prov
