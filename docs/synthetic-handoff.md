@@ -96,6 +96,7 @@ exported for `synth` (`scripts/launch/weights_allowed.py`) until a licence decis
 | synth-pilot (dev, 20 steps) | as soon as the asset is up | 10 | <1 |
 | synth BPE, max_parallel 3 | right after the pilot, beside the UN arms | 150 | ~53 |
 | synth byte, max_parallel 4–6 | after the Bible byte arm (~Dec 29–30 for the UN tiers) | 150 | ~190–225, maybe more (long documents) |
+| synth-cf BPE then Turkish byte, max_parallel 3 | after synth BPE | 155 | ~55–60 + parse |
 
 ## 4. Analysis (automatic)
 
@@ -111,5 +112,26 @@ python scripts/analyze.py --arm synth --out build/analysis-synth
 python -m scdg.analysis replicate                           # -> build/analysis/replication.md
 ```
 
-H2b and H4 have no synthetic counterfactual runs in this plan, so they stay Bible-only and provisional unless synthetic
-English (and Turkish) variants are trained later (about 125 BPE runs, ~45 runner-hours, plus parses).
+H4 and H2b are replicated in arm `synth-cf` (below), so all of H1–H4 have both arms once those runs are in.
+
+## 5. Synthetic counterfactual arm (H4, H2b replication; 155 runs)
+
+The Bible counterfactual transforms, unchanged, applied to the synthetic English, Hindi and Turkish documents
+(`scripts/launch/build_synth_cf.sh`: Stanza parse, `scdg.counterfactual.build`, then a context check per base
+language). Same variants, tokenizers and 5 seeds as `bible-cf` (`configs/expected_runs.yaml`). Dispatch after the
+synthetic BPE core, BPE first:
+
+```bash
+CF='eng-cf-identity,eng-cf-sov,eng-cf-vso,eng-cf-postpositions,eng-cf-relcl_pre,eng-cf-head_final,eng-cf-gender_add,eng-cf-case,eng-cf-case_pron,eng-cf-sov_case_pron,eng-cf-sov_case,eng-cf-vso_case,eng-cf-prodrop,eng-cf-consistent_head_final,eng-cf-xov,hin-cf-identity,hin-cf-svo,hin-cf-vso,hin-cf-prepositions,hin-cf-relcl_post,hin-cf-head_initial,hin-cf-gender_remove,hin-cf-prodrop,hin-cf-romanize,hin-cf-ipa,tur-cf-identity,tur-cf-fusionalize,tur-cf-flexive'
+gh api -X POST repos/pikulsomesh/same-content-different-grammar/actions/workflows/train-matrix.yml/dispatches \
+  -f ref=main -f inputs[arm]=synth-cf -f "inputs[langs]=$CF" -f inputs[tokenizers]=bpe -f inputs[seeds]=0,1,2,3,4 \
+  -f inputs[config]=configs/bible.yaml -f inputs[data_root]=data/processed/synth \
+  -f "inputs[data_build]=bash scripts/launch/build_synth_cf.sh synth-corpus-v1" \
+  -f "inputs[data_key_files]=scripts/launch/build_synth.sh,scripts/launch/build_synth_cf.sh,scripts/launch/build_cf.sh,scripts/launch/synth_preflight.py,configs/bible.yaml,src/scdg/counterfactual/**" \
+  -f inputs[max_parallel]=3
+# then tokenizers=byte with langs=tur-cf-identity,tur-cf-fusionalize,tur-cf-flexive
+```
+
+If the Turkish fusionalize build fails its lossless round-trip check on generated Turkish (the build refuses any
+round-trip error), build English and Hindi only (`CF_LANGS="eng hin"` in the data_build string), report H2b as not
+replicated, and log it in DEVIATIONS.

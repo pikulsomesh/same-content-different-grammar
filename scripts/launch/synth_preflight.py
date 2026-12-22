@@ -18,7 +18,8 @@ Checks, in order (exit 1 on the first three):
 A document that is too long in *any* language under *either* tokenizer is dropped from *every* language and split,
 the same rule ``corpus-assemble`` applies to its 6,000-byte cap, so content stays identical across languages. BPE is
 retrained after each drop (the tokenizer sees the training split only), until nothing is too long. The drop list goes
-to ``<root>/preflight.json`` and is printed. Deterministic: the same corpus always loses the same documents.
+to ``<root>/preflight.json`` (or ``--report``) and is printed. ``--langs`` checks a given set of directories
+instead, e.g. the counterfactual variants of one base language (scripts/launch/build_synth_cf.sh). Deterministic: the same corpus always loses the same documents.
 """
 
 from __future__ import annotations
@@ -113,12 +114,16 @@ def main(argv=None) -> int:
     ap.add_argument("--repo", default=str(ROOT))
     ap.add_argument("--check-only", action="store_true", help="report over-long documents, change nothing")
     ap.add_argument("--max-rounds", type=int, default=5)
+    ap.add_argument("--langs", default=None,
+                    help="comma-separated language dirs to check together instead of selection.csv (e.g. the "
+                         "counterfactual variants of one base: a drop then applies to all of them)")
+    ap.add_argument("--report", default="preflight.json", help="file name under root for the drop list")
     a = ap.parse_args(argv)
     root, repo = Path(a.root), Path(a.repo)
-    langs = expected_langs(repo)
+    langs = a.langs.split(",") if a.langs else expected_langs(repo)
     texts, ids, problems = load(root, langs)
     mpath = root / "manifest.json"
-    if mpath.exists():
+    if mpath.exists() and not a.langs:
         mlangs = set(json.loads(mpath.read_text()).get("languages") or [])
         if mlangs and mlangs != set(langs):
             problems.append(f"manifest languages differ from selection.csv: missing {sorted(set(langs) - mlangs)}, "
@@ -149,7 +154,7 @@ def main(argv=None) -> int:
                   documents={sp: len(ids[sp]) for sp in SPLITS},
                   dropped={k: dict(sorted(v.items())) for k, v in sorted(dropped.items())})
     if not a.check_only:
-        (root / "preflight.json").write_text(json.dumps(report, indent=1))
+        (root / a.report).write_text(json.dumps(report, indent=1))
     print(f"synth preflight OK: dropped {len(dropped)} over-long documents in every language; now train "
           f"{len(ids['train'])}, dev {len(ids['dev'])}, test {len(ids['test'])}")
     return 0

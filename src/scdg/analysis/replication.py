@@ -17,8 +17,8 @@ Operational reading of "agree in direction" (DEVIATIONS 2026-12-22):
 * when one arm is ``supported`` or ``refuted`` and the other is not the same, the arms **disagree** and the
   hypothesis is not supported; the table reports both verdicts;
 * when both arms are ``inconclusive`` the hypothesis is **inconclusive**;
-* when an arm has no result (synthetic runs not finished, R models skipped, a counterfactual not trained in the
-  synthetic arm) the Bible verdict is reported as **provisional** with what is missing.
+* when an arm has no result (synthetic runs not finished, R models skipped) the Bible verdict is reported as
+  **provisional** with what is missing. H4 and H2b take their synthetic side from arm ``synth-cf``.
 
 H1b is tested on the UN arm only (section 2: the UN scale counterfactual), so it is reported as outside the
 replication rather than compared with itself.
