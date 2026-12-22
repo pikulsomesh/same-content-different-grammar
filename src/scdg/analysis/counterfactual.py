@@ -53,3 +53,37 @@ def effects(runs: pd.DataFrame, arm: str = "bible", level: float = 0.95) -> pd.D
             row.update({f"d_{m}": d, f"d_{m}_lo": lo, f"d_{m}_hi": hi, f"p_{m}": p})
         rows.append(row)
     return pd.DataFrame(rows)
+
+
+# Capacity arm (prereg section 5, secondary, compute-permitting): the H1b comparison (verb-final vs identity, UN
+# English) with an ~40M-parameter model, in an arm named ``un-<size>mb-<params>m`` (e.g. ``un-50mb-40m``). It is never
+# pooled with the 10M H1b arms (those match ``^un-\d+mb$`` exactly); it is reported beside the 10M result at the
+# same data size.
+CAPACITY_ARM_RE = r"^(un-\d+mb)-(\d+)m$"
+
+
+def capacity_effects(runs: pd.DataFrame, tokenizer: str = "bpe", level: float = 0.95) -> pd.DataFrame:
+    """Variant minus identity in each capacity arm, beside the same contrast in the 10M arm of that data size."""
+    cols = ["arm", "size_arm", "params_label", "variant", "n_params", "n_seeds", "d", "lo", "hi",
+            "n_seeds_10m", "d_10m", "lo_10m", "hi_10m", "d_minus_10m"]
+    m = runs["arm"].str.extract(CAPACITY_ARM_RE)
+    cap = runs[m[0].notna() & (runs["tokenizer"] == tokenizer) & (runs["base"] == "eng")].assign(
+        size_arm=m[0], params_label=m[1])
+    rows = []
+    for (arm, size_arm, label), g in cap.groupby(["arm", "size_arm", "params_label"]):
+        ident = g[g["variant"] == IDENTITY]
+        small = runs[(runs["arm"] == size_arm) & (runs["tokenizer"] == tokenizer) & (runs["base"] == "eng")]
+        small_ident = small[small["variant"] == IDENTITY]
+        for variant, gv in g[g["variant"].notna() & (g["variant"] != IDENTITY)].groupby("variant"):
+            if ident.empty:
+                continue
+            d, lo, hi, _ = welch_diff(gv["mean_log2_bits"], ident["mean_log2_bits"], level)
+            sv = small[small["variant"] == variant]
+            d10, lo10, hi10 = (welch_diff(sv["mean_log2_bits"], small_ident["mean_log2_bits"], level)[:3]
+                               if len(sv) and len(small_ident) else (np.nan, np.nan, np.nan))
+            rows.append(dict(arm=arm, size_arm=size_arm, params_label=f"{label}M", variant=variant,
+                             n_params=float(g["n_params"].mean()) if "n_params" in g else np.nan,
+                             n_seeds=int(min(gv["seed"].nunique(), ident["seed"].nunique())), d=d, lo=lo, hi=hi,
+                             n_seeds_10m=int(min(sv["seed"].nunique(), small_ident["seed"].nunique())) if len(sv) else 0,
+                             d_10m=d10, lo_10m=lo10, hi_10m=hi10, d_minus_10m=d - d10))
+    return pd.DataFrame(rows, columns=cols)

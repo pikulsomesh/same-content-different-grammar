@@ -403,6 +403,15 @@ def write(out: Path, summary: dict, ranks: pd.DataFrame, eff: pd.DataFrame, arm:
     if aa:
         L.append("Llama-style robustness (exploratory): Spearman rho of the Llama-style ranking against the GPT-2 ranking: "
                  + "; ".join(f"{k} {_f(v['rho'])} ({v['n_langs']} languages)" for k, v in aa.items()) + ".\n")
+    cap = summary.get("capacity") or []
+    if cap:
+        L.append("Capacity arm (prereg section 5, secondary): the H1b contrast (variant − identity, UN English, mean "
+                 "log2 bits per sentence) with the larger model, beside the 10M model at the same data size. Never "
+                 "pooled into H1b; with one seed there is no interval.\n")
+        L.append(_table([dict(arm=r["arm"], model=r["params_label"], variant=r["variant"], seeds=r["n_seeds"],
+                              d=r["d"], ci=f"[{_f(r['lo'])}, {_f(r['hi'])}]", seeds_10M=r["n_seeds_10m"],
+                              d_10M=r["d_10m"], ci_10M=f"[{_f(r['lo_10m'])}, {_f(r['hi_10m'])}]",
+                              d_minus_10M=r["d_minus_10m"]) for r in cap]))
     sc = summary["gates"].get("script_controls") or []
     if sc:
         L.append("Same-text script controls (outside the sample; bits per verse, seed means, final checkpoint):\n")
