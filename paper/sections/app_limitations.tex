@@ -93,7 +93,10 @@ is reported beside H3, and we read the pragmatics block with this caveat.
 
 \paragraph{Training regimes.} With one recipe for every run, BPE runs on the Bible reach their best
 development score before the last epoch and then overfit slightly, by different amounts per
-language, while byte-level runs are still improving at the end. Comparisons between the two
-tokenizers (G1b, the H2 secondary, the byte column of H2b) therefore mix tokenization with
-convergence. We report the registered dev-best secondary beside every final value and interpret
-tokenizer contrasts with this caveat.
+language, while byte-level runs are still improving at the end. The registered dev-best secondary
+corrects for the first effect but not the second, since for byte runs the dev-best checkpoint is the
+final one. Comparisons between the two tokenizers (G1b, the H2 secondary, the byte column of H2b)
+therefore mix tokenization with convergence. In an exploratory check on the first byte runs
+(\path{scripts/byte_tail_probe.py}), the byte ranking had stopped changing well before the end, and
+extrapolating each run's final rate for 20\% more training moved no language by more than half the
+margin; we interpret tokenizer contrasts with this caveat.
