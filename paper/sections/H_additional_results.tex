@@ -79,6 +79,75 @@ proxy, which is not the registered G3 statistic, is well above the 0.20 threshol
 it does, language rankings carry a translation component about as large as the differences between
 languages.
 
+\subsection{How certain and how stable is the ranking? (exploratory)}
+\label{app:results-rank-stability}
+The registered gates check seed stability (G1a) and tokenizer agreement (G1b). Here we ask, on the complete BPE Bible
+arm (50 languages, 3 seeds), how much of the ranking survives other perturbations; none of these analyses is
+pre-registered (\path{scripts/ranking_stability.py}). \emph{Test verses.} A bootstrap that resamples the 673 held-out
+verses (one draw shared by all languages, since they are parallel) and seeds within each language gives a median 90\%
+rank interval of 3 ranks (widest: 10, Vietnamese). Of the 1,225 language pairs, 1,092 are resolved (95\% interval of
+the paired difference excludes zero), including all 864 pairs that differ by more than the margin; every unresolved pair
+differs by less than 0.035 $\lb$ bits. Resampling seeds alone resolves 1,211 pairs, so the remaining uncertainty is
+about which verses are tested, not about training noise. Ranking on a single test book agrees with the full ranking at
+Spearman $\rho$ = 0.91--0.96; leaving any one book out gives $\rho \geq 0.995$. \emph{Training time.} The ranking after
+2 of 40 epochs already agrees with the final one ($\rho$ = 0.96; 0.99 at epoch 8), and the dev-best checkpoint gives
+$\rho$ = 0.999: learning curves differ in level more than in shape, so languages that end lower are lower from early in
+training. \emph{Equal input.} Training corpora differ 4.4-fold in bytes; ranking each language at the point where it has
+seen as many bytes as the smallest corpus sees in 40 epochs gives $\rho$ = 0.997 with the equal-content ranking.
+\emph{Recipe.} Across the 20 best of 55 recipes in the hyperparameter sweep (English, Turkish, Mandarin; development book
+Mark), the English--Mandarin gap has SD 0.028 $\lb$ bits and the Turkish--English gap 0.006, against a seed SD of
+0.004--0.008 and a margin of 0.070; Mandarin is easiest under all 55 recipes. Byte-level models are the exception: their
+ranking (12 languages so far) settles late ($\rho$ = 0.63 at epoch 2, 0.98 at epoch 20) and depends more on the
+equal-bytes choice ($\rho$ = 0.84), consistent with byte models still improving at the end of training.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig7_ranking_stability}
+  \caption{Ranking uncertainty and stability (exploratory, BPE Bible arm, 50 languages). Left: rank of each language
+  (1 = fewest bits) with 90\% (dark) and 95\% (light) intervals from a bootstrap over held-out verses and seeds.
+  Right: Spearman $\rho$ between the final ranking and the ranking at each checkpoint (equal content seen) or at equal
+  bytes seen (share of the bytes the smallest corpus sees in 40 epochs).}
+  \label{fig:rank-stability}
+\end{figure}
+
+\subsection{Content, not language, sets most of the cost (exploratory)}
+\label{sec:content-share}
+The test sets differ 4.9-fold in UTF-8 bytes across the 50 languages (coefficient of variation 0.48), but the
+BPE models' total code length differs only 1.48-fold (CV 0.10): the log--log elasticity of bits on bytes is
+0.12 (90\% bootstrap CI over languages 0.08--0.16), where a cost proportional to text length would give 1
+(\cref{fig:content-share}, left). A two-way decomposition of $\lb$ bits per verse (50 languages $\times$ 673
+verses, seed means) assigns 86.0\% of the variance to the verse (90\% verse-bootstrap CI 84.7--87.1), 2.8\% to
+the language (2.6--3.1) and 11.2\% to their interaction (10.3--12.2); seed noise accounts for 1.4\% of the
+interaction. The same split of $\lb$ bytes gives the language 39\% (\cref{fig:content-share}, right): most of the
+cross-language variation in length is compressed away. Language-centred verse difficulty correlates across
+language pairs at median $r = 0.89$ (minimum 0.76). Much of the verse term is the amount said (English word
+count explains 78\% of it), but after removing word count per language the residual difficulty still
+correlates at median $r = 0.63$. The interaction is mostly translational: how much longer a translation made a
+verse than usual explains 38\% of it, proper-noun density 1\%, and it is larger in meaning-based than in formal
+translations (RMS 0.28 vs 0.23 $\lb$ bits) but not in non-Latin scripts. The character 5-gram gives the same picture
+(85 / 5 / 9\%, elasticity 0.13), as do neural byte models on 12 languages; only the byte 5-gram, which pays per
+byte, keeps a large language share (22\%). Language differences are real and reliable, but on content-parallel
+text they are small next to content; any effect of grammar acts inside them.
+
+This is a written-text, small-model analogue of \citet{coupe2019different}, who found similar information
+rates (about 39 bits/s) across 17 spoken languages despite different syllable rates. It complements
+\citet{mielke2019what}, whose mixed model on Bible text separates per-verse and per-language difficulty, by
+giving the variance shares, and it shows why length normalization matters
+\citep{cotterell2018are,mielke2019what}: length is largely a property of the language and its script, model
+cost is not. Bits from models of 1--10M parameters are an upper bound on the information in the text, and
+translators add and drop material, which inflates the language and interaction terms, so the content share is
+if anything a lower bound.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig_content_share}
+  \caption{Content dominates per-verse cost (exploratory). Left: total test-set size in each language
+  against the BPE model's total code length (log--log; solid: fitted slope 0.12, dashed: slope 1). Right: share of
+  language $\times$ verse variance due to the verse, the language and their interaction, for $\lb$ bytes and
+  for $\lb$ bits under neural BPE (50 languages), neural byte (12) and the character 5-gram (50).}
+  \label{fig:content-share}
+\end{figure}
+
 \subsection{Additional figures}
 \label{app:figures}
 
@@ -93,7 +162,7 @@ and exploratory; the registered tests are in \cref{tab:hypotheses}.
   \simfig[0.8\linewidth]{fig2_rankings}
   \caption{\result{which languages are easiest and hardest, and how wide the seed intervals are}. Final
   mean $\lb$ bits per held-out verse for each language, under BPE (filled circles) and bytes (open
-  diamonds), sorted by the BPE value; 95\% CIs over seeds. Bible arm.}
+  diamonds), sorted by the BPE value; 95\% CIs over seeds only, which understate the uncertainty from test-verse sampling (\cref{fig:rank-stability}). Bible arm.}
   \label{fig:rankings}
 \end{figure}
 

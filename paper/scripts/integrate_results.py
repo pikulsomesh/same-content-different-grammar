@@ -655,8 +655,11 @@ def main(argv=None) -> int:
     if not a.no_figures and not a.check:
         sim = any(v == "sim" for v in figs.values())
         (FIGS / "source.tex").write_text("\\simfigstrue\n" if sim else "\\simfigsfalse\n")
+        # Keep lines for figures this script does not manage (exploratory figures other scripts add).
+        other = [ln + "\n" for ln in ((FIGS / "SOURCE").read_text().splitlines() if (FIGS / "SOURCE").is_file() else [])
+                 if ln.partition(": ")[0] not in FIGURES and ln.strip()]
         (FIGS / "SOURCE").write_text(
-            "".join(f"{k}: {'SIMULATED (analyze.py --fake), not a result' if v == 'sim' else ('REAL, provisional: ' if v == 'prov' else 'REAL: ') + stamp}\n"
+            "".join(other) + "".join(f"{k}: {'SIMULATED (analyze.py --fake), not a result' if v == 'sim' else ('REAL, provisional: ' if v == 'prov' else 'REAL: ') + stamp}\n"
                     for k, v in figs.items()))
     print("\n".join(status))
     print(("would change: " if a.check else "changed: ") + (", ".join(changed) or "nothing"), file=sys.stderr)

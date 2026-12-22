@@ -76,6 +76,13 @@ Where the neural model trails the 5-gram, the cause is mostly the baseline and t
 network: in large-inventory scripts a character 5-gram already spans several words, and a 4,096-token
 byte-level BPE spends its merges on assembling characters (\cref{app:ngram}). Translation style moves
 single languages by up to half the cross-language range (\cref{app:results-surprises}).
+The ranking is coarse-grained but robust: rank intervals that include test-verse sampling have a median
+width of 3, all language pairs further apart than the margin are resolved, and the ordering is already set
+early in training, at the dev-best checkpoint and under an equal-bytes budget ($\rho \geq 0.96$;
+exploratory, \cref{app:results-rank-stability}). Language is also a small part of the cost: the test
+verses take 4.9 times as many bytes in the longest translation as in the shortest, but code length varies
+only 1.48-fold, and the verse accounts for 86\% of the variance in per-verse bits against 3\% for the
+language (exploratory, \cref{sec:content-share}). Any effect of grammar acts inside that 3\%.
 Per-language values are in \cref{fig:rankings} and tokenizer agreement in \cref{fig:tokenizers}
 (\cref{app:figures}).
 
