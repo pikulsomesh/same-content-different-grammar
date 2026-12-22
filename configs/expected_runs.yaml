@@ -108,3 +108,9 @@ groups:
       eng-cf-localshuffle
     tokenizers: [bpe]
     seeds: [1, 2]
+
+  - name: Capacity arm, ~40M at UN 50 MB (secondary, Mac Mini)
+    arm: un-50mb-40m
+    langs: eng-cf-identity, eng-cf-xov
+    tokenizers: [bpe]
+    seeds: [0]

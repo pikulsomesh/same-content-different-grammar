@@ -1,0 +1,9 @@
+# Capacity arm (prereg §3, secondary, compute-permitting): verb-final vs identity with an approximately
+# 40M-parameter model, reported beside the 10M scale result. Run at UN 50 MB (the prereg's fallback size,
+# since 500 MB at 40M does not fit the Mac Mini time before Jan 1), arm un-50mb-40m, on the Mac Mini only.
+# Only the model block differs from scale.yaml (same tokenizer, data, epochs, lr, batch).
+base: scale.yaml
+model:
+  n_layer: 8
+  n_head: 10
+  n_embd: 640        # ~39M non-embedding params; ~44M with the BPE 8,192 embeddings
