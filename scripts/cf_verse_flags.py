@@ -31,9 +31,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from scdg.counterfactual.build import load_parsed, render_variant  # noqa: E402
-from scdg.counterfactual.registry import TRANSFORMS, Variant, variants_for  # noqa: E402
-from scdg.counterfactual.sentence import Sentence, format_conllu  # noqa: E402
+from scdg.counterfactual.build import load_parsed, render_variant
+from scdg.counterfactual.registry import TRANSFORMS, Variant, variants_for
+from scdg.counterfactual.sentence import Sentence, format_conllu
 
 SRC = ROOT / "data" / "processed" / "bible" / "eng"
 SKIP = {"parsenoise"}  # random control, not a grammar transform
@@ -55,9 +55,13 @@ def transformed(sents: list[Sentence], variant: Variant) -> list[Sentence]:
 
 
 def parse_test(lines: list[str], package: str | None, out_dir: Path | None) -> dict[int, list[Sentence]]:
-    from scdg.counterfactual.parse import PROCESSORS, legacy_stanza_checkpoints, parse_lines
-
     import stanza
+
+    from scdg.counterfactual.parse import (
+        PROCESSORS,
+        legacy_stanza_checkpoints,
+        parse_lines,
+    )
 
     procs = PROCESSORS["en"]
     kw = {"package": package} if package else {}

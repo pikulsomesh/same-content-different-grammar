@@ -162,6 +162,15 @@ def main(argv=None) -> int:
                                 "per_sd": float(b[j + 1] * sd[j])} for j, c in enumerate(cols)}
         ex["regression"]["intercept"] = float(b[0])
         ex["regression"]["r2"] = float(1 - ((y - X @ b) ** 2).sum() / ((y - y.mean()) ** 2).sum())
+        rel = ex["changed"]["split_half_r"]
+        rel = 2 * rel / (1 + rel)  # Spearman-Brown: reliability of the 5-seed mean
+        ex["regression"]["reliability"] = float(rel)
+        ex["regression"]["r2_of_reliable"] = float(ex["regression"]["r2"] / rel)
+        # predicted cost of a parse-stable changed verse of average length whose dependency length did not change
+        x0 = np.array([1.0, 0.0, ch["log2_words"].mean()] + ([0.0] if "alt_same" in ch else []))
+        ex["regression"]["cost_at_zero_dl_change"] = float(x0 @ b)
+        bx = bs @ x0
+        ex["regression"]["cost_at_zero_dl_change_ci"] = [float(np.percentile(bx, 2.5)), float(np.percentile(bx, 97.5))]
         summary["exploratory"][v] = ex
 
     summary["registered"] = reg_rows
@@ -189,7 +198,7 @@ def main(argv=None) -> int:
     k = len(vs)
     names = ["dl_change_per_word", "log2_words"] + (["parse_sensitive"] if "alt_same" in ch else [])
     summary["exploratory"]["pooled"] = {
-        "transforms": vs, "n": int(len(y)),
+        "transforms": vs, "n": len(y),
         **{n: {"coef": float(b[k + j]), "lo": float(np.percentile(bs[:, k + j], 2.5)),
                "hi": float(np.percentile(bs[:, k + j], 97.5))} for j, n in enumerate(names)}}
 
@@ -236,7 +245,7 @@ def figure(vt: pd.DataFrame, reg: list[dict], out: Path) -> None:
 
 
 def report(s: dict) -> None:
-    f = lambda e: f"{e['est']:+.4f} [{e['lo']:+.4f}, {e['hi']:+.4f}]"  # noqa: E731
+    f = lambda e: f"{e['est']:+.4f} [{e['lo']:+.4f}, {e['hi']:+.4f}]"
     print("## Registered secondary: changed vs unchanged test verses (log2 bits per verse, variant - identity)\n")
     print("| variant | seeds | changed verses | all | changed | unchanged | changed - unchanged |")
     print("|---|---|---|---|---|---|---|")
@@ -245,8 +254,8 @@ def report(s: dict) -> None:
               f"{f(r['changed'])} | {f(r['unchanged'])} | {f(r['contrast'])} |")
     print("\n## Exploratory: per-verse cost\n")
     print("| variant | split-half r (changed) | split-half r (unchanged) | cheaper (changed) | cheaper (unchanged) | "
-          "Δ DL/word | r(cost, Δ DL) | DL coef [95%] | parse-sensitive − stable | R² |")
-    print("|---|---|---|---|---|---|---|---|---|---|")
+          "Δ DL/word | r(cost, Δ DL) | DL coef [95%] | parse-sensitive − stable | R² (of reliable) | cost at Δ DL = 0, parse-stable |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|")
     for v, e in s["exploratory"].items():
         if v == "pooled":
             continue
@@ -256,7 +265,9 @@ def report(s: dict) -> None:
         print(f"| {v} | {e['changed']['split_half_r']:.2f} | {e['unchanged']['split_half_r'] or float('nan'):.2f} | "
               f"{e['changed']['share_cheaper']:.0%} | {e['unchanged']['share_cheaper']:.0%} | "
               f"{e['mean_dl_change_per_word']:+.2f} | {e['r_cost_dl_change']:+.2f} | "
-              f"{rg['coef']:+.4f} [{rg['lo']:+.4f}, {rg['hi']:+.4f}] | {ps} | {e['regression']['r2']:.3f} |")
+              f"{rg['coef']:+.4f} [{rg['lo']:+.4f}, {rg['hi']:+.4f}] | {ps} | {e['regression']['r2']:.3f} "
+              f"({e['regression']['r2_of_reliable']:.0%}) | {e['regression']['cost_at_zero_dl_change']:+.4f} "
+              f"[{e['regression']['cost_at_zero_dl_change_ci'][0]:+.4f}, {e['regression']['cost_at_zero_dl_change_ci'][1]:+.4f}] |")
     p = s["exploratory"]["pooled"]
     print(f"\nPooled (changed verses, transform fixed effects, n = {p['n']}, verse-cluster bootstrap):")
     for k, e in p.items():
