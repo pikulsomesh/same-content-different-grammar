@@ -11,6 +11,32 @@ exploratory analyses.
 \result{UN and OpenSubtitles arm: rankings at 5, 50 and 500\,MB; whether the gap between languages
 grows or shrinks with data; comparison with the trend in \citet{arzt2026left}}.
 
+\subsection{Do the scale-arm rankings match the Bible arm? (exploratory, partial)}
+\label{sec:results-cross-corpus}
+
+Before the scale arms were complete we compared the OpenSubtitles 5\,MB ranking of the six languages it
+shares with the Bible arm so far (Arabic, English, French, Mandarin, Russian and Spanish; Spanish one seed)
+with the Bible BPE ranking (\path{docs/exploratory-scale-rankings.md}). This comparison is not registered
+and does not enter G2, which compares UN tiers on the same content. The two arms differ at once in domain,
+translation process (one Bible translation per language against subtitles of mostly English-language films,
+aligned through an English pivot), data size, model size and vocabulary (\cref{tab:hparams}), so it cannot
+attribute a difference to any one of them.
+
+The rankings do not agree: Spearman $\rho = 0.03$ on mean $\lb$ bits per item ($-0.09$ on mean bits),
+which with six languages is uninformative (exact permutation $p = 1.00$; $|\rho| \ge 0.83$ is needed for
+$p < 0.05$). Of the 15 language pairs, 6 keep their order, 6 reverse and 3 are unresolved in a cluster
+bootstrap over chapters and films. Arabic, the one large gap in the Bible arm (+0.22 $\lb$ bits over
+English), is also hardest on OpenSubtitles (+0.34). The other five span only 0.076 $\lb$ bits in the
+Bible arm, about one SESOI, against 0.31 on OpenSubtitles, and their order does not carry over
+($\rho = -0.70$ without Arabic). Part of that order is the Bible translation itself: with the second
+English translation of G3 (World English Bible instead of the Free Bible Version), English moves from
+fifth to first, as it is on OpenSubtitles, and $\rho$ rises to 0.60. Mandarin does not move with the
+translation: it is first in the Bible arm with either Chinese translation and under the character
+5-gram, and fifth on OpenSubtitles, so that reversal comes from the corpus. We read this as one more sign
+that, among languages this close, a ranking describes a corpus and its translations more than the
+languages (\cref{sec:results-gate,app:results-fingerprint}), and we will repeat the comparison on all ten OpenSubtitles languages
+and the UN six once their runs are complete.
+
 \subsection{Decision gate}
 \label{sec:results-gate}
 
