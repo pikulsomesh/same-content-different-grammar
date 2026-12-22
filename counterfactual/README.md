@@ -264,7 +264,7 @@ as the Bible variants, applied to the nested UN English slices from `data/un/pre
 | `eng-cf-consistent_head_final` | `case_pron`, `head_final`, `sov` (RQ4's fixed stack) | secondary |
 | `eng-cf-localshuffle` | `localshuffle`: words shuffled within fixed 3-word windows, one seed for every sentence (Kallini et al. 2024 style, word-level) | positive control (reviewer C4), dose p = 1 |
 | `eng-cf-localshuffle_p25`, `eng-cf-localshuffle_p10` | the same shuffle on a share p = 0.25 / 0.10 of sentences, chosen by a salted SHA-256 of the sentence's words (nested: every p10 sentence is also shuffled at p25) | graded positive control (second review C2): trained at 5 and 50 MB, p25 at 500 MB if compute allows |
-| `eng-cf-parsenoise` | identity text where a hash-chosen share of sentences gets one swap of two sibling constituents (head and pair from a hash-seeded RNG among heads with ≥ 2 non-punctuation dependents) | parse-noise control (second review C3): share set to the xov parser disagreement on UD EWT dev (`impossible.PARSE_NOISE_RATE`); trained at 5 and 50 MB |
+| `eng-cf-parsenoise` | identity text where a hash-chosen share of sentences gets one swap of two sibling constituents (head and pair from a hash-seeded RNG among heads with ≥ 2 non-punctuation dependents) | parse-noise control (second review C3): share set to the xov parser disagreement on UD EWT dev (`impossible.PARSE_NOISE_RATE`); trained at 5 and 50 MB; also built in the Bible arm as an exploratory, unregistered check of the reorder costs (5 BPE seeds) |
 
 Each directory holds `train_5MB.txt`, `train_50MB.txt`, `train_500MB.txt`, `valid.txt` and `test.txt`
 in the same line order as `data/processed/un/en/`, so `ids/<split>.tsv` still applies. Only the 500 MB
