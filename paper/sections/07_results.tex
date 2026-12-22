@@ -39,11 +39,19 @@
   \caption{\result{state the main causal result in the caption}. Per-transform difference from
   the identity control: left, final $\lb$ bits per verse, with the $\pm0.070$ equivalence band;
   right, normalized learning-curve AUC. English, Hindi and Turkish bases; filled markers are
-  confirmatory transforms, hollow ones exploratory; error bars are 95\% CIs over 5 seeds.}
+  confirmatory transforms, hollow ones exploratory; error bars are 95\% CIs over seeds ($n$ per row).}
   \label{fig:counterfactual}
 \end{figure}
 
 \input{generated/para_h4}
+The speed half of H4 has a measurement limit that we report beside its verdict rather than change. In
+an exploratory look at the first counterfactual runs, most of the drop in loss happens before the first
+checkpoint (epoch 2 of 40), so normalized AUC varies across runs by only about 3\%, and the registered
+2\% speed margin is close to unreachable; edits shift the level of the curve from the first checkpoint
+on, and the checkpoint grid cannot resolve a change in its shape. Two checks on the same runs guard the
+endpoint comparison: the identity copies score within 0.005 $\lb$ bits of the natural English and
+Turkish texts, so the relinearizer itself adds almost nothing, and edit effects at the final and at the
+dev-best checkpoint agree within 0.004, so overfitting does not drive them.
 
 \input{generated/para_h2b}
 
@@ -58,6 +66,7 @@
   easiest and hardest language, and curves of SOV and SVO languages overlap.''} Held-out
   surprisal per verse against the share of training completed, one line per language (seed mean),
   coloured by dominant word order (left) and morphological type (right). Bible arm, BPE tokenizer.
+  The untrained checkpoint is off the scale and not drawn.
   Per-language intervals are in \cref{fig:rankings}.}
   \label{fig:curves}
 \end{figure}

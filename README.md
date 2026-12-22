@@ -56,8 +56,8 @@ across languages and tokenizers. Each language is trained with a per-language BP
 | **Baselines and robustness** | Subsets | Byte 5-gram Kneser–Ney baseline; Llama-style decoder on 12 languages | Registered secondary / exploratory |
 | **Synthetic** (only if the gate calls for it) | 20 or 50 | Generated from content specifications | Confirmatory replication |
 
-Hardware: GitHub-hosted runners (Bible-scale runs take minutes each) and one Apple-silicon Mac Mini for the scale
-arm. Total cash budget is about $100.
+Hardware: GitHub-hosted runners for the Bible, counterfactual, UN and H1b runs (Bible-scale runs take minutes
+each) and one Apple-silicon Mac Mini for the OpenSubtitles and capacity arms. Total cash budget is about $100.
 
 ## Results
 
@@ -76,13 +76,29 @@ the final runs. Until then, see the [run progress page](https://github.com/pikul
 Requires Python 3.10+. From a fresh clone:
 
 ```bash
-pip install -e ".[dev,torch]"      # or ".[dev,mlx]" on Apple silicon
+pip install -e ".[dev,torch,analysis]"      # or ".[dev,mlx,analysis]" on Apple silicon
 pytest -q
 python scripts/reproduce.py --smoke   # about a minute: toy corpus -> train -> release staging -> anonymous mirror
 ```
 
 Every stage skips work that is already done, so a command can be re-run after an interruption, and `--print`
 shows the commands without running them.
+
+The registered mixed models run in R, and the paper needs TeX. Without R, `analyze.py` still runs and reports the
+models as skipped. On Ubuntu 24.04:
+
+```bash
+sudo apt-get install r-base-core r-cran-lme4 r-cran-lmertest r-cran-jsonlite         # registered models
+sudo apt-get install latexmk texlive-latex-extra texlive-fonts-recommended lmodern  # paper
+```
+
+What a fresh clone can rebuild:
+
+- **Bible data and the n-gram baselines** need only GitHub. They rebuild exactly: the text matches the line and
+  byte counts recorded by the committed Bible runs, and re-scored baselines match their `verse_bits.tsv`.
+- **Counterfactual parsing** also downloads Stanza models from Hugging Face; **UN** and **OpenSubtitles** download
+  from the UN corpus site and OPUS.
+- **Analysis and paper** need no downloads: they start from the committed `results/`.
 
 ### Bible arm (50 languages)
 
@@ -97,6 +113,7 @@ workflow runs the same commands in parallel on GitHub runners. Data details: [`d
 ### Bible counterfactual arm
 
 ```bash
+pip install -e ".[counterfactual]"     # the pinned Stanza parser
 python -m scdg.counterfactual.parse --lang eng --src data/processed/bible/eng --out data/processed/conllu/bible/eng
 python -m scdg.counterfactual.build --lang eng --src data/processed/bible/eng \
     --parsed data/processed/conllu/bible/eng --out-root data/processed/bible
@@ -134,6 +151,17 @@ python scripts/analyze.py                          # gate, registered mixed mode
 python scripts/analyze.py --fake                   # the same pipeline on simulated runs, for testing only
 python scripts/reproduce.py --from-results DIR     # rebuild the figures from the released results dataset
 ```
+
+`build/analysis/report.md` is the report. On the full data the registered models take over half an hour.
+
+### Paper
+
+```bash
+cd paper && make && make check             # main.pdf
+make check-neurips                         # NeurIPS-length build and page limit
+```
+
+Details, including the generated tables and figures: [`paper/README.md`](paper/README.md).
 
 ## Data, licenses and what is released
 

@@ -275,6 +275,19 @@ def tost_values(t: dict | None, prefix: str = "") -> tuple[dict, dict]:
     return v, c
 
 
+def nonzero_note(rows: list[tuple[str, dict]]) -> str:
+    """Equivalence and a difference from zero are separate questions: say which estimates inside the bounds
+    still exclude zero, so that "equivalent" is never read as "no cost" (stress test, Dec 22)."""
+    hits = [(lab, t) for lab, t in rows if t and t.get("ci95") and t.get("est") is not None
+            and None not in t["ci95"] and (t["ci95"][0] > 0 or t["ci95"][1] < 0) and abs(t["est"]) < SESOI]
+    if not hits:
+        return ""
+    parts = and_join([f"{lab}{pct(t['est'])} (95\\% CI {ci(t['ci95'], True)})" for lab, t in hits])
+    return (f" Equivalence within $\\pm$5\\% is not the absence of an effect: {parts} "
+            + ("lies" if len(hits) == 1 else "lie") + " inside the bounds but "
+            + ("excludes" if len(hits) == 1 else "exclude") + " zero.")
+
+
 def h1b_choice(h: dict) -> tuple[str, list[str]] | None:
     v = (h or {}).get("verdict") or ""
     if v.startswith("supported"):
@@ -349,7 +362,8 @@ class Writer:
         why = f"{n} of {tot} registered runs in" if tot else "no runs registered yet"
         return rf"\pending{{{test}: {what} ({why}; filled automatically once the pipeline returns it)}}"
 
-    def paragraph(self, test: str, md_file: str, choice, values=None, cis=None, prefix_path=None, form=0) -> None:
+    def paragraph(self, test: str, md_file: str, choice, values=None, cis=None, prefix_path=None, form=0,
+                  note: str = "") -> None:
         groups = GROUPS[test]
         if not choice:
             reason = "no verdict yet" if self.st.started(groups) else "runs not started"
@@ -364,7 +378,7 @@ class Writer:
             self.files[f"para_{test.lower()}.tex"] = rf"\result{{{test}: verdict {verdict}, no scenario paragraph under {' / '.join(path)}}}" + "\n"
             self.status.append(f"- {test}: verdict {verdict} but no scenario text found ({path})")
             return
-        body = md_to_tex(para, values or {}, cis or {})
+        body = md_to_tex(para, values or {}, cis or {}) + note
         head = "" if self.st.complete(groups) else (
             r"\provnote{%d of %d registered runs; verdict and numbers are interim}" % self.st.counts(groups) + " ")
         self.files[f"para_{test.lower()}.tex"] = (
@@ -384,17 +398,20 @@ class Writer:
         c = self.conf
         h = c.get("H1b") or {}
         v, ci_ = h1b_values(h)
-        self.paragraph("H1b", "h1b.md", h1b_choice(h), v, ci_)
+        self.paragraph("H1b", "h1b.md", h1b_choice(h), v, ci_,
+                       note=nonzero_note([(f"{int(float(r['size_mb']))}\\,MB: ", r) for r in h.get("per_size") or []]))
         for test in ("H1", "H2"):
             t = c.get(test) or {}
             v, ci_ = tost_values(t.get("primary"))
             sd = ((c.get("low_power_rule") or {}).get(test) or {}).get("value")
             if sd is not None:
                 v["sd"] = num(sd)
-            self.paragraph(test, f"{test.lower()}.md", simple_choice(t.get("primary") or t), v, ci_)
+            self.paragraph(test, f"{test.lower()}.md", simple_choice(t.get("primary") or t), v, ci_,
+                           note=nonzero_note([("", t.get("primary"))]))
         t = c.get("H2b") or {}
         v, ci_ = tost_values(t.get("primary"))
-        self.paragraph("H2b", "h2b.md", simple_choice(t.get("primary") or t), v, ci_)
+        self.paragraph("H2b", "h2b.md", simple_choice(t.get("primary") or t), v, ci_,
+                       note=nonzero_note([("", t.get("primary"))]))
         t = c.get("H3") or {}
         self.paragraph("H3", "h3.md", simple_choice(t.get("primary") or t))
         t = c.get("H4") or {}
@@ -402,7 +419,9 @@ class Writer:
         if "n_pass_both" in t:
             v = {"n": str(t["n_pass_both"]), "k": str(t.get("n_confirmatory"))}
         moved = [x for x in t.get("transforms") or [] if x.get("class") == "confirmatory" and not x.get("converges")]
-        self.paragraph("H4", "h4.md", simple_choice(t), v, form=0 if moved else 1)
+        self.paragraph("H4", "h4.md", simple_choice(t), v, form=0 if moved else 1,
+                       note=nonzero_note([(f"{x.get('base')} {tex_escape(str(x.get('variant')))}: ", x.get("step1"))
+                                          for x in t.get("transforms") or [] if x.get("class") == "confirmatory"]))
         # Gates (G1b is reported only and has no pass/fail paragraph of its own).
         for g, head in (("G1a", "## G1a"), ("G2", "## G2"), ("G3", "## G3")):
             chk = gate_check(self.s, g)

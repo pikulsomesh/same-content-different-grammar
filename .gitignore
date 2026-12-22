@@ -17,3 +17,5 @@ checkpoints/
 # release staging and anonymous mirror builds
 release/_staging/
 build/
+# reproduce.py's analysis output
+/figures/

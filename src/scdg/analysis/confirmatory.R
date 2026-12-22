@@ -77,11 +77,15 @@ fit_lmm <- function(fixed, re, data, REML = TRUE) {
                          error = function(e) FALSE)
   if (!isTRUE(m$singular) || !"family" %in% names(re) || !has_family)
     return(m)
-  # The registered rule is literal: any singular fit is refitted without (1|family), whichever variance component
-  # sits at the boundary (on the real Bible data the seed-within-language SD is 0 and the family SD about 2e-4).
-  # The family SD of the original fit is reported beside it.
+  # Only a boundary estimate of the family variance is what dropping (1|family) addresses; a fit that is singular
+  # because another term (e.g. seed within language) sits at zero keeps its family term and is reported as is.
+  # (Code as frozen at prereg-v1; the prereg text says "any singular fit", see DEVIATIONS 2026-12-22.)
   fam_sd <- tryCatch(attr(lme4::VarCorr(m$fit)[["family"]], "stddev")[[1]], error = function(e) NA_real_)
   m$family_sd <- fam_sd
+  if (is.finite(fam_sd) && fam_sd > 1e-4) {
+    m$singular_rule <- "singular fit, but not in the family term (family SD > 0); kept as fitted"
+    return(m)
+  }
   m2 <- tryCatch(fit_lmm_chain(fixed, re[names(re) != "family"], data, REML), error = function(e) NULL)
   if (is.null(m2)) {
     m$singular_rule <- "singular fit; refit without the family term failed, verdict from the singular fit"
@@ -287,9 +291,22 @@ res$not_coded_langs <- not_coded_langs
 # ---------------------------------------------------------------- H1: word order (SOV vs SVO), tokenizer A
 # Primary H1 and H2 models include the writing-system block (prereg PR 30: SOV languages are mostly
 # abugida-script with high byte premium; script is not caused by word order or morphology).
-# A term that does not vary in a data subset (e.g. space separation among the byte-tokenizer languages, or a level
-# lost when a robustness check drops languages) cannot be estimated and makes the model matrix fail. Such terms are
-# left out of that fit only and listed under dropped_terms; the tested contrast is never dropped.
+# An interim subset can be too thin for a test: one family only (byte runs early on), so no family intercept, or a
+# predictor with a single level, so no contrast. Such a test is reported as not estimable instead of stopping every
+# other one. The complete registered sample (17 families) has neither.
+degenerate <- function(d, terms) {
+  one_level <- function(v) v %in% names(d) && !is.numeric(d[[v]]) && length(unique(d[[v]])) < 2
+  if (length(unique(d$family)) < 2) return("fewer than two families in the data")
+  flat <- Filter(one_level, c(terms, ctrl))
+  if (length(flat)) return(paste("only one level of", paste(flat, collapse = ", ")))
+  NULL
+}
+# why: a reason string, or the error condition of a fit that failed after the registered fallback chain.
+not_estimable <- function(why) list(verdict = "not estimable",
+                                    reason = if (inherits(why, "condition")) conditionMessage(why) else why)
+# A covariate that does not vary in a data subset (e.g. space separation among the byte-tokenizer languages, or a
+# level lost when a robustness check drops languages) cannot be estimated and makes the model matrix fail. Such
+# terms are left out of that fit only and listed under dropped_terms; the tested contrast is never dropped.
 varies <- function(t, d) {
   vs <- all.vars(as.formula(paste("~", t)))
   all(vapply(vs, function(v) v %in% names(d) && length(unique(d[[v]][!is.na(d[[v]])])) > 1, logical(1)))
@@ -299,10 +316,8 @@ rhs_in <- function(contrast, terms, d) {
   keep <- vapply(t, varies, logical(1), d = d)
   list(rhs = paste(c(contrast, t[keep]), collapse = " + "), dropped = t[!keep])
 }
-# A fit that fails (after the registered fallback chain) is reported as not estimable instead of stopping every
-# other registered test in this script.
-not_estimable <- function(e) list(verdict = "not estimable", error = conditionMessage(e))
 lmm_test <- function(d, contrast, term, extra) {
+  if (length(unique(d$family)) < 2) return(not_estimable("fewer than two families in the data"))
   r <- rhs_in(contrast, extra, d)
   out <- tryCatch(test_term(fit_lmm(paste("y ~", r$rhs), RE_VERSE, d), term), error = not_estimable)
   if (length(r$dropped)) out$dropped_terms <- I(r$dropped)
@@ -484,7 +499,11 @@ h3_iut <- function(d, nb, bl, resample) {
        p_one_sided_negative = as.list(p_neg), p_holm = as.list(p_holm), upper_holm = as.list(upper_holm),
        n_boot = nb, boot_failed = sum(!ok), n_langs = nrow(d), verdict = verdict)
 }
-h3_run <- function(...) tryCatch(h3_run_(...), error = not_estimable)
+h3_run <- function(d, nb, bl = blocks, ...) {
+  why <- degenerate(d, unname(unlist(bl)))
+  if (!is.null(why)) return(not_estimable(why))
+  tryCatch(h3_run_(d, nb, bl, ...), error = not_estimable)
+}
 h3_run_ <- function(d, nb, bl = blocks, nb_family = 0) {
   out <- h3_iut(d, nb, bl, lang_boot)
   out$test <- "intersection-union: every D_g = gain(writing) - gain(g) has a one-sided 95% lower bound above 0"

@@ -6,9 +6,13 @@ github.com/pikulsomesh/same-content-different-grammar => anonymous.4open.science
 pikulsomesh@gmail.com => anonymous@example.org
 pikulsomesh => anonymous
 Somesh Mohapatra => Anonymous Author
+Sovesh Mohapatra => Anonymous Author
 Mohapatra, Somesh => Author, Anonymous
 Mohapatra => Anonymous
 Somesh => Anonymous
+Sovesh => Anonymous
+University of Pennsylvania => Anonymous Institution
+UPenn => Anonymous Institution
 claude.ai/code/session_[A-Za-z0-9]+ => [redacted]
 claude.ai/code/project/[A-Za-z0-9_?=&]+ => [redacted]
 same-content-different-grammar => scdg
