@@ -2,16 +2,16 @@
 \label{sec:limitations}
 
 \Cref{app:limitations} discusses each point in full.
-\emph{Translated, content-parallel text.} Every Bible text is a separate translation, and most UN
-languages are translated from English, so the content is parallel, not identical; translation style
+\emph{Translated, content-parallel text.} Every Bible text is a separate translation, and UN texts
+are official translations of one source document, so the content is parallel, not identical; translation style
 is a registered control and translation noise is measured directly on eight languages (G3).
 \emph{Scale and model size.} The Bible arm uses about 1.5M parameters and at most a few megabytes per
 language, where a character 5-gram is a strong baseline, and its BPE and byte-level runs end in
 different training regimes. H1b uses one language, one corpus and a fixed 10M-parameter model, so it
 cannot speak to models of billions of parameters; along its size axis data and repetition change
 together, and 500\,MB has one seed in this version.
-\emph{Edits, not languages.} Each transform depends on an automatic parser, and 23--30\% of the
-sentences that the confirmatory word-order edits change do not come out in the intended order. The
+\emph{Edits, not languages.} Each transform depends on an automatic parser, and 17--30\% of the
+sentences that the confirmatory word-order edits change come out differently from the edit applied to gold parses. The
 edits are narrow: verb-final English keeps its prepositions, English gender is artificial, and no
 edit turns English into an SOV language. Effects are effects of these interventions on these corpora.
 \emph{Cross-language power.} With 49 natural languages in 17 families and features entangled with

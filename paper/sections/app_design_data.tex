@@ -30,10 +30,9 @@ Language family enters every model as a random effect.
 Two same-text script controls sit outside the 50 and hold the text fixed while changing only the
 writing system: the same Uyghur translation in its Latin-script edition (primary), and the Arabic
 text romanized losslessly, one Latin letter for each Arabic character including the vowel marks, so
-that it converts back to the Arabic exactly (secondary).
-\tbd{romanization scheme for Arabic is an open choice: we use DIN 31635 / ISO 233 letter values made
-strictly one-to-one (hamza seats, sukun and shadda each get their own letter); a conventional,
-lossy romanization would also change the information in the text}
+that it converts back to the Arabic exactly (secondary). The scheme
+(\texttt{scdg-arabic-latin-v1}) uses DIN 31635 / ISO 233 letter values made strictly one-to-one
+(hamza seats, sukun and shadda each get their own letter); its round trip is exact on all 6,823 units.
 
 Typological features are coded before training from WALS \citep{dryer2013wals} and Grambank
 \citep{skirgard2023grambank} by a written codebook (\cref{app:languages}), grouped into four layers:
@@ -74,7 +73,7 @@ or its immediate context appears in training. The test books are Galatians, Ephe
 Philippians, Colossians, 1 and 2 Thessalonians, James and 1 Peter (673 units, 9.9\%). A
 development split of 1 and 2 Timothy, Titus, 2 Peter and Jude (259 units, 3.8\%) is used only for
 RQ4 feature selection and never for H1--H4. The remaining 5,891 units are training data, which
-amounts to between 0.66\,MB (Mandarin) and 3.7\,MB (Burmese) of UTF-8 text per language; the spread
+amounts to between 0.65\,MB (Mandarin) and 2.84\,MB (Burmese) of UTF-8 text per language; the spread
 is the byte premium that H3 tests.
 
 \paragraph{Script control.}
@@ -88,7 +87,7 @@ close to an encoding change too. This
 pair replaces the Arabic--Maltese pair lost in the language swaps as the primary script contrast.
 As a secondary script contrast that keeps Semitic grammar, the Arabic text is also trained in a
 deterministic romanization. Neither variant is one of the 50, and both are reported as
-exploratory. \tbd{romanization scheme for Arabic and whether it is lossless}.
+exploratory.
 
 Translation style (literal, formal or meaning-based) is recorded for each chosen translation. To
 measure how much a different translation of the same text changes the result, eight languages

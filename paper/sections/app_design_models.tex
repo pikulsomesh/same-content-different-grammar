@@ -16,30 +16,31 @@ with root mean square layer normalization (RMSNorm) \citep{zhang2019root}, the f
 with SwiGLU \citep{shazeer2020glu}, and learned positions with rotary position embeddings (RoPE)
 \citep{su2024roformer}. It keeps the depth, width, heads, initialization and training recipe of the
 Bible arm, and the SwiGLU hidden width (345 for the Bible configuration) is chosen so that its
-non-embedding parameter count matches GPT-2's within 0.01\%. It is trained with the BPE tokenizer
+non-embedding parameter count matches GPT-2's within 0.02\% (793,216 against 793,344). It is trained with the BPE tokenizer
 and one seed on 12 languages from 10 families: English, Russian, Hindi, Turkish, Finnish, Japanese,
 Mandarin, Thai, Tamil, Arabic, Swahili and Tagalog.
 
 \paragraph{Tokenizers.}
 The primary tokenizer is byte-pair encoding (BPE) \citep{sennrich2016neural} over bytes, as in GPT-2 \citep{radford2019language},
 trained from scratch for each language on that language's training text only, with a vocabulary of
-4,096 for the Bible arm and 8,192 for the larger arms. Starting from the 256 bytes guarantees that every string,
+4,096 for the Bible arm (3,419 for Tok Pisin, whose training text saturates the vocabulary; 1.36M
+parameters) and 8,192 for the larger arms. Starting from the 256 bytes guarantees that every string,
 including rare Han characters in Mandarin and Japanese, can be encoded, so bits are always defined.
-The control tokenizer is raw UTF-8 bytes (256 symbols), used for all 50 languages in the Bible arm
-and for 12 languages in the larger arms.
+The control tokenizer is raw UTF-8 bytes (256 symbols), used for all 50 languages and the two script controls in the
+Bible arm and for the Turkish H2b variants; the scale arms use BPE only.
 
 \paragraph{Training recipe.}
 All languages share one recipe: AdamW \citep{loshchilov2019decoupled} with cosine decay and linear
-warmup, a fixed number of verses (or documents) per batch, so that every language takes the same
+warmup, a fixed number of verses (or sentences) per batch, so that every language takes the same
 number of optimizer steps per epoch, and the same number of epochs. The learning rate, weight decay
 and batch size come from one pooled sweep on the training books of English, Turkish and Mandarin
 and are then frozen; no language is tuned individually. The frozen Bible recipe trains for 40
 epochs with batch 32 verses, peak learning rate $2\times10^{-3}$, weight decay 0.3, dropout 0.2 and 2\%
 warmup (\cref{tab:hparams}). The scale arms keep their own settings rather than the Bible ones, which
 were tuned on data 100 to 500 times smaller: 10 epochs at 5 and 50\,MB and 2 at 500\,MB, dropout and
-weight decay 0.1, and a learning rate and batch size chosen after registration by a check on raw UN
-English at 50\,MB that sees no transformed variant. Each configuration is trained with 3
-seeds (5 for the counterfactual arm), which set both initialization and data order. Metrics are
+weight decay 0.1, learning rate $10^{-3}$ and batch 32, chosen by the registered variant-blind check on raw UN English
+at 50\,MB (development documents only). Each configuration is trained with 3
+seeds (5 for the counterfactual arm; one for the exploratory robustness arm and, for now, the 500\,MB tier), which set both initialization and data order. Metrics are
 recorded at 20 checkpoints, one every 5\% of training.
 
 Because every language sees the same content for the same number of epochs, languages whose text
@@ -48,8 +49,8 @@ report results per floating-point operation (FLOP), estimated as $6 \times \text
 \times \text{tokens}$, as an exploratory view.
 
 \paragraph{Hardware and software.}
-Bible-arm runs are short and run on GitHub-hosted Linux runners (4 CPUs); scale-arm runs use an
-Apple M2 Mac Mini with 16\,GB of memory. The Bible arm uses one framework throughout.
-Every reported run uses PyTorch on CPU, which was about four times faster than MLX
+Bible-arm, counterfactual, UN and H1b runs use GitHub-hosted Linux runners (4 CPUs); the
+OpenSubtitles arm and the capacity arm use an Apple M2 Mac Mini with 16\,GB of memory. Every reported
+run uses PyTorch (CPU on hosted runners, MPS on the Mac Mini), which was about four times faster than MLX
 \citep{mlx2023} on Linux runners in the week-1 benchmark; measured throughput and total compute are
 in \cref{app:repro}.

@@ -54,8 +54,7 @@
   \item[] Justification: Code (MIT), configurations, the pre-registration, metrics for every run and
   per-corpus datasheets are released (anonymous mirror for review). Training text is not redistributed because
   several translations forbid it (ND/NC) and OpenSubtitles grants no license; instead, scripts rebuild every
-  training set from the original public sources at pinned versions and check them against released SHA-256
-  manifests.
+  training set from the original public sources at pinned versions and record SHA-256 manifests of every split.
 
 \item {\bf Experimental setting/details}
   \item[] Question: Does the paper specify all the training and test details (e.g., data splits,
@@ -64,7 +63,6 @@
   \item[] Justification: Splits are whole held-out books identical across languages (\cref{sec:data-bible});
   hyperparameters, optimizer and how they were chosen (a pooled pilot sweep on dev books of three languages,
   frozen before any test book was scored) are in \cref{sec:models} and \cref{tab:hparams}.
-  \authornote{Fill the remaining \texttt{\textbackslash tbd} values in \cref{tab:hparams} after the freeze.}
 
 \item {\bf Experiment statistical significance}
   \item[] Question: Does the paper report error bars suitably and correctly defined or other appropriate
@@ -82,8 +80,8 @@
   resources (type of compute workers, memory, time of execution) needed to reproduce the experiments?
   \item[] Answer: \answerYes{}
   \item[] Justification: \cref{app:repro} lists the hardware (GitHub-hosted CPU runners and one Apple-silicon Mac
-  Mini, no GPU), runs per arm and wall-clock time; every run's \texttt{meta.json} records backend, device and
-  elapsed time.
+  Mini, no GPU), runs per arm and wall-clock time; every run's \texttt{meta.json} records backend and device, and
+  \texttt{curve.jsonl} the elapsed time.
   \authornote{Fill the measured throughput, total runs and hours in \cref{app:repro}, including failed or
   discarded pilot runs, before submitting.}
 
@@ -134,8 +132,9 @@
   full text of instructions given to participants and screenshots, if applicable, as well as details about
   compensation (if any)?
   \item[] Answer: \answerNA{}
-  \item[] Justification: No crowdsourcing and no human-subjects research. Two linguists reviewed the transform
-  definitions as expert consultants; they were not study participants.
+  \item[] Justification: No crowdsourcing and no human-subjects research. The typological coding and transform
+  definitions were checked against two answer sets to a written review packet; nobody was a study
+  participant.
   \authornote{If a human fluency rating of synthetic text is added, change this answer and Q15.}
 
 \item {\bf Institutional review board (IRB) approvals or equivalent for research with human subjects}

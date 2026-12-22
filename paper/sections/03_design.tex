@@ -9,7 +9,7 @@ pre-registration and its deviations log are in \cref{app:prereg}.
 \subsection{Metric and tests}
 \label{sec:design-metric}
 
-For a held-out unit $v$ (a verse, or a UN document) the outcome is the total number of bits the model
+For a held-out unit $v$ (a verse, or a sentence of a held-out UN document) the outcome is the total number of bits the model
 needs to encode it, $\bits(v) = -\sum_{i} \lb p_\theta(t_i \mid t_{<i})$, summed over its tokens and a
 closing end-of-sequence token. Because the content of $v$ is the same in every language or variant,
 $\bits$ is comparable across scripts and tokenizers, unlike per-token perplexity. Learning speed is
@@ -77,8 +77,8 @@ We train on one New Testament translation in each of 50 languages from 18 famili
 (\cref{tab:languages}): 43 from the eBible corpus \citep{akerman2023ebible} and 7 from
 \citet{christodoulopoulos2015massively}, preferring modern translations made independently of
 English. Only verses present in every translation are kept, giving 6,823 aligned units. The test set
-is eight whole epistles (673 units), identical in every language; training text ranges from 0.66\,MB
-(Mandarin) to 3.7\,MB (Burmese). Models have 4 layers and width 128 (1.45M parameters with a
+is eight whole epistles (673 units), identical in every language; training text ranges from 0.65\,MB
+(Mandarin) to 2.84\,MB (Burmese). Models have 4 layers and width 128 (1.45M parameters with a
 per-language BPE vocabulary of 4,096; 1.61M on bytes) and share one recipe frozen from a pooled
 sweep on development books of English, Turkish and Mandarin (\cref{tab:hparams}).
 
@@ -88,7 +88,7 @@ separation) explains more of the spread than each of the syntax, morphology and 
 H1 and H2 adjust for the writing system, because in this sample eight of nine abugida languages are
 SOV and twelve of thirteen fusional languages are Indo-European. With 49 natural languages in 17
 families they have little power: a registered simulation gives a 6--9\% chance of a ``supported'' H1
-when the true effect is zero, and a rule fixed in advance labels both low-powered if the residual
+when the true effect is zero and the residual between-language SD is 0.10 (37--50\% at 0.07), and a rule fixed in advance labels both low-powered if the residual
 between-language standard deviation exceeds 0.07 $\lb$ bits. A registered secondary scores the same
 verses with a Kneser--Ney character 5-gram trained on the same text (\cref{app:ngram}), and refits
 H1--H3 on neural minus 5-gram bits. A decision gate on seed stability, scale stability and

@@ -30,12 +30,12 @@ at 50\,MB (1 epoch; learning rate $5\times10^{-4}$, $10^{-3}$ or $2\times10^{-3}
     Parameters & 1.45M (BPE), 1.61M (bytes; larger position table), incl.\ embeddings; 0.79M non-embedding & about 9.9M non-embedding, 12.5M with BPE \\
     Context length & 1,024 (BPE), 6,144 (bytes); one verse per sequence & 512; longer items by sliding window \\
     Dropout & 0.2 & 0.1 \\
-    Tokenizer & BPE 4,096 with byte fallback; bytes (256) & BPE 8,192 \\
+    Tokenizer & byte-level BPE 4,096; bytes (256) & BPE 8,192 \\
     Optimizer & AdamW ($\beta = 0.9, 0.95$), cosine decay to 0.1 of peak, linear warmup & same \\
-    Peak learning rate & $2\times10^{-3}$ & $10^{-3}$ until the variant-blind check \\
+    Peak learning rate & $2\times10^{-3}$ & $10^{-3}$ (confirmed by the variant-blind check) \\
     Warmup & 2\% of steps & same \\
     Weight decay / gradient clip & 0.3 / 1.0 & 0.1 / 1.0 \\
-    Batch & 32 verses & 32 items until the variant-blind check \\
+    Batch & 32 verses & 32 items (confirmed by the variant-blind check) \\
     Epochs & 40 (about 7,400 steps) & 10 at 5 and 50\,MB and on OpenSubtitles; 2 at 500\,MB (\path{scale-500mb.yaml}) \\
     Seeds & 0, 1, 2 (counterfactuals: 0--4) & 0, 1, 2 (500\,MB: 0 first) \\
     Checkpoints & 21 evaluations: step 0 and every 5\% & same \\
@@ -52,17 +52,18 @@ frozen point was not run on bytes, so byte models may sit slightly further from 
 \paragraph{Sequences and scoring.} Each verse is one sequence: the single special token
 (\texttt{<|endoftext|>}, EOS), the verse's tokens and EOS again. The opening EOS is context only;
 the closing one is predicted and counted in the verse's bits.
-Batches pad only to the longest verse in the batch, so the large byte-level cap costs no compute. The
-trainer refuses to start if any training, development or test verse exceeds the context, and
-records the context in each run's metadata. In the scale arms, items longer than the
-context are scored by a sliding window so that every token is predicted exactly once. The trainer
+Batches pad only to the longest verse in the batch, so the large byte-level cap costs no compute. In the
+Bible arms the trainer refuses to start if any training, development or test verse exceeds the
+context, and records the context in each run's metadata. The scale arms cut the few over-long
+training items at 512 tokens and score over-long held-out items by a sliding window, so that every
+token is predicted exactly once. The trainer
 writes, at every checkpoint, the bits of each held-out item (\path{curve.jsonl}) and the total
 development bits, from which the dev-best checkpoint (a registered secondary) is chosen; the final
 checkpoint is the primary outcome.
 
 \paragraph{Tokenizers.} The BPE tokenizer is trained for each language (and each counterfactual
 variant) on its own training split only, with the Hugging Face \texttt{tokenizers} library pinned
-below version 1.0. Byte fallback guarantees that every string can be encoded. The byte tokenizer maps
+below version 1.0. Working on UTF-8 bytes guarantees that every string can be encoded. The byte tokenizer maps
 UTF-8 bytes to ids 0--255 and EOS to 256.
 
 \paragraph{Exclusions.} A run with a non-finite training loss, or whose final test surprisal exceeds
@@ -72,26 +73,30 @@ language is reported as failed. No verse or language is removed as an outlier.
 \paragraph{Robustness models (exploratory).} The Llama-style variant (\path{configs/robustness_llama.yaml})
 inherits the frozen Bible recipe and changes only the decoder: RMSNorm, SwiGLU with hidden width 345
 (matched to GPT-2's non-embedding parameter count), RoPE with base 10,000, no biases. It runs on 12
-languages (\path{data/bible/robustness12.csv}), BPE, seed 0. A capacity arm trains SOV and identity
-UN English with an approximately 40M-parameter model at 50\,MB (secondary, compute permitting).
+languages (\path{data/bible/robustness12.csv}), BPE, seed 0. A capacity arm trains verb-final and identity
+UN English with an approximately 40M-parameter model at 500\,MB (50\,MB if Mac Mini time runs short;
+secondary, compute permitting).
 
-\paragraph{Compute.} Bible-arm runs use GitHub-hosted Linux runners (4 CPU cores, PyTorch on CPU,
-at most 15 concurrent jobs); the UN 500\,MB tier, H1b at 500\,MB and the capacity arm use an Apple M2
-Mac Mini with 16\,GB of memory. In the provisional configuration a step takes about 0.30\,s with BPE
-and 0.77\,s with bytes on a runner; a byte-level pilot run took 28 minutes for Mandarin, 57 for
-English and about 2.7 hours for Hindi, and the full Bible arm needs about 270 runner-hours (about 230
-of them byte-level). \tbd{measured totals per arm after the runs: runner-hours, Mac Mini hours and
+\paragraph{Compute.} The Bible, counterfactual, UN and H1b runs use GitHub-hosted Linux runners
+(4 CPU cores, PyTorch on CPU, at most 15 concurrent jobs); the OpenSubtitles arm and the capacity arm
+use an Apple M2 Mac Mini with 16\,GB of memory (PyTorch on MPS). Measured on the committed Bible runs,
+a step takes a median 0.16\,s with BPE and 0.51\,s with bytes on a runner; a BPE run takes about 21
+minutes, and a byte run 40--70 minutes for Latin, Cyrillic and Greek scripts and 1.5--2.4 hours for
+Hindi. The first 156 BPE runs used 54 runner-hours and the first 30 byte runs 32.5. A UN run takes
+about 16.5 hours at 50\,MB and about 34 hours, chained across jobs, at 500\,MB. \tbd{measured totals per arm after the runs: runner-hours, Mac Mini hours and
 estimated FLOPs ($6 \times$ parameters $\times$ tokens)}.
 
-\paragraph{Software.} Python 3.12 on the runners; PyTorch (CPU) for every reported run (MLX was
+\paragraph{Software.} Python 3.12 on the runners; PyTorch for every reported run (CPU on runners, MPS on
+the Mac Mini) (MLX was
 about four times slower on Linux CPU in the week-1 benchmark); \texttt{tokenizers} $<1.0$; Stanza
 1.15.1 for every parse; R with lme4 and lmerTest for the registered models. \tbd{exact PyTorch, R,
 lme4 and lmerTest versions from the frozen environment}.
 
 \paragraph{Reproduction.} Every arm launches through one workflow
 (\path{.github/workflows/train-matrix.yml}), which rebuilds the data from the pinned sources,
-trains, and commits the per-run metrics to \path{results/}. \path{scripts/analyze.py} rebuilds
+trains, and uploads per-run metrics, which \path{.github/workflows/collect-results.yml} commits to
+\path{results/}. \path{scripts/analyze.py} rebuilds
 every table, gate value, registered model and figure from \path{results/} in one command, and
-\path{paper/scripts/make_figures.sh} and \path{paper/scripts/make_tables.py} copy them into
-the paper. With \texttt{--fake}, the analysis runs on simulated results with known effects; every
-figure in this draft comes from that mode and is marked as a placeholder.
+\path{paper/scripts/integrate_results.py} and \path{paper/scripts/make_tables.py} copy them into
+the paper. With \texttt{--fake}, the analysis runs on simulated results with known effects; a figure
+whose arm has not started still comes from that mode and is marked as a placeholder.

@@ -33,11 +33,13 @@ of every test file is the same unit in every language.
 and change only the writing system. The primary pair is the Uyghur translation in its Arabic-based
 script (in the sample) and in its Latin-script edition (\texttt{uig-latn}, same translation, aligned to
 the same units). The secondary pair is the Arabic text and a romanization of it
-(\texttt{arb-latn}) built by \path{src/scdg/arabic_translit.py}: each Arabic character, including
-vowel marks, hamza seats, sukun and shadda, maps to exactly one Latin letter, using DIN 31635 and
+(\texttt{arb-latn}) built by \path{src/scdg/arabic_translit.py}: each Arabic letter and mark, including
+vowel marks, hamza seats, sukun and shadda, maps to exactly one Latin letter (punctuation and digits
+to their ASCII forms), using DIN 31635 and
 ISO 233 letter values made strictly one-to-one, so the romanization converts back to the original
 exactly (checked by a round-trip test). The romanized text has 28\% fewer UTF-8 bytes, so the pair is
-compared in bits per verse, never per byte. \tbd{confirm the Arabic romanization scheme}.
+compared in bits per verse, never per byte. The scheme is \texttt{scdg-arabic-latin-v1}; the round trip
+is exact on all 6,823 units.
 
 \subsection{G3: second translations}
 \label{app:data-g3}
@@ -98,7 +100,8 @@ acknowledging the United Nations as the source, which we do here.
 \subsection{OpenSubtitles set (secondary)}
 \label{app:data-opensubs}
 
-Ten languages from OpenSubtitles v2018 \citep{lison2016opensubtitles}, distributed by OPUS: the six UN
+Ten languages from OpenSubtitles v2018 \citep{lison2016opensubtitles}
+(\url{http://www.opensubtitles.org/}, as its terms ask), distributed by OPUS: the six UN
 languages plus Turkish and Persian (verb-final) and Hungarian and Finnish (agglutinative). Each OPUS
 pair aligns English with one language; a row of our ten-way corpus is an English sentence (after NFC
 and whitespace normalization) that occurs in all nine pairs, with its translation from each. The
