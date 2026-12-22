@@ -5,6 +5,7 @@
 - `naturalness.md`, `statistical-review.md`: method notes.
 - `exploratory-rankings.md`: exploratory look at why Odia, Indonesian and Persian rank where they do (`scripts/ranking_probe.py`).
 - `exploratory-cjk-gap.md`: exploratory look at why the BPE models lose to the char 5-gram on Chinese, Japanese and Korean (`scripts/cjk_gap_probe.py`).
+- `exploratory-llama-robustness.md`: the GPT-2 language ranking under a Llama-style architecture (`scripts/llama_robustness.py`).
 
 **Replacing the placeholder figures.** `assets/figures/fig*.svg` are placeholders. When the real figures exist,
 export them as SVG or PNG to the same folder, point the `<img>` tags in `index.html` at them, update the alt text
