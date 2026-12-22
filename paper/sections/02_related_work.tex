@@ -8,8 +8,8 @@ neighbours.
 by its total bits, so that languages could be compared on identical content, and found that
 vocabulary size and text length, not morphological type or word order, predicted difficulty.
 \citet{park2021morphology} repeated the design on 92 languages and found morphology effects for
-subword models. Compression studies on parallel text \citep{gerz2018relation,koplenig2023large}
-establish that difficulty varies, but do not separate grammar from writing system and translation.
+subword models. Language-model and compression studies across many languages
+\citep{gerz2018relation,koplenig2023large} establish that difficulty varies, but do not separate grammar from writing system and translation.
 Token counts for the same text differ up to 15-fold across languages \citep{petrov2023tokenizers},
 and token premiums persist under matched conditions \citep{arnett2025explaining}. Per-character and
 per-token measures track orthography and tokenizer properties, while the total bits of a parallel
@@ -25,10 +25,13 @@ raise surprisal, which is why every transform has its own parse-and-relinearize 
 
 \paragraph{Edited and impossible languages.} \citet{ravfogel2019studying} reordered parsed English to
 study agreement; \citet{kallini2024mission} showed that GPT-2 learns rule-violating ``impossible''
-English less efficiently; \citet{xu2026typologically} and \citet{yang2025anything} moved such edits
-toward attested variation and across languages, and \citet{someya2025information} relate the cost to
-local entropy. \citet{white2021examining} and \citet{deng2026parallels} vary one feature in fully
-synthetic languages. Our edits stay within attested variation, apply to natural text whose content
+English less efficiently; \citet{yang2025anything} moved such edits across languages, and
+\citet{someya2025information} relate the cost to local entropy. The closest precedent for H1b is
+\citet{xu2026typologically}: in English with a verb--object swap at 100M words, final perplexity differed
+from the unswapped baseline ($p=0.03$). We extend that single-size comparison to three sizes, a registered
+5\% margin, a matched identity control and a graded shuffle control. \citet{white2021examining} vary one
+feature at a time in fully synthetic languages, and \citet{deng2026parallels} cross several features in
+96 of them. Our edits stay within attested variation, apply to natural text whose content
 is shared with 50 trained languages, and are run across a 100-fold range of data.
 
 \paragraph{Monolingual small models.} Goldfish \citep{chang2026goldfish} and BabyBabelLM

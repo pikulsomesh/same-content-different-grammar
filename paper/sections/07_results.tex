@@ -14,7 +14,7 @@
   \simfig[0.72\linewidth]{fig0_h1b_scale}
   \caption{\result{state the headline result, e.g.\ whether the SOV cost at fixed content stays inside
   $\pm5\%$ while the natural-language gap grows}. Difference in mean $\lb$ bits per held-out UN
-  document between each English variant and its parse-and-relinearize identity control, at 5, 50 and
+  sentence between each English variant and its parse-and-relinearize identity control, at 5, 50 and
   500\,MB of training text (about 10M-parameter models; right axis in percent). Filled markers: the
   confirmatory verb-final variant; hollow: the S-O-V-X and consistently head-final secondaries and
   the graded local-shuffle positive control. Grey band: the $\pm0.070$ equivalence bounds. Error bars: 95\% confidence intervals
@@ -63,6 +63,10 @@
 \end{figure}
 
 \input{generated/interim_bible}
+Where the neural model trails the 5-gram, the cause is mostly the baseline and the units, not the
+network: in large-inventory scripts a character 5-gram already spans several words, and a 4,096-token
+byte-level BPE spends its merges on assembling characters (\cref{app:ngram}). Translation style moves
+single languages by up to half the cross-language range (\cref{app:results-surprises}).
 Per-language values are in \cref{fig:rankings} and tokenizer agreement in \cref{fig:tokenizers}
 (\cref{app:figures}).
 

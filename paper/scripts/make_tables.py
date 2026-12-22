@@ -41,7 +41,8 @@ SHORT_NAME = {"Arabic (Modern Standard)": "Arabic (MSA)", "Quechua (South Bolivi
 STATUS_MARK = {"high-risk": r"$^\dagger$", "swap-in": r"$^\ast$"}
 FAMILY = {"Atlantic-Congo": "Atl.-Congo", "Indo-European": "Indo-Eur.", "Sino-Tibetan": "Sino-Tib.",
           "Austronesian": "Austrones.", "Austroasiatic": "Austroas.", "Afro-Asiatic": "Afro-As.",
-          "Eskimo-Aleut": "Esk.-Aleut", "Constructed": "constructed"}
+          "Eskimo-Aleut": "Esk.-Aleut", "Constructed": "constructed",
+          "Artificial Language": "constructed"}
 
 
 def tex(s) -> str:
@@ -164,6 +165,8 @@ def cf_examples() -> Path:
         if v not in un:
             cls = {"confirmatory": "conf.", "exploratory (lossy)": "expl. (lossy)",
                    "H2b (separate registered claim)": "H2b"}.get(cls, "expl.")
+            if v.dirname == "eng-cf-sov_case_pron":  # H4 signed prediction 3, not a Holm member
+                cls = "pred. 3"
         before = show(v.lang, ident[i])
         if "romanize" in v.text:
             before = "(the Devanagari original)"

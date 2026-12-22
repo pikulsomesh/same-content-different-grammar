@@ -490,7 +490,7 @@ class Writer:
         if len(bpe) < 2:
             self.files["abs_bible.tex"] = self.pending("H1", "cross-language sentence, no runs yet") + "\n"
             return self.pending("H1", "cross-language Bible arm, no runs yet") + "\n"
-        sds = sorted(float(r["sd"]) for r in seed if r["arm"] == "bible" and r["tokenizer"] == "bpe"
+        sds = self.sds = sorted(float(r["sd"]) for r in seed if r["arm"] == "bible" and r["tokenizer"] == "bpe"
                      and r["metric"] == "mean_log2_bits" and r["sd"] not in ("", "nan") and int(r["n_seeds"]) > 1)
         char = {r["lang"]: float(r["mean_log2_bits"]) for r in runs
                 if r["arm"] == "bible-ngram-char" and not r.get("variant") and r["lang"] in bpe}
@@ -539,6 +539,10 @@ class Writer:
             chk = gate_check(self.s, g)
             mac = {"G1a": "ResGOneA", "G1b": "ResGOneB", "G2": "ResGTwo", "G3": "ResGThree"}[g]
             L.append(rf"\renewcommand{{\{mac}}}{{{self.st.wrap(g, num(chk.get('value'))) if chk.get('value') is not None else r'\rr'}}}")
+        rho = (((self.s.get("gates") or {}).get("baseline_agreement") or {}).get("bpe vs bible-ngram-char") or {}).get("rho")
+        L.append(rf"\renewcommand{{\ResNgramRho}}{{{self.st.wrap('ngram', num(rho, 2)) if rho is not None else r'\rr'}}}")
+        sds = getattr(self, "sds", None)
+        L.append(rf"\renewcommand{{\ResSeedSD}}{{{self.st.wrap('H1', num(sds[len(sds) // 2], 3)) if sds else r'\rr'}}}")
         for f, state in fig_state.items():
             L.append(rf"\setfigstatus{{{f}}}{{{state}}}")
         return "\n".join(L) + "\n"
