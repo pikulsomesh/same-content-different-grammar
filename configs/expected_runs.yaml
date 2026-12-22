@@ -88,6 +88,13 @@ groups:
     tokenizers: [bpe]
     seeds: [0, 1, 2]
 
+  - name: Capacity arm, ~40M model at UN 50 MB (secondary)
+    arm: un-50mb-40m   # configs/scale-40m.yaml on the Mac Mini; reported beside the 10M un-50mb result, never pooled
+    langs: eng-cf-identity, eng-cf-xov
+    tokenizers: [bpe]
+    seeds: [0]
+    later: true        # compute-permitting (prereg section 5), so outside the required totals
+
   - name: UN H1b + positive control, 500 MB seed 0
     arm: un-500mb
     langs: eng-cf-identity, eng-cf-xov, eng-cf-sov, eng-cf-consistent_head_final, eng-cf-localshuffle,

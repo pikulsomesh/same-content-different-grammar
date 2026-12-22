@@ -98,6 +98,9 @@ def run(
     gate = gates.run_gates(runs, langs, n_boot=n_boot, extras=extras, registered=registered)
     eff = counterfactual.effects(runs, arm)
     eff.to_csv(tables / "counterfactual_descriptive.csv", index=False)
+    cap = counterfactual.capacity_effects(runs)
+    if not cap.empty:
+        cap.to_csv(tables / "capacity_arm.csv", index=False)
 
     # Exploratory per-verse difficulty (not registered). Proper-noun density comes from verse_meta.csv: the fake
     # tree writes one beside truth.json; for real results build it after the freeze (python -m scdg.analysis verse-meta).
@@ -158,6 +161,7 @@ def run(
         seconds=round(time.time() - t0, 1),
     ))
     summary["normalization"] = _jsonable(norm)
+    summary["capacity"] = _jsonable(cap.to_dict("records"))
     (out / "summary.json").write_text(json.dumps(summary, indent=2))
     report.write(out, summary, ranks, eff, arm, tokenizer)
     with (out / "report.md").open("a") as fh:
