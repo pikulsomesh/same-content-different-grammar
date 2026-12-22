@@ -278,6 +278,11 @@ def run(res, langs: pd.DataFrame, out: Path, spec: dict | None, arm: str = "bibl
     synth = arm.startswith("synth")
     units = unit_counts(items, langs, repo=repo, units_csv=units_csv,
                         processed=Path(repo) / "data/processed/synth" if synth else None, bible_text=not synth)
+    if units[list(UNITS)].isna().all().all():
+        # e.g. the synthetic arm in CI: its text is a release asset, not in the repository, and Bible NT means
+        # are never a stand-in for it
+        return dict(status="not run", label="exploratory (not registered in prereg/)", arm=arm,
+                    reason=f"no unit counts for arm {arm} (test text not present: data/processed/synth/<lang>/)")
     nitems = normalized_items(items, units)
     vals = run_values(nitems)
     means = (vals.groupby(["arm", "tokenizer", "lang"], as_index=False)
