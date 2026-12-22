@@ -53,6 +53,7 @@ POSITIVE_CONTROL_DOSES = {"localshuffle_p10": 0.10, "localshuffle_p25": 0.25, "l
 POSITIVE_CONTROL = "localshuffle"  # the p = 1.0 dose
 H1B_DOSE_AT_LARGEST = "localshuffle_p25"  # sensitivity at 500 MB is inferred from 5 and 50 MB unless this dose runs there
 PARSE_NOISE = "parsenoise"
+H1B_SIZES_MB = [5, 50, 500]  # registered UN sizes; H1b is supported only if every one passes TOST
 H1B_EXTRA = [H1B_PRIMARY, *H1B_SECONDARY, "consistent_head_final", *POSITIVE_CONTROL_DOSES, PARSE_NOISE]
 # H2b (prereg PR 30): Turkish fusionalized vs Turkish identity, a separate claim from H4; tur-cf-flexive is its
 # registered secondary variant (DEVIATIONS 2026-12-21, R1-2).
@@ -244,9 +245,9 @@ def export(res, languages: pd.DataFrame, out: Path, arm: str = "bible", n_boot: 
         baselines=sorted(baselines), sesoi=SESOI, speed_sesoi_frac=SPEED_SESOI_FRAC, positive_control=POSITIVE_CONTROL,
         h2b=dict(base=H2B[0], variant=H2B[1],
                  secondary=[v for b, v in H2B_SECONDARY if b == H2B[0] and transforms.get(f"{b}/{v}", "").startswith("H2b")]),
-        h1b=dict(primary=H1B_PRIMARY, secondary=H1B_SECONDARY, doses=POSITIVE_CONTROL_DOSES,
+        h1b=dict(primary=H1B_PRIMARY, secondary=H1B_SECONDARY, sizes=H1B_SIZES_MB, doses=POSITIVE_CONTROL_DOSES,
                  dose_at_largest=H1B_DOSE_AT_LARGEST, parse_noise=PARSE_NOISE),
-        h4_signed=H4_SIGNED, h4_signed_exploratory=H4_SIGNED_EXPLORATORY, alpha=0.05, n_boot=n_boot, seed=seed, primary_tokenizer="bpe", control_tokenizer="byte",
+        h4_holm_family_size=len(CONFIRMATORY_TRANSFORMS), h4_signed=H4_SIGNED, h4_signed_exploratory=H4_SIGNED_EXPLORATORY, alpha=0.05, n_boot=n_boot, seed=seed, primary_tokenizer="bpe", control_tokenizer="byte",
         blocks={b: [c for c in cols if c in kinds] for b, cols in BLOCKS.items()},
         writing_sensitivity={k: cols for k, cols in WRITING_SENSITIVITY.items() if all(c in kinds for c in cols)},
         kinds=kinds, controls=[c for c in CONTROLS if c in kinds], skipped_columns=sorted(set(skipped)),

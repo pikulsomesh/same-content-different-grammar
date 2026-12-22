@@ -184,3 +184,15 @@ def test_flexive_is_secondary_only_when_its_build_is_lossless():
     assert not flexive_is_lossless(runs(None, None))  # not recorded: not shown to be lossless
     assert transform_class("tur", "flexive", True) == "H2b secondary (registered)"
     assert transform_class("tur", "flexive", False).startswith("exploratory (lossy")
+
+
+def test_registered_seed_count_is_not_the_mode_of_partial_results():
+    """While most Bible languages have one finished seed, languages with all three keep all three."""
+    import pandas as pd
+
+    from scdg.analysis.load import registered_runs
+
+    rows = [dict(arm="bible", lang=l, tokenizer="bpe", seed=0, failed=False, mean_log2_bits=1.0) for l in "abcde"]
+    rows += [dict(arm="bible", lang="a", tokenizer="bpe", seed=s, failed=False, mean_log2_bits=1.0) for s in (1, 2)]
+    r = registered_runs(pd.DataFrame(rows))
+    assert sorted(r.loc[r["lang"] == "a", "seed"]) == [0, 1, 2]

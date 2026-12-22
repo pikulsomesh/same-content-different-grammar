@@ -79,7 +79,9 @@ fit_lmm <- function(fixed, re, data, REML = TRUE) {
     return(m)
   # Only a boundary estimate of the family variance is what dropping (1|family) addresses; a fit that is singular
   # because another term (e.g. seed within language) sits at zero keeps its family term and is reported as is.
+  # (Code as frozen at prereg-v1; the prereg text says "any singular fit", see DEVIATIONS 2026-12-22.)
   fam_sd <- tryCatch(attr(lme4::VarCorr(m$fit)[["family"]], "stddev")[[1]], error = function(e) NA_real_)
+  m$family_sd <- fam_sd
   if (is.finite(fam_sd) && fam_sd > 1e-4) {
     m$singular_rule <- "singular fit, but not in the family term (family SD > 0); kept as fitted"
     return(m)
@@ -148,6 +150,7 @@ tost <- function(r) {
 model_info <- function(m) {
   out <- list(model_used = m$used, converged = m$converged, singular = m$singular, n_obs = nobs(m$fit))
   if (!is.null(m$singular_rule)) out$singular_rule <- m$singular_rule
+  if (!is.null(m$family_sd)) out$family_sd <- m$family_sd
   out
 }
 # TOST on one coefficient of a fit_lmm result; under the singular-fit rule the singular original is reported beside.
@@ -298,14 +301,29 @@ degenerate <- function(d, terms) {
   if (length(flat)) return(paste("only one level of", paste(flat, collapse = ", ")))
   NULL
 }
-not_estimable <- function(why) list(verdict = "not estimable", reason = why)
-
-h1_test <- function(d, extra = writing) {
-  why <- degenerate(d, c("word_order3", extra))
-  if (!is.null(why)) return(not_estimable(why))
-  m <- fit_lmm(paste("y ~", rhs(c("word_order3", extra))), RE_VERSE, d)
-  test_term(m, "word_order3SOV")
+# why: a reason string, or the error condition of a fit that failed after the registered fallback chain.
+not_estimable <- function(why) list(verdict = "not estimable",
+                                    reason = if (inherits(why, "condition")) conditionMessage(why) else why)
+# A covariate that does not vary in a data subset (e.g. space separation among the byte-tokenizer languages, or a
+# level lost when a robustness check drops languages) cannot be estimated and makes the model matrix fail. Such
+# terms are left out of that fit only and listed under dropped_terms; the tested contrast is never dropped.
+varies <- function(t, d) {
+  vs <- all.vars(as.formula(paste("~", t)))
+  all(vapply(vs, function(v) v %in% names(d) && length(unique(d[[v]][!is.na(d[[v]])])) > 1, logical(1)))
 }
+rhs_in <- function(contrast, terms, d) {
+  t <- unique(c(terms, ctrl))
+  keep <- vapply(t, varies, logical(1), d = d)
+  list(rhs = paste(c(contrast, t[keep]), collapse = " + "), dropped = t[!keep])
+}
+lmm_test <- function(d, contrast, term, extra) {
+  if (length(unique(d$family)) < 2) return(not_estimable("fewer than two families in the data"))
+  r <- rhs_in(contrast, extra, d)
+  out <- tryCatch(test_term(fit_lmm(paste("y ~", r$rhs), RE_VERSE, d), term), error = not_estimable)
+  if (length(r$dropped)) out$dropped_terms <- I(r$dropped)
+  out
+}
+h1_test <- function(d, extra = writing) lmm_test(d, "word_order3", "word_order3SOV", extra)
 drop_langs <- function(d, langs) droplevels(d[!d$lang %in% langs, ])
 if (!is.null(vb) && all(c("SOV", "SVO") %in% vb$word_order3)) {
   h1 <- list(claim = "SOV vs SVO changes final verse surprisal by less than 5%",
@@ -317,7 +335,7 @@ if (!is.null(vb) && all(c("SOV", "SVO") %in% vb$word_order3)) {
                        also_adjusted_for_morphology = h1_test(vb, c(writing, blocks$morphology)))
   if (!is.null(vy)) h1$secondary$tokenizer_B <- h1_test(vy)
   h1$robustness <- list(
-    bootstrap_lofo = robust_coef(paste("y ~", rhs(c("word_order3", writing))), lb, "word_order3SOV"),
+    bootstrap_lofo = robust_coef(paste("y ~", rhs_in("word_order3", writing, lb)$rhs), lb, "word_order3SOV"),
     without_quality_risk = if (length(risk)) h1_test(drop_langs(vb, risk)) else NULL,
     without_not_coded = if (length(not_coded_langs)) h1_test(drop_langs(vb, not_coded_langs)) else NULL,
     without_pre1950_editions = if (length(spec$pre1950_langs)) h1_test(drop_langs(vb, spec$pre1950_langs)) else NULL,
@@ -327,12 +345,7 @@ if (!is.null(vb) && all(c("SOV", "SVO") %in% vb$word_order3)) {
 } else res$H1 <- list(verdict = "not run", reason = "no Bible bpe data with SOV and SVO languages")
 
 # ---------------------------------------------------------------- H2: agglutinative vs fusional, tokenizer B
-h2_test <- function(d, extra = writing) {
-  why <- degenerate(d, c("morphology", extra))
-  if (!is.null(why)) return(not_estimable(why))
-  m <- fit_lmm(paste("y ~", rhs(c("morphology", extra))), RE_VERSE, d)
-  test_term(m, "morphologyagglutinative")
-}
+h2_test <- function(d, extra = writing) lmm_test(d, "morphology", "morphologyagglutinative", extra)
 if (!is.null(vy) && all(c("agglutinative", "fusional") %in% vy$morphology)) {
   h2 <- list(claim = "Agglutinative and fusional languages differ by less than 5% with byte-level input",
              data = "Bible arm, tokenizer B (bytes), final checkpoint; adjusted for the writing-system block",
@@ -343,11 +356,13 @@ if (!is.null(vy) && all(c("agglutinative", "fusional") %in% vy$morphology)) {
     # Continuous secondary (prereg PR 30): Grambank flexivity in place of morphological type, languages with
     # at least 10 coded Grambank features only.
     fx <- droplevels(vy[!is.na(vy$flexivity), ])
-    mf <- fit_lmm(paste("y ~", rhs(c("flexivity", writing))), RE_VERSE, fx)
-    r <- coef_row(mf$fit, "flexivity")
-    if (!is.null(r)) r$ci95 <- r$est + c(-1, 1) * qt(0.975, r$df) * r$se
-    h2$secondary$flexivity <- c(r, model_info(mf), list(n_langs = length(unique(fx$lang)),
-                                                        unit = "log2 bits per unit flexivity (0-1)"))
+    mf <- tryCatch(fit_lmm(paste("y ~", rhs_in("flexivity", writing, fx)$rhs), RE_VERSE, fx), error = not_estimable)
+    if (is.null(mf$fit)) h2$secondary$flexivity <- mf else {
+      r <- coef_row(mf$fit, "flexivity")
+      if (!is.null(r)) r$ci95 <- r$est + c(-1, 1) * qt(0.975, r$df) * r$se
+      h2$secondary$flexivity <- c(r, model_info(mf), list(n_langs = length(unique(fx$lang)),
+                                                          unit = "log2 bits per unit flexivity (0-1)"))
+    }
   }
   if (!is.null(vb)) {
     h2$secondary$tokenizer_A <- h2_test(vb)
@@ -358,8 +373,9 @@ if (!is.null(vy) && all(c("agglutinative", "fusional") %in% vy$morphology)) {
     both$verse_tok <- paste(both$verse, both$tokenizer)
     re2 <- c(verse = "(1|verse)", verse_tok = "(1|verse_tok)", family = "(1|family)", lang = "(1|lang)",
              lang_tok = "(1|lang_tok)", seed = "(1|lang_seed)")
-    m <- fit_lmm(paste("y ~", rhs(c("morphology * tokenizer", writing))), re2, both)
-    gap_a <- coef_row(m$fit, "morphologyagglutinative")
+    m <- tryCatch(fit_lmm(paste("y ~", rhs_in("morphology * tokenizer", writing, both)$rhs), re2, both),
+                  error = function(e) NULL)
+    gap_a <- if (is.null(m)) NULL else coef_row(m$fit, "morphologyagglutinative")
     inter <- coef_row(m$fit, "morphologyagglutinative:tokenizerbyte")
     if (!is.null(gap_a) && !is.null(inter)) {
       s <- sign(gap_a$est)
@@ -370,7 +386,7 @@ if (!is.null(vy) && all(c("agglutinative", "fusional") %in% vy$morphology)) {
     }
   }
   h2$robustness <- list(
-    bootstrap_lofo = if (!is.null(ly)) robust_coef(paste("y ~", rhs(c("morphology", writing))), ly,
+    bootstrap_lofo = if (!is.null(ly)) robust_coef(paste("y ~", rhs_in("morphology", writing, ly)$rhs), ly,
                                                    "morphologyagglutinative"),
     without_quality_risk = if (length(risk)) h2_test(drop_langs(vy, risk)) else NULL,
     without_not_coded = if (length(not_coded_langs)) h2_test(drop_langs(vy, not_coded_langs)) else NULL,
@@ -483,9 +499,12 @@ h3_iut <- function(d, nb, bl, resample) {
        p_one_sided_negative = as.list(p_neg), p_holm = as.list(p_holm), upper_holm = as.list(upper_holm),
        n_boot = nb, boot_failed = sum(!ok), n_langs = nrow(d), verdict = verdict)
 }
-h3_run <- function(d, nb, bl = blocks, nb_family = 0) {
+h3_run <- function(d, nb, bl = blocks, ...) {
   why <- degenerate(d, unname(unlist(bl)))
   if (!is.null(why)) return(not_estimable(why))
+  tryCatch(h3_run_(d, nb, bl, ...), error = not_estimable)
+}
+h3_run_ <- function(d, nb, bl = blocks, nb_family = 0) {
   out <- h3_iut(d, nb, bl, lang_boot)
   out$test <- "intersection-union: every D_g = gain(writing) - gain(g) has a one-sided 95% lower bound above 0"
   out$bootstrap <- "language-level (languages resampled with replacement)"
@@ -655,10 +674,14 @@ if (!is.null(cf_all)) {
   }
   conf <- which(sapply(rows, function(r) r$class == "confirmatory"))
   tested <- conf[vapply(rows[conf], function(r) isTRUE(r$converges) && !is.null(r$step2$est), logical(1))]
+  # Holm family (prereg section 5 H4; DEVIATIONS 2026-12-21): every registered confirmatory (base, transform) pair,
+  # 7 at the tag, whether or not it has run or converged. A member without a step-2 test counts as p = 1, so
+  # the correction never shrinks because a transform is missing or failed step 1.
+  m_family <- max(length(conf), if (is.null(spec$h4_holm_family_size)) 0 else spec$h4_holm_family_size)
   if (length(tested)) {
     ps <- sapply(rows[tested], function(r) r$step2$p)
-    adj <- p.adjust(ps, method = "holm")
-    m <- length(tested)
+    adj <- p.adjust(ps, method = "holm", n = m_family)
+    m <- m_family
     rk <- rank(ps, ties.method = "first")
     for (k in seq_along(tested)) {
       # Holm-adjusted CI: the k-th smallest p is tested at alpha / (m - k + 1); the CI uses the same level.
@@ -680,7 +703,9 @@ if (!is.null(cf_all)) {
   }
   n_conf <- length(conf)
   pass_both <- sum(vapply(rows[conf], function(r) isTRUE(r$speed_effect), logical(1)))
-  all_conv <- n_conf > 0 && all(vapply(rows[conf], function(r) isTRUE(r$converges), logical(1)))
+  # "Refuted" needs every registered confirmatory transform to have run and passed step 1.
+  all_conv <- n_conf > 0 && n_conf >= m_family &&
+    all(vapply(rows[conf], function(r) isTRUE(r$converges), logical(1)))
   verdict <- if (pass_both > 0) "supported" else if (all_conv) "refuted" else "inconclusive"
 
   # Signed predictions (registered, one-sided, same speed SESOI; prereg PR 30).
@@ -715,7 +740,8 @@ if (!is.null(cf_all)) {
                  data = "Bible counterfactual arm, tokenizer A, each transform vs its parse-and-relinearize identity control",
                  speed_sesoi = paste0("Holm-adjusted CI of the AUC difference entirely beyond +/-", 100 * SPEED_FRAC,
                                       "% of the identity control's mean normalized AUC"),
-                 n_confirmatory = n_conf, n_pass_both = pass_both, verdict = verdict, transforms = rows,
+                 n_confirmatory = n_conf, holm_family_size = m_family, n_pass_both = pass_both, verdict = verdict,
+                 transforms = rows,
                  signed = signed)
 
   # ---------------------------------------------------------------- H2b: Turkish fusionalized vs identity
@@ -896,7 +922,11 @@ h1b_secondary <- if (is.null(hs$secondary)) "sov" else as.character(hs$secondary
 if (!is.null(un_all) && spec$identity %in% un_all$variant && any(c(h1b_primary, h1b_secondary) %in% un_all$variant)) {
   sizes <- sort(unique(un_all$size_mb[un_all$variant == spec$identity]))
   pv <- h1b_variant(un_all, h1b_primary, sizes)
-  # Support needs all three sizes to pass; with a size missing, H1b cannot be supported.
+  # Support needs all three registered sizes (5, 50, 500 MB) to pass; with a size missing, H1b cannot be supported.
+  # The registered sizes come from the spec, not from the data: a size with no runs yet is still missing.
+  reg_sizes <- if (is.null(hs$sizes)) c(5, 50, 500) else as.numeric(unlist(hs$sizes))
+  pv$sizes_registered <- I(reg_sizes)
+  pv$all_sizes <- all(reg_sizes %in% pv$sizes_tested)
   if (identical(pv$verdict, "supported") && !isTRUE(pv$all_sizes)) pv$verdict <- "inconclusive"
   res$H1b <- c(list(claim = "Verb-final English (X-O-V) relinearization costs less than 5% at every UN data size",
                     data = paste("UN arm, English, verb-final (", h1b_primary, ") vs parse-relinearize identity, tokenizer A;",
