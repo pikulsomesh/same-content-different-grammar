@@ -40,7 +40,7 @@ content-identical corpus is generated as a second phase.
 
 ## Design at a glance
 
-Every model is a small GPT-2-style decoder (about 2–10 million parameters) trained from scratch on one language,
+Every model is a small GPT-2-style decoder (about 1.5 million parameters in the Bible arm and 12.5 million in the scale arm) trained from scratch on one language,
 with one frozen recipe per arm. The primary metric is **verse surprisal**: the total bits a model needs to encode
 a held-out unit of text. Because the held-out text says the same thing in every language, bits are comparable
 across languages and tokenizers. Each language is trained with a per-language BPE tokenizer and with raw bytes,

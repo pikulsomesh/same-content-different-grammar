@@ -67,8 +67,9 @@ Licenses: `release/bible_licenses.csv` · Covariates: `data/bible/covariates.csv
 ## Preprocessing
 
 Unicode NFC; zero-width space, BOM, LRM and RLM removed; whitespace runs collapsed; no lowercasing, no
-tokenization, no filtering of content. `data/processed/bible/split_manifest.json` holds the SHA-256 of every
-split file, so a rebuild can be checked byte for byte. BPE tokenizers are trained on each language's train split only.
+tokenization, no filtering of content. The build writes the SHA-256 of every split file to
+`data/processed/bible/split_manifest.json`; the registered build is committed as `data/bible/split_manifest.json`,
+so a rebuild can be checked byte for byte (`diff` the two files). BPE tokenizers are trained on each language's train split only.
 
 ## Uses
 
@@ -82,8 +83,9 @@ split file, so a rebuild can be checked byte for byte. BPE tokenizers are traine
 ## Distribution
 
 - **Text: not redistributed.** Users rebuild it from the pinned sources; each translation keeps its own license.
-- **Weights and tokenizers** (possibly derived from the text): released for the 36 languages whose text is public
-  domain, CC BY or CC BY-SA, and for the script controls of those languages; CC BY-SA text gives CC BY-SA 4.0
+- **Weights and tokenizers** (possibly derived from the text): releasable for the 36 languages whose text is public
+  domain, CC BY or CC BY-SA, and for the script controls of those languages (the BPE runs of the two controls
+  finished before their weights export was enabled, so only their metrics exist unless retrained); CC BY-SA text gives CC BY-SA 4.0
   weights, the rest CC BY 4.0. 13 languages under ND or NC terms (urd tur azj tha jav amh aii som quy gug tpi quc
   ipk) are metrics only; `zul` waits for its edition and license to be identified. `fin` (public domain) and `kor`
   (rights expired 2011, credit line required) are overrides to confirm before camera-ready.

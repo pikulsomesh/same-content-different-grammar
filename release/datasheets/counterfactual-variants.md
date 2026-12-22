@@ -28,13 +28,17 @@ not; the learning curve of a variant minus that of its control estimates the fea
   | | `case`, `case_pron` (confirmatory for H4), `sov_case`, `vso_case`, `sov_case_pron` | case marking, and its 2 × 2 with order |
   | | `gender_add` | artificial grammatical gender (hash-assigned classes) |
   | | `prodrop` | maximal subject pro-drop (an upper bound, not natural pro-drop) |
-  | | `consistent_head_final` | RQ4's fixed stack (`sov` + `head_final` + `case`) |
+  | | `consistent_head_final` | RQ4's fixed stack (`sov` + `head_final` + `case_pron`) |
+  | | `xov` | verb-final order, X-O-V (H1b primary) |
   | Hindi Bible | `svo`, `vso`, `prepositions`, `relcl_post` (weak: ~2% of sentences), `head_initial` | order |
   | | `gender_remove`, `prodrop` | gender, pro-drop |
   | | `romanize` (ISO 15919 letters), `ipa` (approximate broad phonemic) | writing system |
   | Turkish Bible | `fusionalize` (H2b) | morphological type: suffix chains → one portmanteau ending per feature bundle |
+  | | `flexive` (H2b secondary) | as `fusionalize`, with three inflection classes |
   | Vietnamese Bible | `notone` | written tone marks stripped |
-  | UN English | `identity`, `sov`, `consistent_head_final`, `localshuffle` (positive control: words shuffled in fixed 3-word windows) | H1b at scale |
+  | UN English | `identity`, `xov` (primary), `sov`, `consistent_head_final` | H1b at scale |
+  | | `localshuffle`, `_p25`, `_p10` (words shuffled in fixed 3-word windows in all, 25%, 10% of sentences) | graded positive control |
+  | | `parsenoise` (one constituent swap in about 21% of sentences) | parse-noise control |
 
   Exact rules and the label narrowing agreed after linguist review (for example, "core argument order", not
   "SOV English") are in `counterfactual/README.md`; the paper uses those labels.

@@ -1,20 +1,23 @@
 # Licensing and release checklist (brief §15, extended)
 
-Status as of December 20, 2026. ✅ done · 🟡 partly / needs a check · ⬜ not started.
+Status as of December 22, 2026. ✅ done · 🟡 partly / needs a check · ⬜ not started. Nothing has been
+uploaded to Hugging Face or arXiv.
 
 | # | Item | Status | Evidence / next step |
 | --- | --- | --- | --- |
-| 1 | eBible: per-translation licenses checked before redistributing derived data | 🟡 | `release/bible_licenses.csv`: 36 weights+metrics, 13 metrics only, 1 pending (`zul`). Next: identify the Zulu edition; confirm `fin` and `kor` with the Bible societies (overrides file) |
+| 1 | eBible: per-translation licenses checked before redistributing derived data | 🟡 | `release/bible_licenses.csv` (58 texts incl. controls and second translations): 44 weights+metrics, 13 metrics only, 1 pending (`zul`). Of the 50 sample languages: 36 / 13 / 1. Next: identify the Zulu edition; confirm `fin` and `kor` (overrides file) |
 | 2 | UN Parallel Corpus: acknowledge the UN; cite Ziemski et al. (2016) | ✅ | Acknowledgement text in `scdg.release.licenses.ARM_SOURCES` and model cards; citation in `paper/` |
-| 3 | OpenSubtitles (added Dec 20): link opensubtitles.org, cite Lison & Tiedemann (2016), no redistribution | ✅ | Metrics-only policy enforced by `run_license("opensubs", ...)`; link must appear in the paper |
-| 4 | Generator license (Apache 2.0) confirmed on the model card | 🟡 | Gemma 4, Qwen 3.5, Apertus 1.5 checked Dec 20 (project notes). Re-check the chosen model's card and pin its revision at generation time |
-| 5 | NVIDIA free-tier trial terms permit building a research dataset | ✅ (answer: **no**) | Trial terms allow internal evaluation only and forbid distributing generated content: bake-off only. Released corpus must come from Bedrock or self-hosting |
-| 6 | GitHub hosted-runner use limited to tests, pilots, Bible arm, short overflow | 🟡 | Bible arm accepted as a gray area (decision log, Dec 20); concurrency capped. Keep weights artifacts license-gated |
-| 7 | Claude outputs never enter training data or the released corpus | ✅ | Policy in `CONTRIBUTING.md`; restated in every dataset card |
+| 3 | OpenSubtitles: link opensubtitles.org, cite Lison & Tiedemann (2016), no redistribution | 🟡 | Metrics-only policy enforced by `run_license` and `weights_allowed.py`; check the link is in the paper before posting |
+| 4 | Generator license (Apache 2.0) confirmed on the model card | 🟡 | Only if the synthetic arm runs. Re-check the chosen model's card and pin its revision at generation time |
+| 5 | NVIDIA free-tier trial terms permit building a research dataset | ✅ (answer: **no**) | Bake-off only. A released corpus must come from Bedrock or self-hosting |
+| 6 | GitHub hosted-runner use limited to tests, pilots, Bible arm, short overflow | 🟡 | Since Dec 21 the UN scale arm also runs on hosted runners (about 1,000 runner-hours planned), which goes beyond this item. Accepted gray area or not is the author's call |
+| 7 | Claude outputs never enter training data or the released corpus | ✅ | Policy in `CONTRIBUTING.md`; restated in the results dataset card and datasheets |
 | 8 | Evaluation-set licenses noted (XM3600, FLORES+, MASSIVE, Belebele, MultiBLiMP) | ✅ | `data/eval/README.md`, `release/LICENSES.md`. FLORES+ files never committed or uploaded |
-| 9 | Model weights released only where the training text allows it | ✅ | `scripts/release/hf_push.py` stages weights only for `weights+metrics` runs; tests in `tests/test_release.py` |
+| 9 | Model weights released only where the training text allows it | ✅ | `hf_push.py` stages weights only for `weights+metrics` runs; n-gram baselines are metrics only; tests in `tests/test_release.py` |
 | 10 | Typology sources credited (WALS, Grambank, Glottolog, byte premium, URIEL) | ✅ | `typology/SOURCES.md` |
-| 11 | Hugging Face: token from Somesh, namespace chosen, first upload private and reviewed | ⬜ | Needs Somesh: HF token and namespace. Upload only after he says go |
-| 12 | Anonymous mirror for NeurIPS review builds with zero identity leaks | ✅ | `scripts/release/anonymize.py` (CI test builds it on every PR); plan in `release/ANONYMOUS_MIRROR.md` |
-| 13 | Paper appendix: per-language translation, holder and license table | ⬜ | Generate from `release/bible_licenses.csv` once the selection freezes |
-| 14 | Camera-ready: de-anonymize code and data links | ⬜ | After acceptance (NeurIPS policy) |
+| 11 | Weights fetched from GitHub Actions before they expire | ⬜ | Artifacts last 90 days; the first expire March 21, 2027. `scripts/release/fetch_weights.py --download` on a machine that can reach GitHub's artifact storage (cloud sessions cannot) |
+| 12 | Data hashes released so rebuilds can be checked | 🟡 | Bible: `data/bible/split_manifest.json`. UN and OpenSubtitles manifests not committed yet (UN runs record `data_sha256`; the finished `os-5mb` runs do not) |
+| 13 | Hugging Face: token from the author, namespace chosen, first upload private and reviewed | ⬜ | Upload only after the author says go |
+| 14 | Anonymous mirror for NeurIPS review builds with zero identity leaks | ✅ | `scripts/release/anonymize.py`; rebuilt and scanned December 22 (35 MB zip); plan in `ANONYMOUS_MIRROR.md` |
+| 15 | Paper appendix: per-language translation and license table | ✅ | `paper/tables/data_sources.tex`, generated by `paper/scripts/make_tables.py` |
+| 16 | Camera-ready: de-anonymize code and data links | ⬜ | After acceptance |
