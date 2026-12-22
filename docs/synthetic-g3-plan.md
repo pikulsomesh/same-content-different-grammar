@@ -127,3 +127,19 @@ seeds 0–2) together with the analysis support once the gate has failed.
    the Mac Mini is busy and its throughput is unmeasured; otherwise A after the Mac's scale runs.
 3. Bake-off judge at 25 docs/language (~$35–45) to stay under $100. Recommended.
 4. Whether Claude API spend counts against the $100 cash budget.
+
+## 7. Route C: Colab GPU (Dec 22, chosen)
+
+Somesh has 82 Colab compute units, so the corpus is generated on a Colab GPU at no extra cash cost:
+`notebooks/synth_corpus_colab.ipynb` serves Gemma 4 26B-A4B with vLLM (bf16 on an 80 GB H100/A100 or RTX PRO 6000,
+the RedHatAI FP8 checkpoint on a 40 GB A100) and runs `corpus-seeds`, `corpus-specs`, `corpus-bench`,
+`corpus-realize` and `corpus-assemble` with config `configs/synth_corpus_colab.json` (preset
+`vllm-gemma-4-26b-a4b`, 128 concurrent requests). Work happens on local disk and is copied to
+`MyDrive/scdg-synth/` every 5 minutes, so *Run all* after a disconnect resumes. Name lists are built from
+Wikidata inside the notebook (Colab can reach it). Output: `MyDrive/scdg-synth/synth-corpus.tar.gz` (assembled
+corpus, manifest, name lists) and `synth-raw.tar.gz` (every spec and realization row). The corpus then goes up as
+release asset `synth-corpus-v1` for `scripts/launch/build_synth.sh`.
+
+Rough cost: 1,500 specs × 50 languages ≈ 75,000 documents (+~20% regenerations). Cell 5 measures documents/s
+and prints the projected hours and units before the long step; budget guess 4–8 h on an 80 GB card
+(30–80 units). The bake-off judge (paid Claude) is not a prerequisite; see DEVIATIONS 2026-12-22.

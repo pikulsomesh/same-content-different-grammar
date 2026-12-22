@@ -75,6 +75,14 @@ PRESETS: dict[str, ProviderConfig] = {
               "plan for the full corpus if the gate calls for it. Same model as bedrock-gemma-4-26b-a4b, so "
               "the bake-off result transfers. Check the exact repo id and measure tokens per second first.",
     ),
+    "vllm-gemma-4-26b-a4b": ProviderConfig(
+        name="vllm-gemma-4-26b-a4b", base_url="http://127.0.0.1:8000/v1",
+        model="google/gemma-4-26B-A4B-it", api_key_env=None, rpm=6000, timeout_s=600.0,
+        params={"temperature": 1.0, "top_p": 0.95, "max_tokens": 2048},
+        notes="Same model and sampling as local-gemma-4-26b-a4b, served by vLLM on a rented GPU "
+              "(notebooks/synth_corpus_colab.ipynb). vLLM batches many requests, so the client runs "
+              "~128 workers; the checkpoint actually served (bf16 or FP8) is recorded in serve.json.",
+    ),
     "local-apertus-8b": ProviderConfig(
         name="local-apertus-8b", base_url="http://127.0.0.1:8080/v1",
         model="swiss-ai/Apertus-v1.5-8B-Instruct", api_key_env=None, rpm=600,
