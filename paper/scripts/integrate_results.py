@@ -331,6 +331,26 @@ def low_power(md: str, sd) -> str:
     return md[:k] + "The test had reasonable power, and the interval is wide around ⟨est⟩." + md[end:i] + md[j:]
 
 
+def g1b_movers(tables: Path, k: int = 3) -> list[tuple[str, int, str]]:
+    """Languages whose rank moves most between BPE and bytes, re-ranked over the sample languages both have."""
+    rows = [r for r in read_csv(tables / "rankings.csv") if r["arm"] == "bible" and r["metric"] == "mean_log2_bits"]
+    sample = sample_langs()
+    by = {}
+    for r in rows:
+        if not sample or r["lang"] in sample:
+            by.setdefault(r["tokenizer"], {})[r["lang"]] = float(r["mean"])
+    a, b = by.get("bpe") or {}, by.get("byte") or {}
+    common = sorted(set(a) & set(b))
+    if len(common) < 3:
+        return []
+    rank = lambda d: {l: i + 1 for i, l in enumerate(sorted(common, key=d.get))}
+    ra, rb = rank(a), rank(b)
+    info = {r["lang"]: r for r in read_csv(tables / "languages_used.csv")}
+    top = sorted(common, key=lambda l: -abs(rb[l] - ra[l]))[:k]
+    return [(info.get(l, {}).get("name", l), rb[l] - ra[l], info.get(l, {}).get("script_type", "")) for l in top
+            if rb[l] != ra[l]]
+
+
 def h1_secondaries(t: dict, ngram: dict) -> str:
     """REVIEW4 fix 6: put the registered secondaries that bear on reading H1 beside it, as estimates
     without verdict words: the character 5-gram refit and the model with the morphology block."""
@@ -543,6 +563,28 @@ class Writer:
             if r.get("value") is not None:
                 vals["min_resid"] = num(r["value"])
             self.paragraph(g, "gates.md", choice, vals, prefix_path=[head])
+        self.files["para_g1b.tex"] = self.g1b()
+
+    def g1b(self) -> str:
+        """G1b is reported, not a gate: gates.md splits its pre-written sentence at rho = 0.90."""
+        chk = gate_check(self.s, "G1b")
+        if chk.get("value") is None:
+            return self.pending("G1b", "no byte-level ranking yet") + "\n"
+        rho = float(chk["value"])
+        label = "High agreement (ρ ≥ 0.90)" if rho >= 0.90 else "Moderate or low agreement (ρ < 0.90)"
+        txt = scenario_paragraph("gates.md", ["## G1b"], label)
+        if txt is None:
+            return rf"\result{{G1b: no scenario text for {label}}}" + "\n"
+        head = "" if self.st.complete(GROUPS["G1b"]) else (
+            r"\provnote{%d of %d registered runs; value is interim} " % self.st.counts(GROUPS["G1b"]))
+        vals = {"rho": self.st.wrap("G1b", num(rho))}
+        movers = g1b_movers(self.tables)
+        if movers:
+            vals["list"] = and_join([f"{tex_escape(n)} ({d:+d})".replace("(-", "($-$") for n, d, _ in movers]) + " (rank change from BPE to bytes)"
+            vals["describe: e.g. unsegmented or multi-byte scripts"] = (
+                "written in " + and_join(sorted({tex_escape(sc) for _, _, sc in movers if sc})) + " scripts")
+        return (f"% G1b: rho {rho:.3f} -> paper/scenarios/gates.md ## G1b, {'high' if rho >= 0.90 else 'moderate'} "
+                "agreement (copied, not edited)\n" + head + md_to_tex(txt, vals, {}) + "\n")
 
     # -- table
     def table_rows(self) -> str:

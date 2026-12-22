@@ -48,6 +48,8 @@ agreement (reported, not a gate), is \ResGOneB; G2 is \ResGTwo; G3, the translat
 % Gate paragraphs: paper/scenarios/gates.md, chosen by the gate script's pass/fail (generated).
 \input{generated/para_g1a}
 
+\input{generated/para_g1b}
+
 \input{generated/para_g2}
 
 \input{generated/para_g3}
@@ -140,6 +142,41 @@ second-translation runs available so far match the 5-gram shift within 0.01. A r
 proxy, which is not the registered G3 statistic, is above the 0.20 threshold; G3 itself waits for its
 runs. A second translation moves verse-level profiles almost as much as changing language
 (\cref{app:results-fingerprint}).
+
+\subsection{Where the counterfactual cost sits}
+\label{app:cf-per-verse}
+\paragraph{Where the cost sits.} The registered per-sentence decomposition compares test verses that a
+transform changed with verses it left untouched (\cref{fig:cf-per-verse}, left). The cost sits in the
+changed verses: $+0.043$ log$_2$ bits per verse for core SOV order (95\% CI over seeds $[0.038, 0.047]$),
+$+0.024$ for VSO, $+0.035$ for postpositions and $+0.034$ for prenominal relative clauses. Unchanged verses
+cost about nothing for SOV ($-0.006$ $[-0.022, 0.010]$), VSO ($-0.006$) and relative clauses ($+0.001$
+$[-0.006, 0.008]$, 320 verses). Prenominal relatives touch only 52\% of verses. Their small overall effect
+($+0.018$) is therefore a dose effect, and their cost on the verses they change matches the other transforms.
+Postpositions are the exception: unchanged verses also cost $+0.015$ $[0.006, 0.025]$, so part of that cost
+reaches text the transform did not edit. On changed verses, every transform costs 1.7--3.0\%. That is inside
+the $\pm 5\%$ bound and clearly different from zero.
+
+\paragraph{What tracks the cost (exploratory).} The per-verse cost is a reliable signal: split-half
+correlations between even and odd seeds are 0.56--0.78 on changed verses. We regressed it on the change in
+dependency length per word \citep{futrell2015large} and on a parse-sensitivity flag. The flag marks verses
+where a second parser (Stanza's GUM model) changes the transformed output. Both raise the cost: $+0.028$
+log$_2$ bits per unit of added dependency length per word (pooled over transforms, verse-bootstrap 95\% CI
+$[0.018, 0.039]$) and $+0.017$ $[0.007, 0.026]$ for parse-sensitive verses. This matches the direction of
+dependency-length minimization and shows that parse noise contributes. Neither explains much, though.
+Together they account for 2--11\% of the reliable per-verse variance. A parse-stable verse whose dependency
+length did not change still costs $+0.018$ to $+0.031$. VSO adds almost no dependency length ($+0.03$ per
+word) yet costs $+0.024$. Most of the cost is therefore a cost of relinearizing English as such, beyond what
+dependency length or detectable parse errors capture. This analysis does not identify its source.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig_cf_per_verse}
+  \caption{Per-verse cost of English word-order transforms (Bible, BPE, final checkpoint). Left:
+registered secondary decomposition, cost on test verses the transform changed versus left unchanged, 95\%
+intervals over seeds. Right (exploratory): per-verse cost against the change in dependency length per word,
+changed verses only.}
+  \label{fig:cf-per-verse}
+\end{figure}
 
 \subsection{How certain and how stable is the ranking? (exploratory)}
 \label{app:results-rank-stability}
