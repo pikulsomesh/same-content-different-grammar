@@ -2,7 +2,7 @@
 
 > **Provisional.** Conclusions here are interim looks at an incomplete study. No gate verdict, ranking or hypothesis result is final until every run of its arm is in (see *Arm completeness*). Interim looks do not change the registered plan: this page runs the frozen pipeline (`scripts/analyze.py`, `src/scdg/analysis/`) unchanged on the eligible runs.
 
-Generated 2026-12-22 02:31 UTC by `scripts/interim.py` from `results/` at main `7f8f703a4e`.
+Generated 2026-12-22 02:56 UTC by `scripts/interim.py` from `results/` at main `26070100da`.
 
 Pre-registration tag `prereg-v1`: `3c66f094a4`. Only runs trained from that commit or later are included (held-out test-book results exist only after the tag).
 
@@ -96,7 +96,7 @@ R version 4.3.3 (2024-02-29), lme4 1.1.35.1, lmerTest 3.1.3. SESOI ±0.07 log2 b
 | H2 | not run |
 | H2b | not run |
 | H3 | inconclusive |
-| H4 | refuted |
+| H4 | inconclusive |
 
 
 #### H1: SOV vs SVO changes final verse surprisal by less than 5%
@@ -165,10 +165,10 @@ Goldfish naturalness gap (bits per byte on Bible text minus web text) added as a
 | eng | postpositions | exploratory (one component of the head-direction flip) | 0.034 | [0.031, 0.036] | yes | -0.002 | 0.019 | — | n/a | no |
 | eng | relcl_pre | exploratory (one component of the head-direction flip) | 0.017 | [0.014, 0.020] | yes | -0.003 | 0.019 | — | n/a | no |
 | eng | sov | confirmatory | 0.039 | [0.036, 0.042] | yes | -0.005 | 0.019 | 0.000 | [-0.006, -0.003] | no |
-| eng | vso | confirmatory | 0.022 | [0.019, 0.025] | yes | -0.002 | 0.019 | 0.010 | [-0.003, -0.000] | no |
+| eng | vso | confirmatory | 0.022 | [0.019, 0.025] | yes | -0.002 | 0.019 | 0.058 | [-0.003, 0.000] | no |
 
 
-0 of 2 confirmatory transforms converge and change speed → **refuted**. Speed SESOI: Holm-adjusted CI of the AUC difference entirely beyond +/-2% of the identity control's mean normalized AUC. Step 2 is tested only for transforms that pass step 1; exploratory transforms show unadjusted values. The forest plot (fig5) is the main H4 result; this existence verdict is secondary to it.
+0 of 2 confirmatory transforms converge and change speed → **inconclusive**. Speed SESOI: Holm-adjusted CI of the AUC difference entirely beyond +/-2% of the identity control's mean normalized AUC. Step 2 is tested only for transforms that pass step 1; exploratory transforms show unadjusted values. The forest plot (fig5) is the main H4 result; this existence verdict is secondary to it.
 
 Signed predictions (one-sided, same speed SESOI):
 
@@ -204,7 +204,7 @@ Outcome = log2 neural bits − log2 n-gram bits per verse. The character 5-gram 
 | morphology: alternative coding (ben, ory, pes, hau, luo) | ben, ory, pes, hau, luo | inconclusive | — | inconclusive | none |
 
 
-_R models took 1015 s._
+_R models took 1086 s._
 
 
 ### Coding notes
@@ -392,7 +392,7 @@ Verse-level OLS (HC3 SEs; continuous predictors per 1 SD; content type vs `argum
 ![figures/fig7_verse_difficulty.png](analysis/figures/fig7_verse_difficulty.png)
 
 
-_Built in 1201.8 s._
+_Built in 1291.0 s._
 
 
 ### Other cost normalizations — exploratory (not registered)

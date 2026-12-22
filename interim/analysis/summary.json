@@ -346,7 +346,8 @@
           "model_used": "default optimizer",
           "converged": true,
           "singular": true,
-          "n_obs": 98931
+          "n_obs": 98931,
+          "family_sd": 3.05169121233916e-06
         }
       },
       "verdict": "inconclusive",
@@ -402,7 +403,8 @@
             "model_used": "default optimizer",
             "converged": true,
             "singular": true,
-            "n_obs": 98931
+            "n_obs": 98931,
+            "family_sd": 4.03124142061172e-06
           }
         },
         "also_adjusted_for_morphology": {
@@ -430,7 +432,8 @@
           "converged": true,
           "singular": true,
           "n_obs": 98931,
-          "singular_rule": "singular fit, but not in the family term (family SD > 0); kept as fitted"
+          "singular_rule": "singular fit, but not in the family term (family SD > 0); kept as fitted",
+          "family_sd": 0.000645557346124091
         },
         "tokenizer_B": {
           "verdict": "not estimable",
@@ -527,7 +530,8 @@
             "model_used": "default optimizer",
             "converged": true,
             "singular": true,
-            "n_obs": 84798
+            "n_obs": 84798,
+            "family_sd": 1.21827478323115e-05
           }
         },
         "without_not_coded": {
@@ -580,7 +584,8 @@
             "model_used": "default optimizer",
             "converged": true,
             "singular": true,
-            "n_obs": 54513
+            "n_obs": 54513,
+            "family_sd": 0
           }
         },
         "without_pre1950_editions": {
@@ -633,7 +638,8 @@
             "model_used": "default optimizer",
             "converged": true,
             "singular": true,
-            "n_obs": 84798
+            "n_obs": 84798,
+            "family_sd": 0
           }
         },
         "exploratory_without_goldfish_bible": {
@@ -686,7 +692,8 @@
             "model_used": "default optimizer",
             "converged": true,
             "singular": true,
-            "n_obs": 50475
+            "n_obs": 50475,
+            "family_sd": 2.21323470415902e-05
           }
         },
         "writing_block": {
@@ -740,7 +747,8 @@
               "model_used": "default optimizer",
               "converged": true,
               "singular": true,
-              "n_obs": 98931
+              "n_obs": 98931,
+              "family_sd": 5.89880671448884e-06
             }
           },
           "continuous_block": {
@@ -793,7 +801,8 @@
               "model_used": "default optimizer",
               "converged": true,
               "singular": true,
-              "n_obs": 98931
+              "n_obs": 98931,
+              "family_sd": 1.24503207467304e-05
             }
           }
         }
@@ -1162,7 +1171,8 @@
           "converged": true,
           "singular": true,
           "n_obs": 92874,
-          "singular_rule": "singular fit, but not in the family term (family SD > 0); kept as fitted"
+          "singular_rule": "singular fit, but not in the family term (family SD > 0); kept as fitted",
+          "family_sd": 0.0473256125430479
         },
         "H3": {
           "delta_adj_r2": {
@@ -1257,7 +1267,8 @@
             "model_used": "bobyqa",
             "converged": true,
             "singular": true,
-            "n_obs": 44418
+            "n_obs": 44418,
+            "family_sd": 2.72067419605421e-06
           }
         },
         "H3": {
@@ -1329,7 +1340,8 @@
           "converged": true,
           "singular": true,
           "n_obs": 98931,
-          "singular_rule": "singular fit, but not in the family term (family SD > 0); kept as fitted"
+          "singular_rule": "singular fit, but not in the family term (family SD > 0); kept as fitted",
+          "family_sd": 0.0459171363527083
         },
         "H3": {
           "delta_adj_r2": {
@@ -1399,7 +1411,8 @@
           "converged": true,
           "singular": true,
           "n_obs": 98931,
-          "singular_rule": "singular fit, but not in the family term (family SD > 0); kept as fitted"
+          "singular_rule": "singular fit, but not in the family term (family SD > 0); kept as fitted",
+          "family_sd": 0.0648588435852662
         },
         "H3": {
           "delta_adj_r2": {
@@ -1469,7 +1482,8 @@
         "converged": true,
         "singular": true,
         "n_obs": 98931,
-        "singular_rule": "singular fit, but not in the family term (family SD > 0); kept as fitted"
+        "singular_rule": "singular fit, but not in the family term (family SD > 0); kept as fitted",
+        "family_sd": 0.000841943663019375
       },
       "H3": {
         "delta_adj_r2": {
@@ -1516,8 +1530,9 @@
       "data": "Bible counterfactual arm, tokenizer A, each transform vs its parse-and-relinearize identity control",
       "speed_sesoi": "Holm-adjusted CI of the AUC difference entirely beyond +/-2% of the identity control's mean normalized AUC",
       "n_confirmatory": 2,
+      "holm_family_size": 7,
       "n_pass_both": 0,
-      "verdict": "refuted",
+      "verdict": "inconclusive",
       "transforms": [
         {
           "base": "eng",
@@ -1656,12 +1671,12 @@
             "singular": true,
             "n_obs": 6730,
             "level": "verse",
-            "p_holm": 2.12079778309037e-14,
+            "p_holm": 7.42279224081631e-14,
             "ci_holm": [
-              -0.00609640372898357,
-              -0.00336096715098572
+              -0.00637035758035626,
+              -0.00308701329961303
             ],
-            "ci_holm_level": 0.975
+            "ci_holm_level": 0.992857142857143
           },
           "beyond_speed_sesoi": false,
           "speed_effect": false
@@ -1709,12 +1724,12 @@
             "singular": true,
             "n_obs": 6730,
             "level": "verse",
-            "p_holm": 0.00965392302042687,
+            "p_holm": 0.0579235381225612,
             "ci_holm": [
-              -0.00282313209191941,
-              -0.000390006253273499
+              -0.00324436423547858,
+              3.12258902856744e-05
             ],
-            "ci_holm_level": 0.95
+            "ci_holm_level": 0.991666666666667
           },
           "beyond_speed_sesoi": false,
           "speed_effect": false
@@ -1809,7 +1824,7 @@
       "verdict": "not run",
       "reason": "no UN English identity and verb-final/S-O-V-X runs"
     },
-    "seconds": 1015.2484228611,
+    "seconds": 1086.09490656853,
     "status": "ok"
   },
   "model_spec": {
@@ -1830,6 +1845,11 @@
       "secondary": [
         "sov"
       ],
+      "sizes": [
+        5,
+        50,
+        500
+      ],
       "doses": {
         "localshuffle_p10": 0.1,
         "localshuffle_p25": 0.25,
@@ -1838,6 +1858,7 @@
       "dose_at_largest": "localshuffle_p25",
       "parse_noise": "parsenoise"
     },
+    "h4_holm_family_size": 7,
     "h4_signed": {
       "base": "eng",
       "sov": "sov",
@@ -2643,7 +2664,7 @@
     "figures/fig7_verse_difficulty.png",
     "figures/fig7_verse_difficulty.pdf"
   ],
-  "seconds": 1201.8,
+  "seconds": 1291.0,
   "normalization": {
     "status": "ok",
     "label": "exploratory (not registered in prereg/)",
@@ -2922,7 +2943,8 @@
               "model_used": "default optimizer",
               "converged": true,
               "singular": true,
-              "n_obs": 98931
+              "n_obs": 98931,
+              "family_sd": 3.05169121233916e-06
             },
             "n_langs": 49
           },
@@ -2993,6 +3015,7 @@
             "singular": true,
             "n_obs": 98931,
             "singular_rule": "singular fit, but not in the family term (family SD > 0); kept as fitted",
+            "family_sd": 0.0541421837621871,
             "n_langs": 49
           },
           "H3": {
@@ -3062,6 +3085,10 @@
             "singular": true,
             "n_obs": 90855,
             "singular_rule": "singular fit, but not in the family term (family SD > 0); kept as fitted",
+            "family_sd": 0.219898870743782,
+            "dropped_terms": [
+              "space_separated"
+            ],
             "n_langs": 45
           },
           "H3": {
@@ -3131,6 +3158,7 @@
             "singular": true,
             "n_obs": 98931,
             "singular_rule": "singular fit, but not in the family term (family SD > 0); kept as fitted",
+            "family_sd": 0.00578112736436079,
             "n_langs": 49
           },
           "H3": {
