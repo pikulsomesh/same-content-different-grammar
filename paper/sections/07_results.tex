@@ -90,13 +90,13 @@ Per-language values are in \cref{fig:rankings} and tokenizer agreement in \cref{
   \label{tab:hypotheses}
   \small
   \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{@{}llcccc@{}}
+  \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{2.3cm}c>{\raggedright\arraybackslash}p{2.1cm}@{}}
     \toprule
     Test & Contrast or statistic & Estimate & Interval & Dev-best & Verdict \\
     \midrule
     \inputtable{generated/hyp_rows.tex}
     \bottomrule
-  \end{tabular}
+  \end{tabularx}
 \end{table}
 
 % Also (REVIEW3 fix 7): H3 refit without sparsely coded features; exploratory pairs and coding sensitivity go to
