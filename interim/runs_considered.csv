@@ -14,6 +14,7 @@ bible,arb-latn,bpe,2,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 bible,azj,bpe,0,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 bible,azj,bpe,1,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 bible,azj,bpe,2,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
+bible,azj,byte,0,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
 bible,ben,bpe,0,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 bible,ben,bpe,1,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 bible,ben,bpe,2,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
@@ -206,6 +207,8 @@ bible,zul,bpe,0,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 bible,zul,bpe,1,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 bible,zul,bpe,2,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 bible-cf,eng-cf-gender_add,bpe,0,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
+bible-cf,eng-cf-gender_add,bpe,1,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
+bible-cf,eng-cf-gender_add,bpe,2,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
 bible-cf,eng-cf-head_final,bpe,0,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
 bible-cf,eng-cf-head_final,bpe,1,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
 bible-cf,eng-cf-head_final,bpe,2,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
@@ -220,6 +223,7 @@ bible-cf,eng-cf-parsenoise,bpe,0,7f8f703a4e8786ca233092af29a858de13634a92,test,p
 bible-cf,eng-cf-parsenoise,bpe,1,7f8f703a4e8786ca233092af29a858de13634a92,test,post-tag,1
 bible-cf,eng-cf-parsenoise,bpe,2,7f8f703a4e8786ca233092af29a858de13634a92,test,post-tag,1
 bible-cf,eng-cf-parsenoise,bpe,3,7f8f703a4e8786ca233092af29a858de13634a92,test,post-tag,1
+bible-cf,eng-cf-parsenoise,bpe,4,7f8f703a4e8786ca233092af29a858de13634a92,test,post-tag,1
 bible-cf,eng-cf-postpositions,bpe,0,c026bebb984e5807fcd020efc92e8797ebe6c151,test,post-tag,1
 bible-cf,eng-cf-postpositions,bpe,1,c026bebb984e5807fcd020efc92e8797ebe6c151,test,post-tag,1
 bible-cf,eng-cf-postpositions,bpe,2,c026bebb984e5807fcd020efc92e8797ebe6c151,test,post-tag,1
@@ -494,3 +498,4 @@ os-5mb,tur,bpe,2,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 un-5mb,arb,bpe,0,533821243f0b1c12c852def8d1795d224bf64a3a,test,post-tag,1
 un-5mb,arb,bpe,1,533821243f0b1c12c852def8d1795d224bf64a3a,test,post-tag,1
 un-5mb,arb,bpe,2,533821243f0b1c12c852def8d1795d224bf64a3a,test,post-tag,1
+un-5mb,cmn,bpe,0,77220fa4499c9141273ee17831efbcc828aa69bf,test,post-tag,1
