@@ -44,3 +44,16 @@ def test_scale_config_allows_truncation_bible_does_not():
 
     assert load_config("configs/scale.yaml").train.allow_truncation is True
     assert load_config("configs/bible.yaml").train.allow_truncation is False
+
+
+def test_encode_docs_chunked_matches_single_batch():
+    from scdg.data import encode_docs
+    from scdg.tokenizers import ByteTokenizer
+
+    tok = ByteTokenizer()
+    texts = [f"line {i} ünïcode" * (i % 5 + 1) for i in range(1000)]
+    a = encode_docs(tok, texts, chunk=7)
+    b = encode_docs(tok, texts, chunk=10**6)
+    assert len(a) == len(b) == len(texts)
+    assert all((x == y).all() and x.dtype == y.dtype for x, y in zip(a, b))
+    assert a[0][0] == tok.eos_id and a[0][-1] == tok.eos_id
