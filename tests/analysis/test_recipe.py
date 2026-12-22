@@ -57,22 +57,6 @@ def test_mixed_recipes_in_one_arm_are_refused(tmp_path):
         load_results(tmp_path, repo=None)
 
 
-def test_achieved_vocab_may_differ_but_requested_may_not(tmp_path):
-    from scdg.analysis.load import SchemaError, load_results
-
-    small = _cfg()
-    small["model"]["vocab_size"] = 3419  # BPE ran out of merges (Tok Pisin)
-    _run(tmp_path, lang="eng", config=_cfg())
-    _run(tmp_path, lang="tpi", config=small)
-    assert len(load_results(tmp_path, repo=None).runs) == 2
-
-    asked = _cfg()
-    asked["tokenizer"]["vocab_size"] = 2048
-    _run(tmp_path, lang="tur", config=asked)
-    with pytest.raises(SchemaError, match=r"tokenizer\.vocab_size"):
-        load_results(tmp_path, repo=None)
-
-
 def test_dev_pilot_arms_may_vary(tmp_path):
     from scdg.analysis.load import load_results
 

@@ -22,13 +22,6 @@ def is_scale_arm(arm: str) -> bool:
     return arm.startswith(SCALE_PREFIXES)
 
 
-def _derived(config: dict, section: str, key: str) -> bool:
-    """``model.vocab_size`` is what the tokenizer reached, not a setting: a small corpus runs out of BPE merges
-    before the requested size (Tok Pisin stops at 3,419 of 4,096). The requested ``tokenizer.vocab_size`` is
-    still compared."""
-    return (section, key) == ("model", "vocab_size") and "vocab_size" in (config.get("tokenizer") or {})
-
-
 def recipe_items(config: dict | None) -> dict[str, object]:
     """Flatten a recorded config to {"section.key": value}, without settings in :data:`IGNORED`.
     Returns {} for configs that carry no training recipe (dry-run fakes, n-gram baselines)."""
@@ -38,7 +31,7 @@ def recipe_items(config: dict | None) -> dict[str, object]:
     for section, val in config.items():
         if isinstance(val, dict):
             for k, v in val.items():
-                if (section, k) not in IGNORED and not _derived(config, section, k):
+                if (section, k) not in IGNORED:
                     flat[f"{section}.{k}"] = v
         else:
             flat[section] = val
