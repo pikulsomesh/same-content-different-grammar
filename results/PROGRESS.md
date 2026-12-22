@@ -1,23 +1,23 @@
 # Run progress
 
-Generated 2026-12-22 07:15 UTC by `scripts/progress.py` from `configs/expected_runs.yaml` and `results/` on main. Reading job states from GitHub failed (HTTPError); local results only.
+Generated 2026-12-22 16:03 UTC by `scripts/progress.py` from `configs/expected_runs.yaml` and `results/` on main. Reading job states from GitHub failed (HTTPError); local results only.
 
 Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not committed yet · 🔄 running or queued · ❌ last job failed · ⚠️ partial results committed (job died) · `·` not started
 
-**Required runs: 394 of 761 done (52%)**, 0 finished awaiting commit, 0 running, 0 failed, 367 not started.
+**Required runs: 439 of 761 done (58%)**, 0 finished awaiting commit, 0 running, 0 failed, 322 not started.
 
 | Group | Arm | Tokenizers | Seeds | Expected | Done | Awaiting commit | Running | Failed | Missing | Done % |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Bible, 50 languages](#bible-50-languages) | bible | bpe, byte | 0,1,2 | 300 | 187 | 0 | 0 | 0 | 113 | 62% |
+| [Bible, 50 languages](#bible-50-languages) | bible | bpe, byte | 0,1,2 | 300 | 211 | 0 | 0 | 0 | 89 | 70% |
 | [Bible extras (script controls)](#bible-extras-script-controls) | bible | bpe, byte | 0,1,2 | 12 | 6 | 0 | 0 | 0 | 6 | 50% |
-| [Bible extra translations (G3)](#bible-extra-translations-g3) | bible-xt | bpe | 0,1,2 | 24 | 23 | 0 | 0 | 0 | 1 | 96% |
-| [Bible counterfactual, English (H4)](#bible-counterfactual-english-h4) | bible-cf | bpe | 0,1,2,3,4 | 75 | 26 | 0 | 0 | 0 | 49 | 35% |
+| [Bible extra translations (G3)](#bible-extra-translations-g3) | bible-xt | bpe | 0,1,2 | 24 | 24 | 0 | 0 | 0 | 0 | 100% |
+| [Bible counterfactual, English (H4)](#bible-counterfactual-english-h4) | bible-cf | bpe | 0,1,2,3,4 | 75 | 39 | 0 | 0 | 0 | 36 | 52% |
 | [Bible counterfactual, Hindi](#bible-counterfactual-hindi) | bible-cf | bpe | 0,1,2,3,4 | 50 | 0 | 0 | 0 | 0 | 50 | 0% |
-| [Bible counterfactual, Turkish fusion (H2b)](#bible-counterfactual-turkish-fusion-h2b) | bible-cf | bpe, byte | 0,1,2,3,4 | 30 | 15 | 0 | 0 | 0 | 15 | 50% |
+| [Bible counterfactual, Turkish fusion (H2b)](#bible-counterfactual-turkish-fusion-h2b) | bible-cf | bpe, byte | 0,1,2,3,4 | 30 | 19 | 0 | 0 | 0 | 11 | 63% |
 | [N-gram baseline, byte 5-gram](#n-gram-baseline-byte-5-gram) | bible-ngram | byte | 0 | 50 | 50 | 0 | 0 | 0 | 0 | 100% |
 | [N-gram baseline, char 5-gram (registered refit)](#n-gram-baseline-char-5-gram-registered-refit) | bible-ngram-char | byte | 0 | 50 | 50 | 0 | 0 | 0 | 0 | 100% |
 | [Llama-style robustness (12 languages)](#llama-style-robustness-12-languages) | bible-llama | bpe | 0 | 12 | 12 | 0 | 0 | 0 | 0 | 100% |
-| [UN 5 MB (G2)](#un-5-mb-g2) | un-5mb | bpe | 0,1,2 | 18 | 3 | 0 | 0 | 0 | 15 | 17% |
+| [UN 5 MB (G2)](#un-5-mb-g2) | un-5mb | bpe | 0,1,2 | 18 | 6 | 0 | 0 | 0 | 12 | 33% |
 | [UN 50 MB](#un-50-mb) | un-50mb | bpe | 0,1,2 | 18 | 0 | 0 | 0 | 0 | 18 | 0% |
 | [UN 500 MB (G2), seed 0](#un-500-mb-g2-seed-0) | un-500mb | bpe | 0 | 6 | 0 | 0 | 0 | 0 | 6 | 0% |
 | [UN H1b + positive control, 5/50 MB](#un-h1b--positive-control-550-mb) | un-5mb, un-50mb | bpe | 0,1,2 | 48 | 0 | 0 | 0 | 0 | 48 | 0% |
@@ -43,15 +43,15 @@ Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not c
 | urd | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
 | ben | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
 | ory | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
-| pes | ✅ | ✅ | ✅ | ✅ | · | · | 4/6 |
-| tam | ✅ | ✅ | ✅ | · | · | · | 3/6 |
-| tel | ✅ | ✅ | ✅ | · | · | · | 3/6 |
-| mal | ✅ | ✅ | ✅ | · | · | · | 3/6 |
-| tur | ✅ | ✅ | ✅ | · | · | · | 3/6 |
-| azj | ✅ | ✅ | ✅ | · | · | · | 3/6 |
-| uig | ✅ | ✅ | ✅ | · | · | · | 3/6 |
-| fin | ✅ | ✅ | ✅ | · | · | · | 3/6 |
-| hun | ✅ | ✅ | ✅ | · | · | · | 3/6 |
+| pes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
+| tam | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
+| tel | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
+| mal | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
+| tur | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
+| azj | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
+| uig | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
+| fin | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
+| hun | ✅ | ✅ | ✅ | · | ✅ | · | 4/6 |
 | jpn | ✅ | ✅ | ✅ | · | · | · | 3/6 |
 | kor | ✅ | ✅ | ✅ | · | · | · | 3/6 |
 | cmn | ✅ | ✅ | ✅ | · | · | · | 3/6 |
@@ -100,7 +100,7 @@ Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not c
 | vie__vie1934 | ✅ | ✅ | ✅ | 3/3 |
 | swh__swhulb | ✅ | ✅ | ✅ | 3/3 |
 | cmn__cmnfeb | ✅ | ✅ | ✅ | 3/3 |
-| ind__indags | ✅ | ✅ | · | 2/3 |
+| ind__indags | ✅ | ✅ | ✅ | 3/3 |
 
 ## Bible counterfactual, English (H4)
 
@@ -111,9 +111,9 @@ Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not c
 | eng-cf-vso | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
 | eng-cf-postpositions | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
 | eng-cf-relcl_pre | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
-| eng-cf-head_final | ✅ | · | · | · | · | 1/5 |
-| eng-cf-gender_add | · | · | · | · | · | 0/5 |
-| eng-cf-case | · | · | · | · | · | 0/5 |
+| eng-cf-head_final | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
+| eng-cf-gender_add | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
+| eng-cf-case | ✅ | ✅ | ✅ | ✅ | · | 4/5 |
 | eng-cf-case_pron | · | · | · | · | · | 0/5 |
 | eng-cf-sov_case_pron | · | · | · | · | · | 0/5 |
 | eng-cf-sov_case | · | · | · | · | · | 0/5 |
@@ -142,7 +142,7 @@ Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not c
 | Language | bpe s0 | bpe s1 | bpe s2 | bpe s3 | bpe s4 | byte s0 | byte s1 | byte s2 | byte s3 | byte s4 | Done |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | ---: |
 | tur-cf-identity | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 10/10 |
-| tur-cf-fusionalize | ✅ | ✅ | ✅ | ✅ | ✅ | · | · | · | · | · | 5/10 |
+| tur-cf-fusionalize | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | · | 9/10 |
 | tur-cf-flexive | · | · | · | · | · | · | · | · | · | · | 0/10 |
 
 ## N-gram baseline, byte 5-gram
@@ -277,7 +277,7 @@ Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not c
 | Language | bpe s0 | bpe s1 | bpe s2 | Done |
 | --- | :-: | :-: | :-: | ---: |
 | arb | ✅ | ✅ | ✅ | 3/3 |
-| cmn | · | · | · | 0/3 |
+| cmn | ✅ | ✅ | ✅ | 3/3 |
 | eng | · | · | · | 0/3 |
 | fra | · | · | · | 0/3 |
 | rus | · | · | · | 0/3 |
@@ -380,6 +380,9 @@ Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not c
 | --- | --- | --- | ---: | :-: |
 | bible-cf | eng-cf-parsenoise | bpe | 0 | ✅ |
 | bible-cf | eng-cf-parsenoise | bpe | 1 | ✅ |
+| bible-cf | eng-cf-parsenoise | bpe | 2 | ✅ |
+| bible-cf | eng-cf-parsenoise | bpe | 3 | ✅ |
+| bible-cf | eng-cf-parsenoise | bpe | 4 | ✅ |
 | bible-ngram | arb-latn | byte | 0 | ✅ |
 | bible-ngram | cmn__cmnfeb | byte | 0 | ✅ |
 | bible-ngram | eng-cf-case | byte | 0 | ✅ |
