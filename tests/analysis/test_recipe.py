@@ -37,6 +37,17 @@ def test_same_recipe_loads_and_wall_clock_settings_are_ignored(tmp_path):
     assert "recipe" not in res.runs.columns or res.runs["recipe"].str.startswith("{").all()
 
 
+def test_saturated_bpe_vocabulary_is_not_another_recipe(tmp_path):
+    # train.py sets model.vocab_size to the trained tokenizer's size; a small corpus can stop below the target
+    from scdg.analysis.load import load_results
+
+    _run(tmp_path, lang="eng", config=_cfg())
+    small = _cfg()
+    small["model"]["vocab_size"] = 3419
+    _run(tmp_path, lang="tpi", config=small)
+    assert len(load_results(tmp_path, repo=None).runs) == 2
+
+
 def test_mixed_recipes_in_one_arm_are_refused(tmp_path):
     from scdg.analysis.load import SchemaError, load_results
 

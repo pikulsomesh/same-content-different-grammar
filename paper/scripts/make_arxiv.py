@@ -105,7 +105,10 @@ def flatten(root: Path, name: str, seen: tuple[str, ...] = (), expanded: set[str
         body = flatten(root, m.group(1), seen + (str(path),), expanded)
         return body.rstrip("\n") + "\n"
 
-    return INPUT_RE.sub(repl, text)
+    # The \input's own line end is consumed with it: the inlined body already ends in one newline, and a
+    # second one would make a blank line, i.e. a paragraph break the real \input never produces (an
+    # \input in the middle of a paragraph, as in the abstract, would otherwise split it).
+    return re.sub(INPUT_RE.pattern + r"[ \t]*\n?", repl, text)
 
 
 def inline_bbl(text: str, bbl: str) -> str:

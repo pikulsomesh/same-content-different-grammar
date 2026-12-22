@@ -14,12 +14,10 @@ backdrop we train models of about 1.5M parameters on content-parallel New Testam
 languages, scored by the bits needed to encode the same held-out verses and compared with a
 character 5-gram. All tests and equivalence margins were registered before any reported run was
 trained; one pipeline pilot scored the test books once before a guard existed, which we disclose.
-\result{one sentence: the verb-final effect at 5 and 50\,MB with intervals, each against the
-natural-language gap at the same size; the 500\,MB estimate from one seed, labelled provisional; no
-claim about growth unless the slope interval excludes zero}.
-\result{one sentence: the largest single-feature effect, with size and interval, and whether it acts
-on speed or on the endpoint}.
-\result{one sentence: across languages, how closely the neural ranking follows the 5-gram and the
-writing system}.
+% The three result sentences are generated (paper/scripts/integrate_results.py): the pre-written abstract
+% sentence for each verdict (paper/scenarios/), or [PENDING] until the pipeline returns one.
+\input{generated/abs_h1b}
+\input{generated/abs_h4}
+\input{generated/abs_bible}
 We release code, models, per-checkpoint metrics and the pre-registration.
 \end{abstract}

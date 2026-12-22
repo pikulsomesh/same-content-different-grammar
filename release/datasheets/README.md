@@ -20,5 +20,5 @@ corpus follows `release/LICENSES.md`; the per-language table is `release/bible_l
 The synthetic corpus (Phase 2, only if the gate calls for it) has its own card template,
 `release/cards/dataset_card_synthetic.md`; the released metrics dataset has `release/cards/dataset_card_results.md`.
 
-Status: drafted December 21, 2026 from the repository at that date. Numbers marked *after the real build*
+Status: drafted December 21 and updated December 22, 2026 from the repository. Numbers marked *after the real build*
 are filled from the build manifests once they are committed.

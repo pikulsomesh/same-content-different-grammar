@@ -4,7 +4,7 @@
 Every text in the Bible and UN arms is a translation, and some languages' texts may read less like
 natural writing than others. Two checks measure this; both are exploratory unless stated.
 
-\paragraph{Naturalness covariate.} Each language's held-out verses and 1,000 training verses are
+\paragraph{Naturalness covariate.} Each language's 259 development verses and 1,000 training verses (test verses after the tag) are
 scored by that language's Goldfish model \citep{chang2026goldfish}, a small GPT-2 trained only on
 natural web text in one language (the largest available of 1\,GB, 100\,MB, 10\,MB or 5\,MB, with the
 revision pinned in \path{configs/goldfish_models.csv}). Raw bits per byte also reflects how good
@@ -32,5 +32,8 @@ characteristic curve (ROC AUC). A
 language is flagged as translationese, and regenerated or swapped, if $p < 0.05$ and the lower bound
 of the ROC AUC interval exceeds 0.60. \tbd{register this flag rule before generation, or label it exploratory}.
 
-\result{naturalness gap per language and its correlation with final surprisal; sensitivity without
-the possible-Bible-exposure languages}.
+The naturalness gap (Goldfish bits per byte on Bible text minus web text) ranges from $-0.37$
+(Tagalog) to $+0.33$ (Greek) over the 47 languages with a Goldfish model
+(\path{results/naturalness/bible/naturalness.csv}).
+\result{correlation of the gap with final surprisal; sensitivity without the possible-Bible-exposure
+languages}.

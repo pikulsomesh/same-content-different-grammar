@@ -1,0 +1,626 @@
+#!/usr/bin/env python3
+"""Wire the latest analysis build into the paper: figures, the hypotheses table, verdict paragraphs.
+
+    python paper/scripts/integrate_results.py                      # from the `progress` branch (interim build)
+    python paper/scripts/integrate_results.py --analysis build/interim/analysis --interim build/interim
+    python paper/scripts/integrate_results.py --check               # exit 1 if the generated files would change
+
+Inputs are what scripts/interim.py publishes to the `progress` branch: interim/INTERIM.md (arm completeness),
+interim/analysis/summary.json (gates and the registered R models under "confirmatory"), tables/ and figures/.
+Nothing here computes a statistic the registered pipeline does not already report, except descriptive
+summaries of its own tables (spread, seed SD, neural minus 5-gram), which are labelled exploratory.
+
+Outputs (all regenerated on every run; never edit them by hand):
+
+- paper/generated/results.tex      macros (\\ResNRuns, \\ResGOneA, ...) and per-figure status
+- paper/generated/hyp_rows.tex     body rows of Table "Pre-registered tests"
+- paper/generated/para_<test>.tex  one paragraph per test: the pre-written scenario paragraph from
+                                   paper/scenarios/ that matches the pipeline's verdict, or a pending note
+- paper/generated/interim_bible.tex  provisional descriptive paragraph for the cross-language arm
+- paper/generated/STATUS.md        what was filled, from which build, and what is still pending
+- paper/figures/<fig>.{pdf,png}    real figures where the pipeline drew one; simulated ones stay otherwise
+- paper/figures/source.tex         \\simfigstrue while any figure in the paper is still simulated
+
+Provisional rule: a value whose arm is not complete (any expected-run group below 100%, including the later
+500 MB seeds) is wrapped in \\prov{...}, which prints a dagger that the paper explains. A test with no verdict
+yet gets \\pending{...}, which fails a \\draftfalse build like every other draft marker. Scenario paragraphs are
+copied unchanged; placeholders the pipeline cannot fill stay as \\result{...} for a person to fill.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import io
+import json
+import math
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+PAPER = Path(__file__).resolve().parents[1]
+REPO = PAPER.parent
+GEN = PAPER / "generated"
+FIGS = PAPER / "figures"
+SCEN = PAPER / "scenarios"
+SESOI = 0.070
+
+# Expected-run groups (names as in configs/expected_runs.yaml / INTERIM.md) behind each result.
+BIBLE = ["Bible, 50 languages"]
+H1B = ["UN H1b + positive control, 5/50 MB", "UN H1b + positive control, 500 MB seed 0",
+       "UN 500 MB seeds 1-2 (later)"]
+UN = ["UN 5 MB (G2)", "UN 50 MB", "UN 500 MB (G2), seed 0", "UN 500 MB seeds 1-2 (later)"]
+GROUPS = {
+    "G1a": BIBLE, "G1b": BIBLE, "G2": ["UN 5 MB (G2)", "UN 500 MB (G2), seed 0", "UN 500 MB seeds 1-2 (later)"],
+    "G3": BIBLE + ["Bible extra translations (G3)"],
+    "H1": BIBLE, "H2": BIBLE, "H3": BIBLE, "ngram": BIBLE + ["N-gram baseline, char 5-gram (registered refit)"],
+    "H1b": H1B, "H2b": ["Bible counterfactual, Turkish fusion (H2b)"],
+    "H4": ["Bible counterfactual, English (H4)", "Bible counterfactual, Hindi"],
+}
+FIGURES = {  # figure -> groups it draws on
+    "fig0_h1b_scale": H1B,
+    "fig1_learning_curves": BIBLE, "fig2_rankings": BIBLE, "fig3_tokenizer_agreement": BIBLE,
+    "fig4a_scale_un": UN, "fig4b_scale_opensubtitles": ["OpenSubtitles 5 MB / S_max (G2 secondary)"],
+    "fig5_counterfactual": GROUPS["H4"] + GROUPS["H2b"],
+    "fig6_ngram_baseline": GROUPS["ngram"],
+}
+FIG_MACRO = {"fig0_h1b_scale": "figzero", "fig1_learning_curves": "figone", "fig2_rankings": "figtwo",
+             "fig3_tokenizer_agreement": "figthree", "fig4a_scale_un": "figfoura",
+             "fig4b_scale_opensubtitles": "figfourb", "fig5_counterfactual": "figfive",
+             "fig6_ngram_baseline": "figsix"}
+
+
+# ---------------------------------------------------------------- inputs
+
+def _git(*args: str) -> bytes:
+    return subprocess.run(["git", "-C", str(REPO), *args], check=True, capture_output=True).stdout
+
+
+def fetch_progress(dest: Path, ref: str = "origin/progress") -> Path:
+    """Extract interim/ from the progress branch into dest; returns dest/interim."""
+    subprocess.run(["git", "-C", str(REPO), "fetch", "-q", "origin", "progress"], check=False)
+    names = _git("ls-tree", "-r", "--name-only", ref, "interim").decode().split()
+    for n in names:
+        p = dest / n
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(_git("show", f"{ref}:{n}"))
+    return dest / "interim"
+
+
+def completeness(interim_md: str) -> dict[str, tuple[int, int, str]]:
+    """Parse INTERIM.md's arm-completeness table: group -> (eligible, expected, state)."""
+    out, on = {}, False
+    for ln in interim_md.splitlines():
+        if ln.startswith("## Arm completeness"):
+            on = True
+            continue
+        if on and ln.startswith("## "):
+            break
+        m = re.match(r"\|\s*(.+?)\s*\|\s*(.+?)\s*\|\s*(\d+)\s*/\s*(\d+)\s*\|\s*(.+?)\s*\|", ln) if on else None
+        if m:
+            name = m.group(1).replace("*(later)*", "").strip()
+            out[name] = (int(m.group(3)), int(m.group(4)), m.group(5).replace("*", "").strip())
+    return out
+
+
+def read_csv(path: Path) -> list[dict]:
+    if not path.is_file():
+        return []
+    with path.open(newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+# ---------------------------------------------------------------- formatting
+
+def num(x, nd=3) -> str:
+    if x is None or (isinstance(x, float) and math.isnan(x)):
+        return r"\rr"
+    s = f"{x:.{nd}f}"
+    return s.replace("-", "$-$", 1) if s.startswith("-") else s
+
+
+def pct(est) -> str:
+    """Percent change in bits, 100 * (2^est - 1), signed."""
+    if est is None:
+        return r"\rr"
+    v = 100 * (2 ** float(est) - 1)
+    return ("+" if v >= 0 else "$-$") + f"{abs(v):.1f}\\%"
+
+
+def ci(pair, as_pct=False, nd=3) -> str:
+    if not pair or len(pair) != 2 or any(v is None for v in pair):
+        return r"\rr"
+    f = pct if as_pct else (lambda v: num(v, nd))
+    return f"[{f(pair[0])}, {f(pair[1])}]"
+
+
+def and_join(xs: list[str]) -> str:
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+
+
+def tex_escape(s: str) -> str:
+    return s.replace("\\", r"\textbackslash{}").replace("&", r"\&").replace("%", r"\%").replace("#", r"\#") \
+            .replace("_", r"\_").replace("$", r"\$")
+
+
+class State:
+    """Completeness of the expected-run groups, and the provisional rule."""
+
+    def __init__(self, comp: dict[str, tuple[int, int, str]]):
+        self.comp = comp
+
+    def counts(self, groups: list[str]) -> tuple[int, int]:
+        n = sum(self.comp.get(g, (0, 0, ""))[0] for g in groups)
+        tot = sum(self.comp.get(g, (0, 0, ""))[1] for g in groups)
+        return n, tot
+
+    def complete(self, groups: list[str]) -> bool:
+        n, tot = self.counts(groups)
+        return tot > 0 and n == tot and all(g in self.comp for g in groups)
+
+    def started(self, groups: list[str]) -> bool:
+        return self.counts(groups)[0] > 0
+
+    def wrap(self, key: str, s: str) -> str:
+        return s if (self.complete(GROUPS[key]) or s in ("", r"\rr")) else rf"\prov{{{s}}}"
+
+
+# ---------------------------------------------------------------- scenario paragraphs
+
+UNICODE = {
+    "−": "$-$", "–": "--", "—": "---", "±": r"$\pm$", "×": r"$\times$", "≈": r"$\approx$", "≤": r"$\leq$",
+    "≥": r"$\geq$", "≲": r"$\lesssim$", "→": r"$\rightarrow$", "²": r"$^2$", "₂": r"$_2$", "ρ": r"$\rho$",
+    "η": r"$\eta$", "“": "``", "”": "''", "‘": "`", "’": "'", "…": r"\dots{}", "\u00a0": "~", "Δ": r"$\Delta$",
+    "σ": r"$\sigma$", "√": r"$\surd$", "β": r"$\beta$",
+}
+CITES = {
+    r"Arzt et al\.\s*\((\d{4})\)": r"\\citet{arzt2026left}", r"Arzt et al\.'s": r"\\citeauthor{arzt2026left}'s",
+    r"Kallini et al\.\s*\(?2024\)?": r"\\citet{kallini2024mission}", r"Mielke et al\.\s*\(?2019\)?": r"\\citet{mielke2019what}",
+    r"Xu et al\.\s*\(?2026\)?": r"\\citet{xu2026typologically}",
+}
+REFS = {r"Figure 1\b": r"\\cref{fig:h1b}", r"Table 2\b": r"\\cref{tab:hypotheses}"}
+
+
+def scenario_paragraph(md_file: str, path: list[str], label: str = "Results paragraph", form: int = 0) -> str | None:
+    """The '**<label>.**' text under the heading path (e.g. ['## G1a', '### Pass']). Where a section offers
+    several forms (h4.md, Inconclusive), form picks the n-th occurrence, falling back to the first."""
+    text = (SCEN / md_file).read_text(encoding="utf-8").splitlines()
+    i, depth = 0, 0
+    for want in path:
+        while i < len(text) and not text[i].startswith(want):
+            i += 1
+        if i == len(text):
+            return None
+        depth = len(want) - len(want.lstrip("#"))
+        i += 1
+    section = []
+    while i < len(text) and not (re.match(r"#{1,%d} " % depth, text[i]) or text[i].startswith("---")):
+        section.append(text[i])
+        i += 1
+    blob = "\n".join(section)
+    tag = f"**{label}.**"
+    starts = [m.end() for m in re.finditer(re.escape(tag), blob)]
+    if not starts:
+        return None
+    start = starts[form] if form < len(starts) else starts[0]
+    rest = blob[start:]
+    end = re.search(r"\n\s*\n|\*\*[A-Z][^*]{2,60}\.\*\*", rest)
+    out = " ".join(ln.strip() for ln in (rest[:end.start()] if end else rest).splitlines()).strip()
+    if label != "Results paragraph":  # abstract sentences are quoted; "Not used ..." means none
+        if out.lower().startswith("not used"):
+            return ""
+        m = re.search(r'"([^"]+)"', out)
+        out = m.group(1) if m else out
+    return out
+
+
+def bib_keys() -> set[str]:
+    return set(re.findall(r"@\w+\{([^,\s]+),", (PAPER / "references.bib").read_text(encoding="utf-8")))
+
+
+def md_to_tex(s: str, values: dict[str, str], ci_values: dict[str, tuple[str, str]]) -> str:
+    """Scenario markdown -> LaTeX. Placeholders filled from values; a ⟨lo, hi⟩ takes the CI of the last
+    filled estimate (95% if '95%' precedes it closely, else 90%); anything else becomes \\result{...}."""
+    keys = bib_keys()
+    out, last = [], None
+    pos = 0
+    for m in re.finditer(r"⟨([^⟩]*)⟩", s):
+        out.append(_plain(s[pos:m.start()], keys))
+        name = m.group(1).strip()
+        if name in values:
+            out.append(values[name])
+            last = name
+        elif name in ("lo, hi", "lo,hi") and last in ci_values:
+            level = "95" if "95%" in s[max(0, m.start() - 25):m.start()] else "90"
+            out.append(ci_values[last][0 if level == "90" else 1])
+        else:
+            out.append(r"\result{" + _plain(name, keys) + "}")
+        pos = m.end()
+    out.append(_plain(s[pos:], keys))
+    return "".join(out)
+
+
+def _plain(s: str, keys: set[str]) -> str:
+    s = tex_escape(s)
+    s = re.sub(r"\*\*(.+?)\*\*", r"\\textbf{\1}", s)
+    s = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"\\emph{\1}", s)
+    s = re.sub(r"`([^`]+)`", r"\\texttt{\1}", s)
+    for pat, rep in CITES.items():
+        key = re.search(r"\{(\w+)\}", rep).group(1)
+        if key in keys:
+            s = re.sub(pat, rep, s)
+    for pat, rep in REFS.items():
+        s = re.sub(pat, rep, s)
+    s = "".join(UNICODE.get(c, c) for c in s)
+    bad = {c for c in s if ord(c) > 127}
+    for c in bad:  # keep the build alive; a person sees the marker
+        s = s.replace(c, r"\result{U+%04X}" % ord(c))
+    return s.replace("log$_2$", r"$\log_2$")
+
+
+# ---------------------------------------------------------------- per-test values and verdicts
+
+def tost_values(t: dict | None, prefix: str = "") -> tuple[dict, dict]:
+    """est/pct/p and their CIs from one TOST result."""
+    if not t or t.get("est") is None:
+        return {}, {}
+    v = {f"{prefix}est": num(t["est"]), f"{prefix}pct": pct(t["est"])}
+    c = {f"{prefix}est": (ci(t.get("ci90")), ci(t.get("ci95"))),
+         f"{prefix}pct": (ci(t.get("ci90"), True), ci(t.get("ci95"), True))}
+    if t.get("p_tost") is not None:
+        v[f"{prefix}p"] = num(t["p_tost"])
+    return v, c
+
+
+def h1b_choice(h: dict) -> tuple[str, list[str]] | None:
+    v = (h or {}).get("verdict") or ""
+    if v.startswith("supported"):
+        return v, ["## Scenario 1" if h.get("informative") is True else "## Scenario 2"]
+    if v == "refuted":
+        pat = h.get("refutation_pattern") or ""
+        if pat.startswith("cost grows"):
+            return v, ["## Scenario 3"]
+        s = (h.get("slope_per_doubling") or {}).get("ci95")
+        return v, ["## Scenario 5" if s and s[1] is not None and s[1] < 0 else "## Scenario 4"]
+    if v == "inconclusive":
+        return v, ["## Scenario 6"]
+    return None
+
+
+def h1b_values(h: dict) -> tuple[dict, dict]:
+    vals, cis = {}, {}
+    for r in h.get("per_size") or []:
+        size = int(float(r["size_mb"]))
+        vals[f"pct_{size}"] = pct(r.get("est"))
+        cis[f"pct_{size}"] = (ci(r.get("ci90"), True), ci(r.get("ci95"), True))
+    s = h.get("slope_per_doubling") or {}
+    if s.get("est") is not None:
+        vals["slope"] = num(s["est"], 4)
+        cis["slope"] = (ci(s.get("ci95"), nd=4), ci(s.get("ci95"), nd=4))
+    pc = h.get("positive_control") or {}
+    sizes = pc.get("per_size") or []
+    if sizes:
+        big = max(sizes, key=lambda r: float(r["size_mb"]))
+        full = [d for d in big.get("doses") or [] if d.get("p_dose") in (1, 1.0)]
+        if full and full[0].get("est") is not None:
+            vals["pct_shuf"] = pct(full[0]["est"])
+            cis["pct_shuf"] = (ci(full[0].get("ci95"), True), ci(full[0].get("ci95"), True))
+    chf = [r for r in (h.get("consistent_head_final") or []) if r and r.get("est") is not None]
+    if chf:
+        big = max(chf, key=lambda r: float(r["size_mb"]))
+        vals["pct_hf"] = pct(big["est"])
+        cis["pct_hf"] = (ci(big.get("ci90"), True), ci(big.get("ci95"), True))
+    if h.get("realized_run_sd") is not None:
+        vals["sd"] = num(h["realized_run_sd"], 4)
+    return vals, cis
+
+
+def simple_choice(h: dict, key: str = "verdict") -> tuple[str, list[str]] | None:
+    v = (h or {}).get(key) or ""
+    for word, head in (("supported", "## Supported"), ("refuted", "## Refuted"), ("inconclusive", "## Inconclusive")):
+        if v.startswith(word):
+            return v, [head]
+    return None
+
+
+def gate_check(summary: dict, name: str) -> dict:
+    for c in ((summary.get("gates") or {}).get("checks") or []):
+        if c.get("gate") == name:
+            return c
+    return {}
+
+
+# ---------------------------------------------------------------- writers
+
+class Writer:
+    def __init__(self, summary: dict, st: State, tables: Path, stamp: str):
+        self.s, self.st, self.tables, self.stamp = summary, st, tables, stamp
+        self.conf = summary.get("confirmatory") or {}
+        if self.conf.get("status") != "ok":
+            self.conf = {}
+        self.status: list[str] = []
+        self.files: dict[str, str] = {}
+
+    def pending(self, test: str, what: str) -> str:
+        n, tot = self.st.counts(GROUPS[test])
+        why = f"{n} of {tot} registered runs in" if tot else "no runs registered yet"
+        return rf"\pending{{{test}: {what} ({why}; filled automatically once the pipeline returns it)}}"
+
+    def paragraph(self, test: str, md_file: str, choice, values=None, cis=None, prefix_path=None, form=0) -> None:
+        groups = GROUPS[test]
+        if not choice:
+            reason = "no verdict yet" if self.st.started(groups) else "runs not started"
+            self.files[f"para_{test.lower()}.tex"] = self.pending(test, reason) + "\n"
+            self.files[f"abs_{test.lower()}.tex"] = self.pending(test, "abstract sentence, " + reason) + "\n"
+            self.status.append(f"- {test}: pending ({reason}; {self.st.counts(groups)[0]}/{self.st.counts(groups)[1]} runs)")
+            return
+        verdict, path = choice
+        path = (prefix_path or []) + path
+        para = scenario_paragraph(md_file, path, form=form)
+        if para is None:
+            self.files[f"para_{test.lower()}.tex"] = rf"\result{{{test}: verdict {verdict}, no scenario paragraph under {' / '.join(path)}}}" + "\n"
+            self.status.append(f"- {test}: verdict {verdict} but no scenario text found ({path})")
+            return
+        body = md_to_tex(para, values or {}, cis or {})
+        head = "" if self.st.complete(groups) else (
+            r"\provnote{%d of %d registered runs; verdict and numbers are interim}" % self.st.counts(groups) + " ")
+        self.files[f"para_{test.lower()}.tex"] = (
+            f"% {test}: verdict '{verdict}' -> paper/scenarios/{md_file} {' / '.join(path)} (copied, not edited)\n"
+            + head + body + "\n")
+        ab = scenario_paragraph(md_file, path, "Abstract sentence", form=form)
+        if ab is not None:
+            self.files[f"abs_{test.lower()}.tex"] = (
+                f"% {test}: abstract sentence for verdict '{verdict}' (paper/scenarios/{md_file})\n"
+                + ("" if self.st.complete(groups) else r"\provnote{interim} ") + md_to_tex(ab, values or {}, cis or {}) + "\n")
+        holes = body.count(r"\result{")
+        self.status.append(f"- {test}: **{verdict}**{'' if self.st.complete(groups) else ' (provisional)'}; "
+                           f"scenario `{md_file}` {' / '.join(path)}; {holes} placeholder(s) left for a person")
+
+    # -- tests
+    def all_paragraphs(self) -> None:
+        c = self.conf
+        h = c.get("H1b") or {}
+        v, ci_ = h1b_values(h)
+        self.paragraph("H1b", "h1b.md", h1b_choice(h), v, ci_)
+        for test in ("H1", "H2"):
+            t = c.get(test) or {}
+            v, ci_ = tost_values(t.get("primary"))
+            sd = ((c.get("low_power_rule") or {}).get(test) or {}).get("value")
+            if sd is not None:
+                v["sd"] = num(sd)
+            self.paragraph(test, f"{test.lower()}.md", simple_choice(t.get("primary") or t), v, ci_)
+        t = c.get("H2b") or {}
+        v, ci_ = tost_values(t.get("primary"))
+        self.paragraph("H2b", "h2b.md", simple_choice(t.get("primary") or t), v, ci_)
+        t = c.get("H3") or {}
+        self.paragraph("H3", "h3.md", simple_choice(t.get("primary") or t))
+        t = c.get("H4") or {}
+        v = {}
+        if "n_pass_both" in t:
+            v = {"n": str(t["n_pass_both"]), "k": str(t.get("n_confirmatory"))}
+        moved = [x for x in t.get("transforms") or [] if x.get("class") == "confirmatory" and not x.get("converges")]
+        self.paragraph("H4", "h4.md", simple_choice(t), v, form=0 if moved else 1)
+        # Gates (G1b is reported only and has no pass/fail paragraph of its own).
+        for g, head in (("G1a", "## G1a"), ("G2", "## G2"), ("G3", "## G3")):
+            chk = gate_check(self.s, g)
+            ok = chk.get("passed")
+            choice = None if ok is None else ("pass" if ok else "fail", ["### Pass" if ok else "### Fail"])
+            vals = {}
+            comps = chk.get("components") or {}
+            if chk.get("value") is not None:
+                vals["min"] = num(chk["value"])
+                vals["rho"] = num(chk["value"])
+            if comps:
+                k = min(comps, key=comps.get)
+                vals.update(pair=tex_escape(k), lo=num(min(comps.values())), hi=num(max(comps.values())))
+            r = ((self.s.get("gates") or {}).get("residualized") or {}).get(g) or {}
+            if r.get("value") is not None:
+                vals["min_resid"] = num(r["value"])
+            self.paragraph(g, "gates.md", choice, vals, prefix_path=[head])
+
+    # -- table
+    def table_rows(self) -> str:
+        c, st = self.conf, self.st
+        R = []
+
+        def row(test, contrast, est="", interval="", devbest="", verdict="", grey=False, key=None):
+            key = key or test
+            cells = [st.wrap(key, x) if x not in ("", r"\rr", "Holm") and not x.startswith("95") else x
+                     for x in (est, interval, devbest)]
+            vt = st.wrap(key, verdict) if verdict not in ("", r"\rr") else verdict
+            g = (lambda x: rf"\textcolor{{gray}}{{{x}}}") if grey else (lambda x: x)
+            R.append(" & ".join([g(test), g(contrast), *cells, vt]) + r" \\")
+
+        h = c.get("H1b") or {}
+        sizes = h.get("per_size") or []
+        row("H1b", r"Verb-final $-$ identity, UN English, 5 / 50 / 500\,MB",
+            " / ".join(pct(r.get("est")) for r in sizes) or r"\rr",
+            " / ".join(ci(r.get("ci90"), True) for r in sizes) or r"\rr", r"\rr" if not sizes else "--",
+            tex_escape(h.get("verdict", "")) + (" (prov.)" if h.get("provisional") else "") if h.get("verdict") else r"\rr")
+        pn = [r for r in ((h.get("parse_noise") or {}).get("per_size") or []) if r]
+        row("H1b", r"Parse-noise control (systematic-error bound)",
+            " / ".join(pct(r.get("est")) for r in pn) or r"\rr", " / ".join(ci(r.get("ci90"), True) for r in pn) or r"\rr",
+            grey=True)
+        pc = (h.get("positive_control") or {}).get("per_size") or []
+        shown = " / ".join(tex_escape(str(ps.get("shown"))) for ps in pc)
+        row("H1b", r"Graded local shuffle $-$ identity, each size", shown or r"\rr", "95\\% CI, \\cref{app:prereg}" if pc else r"\rr",
+            verdict=("informative" if h.get("informative") else "not shown") if pc else r"\rr", grey=True)
+        t = c.get("H2b") or {}
+        p, sec = t.get("primary") or {}, (t.get("secondary") or {})
+        b = next((v for v in sec.values() if v and v.get("est") is not None), None)
+        row("H2b", r"Turkish fusionalized $-$ identity (BPE; bytes)",
+            (pct(p.get("est")) + ("; " + pct(b["est"]) if b else "")) if p.get("est") is not None else r"\rr",
+            ci(p.get("ci90"), True) if p else r"\rr", r"\rr" if not p else "--",
+            tex_escape(p.get("verdict", "")) if p.get("verdict") else r"\rr")
+        t = c.get("H4") or {}
+        row("H4", "Edits passing both steps (of 7)",
+            f"{t['n_pass_both']} of {t.get('n_confirmatory')}" if "n_pass_both" in t else r"\rr", "Holm", "",
+            tex_escape(t.get("verdict", "")) if t.get("verdict") else r"\rr")
+        db = c.get("dev_best_checkpoint") or {}
+        for test, contrast in (("H1", "SOV $-$ SVO (BPE)"), ("H2", "Agglutinative $-$ fusional (bytes)")):
+            p = (c.get(test) or {}).get("primary") or {}
+            row(test, contrast, pct(p.get("est")) if p.get("est") is not None else r"\rr",
+                ci(p.get("ci90"), True) if p else r"\rr",
+                pct((db.get(test) or {}).get("est")) if (db.get(test) or {}).get("est") is not None else r"\rr",
+                tex_escape(p.get("verdict", "")) + (" (low power)" if (c.get(test) or {}).get("low_powered") else "")
+                if p.get("verdict") else r"\rr")
+        lp = c.get("low_power_rule") or {}
+        row("H1, H2", r"Residual SD (low power if $>0.07$)", num(lp["realized_sd"]) if lp.get("realized_sd") is not None else r"\rr",
+            key="H1")
+        h3 = (c.get("H3") or {}).get("primary") or {}
+        D, lo = h3.get("D") or {}, h3.get("lower95_one_sided") or {}
+        row("H3", r"$\Delta R^2_{\text{writing}} - \Delta R^2_{g}$, each block $g$",
+            ("min " + num(min(D.values()))) if D else r"\rr", ("min bound " + num(min(v for v in lo.values() if v is not None)))
+            if lo and any(v is not None for v in lo.values()) else r"\rr", "", tex_escape(h3.get("verdict", "")) if h3.get("verdict") else r"\rr")
+        ba = (self.s.get("gates") or {}).get("baseline_agreement") or {}
+        rho = (ba.get("bpe vs bible-ngram-char") or {})
+        row("5-gram", r"Spearman $\rho$, neural vs character 5-gram",
+            num(rho["rho"], 2) + f" ({rho.get('n_langs')} lang.)" if rho.get("rho") is not None else r"\rr", "", grey=True, key="ngram")
+        return "\n".join(R) + "\n"
+
+    # -- descriptive interim paragraph (exploratory)
+    def interim_bible(self) -> str:
+        runs = read_csv(self.tables / "runs.csv")
+        seed = read_csv(self.tables / "seed_summary.csv")
+        bpe = {r["lang"]: float(r["mean"]) for r in seed
+               if r["arm"] == "bible" and r["tokenizer"] == "bpe" and r["metric"] == "mean_log2_bits"}
+        if len(bpe) < 2:
+            self.files["abs_bible.tex"] = self.pending("H1", "cross-language sentence, no runs yet") + "\n"
+            return self.pending("H1", "cross-language Bible arm, no runs yet") + "\n"
+        sds = self.sds = sorted(float(r["sd"]) for r in seed if r["arm"] == "bible" and r["tokenizer"] == "bpe"
+                     and r["metric"] == "mean_log2_bits" and r["sd"] not in ("", "nan") and int(r["n_seeds"]) > 1)
+        char = {r["lang"]: float(r["mean_log2_bits"]) for r in runs
+                if r["arm"] == "bible-ngram-char" and not r.get("variant") and r["lang"] in bpe}
+        diff = {k: bpe[k] - char[k] for k in bpe if k in char}
+        worse = sorted((k for k, d in diff.items() if d >= 0), key=lambda k: -diff[k])
+        lo, hi = min(bpe, key=bpe.get), max(bpe, key=bpe.get)
+        ba = ((self.s.get("gates") or {}).get("baseline_agreement") or {}).get("bpe vs bible-ngram-char") or {}
+        n, tot = self.st.counts(BIBLE)
+        names = {r["lang"]: r["name"] for r in read_csv(self.tables / "languages_used.csv")}
+        nm = lambda k: tex_escape(names.get(k, k))
+        P = (lambda s: self.st.wrap("H1", s))
+        txt = [
+            r"\provnote{exploratory interim look, %d of %d registered Bible runs, %d of 50 languages under BPE}" % (n, tot, len(bpe)),
+            f"Across the {len(bpe)} languages with BPE runs so far, the mean $\\log_2$ bits per held-out verse range from "
+            f"{nm(lo)} ({P(num(bpe[lo]))}) to {nm(hi)} ({P(num(bpe[hi]))}), a spread of "
+            f"{P(pct(bpe[hi] - bpe[lo]))}, far larger than seed noise"
+            + (f" (median seed SD {P(num(sds[len(sds) // 2], 4))}, maximum {P(num(sds[-1], 4))})" if sds else "") + ".",
+        ]
+        if ba.get("rho") is not None:
+            self.files["abs_bible.tex"] = (
+                (r"\provnote{interim, %d of 50 languages} " % len(bpe) if not self.st.complete(BIBLE) else "")
+                + f"Across languages, the neural ranking closely follows a character 5-gram's (Spearman $\\rho$ = "
+                f"{P(num(ba['rho'], 2))})" + (", and the neural model needs more bits than the 5-gram for "
+                + and_join([nm(k) for k in worse]) if worse else "") + ".\n")
+            txt.append(f"The neural ranking agrees with the character 5-gram's (Spearman $\\rho$ = {P(num(ba['rho'], 2))}"
+                       f" over {ba.get('n_langs')} languages), so most of the ordering is visible to a model without "
+                       "long context.")
+        if diff:
+            if worse:
+                txt.append("The neural model needs more bits than the 5-gram for "
+                           + and_join([f"{nm(k)} ({P(pct(diff[k]))})" for k in worse])
+                           + "; for the other languages it is cheaper, by up to "
+                           + P(pct(min(diff.values()))) + f" ({nm(min(diff, key=diff.get))}).")
+            else:
+                txt.append(f"The neural model beats the 5-gram on every language, by "
+                           f"{P(pct(max(diff.values())))} to {P(pct(min(diff.values())))}.")
+        return " ".join(txt) + "\n"
+
+    # -- macros
+    def macros(self, fig_state: dict[str, str]) -> str:
+        n_runs = self.s.get("n_runs")
+        L = ["% Generated by paper/scripts/integrate_results.py; do not edit.",
+             rf"\renewcommand{{\ResStamp}}{{{tex_escape(self.stamp)}}}",
+             rf"\renewcommand{{\ResNRuns}}{{{n_runs if n_runs is not None else 0}}}"]
+        for g in ("G1a", "G1b", "G2", "G3"):
+            chk = gate_check(self.s, g)
+            mac = {"G1a": "ResGOneA", "G1b": "ResGOneB", "G2": "ResGTwo", "G3": "ResGThree"}[g]
+            L.append(rf"\renewcommand{{\{mac}}}{{{self.st.wrap(g, num(chk.get('value'))) if chk.get('value') is not None else r'\rr'}}}")
+        rho = (((self.s.get("gates") or {}).get("baseline_agreement") or {}).get("bpe vs bible-ngram-char") or {}).get("rho")
+        L.append(rf"\renewcommand{{\ResNgramRho}}{{{self.st.wrap('ngram', num(rho, 2)) if rho is not None else r'\rr'}}}")
+        sds = getattr(self, "sds", None)
+        L.append(rf"\renewcommand{{\ResSeedSD}}{{{self.st.wrap('H1', num(sds[len(sds) // 2], 3)) if sds else r'\rr'}}}")
+        for f, state in fig_state.items():
+            L.append(rf"\setfigstatus{{{f}}}{{{state}}}")
+        return "\n".join(L) + "\n"
+
+
+def place_figures(analysis: Path, st: State) -> dict[str, str]:
+    """Copy real figures into paper/figures; returns figure -> sim | prov | final."""
+    state, previous = {}, {}
+    src = analysis / "figures"
+    if (FIGS / "SOURCE").is_file():
+        for ln in (FIGS / "SOURCE").read_text().splitlines():
+            k, _, v = ln.partition(": ")
+            if k in FIGURES and v.startswith("REAL"):
+                previous[k] = "prov" if "provisional" in v else "final"
+    for f, groups in FIGURES.items():
+        pdf, png = src / f"{f}.pdf", src / f"{f}.png"
+        new = pdf if pdf.is_file() else (png if png.is_file() else None)
+        if new is None or not st.started(groups):
+            state[f] = previous.get(f, "sim")  # keep a real figure from an earlier build
+            continue
+        for ext in (".pdf", ".png"):
+            (FIGS / f"{f}{ext}").unlink(missing_ok=True)
+        shutil.copy2(new, FIGS / new.name)
+        state[f] = "final" if st.complete(groups) else "prov"
+    return state
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--interim", type=Path, help="directory with INTERIM.md and analysis/ (default: progress branch)")
+    ap.add_argument("--analysis", type=Path, help="analysis build directory (default: <interim>/analysis)")
+    ap.add_argument("--no-figures", action="store_true", help="leave paper/figures alone")
+    ap.add_argument("--check", action="store_true", help="exit 1 if paper/generated would change")
+    a = ap.parse_args(argv)
+
+    tmp = None
+    if a.interim is None:
+        tmp = tempfile.TemporaryDirectory()
+        a.interim = fetch_progress(Path(tmp.name))
+    analysis = a.analysis or a.interim / "analysis"
+    summary = json.loads((analysis / "summary.json").read_text()) if (analysis / "summary.json").is_file() else {}
+    meta = json.loads((a.interim / "interim.json").read_text()) if (a.interim / "interim.json").is_file() else {}
+    md = (a.interim / "INTERIM.md").read_text(encoding="utf-8") if (a.interim / "INTERIM.md").is_file() else ""
+    st = State(completeness(md))
+    stamp = (f"interim build {meta.get('generated', '?')} from main {str(meta.get('main_sha') or '?')[:10]}, "
+             f"{meta.get('n_included', summary.get('n_runs', 0))} runs")
+
+    w = Writer(summary, st, analysis / "tables", stamp)
+    w.all_paragraphs()
+    w.files["hyp_rows.tex"] = "% Generated by paper/scripts/integrate_results.py; do not edit.\n" + w.table_rows()
+    w.files["interim_bible.tex"] = w.interim_bible()
+    figs = place_figures(analysis, st) if not a.no_figures else {f: "sim" for f in FIGURES}
+    w.files["results.tex"] = w.macros(figs)
+    status = ["# Paper results status (generated)", "", f"Source: {stamp}.", "",
+              "## Arm completeness", "", *(f"- {k}: {v[0]}/{v[1]} ({v[2]})" for k, v in st.comp.items()), "",
+              "## Tests", "", *w.status, "", "## Figures", "", *(f"- {k}: {v}" for k, v in figs.items()), ""]
+    w.files["STATUS.md"] = "\n".join(status)
+
+    changed = []
+    GEN.mkdir(exist_ok=True)
+    for name, text in w.files.items():
+        p = GEN / name
+        if not p.is_file() or p.read_text(encoding="utf-8") != text:
+            changed.append(name)
+            if not a.check:
+                p.write_text(text, encoding="utf-8")
+    if not a.no_figures and not a.check:
+        sim = any(v == "sim" for v in figs.values())
+        (FIGS / "source.tex").write_text("\\simfigstrue\n" if sim else "\\simfigsfalse\n")
+        (FIGS / "SOURCE").write_text(
+            "".join(f"{k}: {'SIMULATED (analyze.py --fake), not a result' if v == 'sim' else ('REAL, provisional: ' if v == 'prov' else 'REAL: ') + stamp}\n"
+                    for k, v in figs.items()))
+    print("\n".join(status))
+    print(("would change: " if a.check else "changed: ") + (", ".join(changed) or "nothing"), file=sys.stderr)
+    if tmp:
+        tmp.cleanup()
+    return 1 if (a.check and changed) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

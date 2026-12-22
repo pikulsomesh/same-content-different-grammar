@@ -15,12 +15,20 @@ import sys
 from pathlib import Path
 
 TABLE = Path("release/bible_licenses.csv")
+EXTRAS = Path("data/bible/extras.csv")
 METRICS_ONLY = set("urd tur azj tha jav amh aii som quy gug tpi quc ipk zul".split())  # zul pending
 
 
 NO_LICENSE_ARM_PREFIXES = ("os-",)
 # the six UN languages, as ISO 639-1 or the 639-3 codes the slices and counterfactuals use
 UN_LANGS = set("ar en es fr ru zh ara arb eng spa fra rus zho cmn".split())
+
+
+def _same_text_as() -> dict:
+    if not EXTRAS.exists():
+        return {}
+    with open(EXTRAS, encoding="utf-8", newline="") as f:
+        return {r["lang"]: r["same_text_as"] for r in csv.DictReader(f) if r.get("same_text_as")}
 
 
 def allowed(lang: str, arm: str = "") -> bool:
@@ -33,6 +41,7 @@ def allowed(lang: str, arm: str = "") -> bool:
     # until a licence decision for their source exists.
     if arm and not arm.startswith("bible"):
         return False
+    lang = _same_text_as().get(lang, lang)  # script controls (uig-latn) carry their source text's licence
     if TABLE.exists():
         with open(TABLE, encoding="utf-8", newline="") as f:
             for row in csv.DictReader(f):

@@ -10,16 +10,17 @@ and IMST \citep{sulubacak2016universal} for Turkish. Each variant of a base is w
 is still the same verse, together with \path{cf_stats.json} (lines changed, bytes and words).
 The control for every variant is the \emph{identity} variant of the same base: parsed and rendered
 through the same code with no change, so that any spacing or tokenization artifact of the pipeline
-affects both sides of the comparison. \tbd{code commit hash of the transforms at the
-\texttt{prereg-v1} tag}.
+affects both sides of the comparison. The transform code is that of commit \texttt{3c66f094} (the \texttt{prereg-v1} tag), with the
+post-tag renderer fix of PR 125 (\cref{app:deviations}).
 
 \subsection{Variants and their status}
 
 \Cref{tab:transforms} summarizes the variants and \cref{tab:cfexamples} shows each one on a fixture
 sentence. Only information-preserving transforms are confirmatory for H4; the lossy ones (maximal
-pro-drop, Hindi gender removal, IPA) and the composite cells are exploratory. Two linguists reviewed
-every transform; where they agreed, the labels were narrowed so that the paper never claims more than
-the rewrite does (\cref{app:deviations}).
+pro-drop, Hindi gender removal, IPA) and the composite cells are exploratory. A linguist on the author team
+reviewed every transform definition, once directly and once by reviewing a language model's answers to
+the same questions; the labels were narrowed so that the paper never claims more than the rewrite does
+(\cref{app:deviations}).
 
 \begin{table}[!htbp]
   \centering
@@ -48,10 +49,12 @@ the rewrite does (\cref{app:deviations}).
     Approximate IPA & Broad phonemic IPA of Hindi with rule-based schwa deletion & hin & Expl. (lossy) \\
     Tone marks stripped & Vietnamese tone diacritics removed (no parse; control = raw text) & vie & Expl. (lossy) \\
     Fusionalize & Turkish suffix chains $\to$ one portmanteau ending per feature bundle & tur & H2b \\
+    Flexive fusionalize & Fusionalize with stem-dependent endings & tur & H2b secondary (expl.\ if not lossless) \\
     \midrule
-    Verb-final (UN) & X-O-V order (obliques and adverbials preverbal) on UN English at 5, 50, 500\,MB & eng (UN) & H1b primary \\
+    Verb-final (UN; also built on the Bible) & X-O-V order (obliques and adverbials preverbal) on UN English at 5, 50, 500\,MB & eng (UN) & H1b primary \\
     SOV (UN) & Core S-O-V-X order on UN English & eng (UN) & H1b secondary \\
     Consistently head-final (UN) & The same stack as on the Bible & eng (UN) & H1b secondary \\
+    Parse noise (UN) & Two sibling constituents swapped in about 21\% of sentences; bounds systematic parser error & eng (UN) & H1b control \\
     Local shuffle (UN) & Words permuted within fixed 3-word windows in a share $p$ of sentences ($p = 0.1, 0.25, 1$) & eng (UN) & H1b pos.\ control \\
     \bottomrule
   \end{tabularx}
@@ -116,7 +119,8 @@ every finite verbal element of the fixtures.
 \paragraph{Gender removal (Hindi, exploratory).} Feminine agreement forms of verbs, auxiliaries,
 adjectives, possessives, ordinals and the genitive become masculine, choosing the form from the
 training corpus (most frequent masculine form with the same lemma and features) with a rule fallback;
-forms attested as masculine at least 25\% of the time are treated as invariant. Every build audits
+forms attested as masculine at least 25\% of the time, with at least two masculine tags, are treated as
+invariant. Every build audits
 residual feminine agreement: on the HDTB development set, 3 of 1,981 agreement targets remain (all in
 one invariant light verb).
 
@@ -172,8 +176,11 @@ in-scope nouns and 98.8\% of finite verbs in IMST (1,100 sentences), and 93.1\% 
 round-trip errors and no ambiguous output types in either; the corpus build fails if any split
 has one. The surface-derived TAM agrees with the gold
 features for 99.6\% (IMST) and 95.7\% (BOUN) of fused verbs, and parse-and-render reproduces the
-treebank text for 99.9\% and 99.2\% of sentences. \tbd{Stanza accuracy on these sets and coverage on
-the parsed Turkish Bible, from the Turkish fusion check workflow}. The Turkish text is licensed
+treebank text for 99.9\% and 99.2\% of sentences. With the pinned Stanza on gold tokens, UPOS accuracy on
+gold nouns, proper nouns and verbs is 97.1\% (IMST) and 86.9\% (BOUN); case, number, person and
+possessor features are all correct for 92.8\% and 81.9\%; and of the tokens the transform changes on
+either parse, 83.1\% and 76.2\% get the same fused form from the Stanza parse as from the gold tree.
+On the parsed Turkish Bible the transform reaches 89.9\% of in-scope nouns and 95.1\% of finite verbs. The Turkish text is licensed
 CC BY-ND, so transformed Turkish is never uploaded; runners rebuild it.
 
 \subsection{Coverage and parser accuracy}
@@ -198,8 +205,9 @@ behaviour from parser errors.
     Relative clause pre (eng) / post (hin) & 10\% & 2\% \\
     Adposition + relative clause & 51\% & 97\% \\
     Gender added (eng) / removed (hin) & 74\% & 57\% \\
-    Case & 51\% & -- \\
-    Maximal pro-drop & 38\% & 19\% \\
+    Case, nouns only & 51\% & -- \\
+    Case with pronouns & 68\% & -- \\
+    Maximal pro-drop & 38\% & 20\% \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -211,5 +219,10 @@ accuracy and unlabelled and labelled attachment scores (UAS, LAS), and, per vari
 and on predicted trees and \emph{agreement}: the share of sentences whose output from the predicted
 parse equals the output from the gold parse, overall and among sentences the variant changes. Because
 tokenization is gold, these are upper bounds. For H1b, a seeded sample of 100 UN sentences per size is
-hand-checked for every variant. \tbd{UPOS, UAS, LAS and per-variant agreement from the parser-check
-workflow; H1b hand-check accuracy per size; share of UN sentences changed per size}.
+hand-checked for every variant. On gold tokens, Stanza reaches UPOS 96.8\%, UAS 90.9\% and LAS 88.3\%
+on English EWT development data and 97.9\%, 95.7\% and 92.9\% on Hindi HDTB development data.
+Agreement on changed sentences is 73.9\% for SOV, 70.2\% for verb-final, 83.0\% for VSO, 77.0\% for
+adposition + relative clause order, 64.8\% for consistently head-final English, 63.6\% and 67.6\% for
+Hindi SVO and VSO (hence exploratory), 80.1\% for Hindi adposition + relative clause order, and 82--97\%
+for case, gender and pro-drop (\path{results/counterfactual/ud_parser_check.md}).
+\tbd{H1b hand-check accuracy per size; share of UN sentences changed per size}.

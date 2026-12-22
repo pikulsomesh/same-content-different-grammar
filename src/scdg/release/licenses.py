@@ -268,10 +268,14 @@ def run_license(arm: str, lang: str, bible_audit: dict[str, dict] | None = None)
             cls, src, attr = UNKNOWN, f"unknown arm {arm!r}", ""
         else:
             cls, src, attr = base["license_class"], base["source"], base["attribution"]
+    release = _release_tier(cls, "")
+    weights_license = WEIGHTS_LICENSE.get(cls)
+    if arm.startswith("bible-ngram"):  # count-based baselines: there is no model file to release
+        release, weights_license = "metrics-only", None
     return {
         "license_class": cls,
-        "release": _release_tier(cls, ""),
-        "weights_license": WEIGHTS_LICENSE.get(cls),
+        "release": release,
+        "weights_license": weights_license,
         "source": src,
         "attribution": attr,
     }

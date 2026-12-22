@@ -1,7 +1,7 @@
 # Datasheet: UN scale arm (UN Parallel Corpus v1.0, six-way slices)
 
-Builder: `data/un/download_un6way.sh` then `python data/un/prepare_un_slices.py --src data/raw/un` (Mac Mini;
-~4 GB download) · Docs: `data/un/README.md` · Arms: `un-5mb`, `un-50mb`, `un-500mb`
+Builder: `data/un/build_un_hosted.sh` (GitHub-hosted runner, used for the reported runs), or
+`data/un/download_un6way.sh` then `python data/un/prepare_un_slices.py --src data/raw/un` (~4 GB download) · Docs: `data/un/README.md` · Arms: `un-5mb`, `un-50mb`, `un-500mb`
 
 ## Motivation
 
@@ -19,8 +19,9 @@ exist in several languages.
   valid ≈ 1 MB of English text, whole documents only. Training slices are nested prefixes of a random document
   order (seed `20261220`): 5 MB ⊂ 50 MB ⊂ 500 MB, measured in English UTF-8 bytes (1 MB = 10^6 bytes). The
   other languages' sizes follow from their byte premium and are recorded per language in `manifest.json`.
-- **Counterfactual English on UN text.** `eng-cf-identity`, `eng-cf-sov`, `eng-cf-consistent_head_final` (H1b)
-  and `eng-cf-localshuffle` (positive control) are rewrites of the English slices; see
+- **Counterfactual English on UN text.** `eng-cf-identity`, `eng-cf-xov` (H1b primary), `eng-cf-sov`,
+  `eng-cf-consistent_head_final`, the graded `eng-cf-localshuffle` controls (all, 25% and 10% of sentences) and
+  `eng-cf-parsenoise` are rewrites of the English slices; see
   [counterfactual-variants.md](counterfactual-variants.md).
 - **Domain and known biases.** UN parliamentary, administrative and legal documents: formal register, narrow
   topics, many recurring formulas. Lines are aligned to English source documents, so the other five sides are
@@ -29,12 +30,13 @@ exist in several languages.
 - **Sensitive content.** Names of public officials, states and organizations in official records; descriptions
   of conflicts and human-rights cases. No private individuals' data were sought.
 - **Exact sizes** (lines, bytes, characters and SHA-256 per language and split) are in
-  `data/processed/un/manifest.json` *after the real build*; commit it to `results/` so slices can be checked.
+  `data/processed/un/manifest.json`, written by the build. It is not committed yet; each reported run records
+  the SHA-256 of the data it trained and was scored on in its `meta.json` (`data_sha256`).
 
 ## Collection process
 
 Downloaded as the four official archive parts `UNv1.0.6way.tar.gz.00`–`.03` from the UN DGACM corpus page.
-No registration. Downloads run on the Mac Mini (the cloud build containers cannot reach un.org).
+No registration. The reported slices were built on GitHub-hosted runners.
 
 ## Preprocessing
 
@@ -54,7 +56,7 @@ systems.
 
 Text not redistributed (terms: free use; acknowledge the United Nations as the source; cite Ziemski,
 Junczys-Dowmunt & Pouliquen, LREC 2016). Weights: CC BY 4.0, with that acknowledgement in every model card.
-Metrics: CC BY 4.0. The slice manifest (sizes and hashes, no text) is released.
+Metrics: CC BY 4.0. The slice manifest (sizes and hashes, no text) is to be released with the results.
 
 ## Maintenance
 

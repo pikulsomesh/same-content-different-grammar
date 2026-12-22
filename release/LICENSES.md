@@ -10,6 +10,7 @@ and `release/license_overrides.csv` (findings that replace a selection-file lice
 | --- | --- | --- |
 | Code | GitHub (this repository) | MIT |
 | Metrics: learning curves, per-verse / per-item bits, run records | Hugging Face dataset `scdg-results` | CC BY 4.0 (numbers and standard verse references only, no source text) |
+| N-gram baselines | counts only, no model file | metrics only |
 | Model weights + tokenizer | Hugging Face model repo `scdg-<arm>-<lang>`, one per arm × language | Follows the training text, see the rule below |
 | Training text | **Not redistributed.** Scripts rebuild it from each source at a pinned version | The source's own license |
 | Synthetic corpus (Phase 2, only if the gate calls for it) | Hugging Face dataset | Compatible with the generator's license (Apache 2.0 expected) |
