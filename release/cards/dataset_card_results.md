@@ -59,7 +59,7 @@ Training-data attribution for each run is in `runs.csv` and in the repository's 
 
 ```bibtex
 @misc{mohapatra2026scdg,
-  title  = {Same Content, Different Grammar: Which Human Languages Do Small Language Models Learn Fastest?},
+  title  = {Same Content, Different Grammar: What Grammar Costs Small Language Models When Content Is Held Fixed},
   author = {Mohapatra, Somesh},
   year   = {2026},
   note   = {arXiv preprint, identifier to be added}

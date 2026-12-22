@@ -95,3 +95,7 @@ def test_nonzero_note_flags_equivalent_but_nonzero():
     note = ir.nonzero_note([("SOV: ", {"est": 0.039, "ci95": [0.03, 0.048]}), ("VSO: ", {"est": 0.0, "ci95": [-0.01, 0.01]})])
     assert "SOV: +2.7" in note and "excludes zero" in note and "VSO" not in note
     assert ir.nonzero_note([("", {"est": 0.1, "ci95": [0.08, 0.12]})]) == ""  # outside the bounds: the verdict says it
+    reach = ir.nonzero_note([("H1: ", {"est": 0.092, "ci95": [0.02, 0.17]})])
+    assert "not one of at least 5" in reach and "outside" in reach
+    wide = ir.nonzero_note([("H1: ", {"est": 0.03, "ci95": [-0.05, 0.11]})])
+    assert "includes zero" in wide

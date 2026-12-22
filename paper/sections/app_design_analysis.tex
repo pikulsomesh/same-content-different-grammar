@@ -43,8 +43,13 @@ variance, with Satterthwaite degrees of freedom from lmerTest \citep{kuznetsova2
 17 families (Esperanto is excluded from H1--H3) rather than the many thousands of verse rows. Because 17
 families, 9 of them single languages, are too few for a percentile cluster bootstrap, the H1 and
 H2 coefficients are also checked with a wild cluster bootstrap at the family level (Rademacher
-weights, 2,000 draws). If a fit is singular, it is refitted without the family term, the verdict
-comes from the refit, and both fits are reported.
+weights, 2,000 draws). If a fit is singular because the family variance is at the boundary (SD
+$\leq 10^{-4}$), it is refitted without the family term, the verdict comes from the refit, and both fits
+are reported; a fit that is singular for another reason (on the Bible data, a zero seed-within-language
+variance) is kept as fitted, and the family SD is reported with every fit. The registered text says any
+singular fit is refitted; the code frozen at the tag does the narrower version above, which we disclose as
+a deviation (\cref{app:prereg}). Refitting the H1 model without the family term gives the same estimate
+to four decimals.
 
 \paragraph{Controls.}
 The only confirmatory control in the Bible arm is translation style. Tokens per verse, vocabulary
@@ -54,7 +59,7 @@ corpus statistics are computed on the processed Bible text of each language and 
 the code.
 
 \paragraph{Writing-system adjustment.}
-The writing-system block (log byte premium and script type) is part of the primary H1 and H2
+The writing-system block (log byte premium, script type and whether the script separates words with spaces) is part of the primary H1 and H2
 models. In our sample, SOV languages are mostly written in abugidas with high byte premiums, so an
 unadjusted word-order contrast partly measures script. A simulation on synthetic data with no
 word-order effect confirmed this: the unadjusted H1 model estimated a 12\% SOV penalty and returned
@@ -129,13 +134,15 @@ Dependencies development sentences it changes come out identical from the predic
 parse. The rule is applied to the parser check as it stands at the registration tag. On the
 current check this moves Hindi SVO (63.6\%), Hindi VSO (67.6\%) and consistently head-final English
 (64.8\%) to exploratory. English SOV (73.9\%), VSO (83.0\%), head-final (77.0\%), gender (82.3\%)
-and case marking (84.4\%), Hindi head-initial (80.1\%) and the SOV-plus-case cell of the $2\times2$
+and case marking (84.4\%), Hindi head-initial (adpositions and case clitics fronted, though case prefixes are rare; 80.1\%) and the SOV-plus-case cell of the $2\times2$
 design (70.1\%) stay confirmatory.
 
 Two design choices guard against artifacts. First, every transform is compared with an
 \emph{identity} variant that is parsed and relinearized in the original order through the same
 code path. Parser errors add irregularity only to transformed text, and irregularity alone raises
-surprisal \citep{mayermartins2026vocabulary}; the identity control absorbs that effect. Second,
+surprisal \citep{mayermartins2026vocabulary}. The identity control absorbs parser irregularity common to
+all variants, but not transform-specific parser errors; the parse-noise control bounds those, on the UN arm
+only. Second,
 only information-preserving transforms (those whose output can be mapped back to the input exactly)
 are confirmatory. Pronoun dropping, IPA transcription and removing gender from Hindi remove information,
 so their bits fall for a trivial reason; they are reported as exploratory.

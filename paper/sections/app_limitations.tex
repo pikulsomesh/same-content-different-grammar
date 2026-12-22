@@ -12,7 +12,7 @@ in the confirmatory sample date from 1876 to 1938 (Russian, French, Mandarin, Fi
 oldest dated SOV text is from 1961 (Korean). Translation style is a registered control, and a registered secondary refits H1--H3 without
 editions published before 1950 (\cref{sec:lmm}). We measure translation noise directly on eight languages (G3) and use natively
 written Crossmodal-3600 captions as a secondary test, but the Bible results describe learning from
-translations.
+translations. Content accounts for 86\% of per-verse variance, but the remaining verse-level variation is mostly specific to the translation rather than to the language (exploratory; \cref{app:results-fingerprint}). Rankings among languages that differ by about one margin in the Bible arm did not carry over to film subtitles in a partial, exploratory comparison (\cref{sec:results-cross-corpus}); only the large Arabic gap did.
 
 \paragraph{Domain and scale.}
 The New Testament is a single, often archaic-register domain of at most a few megabytes per
@@ -40,6 +40,19 @@ disputed among specialists; we report three registered coding sensitivity analys
 alphabet rather than an abjad, the two creoles as their own group rather than Indo-European,
 Burmese without case) and two exploratory alignment recodings (Igbo as nominative--accusative, and
 Assyrian Neo-Aramaic as nominative--accusative rather than split).
+
+\paragraph{Learning speed in H4.}
+Step 1 of H4 lets endpoints differ by up to
+5\%, and normalized AUC divides by the endpoint, so differences in final surprisal enter $\Delta$AUC: a
+significant ``faster'' $\Delta$AUC beside an endpoint cost, as for SOV, should not be read as faster
+learning. The speed half of H4 has a measurement limit that we report beside its verdict rather than change. In
+an exploratory look at the first counterfactual runs, most of the drop in loss happens before the first
+checkpoint (epoch 2 of 40), so normalized AUC varies across runs by only about 3\%, and the registered
+2\% speed margin is close to unreachable; edits shift the level of the curve from the first checkpoint
+on, and the checkpoint grid cannot resolve a change in its shape. Two checks on the same runs guard the
+endpoint comparison: the identity copies score within 0.005 $\lb$ bits of the natural English and
+Turkish texts, so the relinearizer itself adds almost nothing, and edit effects at the final and at the
+dev-best checkpoint agree within 0.004, so overfitting does not drive them.
 
 \paragraph{Counterfactual transforms.}
 Transforms are applied to three base languages (English, Hindi and Turkish) and depend on an

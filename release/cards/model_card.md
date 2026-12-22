@@ -15,8 +15,7 @@ tags:
 # $repo_name
 
 Small monolingual GPT-2 (Generative Pre-trained Transformer 2) language models trained from scratch on
-**$language_name** (`$lang`) for the study *Same Content, Different Grammar: Which Human Languages Do Small
-Language Models Learn Fastest?* Within each arm of the study, every language is trained with the same
+**$language_name** (`$lang`) for the study *Same Content, Different Grammar: What Grammar Costs Small Language Models When Content Is Held Fixed* Within each arm of the study, every language is trained with the same
 architecture, recipe and evaluation on parallel text (the same content), so that differences between languages
 are not differences in what the text says. Translation style and writing system still differ.
 
@@ -91,7 +90,7 @@ released; their metrics are, in the results dataset. Code is MIT.
 
 ```bibtex
 @misc{mohapatra2026scdg,
-  title  = {Same Content, Different Grammar: Which Human Languages Do Small Language Models Learn Fastest?},
+  title  = {Same Content, Different Grammar: What Grammar Costs Small Language Models When Content Is Held Fixed},
   author = {Mohapatra, Somesh},
   year   = {2026},
   note   = {arXiv preprint, identifier to be added}

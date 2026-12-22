@@ -36,7 +36,7 @@ the same questions; the labels were narrowed so that the paper never claims more
     Identity & None (parse and relinearize in the original order) & eng, hin, tur & Control \\
     Core S/O/V order & Order of subject, object and verb blocks (81A); other constituents keep their order & eng, hin & Conf.\ (eng SOV, VSO); expl.\ (hin) \\
     Adposition order & Prepositions $\leftrightarrow$ postpositions (85A) & eng, hin & Expl.\ (component) \\
-    Relative-clause order & Relative clause before $\leftrightarrow$ after the noun (90A); weak in Hindi & eng, hin & Expl.\ (component) \\
+    Relative-clause order & Relative clause before $\leftrightarrow$ after the noun (90A), relative pronoun kept (an unattested combination); weak in Hindi & eng, hin & Expl.\ (component) \\
     Adposition + relative-clause order & Both of the above, one Holm member per base; genitive and adjective order unchanged & eng, hin & Conf. \\
     Artificial gender (add) & Arbitrary noun classes with agreement on verbs, auxiliaries, copulas and predicative adjectives (30A, 31A) & eng & Conf. \\
     Case marking with pronouns & Role suffixes on head nouns and pronouns, one case system (49A) & eng & Conf. \\
@@ -48,10 +48,10 @@ the same questions; the labels were narrowed so that the paper never claims more
     Maximal pro-drop & Every personal subject pronoun removed (101A); an upper bound & eng, hin & Expl. (lossy) \\
     Approximate IPA & Broad phonemic IPA of Hindi with rule-based schwa deletion & hin & Expl. (lossy) \\
     Tone marks stripped & Vietnamese tone diacritics removed (no parse; control = raw text) & vie & Expl. (lossy) \\
-    Fusionalize & Turkish suffix chains $\to$ one portmanteau ending per feature bundle & tur & H2b \\
-    Flexive fusionalize & Fusionalize with stem-dependent endings & tur & H2b secondary (expl.\ if not lossless) \\
+    Fusionalize & Turkish suffix chains $\to$ one portmanteau ending per feature bundle (cumulative exponence) & tur & H2b \\
+    Flexive fusionalize & Fusionalize with endings chosen by a hash of the written stem & tur & H2b secondary (expl.\ if not lossless) \\
     \midrule
-    Verb-final (UN; also built on the Bible) & X-O-V order (obliques and adverbials preverbal) on UN English at 5, 50, 500\,MB & eng (UN) & H1b primary \\
+    Verb-final (UN; also built on the Bible) & X-O-V order (objects, obliques, adverbials and clausal dependents preverbal; complement clauses keep their initial complementizer) on UN English at 5, 50, 500\,MB & eng (UN) & H1b primary \\
     SOV (UN) & Core S-O-V-X order on UN English & eng (UN) & H1b secondary \\
     Consistently head-final (UN) & The same stack as on the Bible & eng (UN) & H1b secondary \\
     Parse noise (UN) & Two sibling constituents swapped in about 21\% of sentences; bounds systematic parser error & eng (UN) & H1b control \\
@@ -200,9 +200,10 @@ behaviour from parser errors.
     \toprule
     Variant & English EWT (2,001) & Hindi HDTB (1,659) \\
     \midrule
+    Verb-final X-O-V (eng; H1b) & 69\% & -- \\
     SOV (eng) / SVO (hin) & 59\% & 75\% \\
     VSO & 61\% & 97\% \\
-    Postpositions (eng) / prepositions (hin) & 49\% & 97\% \\
+    Postpositions (eng) / fronted adpositions, clitics (hin) & 49\% & 97\% \\
     Relative clause pre (eng) / post (hin) & 10\% & 2\% \\
     Adposition + relative clause & 51\% & 97\% \\
     Gender added (eng) / removed (hin) & 74\% & 57\% \\
@@ -222,7 +223,10 @@ parse equals the output from the gold parse, overall and among sentences the var
 tokenization is gold, these are upper bounds. For H1b, a seeded sample of 100 UN sentences per size is
 hand-checked for every variant. On gold tokens, Stanza reaches UPOS 96.8\%, UAS 90.9\% and LAS 88.3\%
 on English EWT development data and 97.9\%, 95.7\% and 92.9\% on Hindi HDTB development data.
-Agreement on changed sentences is 73.9\% for SOV, 70.2\% for verb-final, 83.0\% for VSO, 77.0\% for
+Agreement on changed sentences is 73.9\% for SOV, 70.2\% for verb-final (binomial 95\% CI about
+67.8--72.6\% over 1,389 changed sentences, so its confirmatory status under the 70\% rule is marginal;
+EWT sentences average 12.6 words against about 29.5 in UN text, so for UN text this agreement and the
+21.5\% parse-noise share are upper bounds), 83.0\% for VSO, 77.0\% for
 adposition + relative clause order, 64.8\% for consistently head-final English, 63.6\% and 67.6\% for
 Hindi SVO and VSO (hence exploratory), 80.1\% for Hindi adposition + relative clause order, and 82--97\%
 for case, gender and pro-drop (\path{results/counterfactual/ud_parser_check.md}).
