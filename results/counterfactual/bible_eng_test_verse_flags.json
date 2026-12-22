@@ -1,0 +1,68 @@
+{
+  "stanza": "1.15.1",
+  "torch": "2.9.1+cpu",
+  "alt_package": "gum",
+  "src": "data/processed/bible/eng",
+  "variants": {
+    "identity": {
+      "verses": 673,
+      "changed": 0
+    },
+    "sov": {
+      "verses": 673,
+      "changed": 621
+    },
+    "xov": {
+      "verses": 673,
+      "changed": 668
+    },
+    "vso": {
+      "verses": 673,
+      "changed": 630
+    },
+    "postpositions": {
+      "verses": 673,
+      "changed": 619
+    },
+    "relcl_pre": {
+      "verses": 673,
+      "changed": 353
+    },
+    "head_final": {
+      "verses": 673,
+      "changed": 636
+    },
+    "gender_add": {
+      "verses": 673,
+      "changed": 651
+    },
+    "case": {
+      "verses": 673,
+      "changed": 533
+    },
+    "case_pron": {
+      "verses": 673,
+      "changed": 658
+    },
+    "sov_case_pron": {
+      "verses": 673,
+      "changed": 662
+    },
+    "sov_case": {
+      "verses": 673,
+      "changed": 643
+    },
+    "vso_case": {
+      "verses": 673,
+      "changed": 648
+    },
+    "consistent_head_final": {
+      "verses": 673,
+      "changed": 673
+    },
+    "prodrop": {
+      "verses": 673,
+      "changed": 527
+    }
+  }
+}
