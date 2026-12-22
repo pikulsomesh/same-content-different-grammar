@@ -9,7 +9,9 @@
 2. reads every run back with the analysis loader in strict mode (the format check results must pass);
 3. builds the progress table (scripts/progress.py) and checks that every required run is "done";
 4. runs the whole analysis (scripts/analyze.py: gates, registered R models, n-gram comparisons, figures, report)
-   into <out>/analysis.
+   into <out>/analysis;
+5. builds the synthetic arm the same way (--arm synth, into <out>/analysis-synth) and applies the prereg section 2
+   agreement rule (python -m scdg.analysis replicate) -> <out>/analysis/replication.md.
 
 Exit status is non-zero if any step fails.
 """
@@ -17,6 +19,7 @@ Exit status is non-zero if any step fails.
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 import tempfile
@@ -47,7 +50,7 @@ def main(argv=None) -> int:
 
     items = {"un": 600, "os": 800} if a.small else None
     keys = dryrun.generate(results, ROOT, a.manifest, include_later=True, items=items)
-    print(f"[1/4] {len(keys)} fake runs -> {results} ({time.time() - t0:.0f} s)", flush=True)
+    print(f"[1/5] {len(keys)} fake runs -> {results} ({time.time() - t0:.0f} s)", flush=True)
 
     bad = []
     for path in find_runs(results):
@@ -55,7 +58,7 @@ def main(argv=None) -> int:
             read_run(path, results)
         except Exception as e:  # noqa: BLE001 - report every broken run, not only the first
             bad.append(f"{path}: {e}")
-    print(f"[2/4] format check: {len(keys) - len(bad)} of {len(keys)} runs read back", flush=True)
+    print(f"[2/5] format check: {len(keys) - len(bad)} of {len(keys)} runs read back", flush=True)
     for b in bad[:20]:
         print("   ", b)
     if bad:
@@ -67,15 +70,29 @@ def main(argv=None) -> int:
                         "--out", str(out / "PROGRESS.md")])
     text = (out / "PROGRESS.md").read_text()
     if rc not in (0, None) or "**Required runs:" not in text or " 0 not started" not in text:
-        print("[3/4] progress table: not every required run is reported done", flush=True)
+        print("[3/5] progress table: not every required run is reported done", flush=True)
         return 1
-    print(f"[3/4] progress table -> {out / 'PROGRESS.md'}", flush=True)
+    print(f"[3/5] progress table -> {out / 'PROGRESS.md'}", flush=True)
 
     cmd = [sys.executable, str(ROOT / "scripts" / "analyze.py"), "--results", str(results), "--out",
            str(out / "analysis"), "--n-boot", str(a.n_boot)]
     cmd += ["--no-confirmatory"] * a.no_confirmatory + ["--no-figures"] * a.no_figures
-    print("[4/4] " + " ".join(cmd[1:]), flush=True)
+    print("[4/5] " + " ".join(cmd[1:]), flush=True)
     rc = subprocess.run(cmd, cwd=ROOT).returncode
+    if rc:
+        return rc
+
+    synth_groups = [g for g in progress.load_groups(ROOT / a.manifest, ROOT) if any(k[0] == "synth" for k in g.keys)]
+    if synth_groups:
+        cmd_s = [*cmd[:cmd.index("--out") + 1], str(out / "analysis-synth"), *cmd[cmd.index("--out") + 2:], "--arm",
+                 "synth"]
+        print("[5/5] " + " ".join(cmd_s[1:]), flush=True)
+        rc = subprocess.run(cmd_s, cwd=ROOT).returncode
+        if rc:
+            return rc
+        rc = subprocess.run([sys.executable, "-m", "scdg.analysis", "replicate", "--primary", str(out / "analysis"),
+                             "--replication", str(out / "analysis-synth")], cwd=ROOT,
+                            env={**os.environ, "PYTHONPATH": str(ROOT / "src")}).returncode
     print(f"done in {time.time() - t0:.0f} s; report: {out / 'analysis' / 'report.md'}")
     return rc
 

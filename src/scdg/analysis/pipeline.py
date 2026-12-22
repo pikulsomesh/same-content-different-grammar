@@ -104,13 +104,15 @@ def run(
 
     # Exploratory per-verse difficulty (not registered). Proper-noun density comes from verse_meta.csv: the fake
     # tree writes one beside truth.json; for real results build it after the freeze (python -m scdg.analysis verse-meta).
-    if verse_meta is None:
+    generated = export.is_generated_arm(arm)
+    if verse_meta is None and not generated:
         # real data: a local rebuild in build/ wins, else the committed copy (built once after the prereg-v1 tag)
         cands = [Path(results).parent / "verse_meta.csv"] if fake else \
             [Path(repo) / "build" / "verse_meta.csv", Path(repo) / "data" / "bible" / "verse_meta.csv"]
         verse_meta = next((c for c in cands if c.exists()), None)
+    # Bible content types and proper-noun densities are keyed by verse id; a generated corpus has neither.
     vd = verses.analyze(res, langs, results, tables, arm=arm, tokenizer=tokenizer,
-                        sections=Path(repo) / verses.SECTIONS_CSV, verse_meta=verse_meta)
+                        sections=None if generated else Path(repo) / verses.SECTIONS_CSV, verse_meta=verse_meta)
     vd_plot = vd.pop("_plot", None)
 
     spec = export.export(res, langs, model_dir, arm=arm, n_boot=n_boot)

@@ -119,6 +119,14 @@ jobs:
             cp -r build/interim/analysis/report.md build/interim/analysis/summary.json build/interim/analysis/tables "$stage/analysis/"
             [ -f build/interim/analysis/confirmatory.json ] && cp build/interim/analysis/confirmatory.json "$stage/analysis/"
             [ -d build/interim/analysis/figures ] && { mkdir -p "$stage/analysis/figures"; cp build/interim/analysis/figures/*.png build/interim/analysis/figures/*.pdf "$stage/analysis/figures/" 2>/dev/null || true; }
+            for f in replication.md replication.json; do [ -f "build/interim/analysis/$f" ] && cp "build/interim/analysis/$f" "$stage/analysis/"; done
+          fi
+          # synthetic-arm replication build (prereg section 2), once synthetic runs are in
+          if [ -d build/interim/analysis-synth ]; then
+            mkdir -p "$stage/analysis-synth"
+            cp -r build/interim/analysis-synth/report.md build/interim/analysis-synth/summary.json build/interim/analysis-synth/tables "$stage/analysis-synth/"
+            [ -f build/interim/analysis-synth/confirmatory.json ] && cp build/interim/analysis-synth/confirmatory.json "$stage/analysis-synth/"
+            [ -d build/interim/analysis-synth/figures ] && { mkdir -p "$stage/analysis-synth/figures"; cp build/interim/analysis-synth/figures/*.png "$stage/analysis-synth/figures/" 2>/dev/null || true; }
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -116,9 +116,9 @@ gh api -X POST repos/pikulsomesh/same-content-different-grammar/actions/workflow
 # then the same with tokenizers=byte
 ```
 
-Not added to `configs/expected_runs.yaml`: `scripts/dry_run.py` fakes every listed group, including `later`
-ones, and the analysis has no `synth` arm handling yet. Add the group (arm `synth`, selection.csv, bpe+byte,
-seeds 0–2) together with the analysis support once the gate has failed.
+Since G3 failed (Dec 22), the group is in `configs/expected_runs.yaml` (arm `synth`, selection.csv, bpe+byte,
+seeds 0–2), the analysis builds the synthetic arm and applies the §2 rule (`src/scdg/analysis/replication.py`), and
+the upload, check, pilot and launch steps are in `docs/synthetic-handoff.md`.
 
 ## 6. Decisions for Somesh, when G3 is final (not blocking now)
 

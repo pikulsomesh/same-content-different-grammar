@@ -1,4 +1,4 @@
-"""Command line: ``python -m scdg.analysis {build,fake,power}``."""
+"""Command line: ``python -m scdg.analysis {build,fake,replicate,verse-meta,power}``."""
 
 from __future__ import annotations
 
@@ -44,6 +44,13 @@ def build_parser() -> argparse.ArgumentParser:
     vm.add_argument("--split", default="test", choices=["test", "dev"])
     vm.add_argument("--out", default="build/verse_meta.csv")
 
+    rp = sub.add_parser("replicate", help="Bible vs synthetic arm: the prereg section 2 agreement rule for H1-H4")
+    rp.add_argument("--primary", default="build/analysis", help="Bible-arm build (python scripts/analyze.py)")
+    rp.add_argument("--replication", default="build/analysis-synth",
+                    help="synthetic-arm build (python scripts/analyze.py --arm synth --out build/analysis-synth); "
+                         "a missing directory reports every verdict as Bible-only and provisional")
+    rp.add_argument("--out", default=None, help="where replication.md/.json go (default: --primary)")
+
     pw = sub.add_parser("power", help="simulate H1/H2 verdict rates on the real language sample")
     pw.add_argument("--repo", default=".")
     pw.add_argument("--out", default="build/power/power.json")
@@ -63,6 +70,15 @@ def main(argv: list[str] | None = None) -> int:
         md = power_markdown(res)
         Path(a.out).with_suffix(".md").write_text(md + "\n")
         print(md)
+        return 0
+    if a.cmd == "replicate":
+        from pathlib import Path
+
+        from .replication import compare
+
+        rep = Path(a.replication) if a.replication and (Path(a.replication) / "summary.json").exists() else None
+        res = compare(a.primary, rep, a.out)
+        print((Path(a.out or a.primary) / "replication.md").read_text())
         return 0
     if a.cmd == "verse-meta":
         from .verses import build_verse_meta

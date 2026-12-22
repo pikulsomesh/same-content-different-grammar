@@ -12,7 +12,8 @@ tests), this module follows the *real* run list and the *real* writers field for
 - n-gram runs (:func:`scdg.ngram.run`): two evaluations (step 0 = uniform, step 1 = trained model),
   ``total_steps = 1``, no dev fields;
 - held-out ids in the real formats: Bible ``"GAL 1:1"`` (8 test books, 685 units), UN line numbers
-  (no ``test_ids.txt`` in the UN layout), OpenSubtitles ``"<movie>#<row>"``.
+  (no ``test_ids.txt`` in the UN layout), OpenSubtitles ``"<movie>#<row>"``, synthetic documents ``"doc_000123"``
+  (spec ids, ~10% of ~1,300 kept specs; ``scdg.synth.phase2`` assemble).
 
 Nothing here is data. Every number is drawn from a simple generative model; the output must never be
 written under ``results/``.
@@ -37,6 +38,9 @@ BIBLE_N_DEV = 235
 BIBLE_N_TRAIN = 6823 - BIBLE_N_TEST - BIBLE_N_DEV
 UN_N_TEST = 12_000
 OS_N_TEST = 25_000
+# Synthetic arm (docs/synthetic-g3-plan.md, mock assembly of 1,500 specs): train 1,298, dev 60, test 142 documents,
+# each a multi-sentence document (~700 English bytes on average, up to 6,000 bytes in any language).
+SYNTH_N_TEST, SYNTH_N_DEV, SYNTH_N_TRAIN = 142, 60, 1298
 BIBLE_BATCH = 32
 
 
@@ -66,6 +70,10 @@ def heldout(arm: str, items: dict[str, int] | None = None) -> tuple[list[str], n
         n = items.get("os", OS_N_TEST)
         ids = [f"{1000000 + i // 400}#{i}" for i in range(n)]
         mu = math.log(35)
+    elif arm.startswith("synth"):
+        n = items.get("synth", SYNTH_N_TEST)
+        ids = [f"doc_{7 * i + 3:06d}" for i in range(n)]
+        mu = math.log(700)
     else:
         n = items.get("bible", BIBLE_N_TEST)
         ids = bible_ids(n)
@@ -104,7 +112,7 @@ def _variant_shift(lang: str) -> tuple[float, float]:
 
 
 def _arm_shift(arm: str) -> float:
-    return {"un-50mb": -0.3, "un-500mb": -0.6, "os-smax": -0.4, "bible-llama": -0.02}.get(arm, 0.0)
+    return {"un-50mb": -0.3, "un-500mb": -0.6, "os-smax": -0.4, "bible-llama": -0.02, "synth": -0.15}.get(arm, 0.0)
 
 
 def write_neural_run(out: Path, arm: str, lang: str, tok: str, seed: int, has_dev: bool,
@@ -129,8 +137,9 @@ def write_neural_run(out: Path, arm: str, lang: str, tok: str, seed: int, has_de
     init = (tokens + 1) * math.log2(vocab) * 1.02
 
     is_scale = arm[:3] in ("un-", "os-")
+    is_synth = arm.startswith("synth")
     n_train = {"un-5mb": 33_000, "un-50mb": 330_000, "un-500mb": 3_300_000, "os-5mb": 140_000,
-               "os-smax": 420_000}.get(arm, BIBLE_N_TRAIN)
+               "os-smax": 420_000}.get(arm, SYNTH_N_TRAIN if is_synth else BIBLE_N_TRAIN)
     steps_per_epoch = math.ceil(n_train / BIBLE_BATCH)
     epochs = 2 if arm == "un-500mb" else (10 if is_scale else 40)  # prereg §3 budgets
     total = steps_per_epoch * epochs
@@ -139,7 +148,7 @@ def write_neural_run(out: Path, arm: str, lang: str, tok: str, seed: int, has_de
     # per-verse normalized learning-curve area is not constant within a run (H4's verse-level speed model needs that).
     verse_speed = _rng("speed", arm.split("-")[0], base).normal(0, 0.25, n)
     tau = 0.1 * tau_l * tau_v * (1.3 if tok == "byte" else 1.0) * np.exp(verse_speed + r.normal(0, 0.05, n))
-    dev_n = BIBLE_N_DEV if not is_scale else n // 2
+    dev_n = n // 2 if is_scale else (SYNTH_N_DEV if is_synth else BIBLE_N_DEV)
     out.mkdir(parents=True, exist_ok=True)
     meta = {
         "language": lang, "tokenizer": tok, "seed": seed, "backend": "torch", "device": "cpu",

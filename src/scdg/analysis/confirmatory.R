@@ -26,6 +26,9 @@ spec <- fromJSON(file.path(dir, "spec.json"), simplifyVector = TRUE)
 set.seed(spec$seed)
 S <- spec$sesoi
 NB <- spec$n_boot
+# Which natural-language arm the H1-H3 inputs come from ("Bible arm", or "Synthetic arm" for the prereg section 2
+# replication); only used in the labels written to the output.
+ARM_LABEL <- if (is.null(spec$arm_label)) "Bible arm" else spec$arm_label
 t_start <- Sys.time()
 
 read_key <- function(key) {
@@ -327,7 +330,7 @@ h1_test <- function(d, extra = writing) lmm_test(d, "word_order3", "word_order3S
 drop_langs <- function(d, langs) droplevels(d[!d$lang %in% langs, ])
 if (!is.null(vb) && all(c("SOV", "SVO") %in% vb$word_order3)) {
   h1 <- list(claim = "SOV vs SVO changes final verse surprisal by less than 5%",
-             data = "Bible arm, tokenizer A (bpe), final checkpoint; adjusted for the writing-system block",
+             data = paste0(ARM_LABEL, ", tokenizer A (bpe), final checkpoint; adjusted for the writing-system block"),
              primary = h1_test(vb))
   h1$verdict <- h1$primary$verdict
   h1$vif <- vif_term(rhs(c("word_order3", writing)), lb, "word_order3")
@@ -348,7 +351,7 @@ if (!is.null(vb) && all(c("SOV", "SVO") %in% vb$word_order3)) {
 h2_test <- function(d, extra = writing) lmm_test(d, "morphology", "morphologyagglutinative", extra)
 if (!is.null(vy) && all(c("agglutinative", "fusional") %in% vy$morphology)) {
   h2 <- list(claim = "Agglutinative and fusional languages differ by less than 5% with byte-level input",
-             data = "Bible arm, tokenizer B (bytes), final checkpoint; adjusted for the writing-system block",
+             data = paste0(ARM_LABEL, ", tokenizer B (bytes), final checkpoint; adjusted for the writing-system block"),
              primary = h2_test(vy))
   h2$verdict <- h2$primary$verdict
   h2$secondary <- list()
@@ -520,7 +523,7 @@ h3_run_ <- function(d, nb, bl = blocks, nb_family = 0) {
 }
 if (!is.null(lb) && length(blocks$writing) > 0 && sum(lengths(blocks[names(blocks) != "writing"])) > 0) {
   h3 <- list(claim = "The writing-system block adds more explained variance than each grammatical block",
-             data = "Bible arm, tokenizer A, language means of log2 bits; y ~ controls + block + (1|family), ML",
+             data = paste0(ARM_LABEL, ", tokenizer A, language means of log2 bits; y ~ controls + block + (1|family), ML"),
              blocks = lapply(blocks, I), primary = h3_run(lb, NB, nb_family = max(50, NB %/% 4)))
   h3$verdict <- h3$primary$verdict
   bt <- unname(unlist(blocks))
