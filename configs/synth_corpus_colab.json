@@ -3,7 +3,7 @@
   "outcome": "G1a_or_G3_fails",
   "languages": [],
   "exclude": [],
-  "n_specs": 1500,
+  "n_specs": 4500,
   "base_seed": 20270101,
   "max_sentences": 12,
   "spec_filler": "vllm-gemma-4-26b-a4b",
