@@ -46,6 +46,7 @@
 \usepackage{enumitem}
 \usepackage[round,authoryear]{natbib}
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{placeins}
 \usepackage[capitalise,noabbrev]{cleveref}
 \usepackage{xurl}  % break long paths in the narrower text block
 \setlist{itemsep=1pt,topsep=3pt}
@@ -74,9 +75,11 @@ Which Human Languages Do Small Language Models Learn Fastest?}
 
 \clearpage
 \appendix
+\FloatBarrier
 \input{sections/10_statements}
 \input{sections/app_design}
 \input{sections/H_additional_results}
+\FloatBarrier
 \input{sections/app_related}
 \input{sections/app_limitations}
 \input{sections/A_abbreviations}

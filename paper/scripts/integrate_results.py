@@ -90,6 +90,15 @@ def fetch_progress(dest: Path, ref: str = "origin/progress") -> Path:
     return dest / "interim"
 
 
+WITHHOLD_UNTIL_COMPLETE = {"G3": ["Bible extra translations (G3)"]}
+
+
+def sample_langs() -> set[str]:
+    """The registered 50-language Bible sample (data/bible/selection.csv)."""
+    f = REPO / "data" / "bible" / "selection.csv"
+    return {r["lang"] for r in csv.DictReader(f.open())} if f.is_file() else set()
+
+
 def completeness(interim_md: str) -> dict[str, tuple[int, int, str]]:
     """Parse INTERIM.md's arm-completeness table: group -> (eligible, expected, state)."""
     out, on = {}, False
@@ -424,7 +433,7 @@ class Writer:
                                           for x in t.get("transforms") or [] if x.get("class") == "confirmatory"]))
         # Gates (G1b is reported only and has no pass/fail paragraph of its own).
         for g, head in (("G1a", "## G1a"), ("G2", "## G2"), ("G3", "## G3")):
-            chk = gate_check(self.s, g)
+            chk = self.gate(g)
             ok = chk.get("passed")
             choice = None if ok is None else ("pass" if ok else "fail", ["### Pass" if ok else "### Fail"])
             vals = {}
@@ -500,17 +509,31 @@ class Writer:
             num(rho["rho"], 2) + f" ({rho.get('n_langs')} lang.)" if rho.get("rho") is not None else r"\rr", "", grey=True, key="ngram")
         return "\n".join(R) + "\n"
 
+    def gate(self, g: str) -> dict:
+        """Gate check, withheld while a gate's own runs are still mostly missing.
+
+        G3 rests on the extra-translation runs alone, so a value from a handful of them says nothing;
+        show it only once that group is complete."""
+        chk = gate_check(self.s, g)
+        if g in WITHHOLD_UNTIL_COMPLETE and not self.st.complete(WITHHOLD_UNTIL_COMPLETE[g]):
+            return {}
+        return chk
+
     # -- descriptive interim paragraph (exploratory)
     def interim_bible(self) -> str:
         runs = read_csv(self.tables / "runs.csv")
         seed = read_csv(self.tables / "seed_summary.csv")
+        # Only the 50 sample languages: the bible arm also trains script controls (uig-latn, arb-latn).
+        sample = sample_langs()
         bpe = {r["lang"]: float(r["mean"]) for r in seed
-               if r["arm"] == "bible" and r["tokenizer"] == "bpe" and r["metric"] == "mean_log2_bits"}
+               if r["arm"] == "bible" and r["tokenizer"] == "bpe" and r["metric"] == "mean_log2_bits"
+               and (not sample or r["lang"] in sample)}
         if len(bpe) < 2:
             self.files["abs_bible.tex"] = self.pending("H1", "cross-language sentence, no runs yet") + "\n"
             return self.pending("H1", "cross-language Bible arm, no runs yet") + "\n"
         sds = self.sds = sorted(float(r["sd"]) for r in seed if r["arm"] == "bible" and r["tokenizer"] == "bpe"
-                     and r["metric"] == "mean_log2_bits" and r["sd"] not in ("", "nan") and int(r["n_seeds"]) > 1)
+                     and r["metric"] == "mean_log2_bits" and r["sd"] not in ("", "nan") and int(r["n_seeds"]) > 1
+                     and r["lang"] in bpe)
         char = {r["lang"]: float(r["mean_log2_bits"]) for r in runs
                 if r["arm"] == "bible-ngram-char" and not r.get("variant") and r["lang"] in bpe}
         diff = {k: bpe[k] - char[k] for k in bpe if k in char}
@@ -542,10 +565,11 @@ class Writer:
                 txt.append("The neural model needs more bits than the 5-gram for "
                            + and_join([f"{nm(k)} ({P(pct(diff[k]))})" for k in worse])
                            + "; for the other languages it is cheaper, by up to "
-                           + P(pct(min(diff.values()))) + f" ({nm(min(diff, key=diff.get))}).")
+                           + P(pct(min(diff.values())).replace("$-$", "")) + f" ({nm(min(diff, key=diff.get))}).")
             else:
                 txt.append(f"The neural model beats the 5-gram on every language, by "
-                           f"{P(pct(max(diff.values())))} to {P(pct(min(diff.values())))}.")
+                           f"{P(pct(max(diff.values())).replace('$-$', ''))} to "
+                           f"{P(pct(min(diff.values())).replace('$-$', ''))}.")
         return " ".join(txt) + "\n"
 
     # -- macros
@@ -555,7 +579,7 @@ class Writer:
              rf"\renewcommand{{\ResStamp}}{{{tex_escape(self.stamp)}}}",
              rf"\renewcommand{{\ResNRuns}}{{{n_runs if n_runs is not None else 0}}}"]
         for g in ("G1a", "G1b", "G2", "G3"):
-            chk = gate_check(self.s, g)
+            chk = self.gate(g)
             mac = {"G1a": "ResGOneA", "G1b": "ResGOneB", "G2": "ResGTwo", "G3": "ResGThree"}[g]
             L.append(rf"\renewcommand{{\{mac}}}{{{self.st.wrap(g, num(chk.get('value'))) if chk.get('value') is not None else r'\rr'}}}")
         rho = (((self.s.get("gates") or {}).get("baseline_agreement") or {}).get("bpe vs bible-ngram-char") or {}).get("rho")

@@ -221,7 +221,7 @@ def tokenizer_agreement(ranks: pd.DataFrame, out: Path, arm: str = "bible", a: s
 
 
 def scale_slopes(runs: pd.DataFrame, out: Path, arms, name: str, title: str, tokenizer: str = "bpe") -> list[Path]:
-    """Slope chart of language ranks across data sizes (supports G2). Rank by mean log2 bits per document.
+    """Slope chart of language ranks across data sizes (supports G2). Rank by mean log2 bits per held-out unit.
 
     Only languages with a run at every size shown are ranked; the axis label says when some are left out.
     """
@@ -249,7 +249,7 @@ def scale_slopes(runs: pd.DataFrame, out: Path, arms, name: str, title: str, tok
     ax.set_xlim(-0.45, len(present) - 0.55)
     ax.set_yticks(range(1, len(langs) + 1))
     ax.set_ylim(len(langs) + 0.4, 0.6)
-    ax.set_ylabel("Rank (1 = fewest bits per document)")
+    ax.set_ylabel("Rank (1 = fewest bits)")
     label = "Training data per language"
     if len(r) < len(wide):
         label += f"\n({len(r)} of {len(wide)} languages have every size so far)"
@@ -320,9 +320,9 @@ def h1b_scale(runs: pd.DataFrame, out: Path, name: str = "fig0_h1b_scale", token
               sesoi: float = 0.070, arms=("un-5mb", "un-50mb", "un-500mb")) -> list[Path]:
     """Headline figure for H1b: UN English variant minus its identity control at each training size.
 
-    Mean over seeds of the run-level mean log2 bits per held-out document, variant minus identity, with a
+    Mean over seeds of the run-level mean log2 bits per held-out UN sentence, variant minus identity, with a
     95% Welch interval over seeds (none when a size has one seed, as the 500 MB tier does at first). The
-    registered TOST with document and seed random effects is in confirmatory.R; this is descriptive.
+    registered TOST with sentence and seed random effects is in confirmatory.R; this is descriptive.
     """
     from .counterfactual import welch_diff
 
@@ -364,7 +364,7 @@ def h1b_scale(runs: pd.DataFrame, out: Path, name: str = "fig0_h1b_scale", token
     ax.set_xticklabels([f"{s:g} MB" for s in sorted(e["size"].unique())])
     ax.minorticks_off()
     ax.set_xlabel("Training data (English UTF-8 bytes, log scale)")
-    ax.set_ylabel("Variant minus identity (log2 bits per document)")
+    ax.set_ylabel("Variant minus identity (log2 bits per sentence)")
     sec = ax.secondary_yaxis("right", functions=(lambda y: (2.0 ** y - 1) * 100, lambda p: np.log2(1 + p / 100)))
     sec.set_ylabel("Change in bits (%)")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=2, fontsize=7.5)
