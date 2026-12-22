@@ -8,7 +8,7 @@ name: Paper results
 # tests without a verdict print [PENDING], which a \draftfalse build refuses.
 #
 # One job. Before anything is pushed, the paper is built in the Paper workflow's pinned TeX Live image and must
-# pass `make check` and `make check-neurips` (main text within 9 pages); otherwise nothing is pushed.
+# pass `make check`, `make check-neurips` (main text within 9 pages) and the arXiv draft bundle check; otherwise nothing is pushed.
 
 on:
   workflow_run:
@@ -46,7 +46,7 @@ jobs:
           if [ -z "$(git status --porcelain paper)" ]; then echo "paper unchanged"; exit 0; fi
           docker run --rm -v "$PWD:/repo" -w /repo/paper \
             texlive/texlive:TL2025-historic@sha256:3d914d7a71f700f1f77a6f4a4b357f05254218befd0e2c3fed14e872475f63c5 \
-            sh -c 'make && make check && make check-neurips'
+            sh -c 'make && make check && make check-neurips && python3 scripts/make_arxiv.py --draft'
       - name: Push a branch if the paper changed
         id: push
         run: |
