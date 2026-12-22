@@ -9,15 +9,15 @@
     "data": "Bible arm, tokenizer A (bpe), final checkpoint; adjusted for the writing-system block",
     "primary": {
       "term": "word_order3SOV",
-      "est": 0.0915071298274315,
-      "se": 0.0500843213604918,
-      "df": 37.9999618678834,
-      "p": 0.0755526749328365,
-      "ci90": [0.00706724272835689, 0.175947016926506],
-      "ci95": [-0.0098832813794402, 0.192897541034303],
-      "p_tost": 0.66497808334367,
+      "est": 0.0915071298711809,
+      "se": 0.0500843110732409,
+      "df": 37.9999741570719,
+      "p": 0.0755526146575283,
+      "ci90": [0.00706726079818591, 0.175946998944176],
+      "ci95": [-0.0098832594334394, 0.192897519175801],
+      "p_tost": 0.664978115857146,
       "bounds": [-0.07, 0.07],
-      "pct_change": 6.54826713651284,
+      "pct_change": 6.5482671397439,
       "verdict": "inconclusive",
       "model_used": "default optimizer",
       "converged": true,
@@ -26,21 +26,21 @@
       "singular_rule": "original fit singular: refitted without (1|family); verdict from the refit, both reported",
       "singular_original_fit": {
         "term": "word_order3SOV",
-        "est": 0.0915071297045629,
-        "se": 0.0500832328330375,
-        "df": 38.0025311494258,
-        "p": 0.0755460485442287,
-        "ci90": [0.00706922043575048, 0.175945038973375],
-        "ci95": [-0.00988085278918382, 0.19289511219831],
-        "p_tost": 0.664981529871875,
+        "est": 0.0915071296115,
+        "se": 0.0500842951602581,
+        "df": 37.9999535788846,
+        "p": 0.0755525306324372,
+        "ci90": [0.00706728622465792, 0.175946972998342],
+        "ci95": [-0.00988322928206627, 0.192897488505066],
+        "p_tost": 0.664978162535915,
         "bounds": [-0.07, 0.07],
-        "pct_change": 6.54826712743857,
+        "pct_change": 6.54826712056553,
         "verdict": "inconclusive",
-        "model_used": "default optimizer",
+        "model_used": "bobyqa",
         "converged": true,
         "singular": true,
         "n_obs": 98931,
-        "family_sd": 3.05169121233916e-06
+        "family_sd": 0
       }
     },
     "verdict": "inconclusive",
@@ -48,16 +48,35 @@
     "secondary": {
       "unadjusted": {
         "term": "word_order3SOV",
-        "est": 0.106320628941384,
-        "se": 0.0390964761255725,
-        "df": 44.0000649185405,
-        "p": 0.00932475789855593,
-        "ci90": [0.0406295598611661, 0.172011698021601],
-        "ci95": [0.0275268619664068, 0.185114395916361],
-        "p_tost": 0.82102110801757,
+        "est": 0.106313920444717,
+        "se": 0.0391035802673848,
+        "df": 43.9605845374151,
+        "p": 0.00934348321243816,
+        "ci90": [0.0406096458057949, 0.172018195083639],
+        "ci95": [0.0275038369316483, 0.185124003957786],
+        "p_tost": 0.820931627493956,
         "bounds": [-0.07, 0.07],
-        "pct_change": 7.64793382489179,
+        "pct_change": 7.64743326579527,
         "verdict": "refuted",
+        "model_used": "default optimizer",
+        "converged": true,
+        "singular": true,
+        "n_obs": 98931,
+        "singular_rule": "singular fit, but not in the family term (family SD > 0); kept as fitted",
+        "family_sd": 0.00138182103643597
+      },
+      "also_adjusted_for_morphology": {
+        "term": "word_order3SOV",
+        "est": -0.0722281880133165,
+        "se": 0.0726790365762368,
+        "df": 31.9780249958277,
+        "p": 0.327782689047743,
+        "ci90": [-0.195340911720358, 0.0508845356937254],
+        "ci95": [-0.220274530961432, 0.0758181549347987],
+        "p_tost": 0.512133549830094,
+        "bounds": [-0.07, 0.07],
+        "pct_change": -4.88321797623612,
+        "verdict": "inconclusive",
         "model_used": "default optimizer",
         "converged": true,
         "singular": true,
@@ -65,45 +84,40 @@
         "singular_rule": "original fit singular: refitted without (1|family); verdict from the refit, both reported",
         "singular_original_fit": {
           "term": "word_order3SOV",
-          "est": 0.10632062888349,
-          "se": 0.0390962668715679,
-          "df": 44.0005539205433,
-          "p": 0.00932437436355152,
-          "ci90": [0.0406299270979562, 0.172011330669024],
-          "ci95": [0.0275273083650239, 0.185113949401956],
-          "p_tost": 0.821022409696144,
+          "est": -0.0722281892939661,
+          "se": 0.0726664596859288,
+          "df": 31.9944689986147,
+          "p": 0.327696419475229,
+          "ci90": [-0.195317721921235, 0.0508613433333026],
+          "ci95": [-0.220245927527562, 0.0757895489396301],
+          "p_tost": 0.512135704931354,
           "bounds": [-0.07, 0.07],
-          "pct_change": 7.64793382057201,
-          "verdict": "refuted",
+          "pct_change": -4.88321806066926,
+          "verdict": "inconclusive",
           "model_used": "default optimizer",
           "converged": true,
           "singular": true,
           "n_obs": 98931,
-          "family_sd": 4.03124142061172e-06
+          "family_sd": 0
         }
       },
-      "also_adjusted_for_morphology": {
+      "tokenizer_B": {
         "term": "word_order3SOV",
-        "est": -0.0722308000261954,
-        "se": 0.0726664207013428,
-        "df": 31.9855788917327,
-        "p": 0.327680998871895,
-        "ci90": [-0.195321286422946, 0.0508596863705549],
-        "ci95": [-0.220250072630154, 0.0757884725777631],
-        "p_tost": 0.512149899656641,
+        "est": -0.0875645829854642,
+        "se": 0.127385113953282,
+        "df": 2.87659448347329,
+        "p": 0.543142212243881,
+        "ci90": [-0.392664447024711, 0.217535281053782],
+        "ci95": [-0.502979393757559, 0.327850227786631],
+        "p_tost": 0.550293690072563,
         "bounds": [-0.07, 0.07],
-        "pct_change": -4.88339018590462,
+        "pct_change": -5.888990071551,
         "verdict": "inconclusive",
         "model_used": "default optimizer",
         "converged": true,
-        "singular": true,
-        "n_obs": 98931,
-        "singular_rule": "singular fit, but not in the family term (family SD > 0); kept as fitted",
-        "family_sd": 0.000645557346124091
-      },
-      "tokenizer_B": {
-        "verdict": "not estimable",
-        "reason": "fewer than two families in the data"
+        "singular": false,
+        "n_obs": 33650,
+        "dropped_terms": ["space_separated"]
       }
     },
     "robustness": {
@@ -131,15 +145,15 @@
       },
       "without_quality_risk": {
         "term": "word_order3SOV",
-        "est": 0.115686556024473,
-        "se": 0.0503554068539935,
-        "df": 31.0001340212941,
-        "p": 0.0285083710026101,
-        "ci90": [0.0303080292669412, 0.201065082782004],
-        "ci95": [0.0129860446427149, 0.21838706740623],
-        "p_tost": 0.814371657387086,
+        "est": 0.115686556044989,
+        "se": 0.0503554013103986,
+        "df": 31.0000684645495,
+        "p": 0.0285083699674501,
+        "ci90": [0.030308033126966, 0.201065078963013],
+        "ci95": [0.0129860471668482, 0.21838706492313],
+        "p_tost": 0.814371676138514,
         "bounds": [-0.07, 0.07],
-        "pct_change": 8.34905390740042,
+        "pct_change": 8.34905390894127,
         "verdict": "refuted",
         "model_used": "default optimizer",
         "converged": true,
@@ -148,34 +162,34 @@
         "singular_rule": "original fit singular: refitted without (1|family); verdict from the refit, both reported",
         "singular_original_fit": {
           "term": "word_order3SOV",
-          "est": 0.115686555793736,
-          "se": 0.0503541870129358,
-          "df": 31.0022914280201,
-          "p": 0.0285043125826628,
-          "ci90": [0.0303102802475579, 0.201062831339915],
-          "ci95": [0.0129888219505513, 0.218384289636922],
-          "p_tost": 0.814377616696537,
+          "est": 0.115686556167431,
+          "se": 0.0503553462040766,
+          "df": 31.0001563822055,
+          "p": 0.0285081886599437,
+          "ci90": [0.0303081341393436, 0.201064978195518],
+          "ci95": [0.0129861714844669, 0.218386940850394],
+          "p_tost": 0.81437194496487,
           "bounds": [-0.07, 0.07],
-          "pct_change": 8.34905389007172,
+          "pct_change": 8.34905391813683,
           "verdict": "refuted",
           "model_used": "default optimizer",
           "converged": true,
           "singular": true,
           "n_obs": 84798,
-          "family_sd": 1.21827478323115e-05
+          "family_sd": 3.14879682652571e-06
         }
       },
       "without_not_coded": {
         "term": "word_order3SOV",
-        "est": -0.00599847604657583,
-        "se": 0.078210837519256,
-        "df": 15.963777021242,
-        "p": 0.939818220722765,
-        "ci90": [-0.142564505902303, 0.130567553809151],
-        "ci95": [-0.171828625927654, 0.159831673834502],
-        "p_tost": 0.2126107015542,
+        "est": -0.00599847591244426,
+        "se": 0.0782108400974389,
+        "df": 15.9637912890114,
+        "p": 0.939818223201422,
+        "ci90": [-0.142564502766068, 0.13056755094118],
+        "ci95": [-0.171828619185185, 0.159831667360296],
+        "p_tost": 0.212610703248402,
         "bounds": [-0.07, 0.07],
-        "pct_change": -0.414919496497246,
+        "pct_change": -0.41491948723853,
         "verdict": "inconclusive",
         "model_used": "default optimizer",
         "converged": true,
@@ -184,15 +198,15 @@
         "singular_rule": "original fit singular: refitted without (1|family); verdict from the refit, both reported",
         "singular_original_fit": {
           "term": "word_order3SOV",
-          "est": -0.00599847653607154,
-          "se": 0.0781511752288968,
-          "df": 16.0004415575887,
-          "p": 0.939770201887132,
-          "ci90": [-0.14244110671385, 0.130444153641707],
-          "ci95": [-0.171671195465215, 0.159674242393072],
-          "p_tost": 0.212423975239589,
+          "est": -0.00599847664281749,
+          "se": 0.0781547802516963,
+          "df": 15.9981971322741,
+          "p": 0.939773105508857,
+          "ci90": [-0.142448574796891, 0.130451621511256],
+          "ci95": [-0.171680726903713, 0.159683773618078],
+          "p_tost": 0.212435273041296,
           "bounds": [-0.07, 0.07],
-          "pct_change": -0.414919530285729,
+          "pct_change": -0.41491953765409,
           "verdict": "inconclusive",
           "model_used": "default optimizer",
           "converged": true,
@@ -203,15 +217,15 @@
       },
       "without_pre1950_editions": {
         "term": "word_order3SOV",
-        "est": 0.112619587593373,
-        "se": 0.0527388319219835,
-        "df": 31.9941752778403,
-        "p": 0.0404807891957013,
-        "ci90": [0.0232853888846017, 0.201953786302144],
-        "ci95": [0.00519333532997877, 0.220045839856767],
-        "p_tost": 0.787506679785543,
+        "est": 0.112619587779502,
+        "se": 0.0527388306951839,
+        "df": 31.9941341470699,
+        "p": 0.040480794701725,
+        "ci90": [0.0232853877253975, 0.201953787833606],
+        "ci95": [0.0051933325977139, 0.22004584296129],
+        "p_tost": 0.787506682308144,
         "bounds": [-0.07, 0.07],
-        "pct_change": 8.11896358784054,
+        "pct_change": 8.11896360178947,
         "verdict": "refuted",
         "model_used": "default optimizer",
         "converged": true,
@@ -220,34 +234,34 @@
         "singular_rule": "original fit singular: refitted without (1|family); verdict from the refit, both reported",
         "singular_original_fit": {
           "term": "word_order3SOV",
-          "est": 0.112619587974374,
-          "se": 0.0527353856327734,
-          "df": 32.0005434008108,
-          "p": 0.0404669496504481,
-          "ci90": [0.0232917568170616, 0.201947419131686],
-          "ci95": [0.00520119413683477, 0.220037981811913],
-          "p_tost": 0.787522250036017,
+          "est": 0.1126196038088,
+          "se": 0.0527318519574325,
+          "df": 32.0065712544542,
+          "p": 0.0404528602943106,
+          "ci90": [0.02329825964339, 0.201940947974209],
+          "ci95": [0.00520920116529754, 0.220030006452302],
+          "p_tost": 0.787538252915879,
           "bounds": [-0.07, 0.07],
-          "pct_change": 8.11896361639366,
+          "pct_change": 8.1189648030628,
           "verdict": "refuted",
           "model_used": "default optimizer",
           "converged": true,
           "singular": true,
           "n_obs": 84798,
-          "family_sd": 0
+          "family_sd": 8.66294608919837e-05
         }
       },
       "exploratory_without_goldfish_bible": {
         "term": "word_order3SOV",
-        "est": 0.103183156245223,
-        "se": 0.082904422780367,
-        "df": 14.0005578591111,
-        "p": 0.233709627198885,
-        "ci90": [-0.0428368327809208, 0.249203145271366],
-        "ci95": [-0.0746284814152956, 0.280994793905741],
-        "p_tost": 0.652496445157297,
+        "est": 0.103183155552905,
+        "se": 0.0829044176216377,
+        "df": 14.0005507489072,
+        "p": 0.233709612719695,
+        "ci90": [-0.0428368296268271, 0.249203140732637],
+        "ci95": [-0.0746284795147156, 0.280994790620526],
+        "p_tost": 0.652496449598415,
         "bounds": [-0.07, 0.07],
-        "pct_change": 7.4140829691616,
+        "pct_change": 7.41408291761594,
         "verdict": "inconclusive",
         "model_used": "default optimizer",
         "converged": true,
@@ -256,35 +270,35 @@
         "singular_rule": "original fit singular: refitted without (1|family); verdict from the refit, both reported",
         "singular_original_fit": {
           "term": "word_order3SOV",
-          "est": 0.103183156268288,
-          "se": 0.0829063658166208,
-          "df": 13.9995322988516,
-          "p": 0.233721500788158,
-          "ci90": [-0.0428410108748731, 0.249207323411448],
-          "ci95": [-0.074633870801512, 0.281000183338087],
-          "p_tost": 0.652492851114279,
+          "est": 0.103183155529473,
+          "se": 0.0829011565734075,
+          "df": 14.0021950503618,
+          "p": 0.23368979500342,
+          "ci90": [-0.0428298744213468, 0.249196185480293],
+          "ci95": [-0.0746195265381928, 0.280985837597139],
+          "p_tost": 0.652502465523326,
           "bounds": [-0.07, 0.07],
-          "pct_change": 7.41408297087887,
+          "pct_change": 7.41408291587136,
           "verdict": "inconclusive",
           "model_used": "default optimizer",
           "converged": true,
           "singular": true,
           "n_obs": 50475,
-          "family_sd": 2.21323470415902e-05
+          "family_sd": 0
         }
       },
       "writing_block": {
         "plus_grapheme_inventory": {
           "term": "word_order3SOV",
-          "est": 0.109422339007227,
-          "se": 0.0502430356261648,
-          "df": 37.0323269484654,
-          "p": 0.0358596541584607,
-          "ci90": [0.0246595339714316, 0.194185144043022],
-          "ci95": [0.00762327850228267, 0.211221399512171],
-          "p_tost": 0.781170218176106,
+          "est": 0.109422339475321,
+          "se": 0.0499126049599643,
+          "df": 37.7691890773653,
+          "p": 0.0345940023842085,
+          "ci90": [0.0252591108787625, 0.193585568071879],
+          "ci95": [0.00835927152561559, 0.210485407425026],
+          "p_tost": 0.782720240819815,
           "bounds": [-0.07, 0.07],
-          "pct_change": 7.87961956073921,
+          "pct_change": 7.87961959574162,
           "verdict": "refuted",
           "model_used": "default optimizer",
           "converged": true,
@@ -293,34 +307,34 @@
           "singular_rule": "original fit singular: refitted without (1|family); verdict from the refit, both reported",
           "singular_original_fit": {
             "term": "word_order3SOV",
-            "est": 0.109422339003885,
-            "se": 0.0502564422274648,
-            "df": 37.0027842045671,
-            "p": 0.0359114863467231,
-            "ci90": [0.0246351797787961, 0.194209498228974],
-            "ci95": [0.00759337317075318, 0.211251304837017],
-            "p_tost": 0.781107614516024,
+            "est": 0.109422339540944,
+            "se": 0.0502588994201722,
+            "df": 36.99738760532,
+            "p": 0.0359209867705687,
+            "ci90": [0.0246307172781927, 0.194213961803695],
+            "ci95": [0.00758789361997347, 0.211256785461914],
+            "p_tost": 0.78109614689056,
             "bounds": [-0.07, 0.07],
-            "pct_change": 7.87961956048933,
+            "pct_change": 7.87961960064867,
             "verdict": "refuted",
             "model_used": "default optimizer",
             "converged": true,
             "singular": true,
             "n_obs": 98931,
-            "family_sd": 5.89880671448884e-06
+            "family_sd": 7.78931590712077e-06
           }
         },
         "continuous_block": {
           "term": "word_order3SOV",
-          "est": 0.0954573963042622,
-          "se": 0.0475394593422239,
-          "df": 41.0004058717185,
-          "p": 0.051267038886971,
-          "ci90": [0.0154543042495758, 0.175460488358949],
-          "ci95": [-0.000550460686998849, 0.191465253295523],
-          "p_tost": 0.702401526275128,
+          "est": 0.0954573959158728,
+          "se": 0.0475394703724168,
+          "df": 41.0003356266311,
+          "p": 0.0512671027810859,
+          "ci90": [0.0154542821305538, 0.175460509701192],
+          "ci95": [-0.000550488346647018, 0.191465280178393],
+          "p_tost": 0.702401478450169,
           "bounds": [-0.07, 0.07],
-          "pct_change": 6.84040843495335,
+          "pct_change": 6.84040840619073,
           "verdict": "inconclusive",
           "model_used": "default optimizer",
           "converged": true,
@@ -329,21 +343,21 @@
           "singular_rule": "original fit singular: refitted without (1|family); verdict from the refit, both reported",
           "singular_original_fit": {
             "term": "word_order3SOV",
-            "est": 0.0954573963190235,
-            "se": 0.0475165912457296,
-            "df": 41.0592517199565,
-            "p": 0.0511506623351366,
-            "ci90": [0.01549543734507, 0.175419355292977],
-            "ci95": [-0.000500101114496415, 0.191414893752543],
-            "p_tost": 0.70249186166286,
+            "est": 0.0954573961229409,
+            "se": 0.0475395634038478,
+            "df": 41.0001960066589,
+            "p": 0.0512675597341593,
+            "ci90": [0.0154541194799695, 0.175460672765912],
+            "ci95": [-0.000550685949185364, 0.191465478195067],
+            "p_tost": 0.702401116089086,
             "bounds": [-0.07, 0.07],
-            "pct_change": 6.8404084360465,
+            "pct_change": 6.84040842152538,
             "verdict": "inconclusive",
-            "model_used": "default optimizer",
+            "model_used": "bobyqa",
             "converged": true,
             "singular": true,
             "n_obs": 98931,
-            "family_sd": 1.24503207467304e-05
+            "family_sd": 0
           }
         }
       }
@@ -355,103 +369,235 @@
     "claim": "Agglutinative and fusional languages differ by less than 5% with byte-level input",
     "data": "Bible arm, tokenizer B (bytes), final checkpoint; adjusted for the writing-system block",
     "primary": {
-      "verdict": "not estimable",
-      "reason": "fewer than two families in the data"
+      "term": "morphologyagglutinative",
+      "est": 0.213656634965629,
+      "se": 0.0853309450893197,
+      "df": 3.06494398053547,
+      "p": 0.0856244762542834,
+      "ci90": [0.0145648097314606, 0.412748460199798],
+      "ci95": [-0.0546780954315008, 0.481991365362759],
+      "p_tost": 0.905535864868763,
+      "bounds": [-0.07, 0.07],
+      "pct_change": 15.9623628330324,
+      "verdict": "inconclusive",
+      "model_used": "bobyqa",
+      "converged": true,
+      "singular": false,
+      "n_obs": 33650,
+      "dropped_terms": ["space_separated"]
     },
-    "verdict": "not estimable",
+    "verdict": "inconclusive",
     "secondary": {
       "flexivity": {
-        "verdict": "not estimable",
-        "reason": "no fallback step could fit y ~ flexivity + log_bp + script_type + translation_style"
+        "term": "flexivity",
+        "est": 0.170201438000948,
+        "se": 0.120100485352039,
+        "df": 5.00492226080065,
+        "p": 0.215568826196836,
+        "ci95": [-0.138435385699349, 0.478838261701245],
+        "model_used": "bobyqa",
+        "converged": true,
+        "singular": false,
+        "n_obs": 25574,
+        "n_langs": 13,
+        "unit": "log2 bits per unit flexivity (0-1)"
       },
       "tokenizer_A": {
         "term": "morphologyagglutinative",
-        "est": 0.0440639112960757,
-        "se": 0.0391976942935415,
-        "df": 18.7145653471751,
-        "p": 0.275164330686084,
-        "ci90": [-0.0237670633033318, 0.111894885895483],
-        "ci95": [-0.0380625795102925, 0.126190402102444],
-        "p_tost": 0.258122652717725,
+        "est": 0.0440172577187256,
+        "se": 0.0391599912514292,
+        "df": 35.2622651535396,
+        "p": 0.26859156006121,
+        "ci90": [-0.0221330117615987, 0.11016752719905],
+        "ci95": [-0.0354606198870629, 0.123495135324514],
+        "p_tost": 0.255661878806987,
         "bounds": [-0.07, 0.07],
-        "pct_change": 3.10139916356138,
+        "pct_change": 3.09806514549651,
         "verdict": "inconclusive",
         "model_used": "default optimizer",
         "converged": true,
         "singular": true,
         "n_obs": 98931,
         "singular_rule": "singular fit, but not in the family term (family SD > 0); kept as fitted",
-        "family_sd": 0.0023270066182621
+        "family_sd": 0.000446297030633568
       },
       "interaction": {
         "gap_tokenizer_A": {
           "term": "morphologyagglutinative",
-          "est": 0.0453426460761502,
-          "se": 0.0383007577529283,
-          "df": 29.7058407487443,
-          "p": 0.245856388538496
+          "est": 0.0495336199459489,
+          "se": 0.0385951264519051,
+          "df": 37.2015336275351,
+          "p": 0.207283590668858
         },
         "change_under_bytes": {
           "term": "morphologyagglutinative:tokenizerbyte",
-          "est": 0.0697600677624811,
-          "se": 0.0608197756918577,
-          "df": 11.8098551726308,
-          "p": 0.274089927825735
+          "est": 0.0270636686998086,
+          "se": 0.0332422833942168,
+          "df": 14.8830921732979,
+          "p": 0.428402746832705
         },
-        "one_sided_95_bound": 0.178303997910076,
+        "one_sided_95_bound": 0.0853691399982991,
         "gap_shrinks": false,
         "model_used": "default optimizer",
         "converged": true,
         "singular": true,
-        "n_obs": 123832,
-        "singular_rule": "singular fit, but not in the family term (family SD > 0); kept as fitted",
-        "family_sd": 0.00127671311222732
+        "n_obs": 132581,
+        "singular_rule": "original fit singular: refitted without (1|family); verdict from the refit, both reported"
       }
     },
     "robustness": {
       "bootstrap_lofo": {
         "level": "language means, (1|family)",
-        "estimate": 0.280251425963109,
-        "wild_cluster": null,
-        "boot_ci95": [null, null],
-        "boot_ci90": [null, null],
+        "estimate": 0.144121686792039,
+        "wild_cluster": {
+          "method": "wild cluster bootstrap-t, Rademacher weights at family level, OLS on language means, CR1 SE",
+          "estimate_ols": 0.144121686792038,
+          "se_cr1": 0.0370321418519471,
+          "t": 3.89179992257078,
+          "p_wild": 0.248,
+          "ci95": [0.0947764620100217, 0.193466911574105],
+          "ci90": [0.0947764620100217, 0.193466911574105],
+          "n_boot": 2000,
+          "n_families": 3,
+          "boot_failed": 0
+        },
+        "boot_ci95": [0.0947764620100217, 0.193466911574105],
+        "boot_ci90": [0.0947764620100217, 0.193466911574105],
         "n_boot": 2000,
-        "boot_failed": 2000,
-        "lofo_range": [null, null],
+        "boot_failed": 0,
+        "lofo_range": [0.144121686792039, 0.276122840103544],
         "lofo_flagged": []
       },
       "without_quality_risk": {
-        "verdict": "not estimable",
-        "reason": "fewer than two families in the data"
+        "term": "morphologyagglutinative",
+        "est": 0.200719464641831,
+        "se": 0.0844972489476676,
+        "df": 1.68448250232962,
+        "p": 0.163851859580517,
+        "ci90": [-0.0806066206849031, 0.482045549968566],
+        "ci95": [-0.236572977816749, 0.638011907100411],
+        "p_tost": 0.858083768927377,
+        "bounds": [-0.07, 0.07],
+        "pct_change": 14.9271347856954,
+        "verdict": "inconclusive",
+        "model_used": "bobyqa",
+        "converged": true,
+        "singular": false,
+        "n_obs": 31631,
+        "dropped_terms": ["space_separated"]
       },
       "without_not_coded": {
-        "verdict": "not estimable",
-        "reason": "fewer than two families in the data"
+        "term": "morphologyagglutinative",
+        "est": 0.148473082663714,
+        "se": 0.22195179989961,
+        "df": 2.20833701292031e-05,
+        "p": 0.999875205018382,
+        "ci90": [null, null],
+        "ci95": [null, null],
+        "p_tost": 0.500055357962744,
+        "bounds": [-0.07, 0.07],
+        "pct_change": 10.8395748884832,
+        "verdict": "inconclusive",
+        "model_used": "dropped seed-within-language intercept",
+        "converged": true,
+        "singular": false,
+        "n_obs": 19517,
+        "dropped_terms": ["space_separated"]
       },
       "without_pre1950_editions": {
-        "verdict": "not estimable",
-        "reason": "fewer than two families in the data"
+        "term": "morphologyagglutinative",
+        "est": 0.186531381014144,
+        "se": 0.0732364577618692,
+        "df": 6.99875457729554,
+        "p": 0.0382779497752627,
+        "ci90": [0.0477754402231682, 0.325287321805121],
+        "ci95": [0.0133484296037009, 0.359714332424588],
+        "p_tost": 0.922196958066995,
+        "bounds": [-0.07, 0.07],
+        "pct_change": 13.8024313779685,
+        "verdict": "refuted",
+        "model_used": "Nelder-Mead",
+        "converged": true,
+        "singular": false,
+        "n_obs": 27593,
+        "dropped_terms": ["space_separated"]
       },
       "exploratory_without_goldfish_bible": {
-        "verdict": "not estimable",
-        "reason": "fewer than two families in the data"
+        "term": "morphologyagglutinative",
+        "est": -0.114755708939049,
+        "se": 0.214419424675662,
+        "df": 5.15485820679068e-05,
+        "p": 0.999742056565559,
+        "ci90": [null, null],
+        "ci95": [null, null],
+        "p_tost": 0.500104715121323,
+        "bounds": [-0.07, 0.07],
+        "pct_change": -7.64613200191528,
+        "verdict": "inconclusive",
+        "model_used": "bobyqa",
+        "converged": true,
+        "singular": false,
+        "n_obs": 23555,
+        "dropped_terms": ["space_separated"]
       },
       "without_low_confidence_morphology": {
-        "verdict": "not estimable",
-        "reason": "fewer than two families in the data"
+        "term": "morphologyagglutinative",
+        "est": 0.0873340002931739,
+        "se": 0.242360103593031,
+        "df": 1.46928008092676e-07,
+        "p": 0.999998892292118,
+        "ci90": [null, null],
+        "ci95": [null, null],
+        "p_tost": 0.500000435058132,
+        "bounds": [-0.07, 0.07],
+        "pct_change": 6.24051168815294,
+        "verdict": "inconclusive",
+        "model_used": "default optimizer",
+        "converged": true,
+        "singular": false,
+        "n_obs": 27593,
+        "dropped_terms": ["space_separated"]
       },
       "writing_block": {
         "plus_grapheme_inventory": {
-          "verdict": "not estimable",
-          "reason": "fewer than two families in the data"
+          "term": "morphologyagglutinative",
+          "est": 0.223219840663352,
+          "se": 0.0909426260205721,
+          "df": 3.67818945665181,
+          "p": 0.0756401882097799,
+          "ci90": [0.0243662240907563, 0.422073457235948],
+          "ci95": [-0.0382330109075777, 0.484672692234282],
+          "p_tost": 0.913236323984778,
+          "bounds": [-0.07, 0.07],
+          "pct_change": 16.7335969181154,
+          "verdict": "inconclusive",
+          "model_used": "bobyqa",
+          "converged": true,
+          "singular": false,
+          "n_obs": 33650,
+          "dropped_terms": ["space_separated"]
         },
         "continuous_block": {
-          "verdict": "not estimable",
-          "reason": "fewer than two families in the data"
+          "term": "morphologyagglutinative",
+          "est": 0.285211555929344,
+          "se": 0.0739453435128516,
+          "df": 10.9339848748459,
+          "p": 0.00269611017188252,
+          "ci90": [0.152340827935425, 0.418082283923263],
+          "ci95": [0.122338984134759, 0.448084127723929],
+          "p_tost": 0.992869928291264,
+          "bounds": [-0.07, 0.07],
+          "pct_change": 21.8588943720729,
+          "verdict": "refuted",
+          "model_used": "default optimizer",
+          "converged": true,
+          "singular": false,
+          "n_obs": 33650,
+          "dropped_terms": ["space_separated"]
         }
       }
     },
-    "residual_sd": 0.081968013997404,
+    "residual_sd": 0.0744567404091308,
     "low_powered": true
   },
   "low_power_rule": {
@@ -465,11 +611,11 @@
       "n_langs": 49
     },
     "H2": {
-      "value": 0.081968013997404,
-      "residual_sd_language_means": 0.0823861983107121,
-      "seed_noise_var": 6.87303534133617e-05,
-      "model": "y ~ morphology + log_bp + script_type + space_separated + translation_style (OLS: mixed model failed)",
-      "n_langs": 13
+      "value": 0.0744567404091308,
+      "residual_sd_language_means": 0.0749552436632655,
+      "seed_noise_var": 7.44823602668043e-05,
+      "model": "y ~ morphology + log_bp + script_type + space_separated + translation_style + (1 | family), REML",
+      "n_langs": 17
     },
     "realized_sd": 0.118779336792878,
     "low_powered": true
@@ -496,24 +642,24 @@
         "pragmatics": 0.12223095736796
       },
       "lower95_one_sided": {
-        "syntax": -0.372261012662697,
-        "morphology": -0.364026091510648,
-        "pragmatics": -0.175627656355255
+        "syntax": -0.378482082072562,
+        "morphology": -0.364629351430044,
+        "pragmatics": -0.179382391090671
       },
       "p_one_sided_negative": {
-        "syntax": 0.32783608195902,
-        "morphology": 0.322838580709645,
-        "pragmatics": 0.710644677661169
+        "syntax": 0.333833083458271,
+        "morphology": 0.316341829085457,
+        "pragmatics": 0.711644177911045
       },
       "p_holm": {
-        "syntax": 0.968515742128935,
-        "morphology": 0.968515742128935,
-        "pragmatics": 0.968515742128935
+        "syntax": 0.949025487256372,
+        "morphology": 0.949025487256372,
+        "pragmatics": 0.949025487256372
       },
       "upper_holm": {
-        "syntax": 0.291857628382949,
-        "morphology": 0.294563776044334,
-        "pragmatics": 0.331112189867066
+        "syntax": 0.286392660434291,
+        "morphology": 0.290204399287657,
+        "pragmatics": 0.329286397415263
       },
       "n_boot": 2000,
       "boot_failed": 0,
@@ -523,19 +669,19 @@
       "bootstrap": "language-level (languages resampled with replacement)",
       "family_bootstrap_sensitivity": {
         "lower95_one_sided": {
-          "syntax": -0.502046045558435,
-          "morphology": -0.38022048443381,
-          "pragmatics": -0.347141143086051
+          "syntax": -0.508604918908688,
+          "morphology": -0.372050416437118,
+          "pragmatics": -0.353025842271746
         },
         "p_holm": {
-          "syntax": 0.803680981595092,
-          "morphology": 0.803680981595092,
-          "pragmatics": 0.803680981595092
+          "syntax": 0.828220858895706,
+          "morphology": 0.828220858895706,
+          "pragmatics": 0.828220858895706
         },
         "upper_holm": {
-          "syntax": 0.362928169836937,
-          "morphology": 0.305365765711112,
-          "pragmatics": 0.335502707233565
+          "syntax": 0.364044133080634,
+          "morphology": 0.297423481224659,
+          "pragmatics": 0.3387010743705
         },
         "n_boot": 500,
         "boot_failed": 12,
@@ -560,8 +706,43 @@
     },
     "secondary": {
       "tokenizer_B": {
-        "verdict": "not estimable",
-        "reason": "fewer than two families in the data"
+        "delta_adj_r2": {
+          "writing": 0.227119610233976,
+          "syntax": 0.452592750770941,
+          "morphology": 0.515911454750656,
+          "pragmatics": -0.00579659654322284
+        },
+        "D": {
+          "syntax": -0.225473140536964,
+          "morphology": -0.28879184451668,
+          "pragmatics": 0.232916206777199
+        },
+        "lower95_one_sided": {
+          "syntax": -0.43223037359607,
+          "morphology": -0.482377806689446,
+          "pragmatics": -0.365572129818841
+        },
+        "p_one_sided_negative": {
+          "syntax": 0.0669371196754564,
+          "morphology": 0.0892494929006085,
+          "pragmatics": 0.531440162271805
+        },
+        "p_holm": {
+          "syntax": 0.200811359026369,
+          "morphology": 0.200811359026369,
+          "pragmatics": 0.531440162271805
+        },
+        "upper_holm": {
+          "syntax": 0.0354386684835649,
+          "morphology": 0.100350938324705,
+          "pragmatics": 0.552671926048156
+        },
+        "n_boot": 500,
+        "boot_failed": 8,
+        "n_langs": 17,
+        "verdict": "inconclusive",
+        "test": "intersection-union: every D_g = gain(writing) - gain(g) has a one-sided 95% lower bound above 0",
+        "bootstrap": "language-level (languages resampled with replacement)"
       }
     },
     "robustness": {
@@ -578,14 +759,14 @@
           "pragmatics": 0.356239371731061
         },
         "lower95_one_sided": {
-          "syntax": -0.154604503819764,
-          "morphology": -0.152838110500208,
-          "pragmatics": -0.143864551116316
+          "syntax": -0.138265867481819,
+          "morphology": -0.156508622423099,
+          "pragmatics": -0.163509203644844
         },
         "p_one_sided_negative": {
-          "syntax": 0.86626746506986,
-          "morphology": 0.810379241516966,
-          "pragmatics": 0.888223552894212
+          "syntax": 0.864271457085828,
+          "morphology": 0.820359281437126,
+          "pragmatics": 0.880239520958084
         },
         "p_holm": {
           "syntax": 1,
@@ -593,9 +774,9 @@
           "pragmatics": 1
         },
         "upper_holm": {
-          "syntax": 0.68087835894556,
-          "morphology": 0.643723138018049,
-          "pragmatics": 0.633486008841999
+          "syntax": 0.659822815307976,
+          "morphology": 0.614540067822676,
+          "pragmatics": 0.596869499464131
         },
         "n_boot": 500,
         "boot_failed": 0,
@@ -617,14 +798,14 @@
           "pragmatics": 0.293616469062417
         },
         "lower95_one_sided": {
-          "syntax": -0.138140427373497,
-          "morphology": -0.257462187351461,
-          "pragmatics": -0.120995577082741
+          "syntax": -0.169952544482618,
+          "morphology": -0.258668933526968,
+          "pragmatics": -0.0848077823288253
         },
         "p_one_sided_negative": {
-          "syntax": 0.816367265469062,
-          "morphology": 0.684630738522954,
-          "pragmatics": 0.850299401197605
+          "syntax": 0.802395209580838,
+          "morphology": 0.652694610778443,
+          "pragmatics": 0.882235528942116
         },
         "p_holm": {
           "syntax": 1,
@@ -632,9 +813,9 @@
           "pragmatics": 1
         },
         "upper_holm": {
-          "syntax": 0.508744056724275,
-          "morphology": 0.465217597085302,
-          "pragmatics": 0.514547999795508
+          "syntax": 0.521044455414516,
+          "morphology": 0.456759343626829,
+          "pragmatics": 0.524503680722075
         },
         "n_boot": 500,
         "boot_failed": 0,
@@ -656,24 +837,24 @@
           "pragmatics": 0.0767569087442503
         },
         "lower95_one_sided": {
-          "syntax": -0.636642104746666,
-          "morphology": -0.591196801650021,
-          "pragmatics": -0.415207734174419
+          "syntax": -0.664978976135474,
+          "morphology": -0.455094937392578,
+          "pragmatics": -0.40727234870819
         },
         "p_one_sided_negative": {
-          "syntax": 0.17,
-          "morphology": 0.282,
-          "pragmatics": 0.514
+          "syntax": 0.168,
+          "morphology": 0.346,
+          "pragmatics": 0.524
         },
         "p_holm": {
-          "syntax": 0.51,
-          "morphology": 0.564,
-          "pragmatics": 0.564
+          "syntax": 0.504,
+          "morphology": 0.692,
+          "pragmatics": 0.692
         },
         "upper_holm": {
-          "syntax": 0.370506407802479,
-          "morphology": 0.303518329895401,
-          "pragmatics": 0.442796481984796
+          "syntax": 0.391715250916361,
+          "morphology": 0.338724570274125,
+          "pragmatics": 0.42336575553989
         },
         "n_boot": 500,
         "boot_failed": 1,
@@ -696,14 +877,14 @@
             "pragmatics": 0.131204518786975
           },
           "lower95_one_sided": {
-            "syntax": -0.343634983760842,
-            "morphology": -0.326403662616751,
-            "pragmatics": -0.16462848064318
+            "syntax": -0.406603987818352,
+            "morphology": -0.358763102412572,
+            "pragmatics": -0.159168735442057
           },
           "p_one_sided_negative": {
-            "syntax": 0.411177644710579,
-            "morphology": 0.405189620758483,
-            "pragmatics": 0.744510978043912
+            "syntax": 0.373253493013972,
+            "morphology": 0.399201596806387,
+            "pragmatics": 0.75249500998004
           },
           "p_holm": {
             "syntax": 1,
@@ -711,9 +892,9 @@
             "pragmatics": 1
           },
           "upper_holm": {
-            "syntax": 0.306671757178645,
-            "morphology": 0.305658160606331,
-            "pragmatics": 0.383435456936567
+            "syntax": 0.364186092087992,
+            "morphology": 0.268123402603159,
+            "pragmatics": 0.380566783520519
           },
           "n_boot": 500,
           "boot_failed": 0,
@@ -735,24 +916,24 @@
             "pragmatics": 0.139044922058946
           },
           "lower95_one_sided": {
-            "syntax": -0.38459108657533,
-            "morphology": -0.381207829335483,
-            "pragmatics": -0.163367014048577
+            "syntax": -0.388238457655938,
+            "morphology": -0.398158451939593,
+            "pragmatics": -0.166438340826825
           },
           "p_one_sided_negative": {
-            "syntax": 0.283433133732535,
-            "morphology": 0.25748502994012,
-            "pragmatics": 0.634730538922156
+            "syntax": 0.291417165668663,
+            "morphology": 0.265469061876248,
+            "pragmatics": 0.662674650698603
           },
           "p_holm": {
-            "syntax": 0.772455089820359,
-            "morphology": 0.772455089820359,
-            "pragmatics": 0.772455089820359
+            "syntax": 0.796407185628743,
+            "morphology": 0.796407185628743,
+            "pragmatics": 0.796407185628743
           },
           "upper_holm": {
-            "syntax": 0.231400361873277,
-            "morphology": 0.255185089549571,
-            "pragmatics": 0.276390260653986
+            "syntax": 0.209437241239912,
+            "morphology": 0.284034486724897,
+            "pragmatics": 0.274672462686057
           },
           "n_boot": 500,
           "boot_failed": 0,
@@ -775,26 +956,40 @@
       "controls_added": ["naturalness_gap", "goldfish_exposure", "naturalness_gap:goldfish_exposure"],
       "H1": {
         "term": "word_order3SOV",
-        "est": 0.0209498101282926,
-        "se": 0.0520528120398248,
-        "df": 23.7517962569205,
-        "p": 0.690935878188862,
-        "ci90": [-0.0681437651326311, 0.110043385389216],
-        "ci95": [-0.0865413543827124, 0.128440974639298],
-        "p_tost": 0.177758781510764,
+        "est": 0.0211581704931909,
+        "se": 0.0521771484860841,
+        "df": 23.3034217265727,
+        "p": 0.688804273069794,
+        "ci90": [-0.0682179589411317, 0.110534299927513],
+        "ci95": [-0.0867007723828314, 0.129017113369213],
+        "p_tost": 0.179416845312741,
         "bounds": [-0.07, 0.07],
-        "pct_change": 1.46272481319507,
+        "pct_change": 1.47737956452114,
         "verdict": "inconclusive",
         "model_used": "default optimizer",
         "converged": true,
         "singular": true,
         "n_obs": 92874,
         "singular_rule": "singular fit, but not in the family term (family SD > 0); kept as fitted",
-        "family_sd": 0.0473256125430479
+        "family_sd": 0.0490129943510429
       },
       "H2": {
-        "verdict": "not estimable",
-        "reason": "fewer than two families in the data"
+        "term": "morphologyagglutinative",
+        "est": 0.128436183217445,
+        "se": 0.0721383756527761,
+        "df": 6.99995262196218,
+        "p": 0.118223636852508,
+        "ci90": [-0.00823577907185113, 0.265108145506741],
+        "ci95": [-0.0421442033687253, 0.299016569803615],
+        "p_tost": 0.777715603340077,
+        "bounds": [-0.07, 0.07],
+        "pct_change": 9.3108178562602,
+        "verdict": "inconclusive",
+        "model_used": "bobyqa",
+        "converged": true,
+        "singular": false,
+        "n_obs": 33650,
+        "dropped_terms": ["space_separated"]
       },
       "H3": {
         "delta_adj_r2": {
@@ -809,14 +1004,14 @@
           "pragmatics": 0.239871189063257
         },
         "lower95_one_sided": {
-          "syntax": -0.182609083558612,
-          "morphology": -0.130505053395443,
-          "pragmatics": -0.206854547394889
+          "syntax": -0.205452431174297,
+          "morphology": -0.141078038958422,
+          "pragmatics": -0.133305853255604
         },
         "p_one_sided_negative": {
-          "syntax": 0.788423153692615,
-          "morphology": 0.780439121756487,
-          "pragmatics": 0.782435129740519
+          "syntax": 0.80439121756487,
+          "morphology": 0.774451097804391,
+          "pragmatics": 0.788423153692615
         },
         "p_holm": {
           "syntax": 1,
@@ -824,9 +1019,9 @@
           "pragmatics": 1
         },
         "upper_holm": {
-          "syntax": 0.447391823753981,
-          "morphology": 0.497462580758906,
-          "pragmatics": 0.458226067107166
+          "syntax": 0.448863953167004,
+          "morphology": 0.512300323022508,
+          "pragmatics": 0.462169261818997
         },
         "n_boot": 500,
         "boot_failed": 0,
@@ -841,15 +1036,15 @@
       "controls_added": "naturalness_gap",
       "H1": {
         "term": "word_order3SOV",
-        "est": -0.0971964748806461,
-        "se": 0.068823815278552,
-        "df": 9.99944926132696,
-        "p": 0.188232633598644,
-        "ci90": [-0.221937661547132, 0.0275447117858397],
-        "ci95": [-0.250546636493386, 0.0561536867320938],
-        "p_tost": 0.649488718452766,
+        "est": -0.0971964750041516,
+        "se": 0.0688238029186732,
+        "df": 9.99943510714211,
+        "p": 0.18823260234767,
+        "ci90": [-0.22193765718684, 0.0275447071785373],
+        "ci95": [-0.250546638502049, 0.0561536884937454],
+        "p_tost": 0.649488738678488,
         "bounds": [-0.07, 0.07],
-        "pct_change": -6.51521241198484,
+        "pct_change": -6.51521241998783,
         "verdict": "inconclusive",
         "model_used": "default optimizer",
         "converged": true,
@@ -858,26 +1053,40 @@
         "singular_rule": "original fit singular: refitted without (1|family); verdict from the refit, both reported",
         "singular_original_fit": {
           "term": "word_order3SOV",
-          "est": -0.0971964753037084,
-          "se": 0.0688218103062975,
-          "df": 10.0003283503663,
-          "p": 0.18821825666653,
-          "ci90": [-0.221932915296388, 0.0275399646889716],
-          "ci95": [-0.250540342239704, 0.0561473916322873],
-          "p_tost": 0.649493192713963,
+          "est": -0.0971964749178686,
+          "se": 0.0688226018761657,
+          "df": 9.99997083907647,
+          "p": 0.188223964480636,
+          "ci90": [-0.221934802099655, 0.0275418522639177],
+          "ci95": [-0.250542848666624, 0.0561498988308872],
+          "p_tost": 0.649491420843308,
           "bounds": [-0.07, 0.07],
-          "pct_change": -6.51521243939873,
+          "pct_change": -6.51521241439681,
           "verdict": "inconclusive",
-          "model_used": "bobyqa",
+          "model_used": "default optimizer",
           "converged": true,
           "singular": true,
           "n_obs": 44418,
-          "family_sd": 2.72067419605421e-06
+          "family_sd": 0
         }
       },
       "H2": {
-        "verdict": "not estimable",
-        "reason": "fewer than two families in the data"
+        "term": "morphologyagglutinative",
+        "est": -0.111072795931815,
+        "se": 0.111249224576474,
+        "df": 8.07994391068802e-05,
+        "p": 0.99956351027889,
+        "ci90": [null, null],
+        "ci95": [null, null],
+        "p_tost": 0.500178074705358,
+        "bounds": [-0.07, 0.07],
+        "pct_change": -7.41006979514086,
+        "verdict": "inconclusive",
+        "model_used": "Nelder-Mead",
+        "converged": true,
+        "singular": false,
+        "n_obs": 23555,
+        "dropped_terms": ["space_separated"]
       },
       "H3": {
         "delta_adj_r2": {
@@ -892,14 +1101,14 @@
           "pragmatics": 0.535261641848329
         },
         "lower95_one_sided": {
-          "syntax": -0.535303289623837,
-          "morphology": -0.282337594488935,
-          "pragmatics": -0.354649784081231
+          "syntax": -0.535321748666543,
+          "morphology": -0.281223748457383,
+          "pragmatics": -0.381245292451754
         },
         "p_one_sided_negative": {
-          "syntax": 0.551020408163265,
-          "morphology": 0.66530612244898,
-          "pragmatics": 0.718367346938775
+          "syntax": 0.57606490872211,
+          "morphology": 0.734279918864097,
+          "pragmatics": 0.726166328600406
         },
         "p_holm": {
           "syntax": 1,
@@ -907,12 +1116,12 @@
           "pragmatics": 1
         },
         "upper_holm": {
-          "syntax": 0.851432568063567,
-          "morphology": 0.56336677413394,
-          "pragmatics": 0.748565535497777
+          "syntax": 0.874795302027274,
+          "morphology": 0.406313330561575,
+          "pragmatics": 0.83010716510359
         },
         "n_boot": 500,
-        "boot_failed": 11,
+        "boot_failed": 8,
         "n_langs": 22,
         "verdict": "inconclusive",
         "test": "intersection-union: every D_g = gain(writing) - gain(g) has a one-sided 95% lower bound above 0",
@@ -925,26 +1134,40 @@
       "outcome": "y - y_ngram",
       "H1": {
         "term": "word_order3SOV",
-        "est": 0.102075655337347,
-        "se": 0.0403894438276188,
-        "df": 35.0591324711516,
-        "p": 0.0161572751175279,
-        "ci90": [0.0338378918555561, 0.170313418819139],
-        "ci95": [0.0200856686265417, 0.184065642048153],
-        "p_tost": 0.783777212784795,
+        "est": 0.102076537960128,
+        "se": 0.0403932359759748,
+        "df": 35.0562881546927,
+        "p": 0.0161660279148278,
+        "ci90": [0.0338322174184816, 0.170320858501774],
+        "ci95": [0.0200786158333067, 0.184074460086949],
+        "p_tost": 0.783761859245859,
         "bounds": [-0.07, 0.07],
-        "pct_change": 7.33165699431879,
+        "pct_change": 7.33172265850408,
         "verdict": "refuted",
         "model_used": "default optimizer",
         "converged": true,
         "singular": true,
         "n_obs": 98931,
         "singular_rule": "singular fit, but not in the family term (family SD > 0); kept as fitted",
-        "family_sd": 0.0459171363527083
+        "family_sd": 0.0458504505820902
       },
       "H2": {
-        "verdict": "not estimable",
-        "reason": "fewer than two families in the data"
+        "term": "morphologyagglutinative",
+        "est": 0.0176780049388315,
+        "se": 0.041588872012578,
+        "df": 9.99998473140278,
+        "p": 0.679790225520271,
+        "ci90": [-0.0577002204042182, 0.0930562302818813],
+        "ci95": [-0.0749877957811477, 0.110343805658811],
+        "p_tost": 0.118472859692303,
+        "bounds": [-0.07, 0.07],
+        "pct_change": 1.2328840492335,
+        "verdict": "inconclusive",
+        "model_used": "default optimizer",
+        "converged": true,
+        "singular": false,
+        "n_obs": 33650,
+        "dropped_terms": ["space_separated"]
       },
       "H3": {
         "delta_adj_r2": {
@@ -959,9 +1182,9 @@
           "pragmatics": 0.950855769057288
         },
         "lower95_one_sided": {
-          "syntax": 0.459441311345633,
-          "morphology": 0.500348617540819,
-          "pragmatics": 0.572619683408466
+          "syntax": 0.438645639913406,
+          "morphology": 0.52355553980088,
+          "pragmatics": 0.591585526125418
         },
         "p_one_sided_negative": {
           "syntax": 1,
@@ -974,9 +1197,9 @@
           "pragmatics": 1
         },
         "upper_holm": {
-          "syntax": 0.899106808194236,
-          "morphology": 0.932573641193009,
-          "pragmatics": 0.978992279902309
+          "syntax": 0.928857227329253,
+          "morphology": 0.90783544431943,
+          "pragmatics": 0.984450577309768
         },
         "n_boot": 500,
         "boot_failed": 0,
@@ -991,26 +1214,59 @@
       "outcome": "y - y_ngram_char",
       "H1": {
         "term": "word_order3SOV",
-        "est": 0.0256726715264887,
-        "se": 0.0433554589907137,
-        "df": 35.4784180872125,
-        "p": 0.557509357892366,
-        "ci90": [-0.0475526781148383, 0.0988980211678157],
-        "ci95": [-0.0623011816516604, 0.113646524704638],
-        "p_tost": 0.156752602489324,
+        "est": 0.0274861352514763,
+        "se": 0.0433350622331925,
+        "df": 35.5382732938849,
+        "p": 0.529966531664966,
+        "ci90": [-0.0457014610329571, 0.10067373153591],
+        "ci95": [-0.0604411101162801, 0.115413380619233],
+        "p_tost": 0.166599987977721,
         "bounds": [-0.07, 0.07],
-        "pct_change": 1.79542131790478,
+        "pct_change": 1.92345833863261,
         "verdict": "inconclusive",
         "model_used": "default optimizer",
         "converged": true,
         "singular": true,
         "n_obs": 98931,
         "singular_rule": "singular fit, but not in the family term (family SD > 0); kept as fitted",
-        "family_sd": 0.0648588435852662
+        "family_sd": 0.0626947248151801
       },
       "H2": {
-        "verdict": "not estimable",
-        "reason": "fewer than two families in the data"
+        "term": "morphologyagglutinative",
+        "est": -0.0174618461164504,
+        "se": 0.0317978403662534,
+        "df": 9.99985673690482,
+        "p": 0.594950335013668,
+        "ci90": [-0.0750942793524485, 0.0401705871195476],
+        "ci95": [-0.0883119872322688, 0.0533882949993679],
+        "p_tost": 0.0647453765498105,
+        "bounds": [-0.07, 0.07],
+        "pct_change": -1.20306751144899,
+        "verdict": "inconclusive",
+        "model_used": "bobyqa",
+        "converged": true,
+        "singular": false,
+        "n_obs": 33650,
+        "singular_rule": "original fit singular: refitted without (1|family); verdict from the refit, both reported",
+        "singular_original_fit": {
+          "term": "morphologyagglutinative",
+          "est": -0.0174618456792338,
+          "se": 0.03179770638487,
+          "df": 9.99995093395222,
+          "p": 0.594948703499716,
+          "ci90": [-0.0750939809906671, 0.0401702896321995],
+          "ci95": [-0.0883115978005978, 0.0533879064421303],
+          "p_tost": 0.0647445131612056,
+          "bounds": [-0.07, 0.07],
+          "pct_change": -1.20306748150802,
+          "verdict": "inconclusive",
+          "model_used": "bobyqa",
+          "converged": true,
+          "singular": true,
+          "n_obs": 33650,
+          "family_sd": 5.0073370187532e-06
+        },
+        "dropped_terms": ["space_separated"]
       },
       "H3": {
         "delta_adj_r2": {
@@ -1025,14 +1281,14 @@
           "pragmatics": 0.152966099433517
         },
         "lower95_one_sided": {
-          "syntax": -0.308531520845445,
-          "morphology": -0.128396402303314,
-          "pragmatics": -0.0937414864159918
+          "syntax": -0.342537429129364,
+          "morphology": -0.145753245379322,
+          "pragmatics": -0.0938864702477194
         },
         "p_one_sided_negative": {
-          "syntax": 0.369261477045908,
-          "morphology": 0.7624750499002,
-          "pragmatics": 0.870259481037924
+          "syntax": 0.359281437125749,
+          "morphology": 0.728542914171657,
+          "pragmatics": 0.880239520958084
         },
         "p_holm": {
           "syntax": 1,
@@ -1040,9 +1296,9 @@
           "pragmatics": 1
         },
         "upper_holm": {
-          "syntax": 0.322551406262059,
-          "morphology": 0.377483111459813,
-          "pragmatics": 0.39606422732503
+          "syntax": 0.31643365004535,
+          "morphology": 0.361069991992116,
+          "pragmatics": 0.368870062672858
         },
         "n_boot": 500,
         "boot_failed": 0,
@@ -1057,26 +1313,40 @@
   "dev_best_checkpoint": {
     "H1": {
       "term": "word_order3SOV",
-      "est": 0.0908146843859039,
-      "se": 0.0507083877513071,
-      "df": 37.9225870978062,
-      "p": 0.0812908410828398,
-      "ci90": [0.00531829161417631, 0.176311077157632],
-      "ci95": [-0.0118459618628296, 0.193475330634638],
-      "p_tost": 0.658117353494149,
+      "est": 0.0908168586293641,
+      "se": 0.0506714924086941,
+      "df": 38.011543464941,
+      "p": 0.0810525043099652,
+      "ci90": [0.0053876781531798, 0.176246039105548],
+      "ci95": [-0.0117611918852709, 0.193394909143999],
+      "p_tost": 0.658244300880917,
       "bounds": [-0.07, 0.07],
-      "pct_change": 6.49713979710416,
+      "pct_change": 6.49730029594671,
       "verdict": "inconclusive",
       "model_used": "default optimizer",
       "converged": true,
       "singular": true,
       "n_obs": 98931,
       "singular_rule": "singular fit, but not in the family term (family SD > 0); kept as fitted",
-      "family_sd": 0.000841943663019375
+      "family_sd": 0.000167487537168725
     },
     "H2": {
-      "verdict": "not estimable",
-      "reason": "fewer than two families in the data"
+      "term": "morphologyagglutinative",
+      "est": 0.215700822969793,
+      "se": 0.0856695139419724,
+      "df": 3.30618393451269,
+      "p": 0.0785802834019153,
+      "ci90": [0.0214780097383985, 0.409923636201188],
+      "ci95": [-0.0431959045691041, 0.47459755050869],
+      "p_tost": 0.910487259643742,
+      "bounds": [-0.07, 0.07],
+      "pct_change": 16.1267890517957,
+      "verdict": "inconclusive",
+      "model_used": "Nelder-Mead",
+      "converged": true,
+      "singular": false,
+      "n_obs": 33650,
+      "dropped_terms": ["space_separated"]
     },
     "H3": {
       "delta_adj_r2": {
@@ -1091,24 +1361,24 @@
         "pragmatics": 0.126444884891875
       },
       "lower95_one_sided": {
-        "syntax": -0.349427657794327,
-        "morphology": -0.355849020589636,
-        "pragmatics": -0.143614469314311
+        "syntax": -0.348062656122734,
+        "morphology": -0.367851188639807,
+        "pragmatics": -0.153993231707436
       },
       "p_one_sided_negative": {
-        "syntax": 0.327345309381238,
-        "morphology": 0.345309381237525,
-        "pragmatics": 0.714570858283433
+        "syntax": 0.329341317365269,
+        "morphology": 0.36127744510978,
+        "pragmatics": 0.712574850299401
       },
       "p_holm": {
-        "syntax": 0.982035928143713,
-        "morphology": 0.982035928143713,
-        "pragmatics": 0.982035928143713
+        "syntax": 0.988023952095808,
+        "morphology": 0.988023952095808,
+        "pragmatics": 0.988023952095808
       },
       "upper_holm": {
-        "syntax": 0.310838297765786,
-        "morphology": 0.252657759972258,
-        "pragmatics": 0.347891878072071
+        "syntax": 0.320829085454667,
+        "morphology": 0.237453452217369,
+        "pragmatics": 0.346020035067492
       },
       "n_boot": 500,
       "boot_failed": 0,
@@ -1122,11 +1392,131 @@
     "claim": "At least one information-preserving transform converges within 5% but changes learning speed",
     "data": "Bible counterfactual arm, tokenizer A, each transform vs its parse-and-relinearize identity control",
     "speed_sesoi": "Holm-adjusted CI of the AUC difference entirely beyond +/-2% of the identity control's mean normalized AUC",
-    "n_confirmatory": 2,
+    "n_confirmatory": 4,
     "holm_family_size": 7,
     "n_pass_both": 0,
     "verdict": "inconclusive",
     "transforms": [
+      {
+        "base": "eng",
+        "variant": "gender_add",
+        "class": "confirmatory",
+        "step1": {
+          "term": "is_v",
+          "est": 0.0386436273079654,
+          "se": 0.00276186878487781,
+          "df": 3364.000131537,
+          "p": 2.791694719401e-43,
+          "ci90": [0.0340995060476656, 0.0431877485682653],
+          "ci95": [0.0332285156184618, 0.044058738997469],
+          "p_tost": 1.21264883866565e-29,
+          "bounds": [-0.07, 0.07],
+          "pct_change": 2.71476833261248,
+          "verdict": "supported",
+          "model_used": "default optimizer",
+          "converged": true,
+          "singular": true,
+          "n_obs": 4038
+        },
+        "converges": true,
+        "speed_threshold": 0.0192339216245517,
+        "step2": {
+          "term": "is_v",
+          "est": 0.0083724940566018,
+          "se": 0.00104069514165436,
+          "df": 3363.99980989821,
+          "p": 1.18302767916857e-15,
+          "model_used": "default optimizer",
+          "converged": true,
+          "singular": true,
+          "n_obs": 4038,
+          "level": "verse",
+          "p_holm": 8.28119375417996e-15,
+          "ci_holm": [0.00557119547791887, 0.0111737926352847],
+          "ci_holm_level": 0.992857142857143
+        },
+        "beyond_speed_sesoi": false,
+        "speed_effect": false
+      },
+      {
+        "base": "eng",
+        "variant": "head_final",
+        "class": "confirmatory",
+        "step1": {
+          "term": "is_v",
+          "est": 0.043405341138309,
+          "se": 0.00184647257094956,
+          "df": 8.00078412226254,
+          "p": 1.13910808778976e-08,
+          "ci90": [0.0399717803173895, 0.0468389019592284],
+          "ci95": [0.0391474403906977, 0.0476632418859203],
+          "p_tost": 2.6362124138034e-07,
+          "bounds": [-0.07, 0.07],
+          "pct_change": 3.05434555378334,
+          "verdict": "supported",
+          "model_used": "default optimizer",
+          "converged": true,
+          "singular": true,
+          "n_obs": 6730
+        },
+        "converges": true,
+        "speed_threshold": 0.0192339216245517,
+        "step2": {
+          "term": "is_v",
+          "est": -0.0028989168799978,
+          "se": 0.00111236274165302,
+          "df": 4.0002477047243,
+          "p": 0.0596610137933555,
+          "model_used": "default optimizer",
+          "converged": true,
+          "singular": false,
+          "n_obs": 6730,
+          "level": "verse",
+          "p_holm": 0.238644055173422,
+          "ci_holm": [-0.00769818931701774, 0.00190035555702215],
+          "ci_holm_level": 0.9875
+        },
+        "beyond_speed_sesoi": false,
+        "speed_effect": false
+      },
+      {
+        "base": "eng",
+        "variant": "parsenoise",
+        "class": "exploratory (not a registered single-feature transform)",
+        "step1": {
+          "term": "is_v",
+          "est": 0.0421571419335598,
+          "se": 0.00257503726692751,
+          "df": 6.99988320935797,
+          "p": 7.7337401410086e-07,
+          "ci90": [0.0372785191740646, 0.0470357646930551],
+          "ci95": [0.0360681257686802, 0.0482461580984395],
+          "p_tost": 6.37779054689893e-06,
+          "bounds": [-0.07, 0.07],
+          "pct_change": 2.96522296090904,
+          "verdict": "supported",
+          "model_used": "default optimizer",
+          "converged": true,
+          "singular": true,
+          "n_obs": 6057
+        },
+        "converges": true,
+        "speed_threshold": 0.0192339216245517,
+        "step2": {
+          "term": "is_v",
+          "est": -0.00412023880842395,
+          "se": 0.00110222079806305,
+          "df": 6.99998029769563,
+          "p": 0.00728069316441745,
+          "model_used": "default optimizer",
+          "converged": true,
+          "singular": true,
+          "n_obs": 6057,
+          "level": "verse"
+        },
+        "beyond_speed_sesoi": false,
+        "speed_effect": false
+      },
       {
         "base": "eng",
         "variant": "postpositions",
@@ -1237,9 +1627,9 @@
           "singular": true,
           "n_obs": 6730,
           "level": "verse",
-          "p_holm": 7.42279224081631e-14,
-          "ci_holm": [-0.00637035758035626, -0.00308701329961303],
-          "ci_holm_level": 0.992857142857143
+          "p_holm": 6.36239334927112e-14,
+          "ci_holm": [-0.00633869573015897, -0.00311867514981032],
+          "ci_holm_level": 0.991666666666667
         },
         "beyond_speed_sesoi": false,
         "speed_effect": false
@@ -1278,9 +1668,9 @@
           "singular": true,
           "n_obs": 6730,
           "level": "verse",
-          "p_holm": 0.0579235381225612,
-          "ci_holm": [-0.00324436423547858, 3.12258902856744e-05],
-          "ci_holm_level": 0.991666666666667
+          "p_holm": 0.0482696151021343,
+          "ci_holm": [-0.0032055882890626, -7.55005613030184e-06],
+          "ci_holm_level": 0.99
         },
         "beyond_speed_sesoi": false,
         "speed_effect": false
@@ -1291,33 +1681,33 @@
         "class": "H2b (separate registered claim)",
         "step1": {
           "term": "is_v",
-          "est": 0.0122019767675053,
-          "se": 0.00223425776349857,
-          "df": 267.221244114645,
-          "p": 1.08092538806622e-07,
-          "ci90": [0.00851416487643001, 0.0158897886585806],
-          "ci95": [0.0078029886601574, 0.0166009648748533],
-          "p_tost": 4.95072766625925e-75,
+          "est": 0.0150771154065245,
+          "se": 0.00193064339462083,
+          "df": 4.00312281586832,
+          "p": 0.00144627007538097,
+          "ci90": [0.0109622018305149, 0.0191920289825341],
+          "ci95": [0.00971843872613525, 0.0204357920869138],
+          "p_tost": 4.51096950448366e-06,
           "bounds": [-0.07, 0.07],
-          "pct_change": 0.849363374436174,
+          "pct_change": 1.05054589110372,
           "verdict": "supported",
           "model_used": "default optimizer",
           "converged": true,
-          "singular": true,
-          "n_obs": 5384
+          "singular": false,
+          "n_obs": 6730
         },
         "converges": true,
         "speed_threshold": 0.0193090986193458,
         "step2": {
           "term": "is_v",
-          "est": 0.00347738435709826,
-          "se": 0.00112767254230537,
-          "df": 2.80045947053225,
-          "p": 0.0591058498906785,
+          "est": 0.00185680495195727,
+          "se": 0.00115274505970108,
+          "df": 4.00020879103139,
+          "p": 0.182516064234911,
           "model_used": "default optimizer",
           "converged": true,
           "singular": false,
-          "n_obs": 5384,
+          "n_obs": 6730,
           "level": "verse"
         },
         "beyond_speed_sesoi": false,
@@ -1355,25 +1745,42 @@
     "data": "Bible counterfactual arm, Turkish fusionalized vs Turkish identity, tokenizer A",
     "primary": {
       "term": "is_v",
-      "est": 0.0122019767675053,
-      "se": 0.00223425776349857,
-      "df": 267.221244114645,
-      "p": 1.08092538806622e-07,
-      "ci90": [0.00851416487643001, 0.0158897886585806],
-      "ci95": [0.0078029886601574, 0.0166009648748533],
-      "p_tost": 4.95072766625925e-75,
+      "est": 0.0150771154065245,
+      "se": 0.00193064339462083,
+      "df": 4.00312281586832,
+      "p": 0.00144627007538097,
+      "ci90": [0.0109622018305149, 0.0191920289825341],
+      "ci95": [0.00971843872613525, 0.0204357920869138],
+      "p_tost": 4.51096950448366e-06,
       "bounds": [-0.07, 0.07],
-      "pct_change": 0.849363374436174,
+      "pct_change": 1.05054589110372,
       "verdict": "supported",
       "model_used": "default optimizer",
       "converged": true,
-      "singular": true,
-      "n_obs": 5384,
+      "singular": false,
+      "n_obs": 6730,
       "n_seeds": 5
     },
     "verdict": "supported",
     "secondary": {
-      "tokenizer_B": null
+      "tokenizer_B": {
+        "term": "is_v",
+        "est": 0.0496990316790105,
+        "se": 0.0063144294153447,
+        "df": 4.99988374794513,
+        "p": 0.000532053557666148,
+        "ci90": [0.0369750856057187, 0.0624229777523023],
+        "ci95": [0.0334671606063799, 0.0659309027516411],
+        "p_tost": 0.0117986177176435,
+        "bounds": [-0.07, 0.07],
+        "pct_change": 3.50489742200435,
+        "verdict": "supported",
+        "model_used": "default optimizer",
+        "converged": true,
+        "singular": true,
+        "n_obs": 4711,
+        "n_seeds": 5
+      }
     },
     "tokenizer_dependent": false
   },
@@ -1385,7 +1792,7 @@
       "value": "per language",
       "verdicts": {
         "H1": "inconclusive",
-        "H2": "not estimable",
+        "H2": "inconclusive",
         "H3": "inconclusive"
       },
       "flipped": []
@@ -1397,7 +1804,7 @@
       "value": "per language",
       "verdicts": {
         "H1": "inconclusive",
-        "H2": "not estimable",
+        "H2": "inconclusive",
         "H3": "inconclusive"
       },
       "flipped": []
@@ -1409,7 +1816,7 @@
       "value": "per language",
       "verdicts": {
         "H1": "inconclusive",
-        "H2": "not estimable",
+        "H2": "inconclusive",
         "H3": "inconclusive"
       },
       "flipped": []
@@ -1421,7 +1828,7 @@
       "value": "per language",
       "verdicts": {
         "H1": "inconclusive",
-        "H2": "not estimable",
+        "H2": "inconclusive",
         "H3": "inconclusive"
       },
       "flipped": []
@@ -1431,5 +1838,5 @@
     "verdict": "not run",
     "reason": "no UN English identity and verb-final/S-O-V-X runs"
   },
-  "seconds": 1197.31800889969
+  "seconds": 1673.52378344536
 }
