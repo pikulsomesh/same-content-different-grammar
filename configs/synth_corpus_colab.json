@@ -8,7 +8,7 @@
   "max_sentences": 12,
   "spec_filler": "vllm-gemma-4-26b-a4b",
   "generator": "vllm-gemma-4-26b-a4b",
-  "max_spec_attempts": 3,
+  "max_spec_attempts": 10,
   "max_realize_attempts": 3,
   "dedup_threshold": 0.8,
   "budget_usd": 60.0,
