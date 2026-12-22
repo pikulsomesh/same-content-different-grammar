@@ -4,12 +4,12 @@
 This appendix expands the limitations summarized in \cref{sec:limitations}.
 
 \paragraph{Content-parallel, not identical.}
-Every Bible text is a separate translation of one source, and in the UN corpus most languages are
-translated from English, so the content is parallel rather than identical. Translations differ in
+Every Bible text is a separate translation of one source, and UN texts are official translations
+of one source document, so the content is parallel rather than identical. Translations differ in
 era, register and style. In choosing Bible texts we avoided translations made from an English
 Bible; the one exception is Thai. Edition age is unbalanced across the H1 contrast: four SVO texts
 in the confirmatory sample date from 1876 to 1938 (Russian, French, Mandarin, Finnish), while the
-oldest SOV text is from 1961 (Korean). Translation style is a registered control, and a registered secondary refits H1--H3 without
+oldest dated SOV text is from 1961 (Korean). Translation style is a registered control, and a registered secondary refits H1--H3 without
 editions published before 1950 (\cref{sec:lmm}). We measure translation noise directly on eight languages (G3) and use natively
 written Crossmodal-3600 captions as a secondary test, but the Bible results describe learning from
 translations.
@@ -28,7 +28,7 @@ of parameters trained on web data do not follow from this study.
 \paragraph{Small models.}
 Reported models have about 1.5 to 10 million parameters, with an approximately 40M-parameter
 capacity arm for H1b. Rankings of languages and the size of grammatical effects may change with
-model size; the exploratory 3M and 30M check (\cref{sec:results-robust}) covers six languages with
+model size; the exploratory 30M check (\cref{sec:results-robust}) covers six languages with
 one seed.
 
 \paragraph{Typological coding.}
@@ -36,10 +36,10 @@ WALS and Grambank codes are categorical and hide gradient variation, such as how
 language prefers its dominant order. Features are correlated across real languages, and with 49
 natural languages in 17 families the cross-language tests have low power, which we registered in
 advance. We therefore make causal claims only from the counterfactual arm. Some codes are
-disputed among specialists; we report five coding sensitivity analyses: vocalized Syriac as an
+disputed among specialists; we report three registered coding sensitivity analyses (vocalized Syriac as an
 alphabet rather than an abjad, the two creoles as their own group rather than Indo-European,
-Burmese without case, Igbo as nominative--accusative, and Assyrian Neo-Aramaic as
-nominative--accusative rather than split.
+Burmese without case) and two exploratory alignment recodings (Igbo as nominative--accusative, and
+Assyrian Neo-Aramaic as nominative--accusative rather than split).
 
 \paragraph{Counterfactual transforms.}
 Transforms are applied to three base languages (English, Hindi and Turkish) and depend on an
@@ -48,9 +48,9 @@ Universal Dependencies development sets with gold tokenization, Stanza 1.15.1 re
 attachment score of 88.3\% for English and 92.9\% for Hindi, but the transformed output from the
 predicted parse matches the output from the gold parse for only 73.9\% of the sentences that English
 SOV changes (59\% of sentences), 77.0\% for English head-final, 70.1\% for English SOV with case
-marking and 70.2\% for the verb-final H1b variant; Hindi SVO (63.6\%), Hindi VSO (67.6\%) and
-consistently head-final English (64.8\%) fall below the 70\% threshold and are exploratory. Between 23\% and 30\% of the changed sentences in the confirmatory word-order and head-direction
-variants are therefore not the intended order, which biases their effects toward the effect of irregular order
+on nouns and pronouns (\texttt{sov\_case\_pron}) and 70.2\% for the verb-final H1b variant; Hindi SVO (63.6\%), Hindi VSO (67.6\%) and
+consistently head-final English (64.8\%) fall below the 70\% threshold and are exploratory. Between 17\% and 30\% of the changed sentences in the confirmatory word-order and head-direction
+variants therefore come out differently from the edit applied to gold parses, which biases their effects toward the effect of irregular order
 \citep{mayermartins2026vocabulary}; the identity control does not remove errors specific to a
 transform. They are
 narrow interventions: the word-order transform permutes only subject, object and verb, the

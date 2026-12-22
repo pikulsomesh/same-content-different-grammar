@@ -72,7 +72,7 @@ BibleNLP snapshot (catalogue dated July 2024).
   "[เขียนถึง…]") to the last verse of Romans–Hebrews; these are cut (`strip_subscriptions`; 13
   verses each, listed under `subscriptions_stripped` in `align_report.json`). Nothing else is changed.
 
-Training sizes range from 0.66 MB (Mandarin) to 3.7 MB (Burmese) of UTF-8, which is the byte
+Training sizes range from 0.65 MB (Mandarin) to 2.84 MB (Burmese) of UTF-8, which is the byte
 premium the analysis models as a covariate.
 
 ## Selection rules and known weaknesses

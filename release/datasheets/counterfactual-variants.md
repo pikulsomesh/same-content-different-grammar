@@ -40,7 +40,7 @@ not; the learning curve of a variant minus that of its control estimates the fea
   | | `localshuffle`, `_p25`, `_p10` (words shuffled in fixed 3-word windows in all, 25%, 10% of sentences) | graded positive control |
   | | `parsenoise` (one constituent swap in about 21% of sentences) | parse-noise control |
 
-  Exact rules and the label narrowing agreed after linguist review (for example, "core argument order", not
+  Exact rules and the label narrowing agreed after review (for example, "core argument order", not
   "SOV English") are in `counterfactual/README.md`; the paper uses those labels.
 - **Statistics per variant.** `cf_stats.json` next to each variant: lines changed, bytes, words, and audits
   (for example the Hindi gender-removal residuals).

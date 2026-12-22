@@ -17,13 +17,15 @@ is silent or conflicting recorded with their source. Case and gender enter H3 as
 Script type is the writing-system class of \citet{arnett2024bit}, and the byte premium is their
 published value (NLLB-based) where available. The writing-system block also codes space separation
 (0 for Japanese, Mandarin, Thai and Burmese). Family follows Glottolog, so Haitian Creole and Tok
-Pisin count as Indo-European. Where the two linguist reviewers disagreed (creoles as their own
-family, the Syriac script as an alphabet rather than an abjad, Burmese case), registered
-sensitivity refits use the alternative codings.
+Pisin count as Indo-European. The coding was checked against two independent answer sets to a
+44-question review packet, whose authorship we could not verify, so we do not present them as expert
+review. Where the two answer sets disagreed (creoles as their own family, the Syriac script as an
+alphabet rather than an abjad, Burmese case), registered sensitivity refits use the alternative
+codings.
 
 {\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{longtable}{@{}llllllllrrr@{}}
-\caption{The 50 languages of the Bible arm (18 Glottolog families; Indo-European capped at 15).
+\caption{The 50 languages of the Bible arm (18 families, 17 without Esperanto; Indo-European capped at 15).
 Order: dominant word order (WALS 81A; ``none dom.''\ = no dominant order). Morph.: registered
 morphological type. Case, Gender: present in the coded grammar. BP: byte premium relative to English
 \citep{arnett2024bit}. Bytes and BPE tokens are means per training verse on the processed text
@@ -48,7 +50,7 @@ Code & Language & Family & Order & Morph. & Case & Gender & Script & BP & Bytes 
 \begin{longtable}{@{}lllllp{4.2cm}l@{}}
 \caption{Text sources. eBible: the BibleNLP eBible corpus \citep{akerman2023ebible}, pinned at
 commit \texttt{2bde52b}; C\&S: the corpus of \citet{christodoulopoulos2015massively}. Style is the
-translation-style covariate. License as checked on December 20, 2026 (``verify'' rows are being
+translation-style covariate. License as checked on December 20, 2026 (``verify'' rows, Zulu, Finnish and Korean, are being
 confirmed). Release: W+M, model weights and metrics are published; M, metrics only (NoDerivatives or
 NonCommercial terms, where whether trained weights are adapted material is unsettled); W pend.,
 weights wait for license confirmation. No training text is redistributed.}
@@ -81,4 +83,6 @@ were replaced before any training (\cref{sec:data-languages}): Welsh by Esperant
 Azerbaijani, Mongolian by Iñupiaq, Georgian by Tok Pisin, Khmer by Dholuo, Maltese by Igbo, Basque
 by K'iche' and Armenian by Assyrian Neo-Aramaic (chosen over Central Kurdish to keep Indo-European
 at 15). eBible labels the Azerbaijani text \texttt{azb} (South Azerbaijani), but it is Latin-script
-North Azerbaijani, so we code it \texttt{azj}.
+North Azerbaijani, so we code it \texttt{azj}. Three other texts are coded for their variety's own
+code: South Bolivian Quechua (\texttt{quh}) as \texttt{quy}, Eastern Bolivian Guarani (\texttt{gui}) as
+\texttt{gug}, and the Iñupiaq text (\texttt{esk}) as \texttt{ipk}.

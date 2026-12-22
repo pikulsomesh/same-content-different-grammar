@@ -65,8 +65,7 @@
   hyperparameters, how they were chosen, type of optimizer) necessary to understand the results?
   \item[] Answer: \answerYes{}
   \item[] Justification: Splits are whole held-out books identical across languages (\cref{sec:data-bible});
-  hyperparameters, optimizer and how they were chosen (a pooled pilot sweep on a development book in three
-  languages) are in \cref{sec:models} and \cref{tab:hparams}. One early pipeline pilot under a provisional
+  hyperparameters, optimizer and how they were chosen (a pooled pilot sweep on dev books of three languages) are in \cref{sec:models} and \cref{tab:hparams}. One early pipeline pilot under a provisional
   configuration did score test books before the freeze; it is disclosed in the deviations log and no choice was
   changed in response.
 
@@ -88,11 +87,10 @@
   resources (type of compute workers, memory, time of execution) needed to reproduce the experiments?
   \item[] Answer: \answerYes{}
   \item[] Justification: \cref{app:repro} lists the hardware (GitHub-hosted CPU runners and one Apple-silicon Mac
-  Mini, no GPU), runs per arm and wall-clock time; every run's \texttt{meta.json} records backend and device,
-  and \texttt{curve.jsonl} the elapsed time at each checkpoint.
+  Mini, no GPU), runs per arm and wall-clock time; every run's \texttt{meta.json} records backend and device, and
+  \texttt{curve.jsonl} the elapsed time.
   \authornote{Fill the measured throughput, total runs and hours in \cref{app:repro}, including failed or
-  discarded pilot runs, before submitting, and update which arms ran on the Mac Mini (the UN arm moved to
-  hosted runners). Until then this answer is not yet true.}
+  discarded pilot runs, before submitting.}
 
 \item {\bf Code of ethics}
   \item[] Question: Does the research conducted in the paper conform, in every respect, with the NeurIPS Code of
@@ -143,10 +141,11 @@
   full text of instructions given to participants and screenshots, if applicable, as well as details about
   compensation (if any)?
   \item[] Answer: \answerNA{}
-  \item[] Justification: No crowdsourcing and no human-subjects research. Two linguists reviewed the transform
-  definitions and typological coding as expert consultants; they were not study participants.
-  \authornote{Author to confirm who the two reviewers were, that they are people, and whether to acknowledge
-  them by name.}
+  \item[] Justification: No crowdsourcing and no human-subjects research. The typological coding and transform
+  definitions were checked against two answer sets to a written review packet; nobody was a study
+  participant.
+  \authornote{Author to confirm who wrote the two answer sets; if they are linguists, say so and
+  acknowledge them.}
   \authornote{If a human fluency rating of synthetic text is added, change this answer and Q15.}
 
 \item {\bf Institutional review board (IRB) approvals or equivalent for research with human subjects}

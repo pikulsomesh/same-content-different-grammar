@@ -18,7 +18,7 @@ one ``checkpoint'' (the trained model) after the uniform model.
 
 \paragraph{Byte and character versions.} A byte 5-gram sees about five characters of context in a
 1-byte script but fewer than two in a 3-byte script (Devanagari, Thai, Burmese), so its ranking
-carries a writing-system penalty of its own. On the development books, the same Uyghur text costs the
+carries a writing-system penalty of its own. On the development books (PR 45; \path{prereg/DEVIATIONS.md}), the same Uyghur text costs the
 byte model 517 bits per verse in Arabic script and 365 in Latin script, while a character 5-gram gives
 350 and 359; across languages, byte and character baselines rank languages with Spearman
 $\rho = 0.53$. Before the freeze we therefore registered both: the character 5-gram, which codes each
@@ -30,13 +30,29 @@ script-neutral.
 ranking under each tokenizer (\cref{fig:ngram}); (ii) H1--H3 refitted with $\lb$ neural bits minus
 $\lb$ baseline bits per verse as the outcome, which asks whether a grammatical feature predicts what
 the neural model learns beyond what a 5-gram compressor captures. Both are secondary; the primary
-verdicts use neural bits alone. The scorer refuses to score the test books unless the pre-registration
-tag exists in the checkout.
+verdicts use neural bits alone. The baseline script (\path{scripts/ngram_baseline.py}) refuses to score the test books unless the
+pre-registration tag exists in the checkout.
+
+\paragraph{Why the neural model trails the 5-gram on Chinese, Japanese and Korean (exploratory).}
+In the interim Bible runs the BPE model needs slightly more bits than the character 5-gram for
+Japanese, Korean and Mandarin (and Amharic), by less than the 0.070 margin, and fewer for every other
+language. A decomposition (\path{docs/exploratory-cjk-gap.md}; \path{scripts/cjk_gap_probe.py}, training
+books only) puts most of this on the units rather than the network. In large-inventory scripts one
+character carries a syllable or morpheme, so a 5-character window already spans several words and the
+5-gram is near its ceiling (a character 8-gram gains under 0.01 there, against 0.07--0.27 elsewhere).
+A byte-level BPE vocabulary of 4,096 spends most of its merges on assembling 3-byte characters (Mandarin
+averages 1.45 characters per token), so even a token 4-gram trails the character 5-gram in these
+languages while beating it in 45 of the other 48. Measured against an n-gram on its own tokens, the
+network gains as much in Japanese and Korean as elsewhere; only Mandarin, with the fewest training
+tokens and the most passes over them, gains nothing and overfits most. Across languages the unit term
+tracks the neural minus 5-gram gap with Spearman 0.95. The character 5-gram is script-neutral in
+context length but not in strength, so neural minus 5-gram differences across scripts are read with
+this in mind.
 
 \begin{figure}[!htbp]
   \centering
   \simfig[0.5\linewidth]{fig6_ngram_baseline}
-  \caption{\result{Spearman $\rho$ between neural and n-gram rankings}. Final neural surprisal (BPE,
+  \caption{Neural and character 5-gram rankings agree with Spearman $\rho$ = \ResNgramRho. Final neural surprisal (BPE,
   seed mean) against the character KN 5-gram, mean $\lb$ bits per held-out verse, one point per
   language; the six languages furthest from the linear fit are labelled.}
   \label{fig:ngram}

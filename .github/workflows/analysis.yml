@@ -118,7 +118,7 @@ jobs:
             mkdir -p "$stage/analysis"
             cp -r build/interim/analysis/report.md build/interim/analysis/summary.json build/interim/analysis/tables "$stage/analysis/"
             [ -f build/interim/analysis/confirmatory.json ] && cp build/interim/analysis/confirmatory.json "$stage/analysis/"
-            [ -d build/interim/analysis/figures ] && { mkdir -p "$stage/analysis/figures"; cp build/interim/analysis/figures/*.png "$stage/analysis/figures/" 2>/dev/null || true; }
+            [ -d build/interim/analysis/figures ] && { mkdir -p "$stage/analysis/figures"; cp build/interim/analysis/figures/*.png build/interim/analysis/figures/*.pdf "$stage/analysis/figures/" 2>/dev/null || true; }
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
