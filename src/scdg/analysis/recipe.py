@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import json
 
-# Settings that do not change what is computed (checkpoint cadence in wall-clock time, eval micro-batching).
-IGNORED = {("train", "checkpoint_minutes"), ("train", "eval_batch_size")}
+# Settings that do not change what is computed (checkpoint cadence in wall-clock time, eval micro-batching), and
+# model.vocab_size, which train.py derives from the trained tokenizer: the recipe fixes the BPE target
+# (tokenizer.vocab_size), and a small corpus can saturate below it (Tok Pisin: 3,419 types of 4,096).
+IGNORED = {("train", "checkpoint_minutes"), ("train", "eval_batch_size"), ("model", "vocab_size")}
 
 # prereg §3 "UN arm" / "OpenSubtitles scale set": epochs per scale tier, fixed December 21, 2026.
 SCALE_EPOCHS = {"un-5mb": 10, "un-50mb": 10, "un-500mb": 2, "os-5mb": 10, "os-smax": 10}
