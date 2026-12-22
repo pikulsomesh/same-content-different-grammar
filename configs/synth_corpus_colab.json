@@ -13,7 +13,7 @@
   "dedup_threshold": 0.8,
   "budget_usd": 60.0,
   "workers": 128,
-  "names_mode": "fixed",
+  "names_mode": "localized",
   "glotlid_model": null,
   "byte_premiums": {},
   "split": {
