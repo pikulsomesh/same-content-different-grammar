@@ -2,32 +2,43 @@
   "results": "build/interim/results_included",
   "languages": "built from typology/data/features_coded.csv + data/bible/selection.csv",
   "fake": false,
-  "n_runs": 282,
+  "n_runs": 393,
   "arms": [
     "bible",
+    "bible-cf",
     "bible-ngram",
     "bible-ngram-char",
+    "bible-xt",
     "os-5mb"
   ],
   "n_langs": {
-    "bible": 29,
+    "bible": 50,
+    "bible-cf": 0,
     "bible-ngram": 52,
     "bible-ngram-char": 52,
-    "os-5mb": 2
+    "bible-xt": 0,
+    "os-5mb": 4
   },
   "n_variants": {
     "bible": 0,
+    "bible-cf": 5,
     "bible-ngram": 28,
     "bible-ngram-char": 28,
+    "bible-xt": 0,
     "os-5mb": 0
   },
   "n_translations": {
     "bible": 0,
+    "bible-cf": 0,
     "bible-ngram": 8,
     "bible-ngram-char": 8,
+    "bible-xt": 1,
     "os-5mb": 0
   },
-  "script_controls": [],
+  "script_controls": [
+    "arb-latn",
+    "uig-latn"
+  ],
   "failed_runs": [],
   "replacement_runs": [],
   "failed_runs_kept": [],
@@ -39,16 +50,16 @@
         "threshold": 0.9,
         "statistic": "minimum Spearman rho over seed pairs, both tokenizers",
         "components": {
-          "bpe: seed 0 vs 1": 0.9972632731253421,
-          "bpe: seed 0 vs 2": 0.9999999999999999,
-          "bpe: seed 1 vs 2": 0.996947496947497,
-          "byte: seed 0 vs 1": 0.8999999999999998,
-          "byte: seed 0 vs 2": 0.9999999999999999,
-          "byte: seed 1 vs 2": 0.8999999999999998
+          "bpe: seed 0 vs 1": 0.9986554621848739,
+          "bpe: seed 0 vs 2": 0.9995198079231692,
+          "bpe: seed 1 vs 2": 0.9985594237695078,
+          "byte: seed 0 vs 1": 0.9636363636363635,
+          "byte: seed 0 vs 2": 0.9272727272727272,
+          "byte: seed 1 vs 2": 0.9636363636363635
         },
-        "n_langs": 29,
-        "status": "incomplete: 5 of 50 registered languages with 3 seeds under both tokenizers",
-        "value": 0.8999999999999998,
+        "n_langs": 50,
+        "status": "incomplete: 10 of 50 registered languages with 3 seeds under both tokenizers",
+        "value": 0.9272727272727272,
         "passed": null,
         "n_langs_expected": 50,
         "missing_langs": [
@@ -58,14 +69,12 @@
           "azj",
           "ben",
           "cmn",
-          "ell",
           "epo",
           "fin",
           "gug",
           "hat",
           "hau",
           "heb",
-          "hin",
           "hun",
           "ibo",
           "ind",
@@ -80,10 +89,8 @@
           "ory",
           "pes",
           "plt",
-          "pol",
           "quc",
           "quy",
-          "rus",
           "som",
           "swh",
           "tam",
@@ -93,7 +100,6 @@
           "tpi",
           "tur",
           "uig",
-          "urd",
           "vie",
           "yor",
           "zul"
@@ -103,7 +109,7 @@
         "gate": "G1b",
         "question": "Rankings agree across tokenizers (reported, not a gate)",
         "statistic": "Spearman rho of seed-averaged rankings, A vs B",
-        "value": 0.942857142857143,
+        "value": 0.7939393939393938,
         "threshold": null,
         "passed": null,
         "status": "ok",
@@ -125,10 +131,38 @@
         "question": "Translation noise is small relative to language differences",
         "threshold": 0.2,
         "statistic": "between-translation variance / (between-translation + between-language variance)",
-        "status": "incomplete: no extra-translation runs in bible-xt/",
-        "value": null,
+        "languages_used": [
+          {
+            "lang": "spa",
+            "extra_translations": [
+              "spa__spaRV1909"
+            ],
+            "main_edition_year": 2020
+          }
+        ],
+        "status": "incomplete: 0 of 8 registered G3 languages with an extra translation (3 seeds)",
+        "value": 0.035514487146920466,
         "passed": null,
-        "brief_style_eta2": 0.21962185748779084
+        "n_langs_with_extra": 1,
+        "var_between_translation": 0.0006370295321958193,
+        "var_between_language": 0.017300144375468434,
+        "var_seed_in_means": 4.697092094038121e-06,
+        "share_naive": 0.034531883291501614,
+        "per_language_variance": {
+          "spa": 0.0006417266242898575
+        },
+        "n_langs_expected": 8,
+        "missing_langs": [
+          "cmn",
+          "eng",
+          "hin",
+          "ind",
+          "spa",
+          "swh",
+          "tam",
+          "vie"
+        ],
+        "brief_style_eta2": 0.09995788291500263
       }
     ],
     "decision": {
@@ -142,14 +176,14 @@
     },
     "residualized": {
       "G1a": {
-        "value": 0.9908424908424908,
+        "value": 0.9515151515151514,
         "components": {
-          "bpe: seed 0 vs 1": 0.9921992702742234,
-          "bpe: seed 0 vs 2": 0.9908424908424908,
-          "bpe: seed 1 vs 2": 0.9955732065312707,
-          "byte: seed 0 vs 1": 0.9999999999999999,
+          "bpe: seed 0 vs 1": 0.9985353792885184,
+          "bpe: seed 0 vs 2": 0.9985594237695078,
+          "bpe: seed 1 vs 2": 0.997863094239464,
+          "byte: seed 0 vs 1": 0.9515151515151514,
           "byte: seed 0 vs 2": 0.9999999999999999,
-          "byte: seed 1 vs 2": 0.9999999999999999
+          "byte: seed 1 vs 2": 0.9515151515151514
         },
         "reported_only": true,
         "residualized_on": "log byte premium + script type + space separation"
@@ -161,24 +195,45 @@
     },
     "baseline_agreement": {
       "bpe vs bible-ngram-char": {
-        "rho": 0.7985221674876846,
-        "n_langs": 29
+        "rho": 0.7190876350540216,
+        "n_langs": 50
       },
       "byte vs bible-ngram-char": {
-        "rho": 0.8285714285714287,
-        "n_langs": 6
+        "rho": 0.6,
+        "n_langs": 10
       },
       "bpe vs bible-ngram": {
-        "rho": 0.6399014778325122,
-        "n_langs": 29
+        "rho": 0.684033613445378,
+        "n_langs": 50
       },
       "byte vs bible-ngram": {
-        "rho": 0.8285714285714287,
-        "n_langs": 6
+        "rho": 0.7333333333333332,
+        "n_langs": 10
       }
     },
     "architecture_agreement": {},
-    "script_controls": []
+    "script_controls": [
+      {
+        "lang": "arb-latn",
+        "twin": "arb",
+        "tokenizer": "bpe",
+        "n_seeds": 3,
+        "bits_per_verse": 290.70400670166697,
+        "twin_bits_per_verse": 286.14503064756997,
+        "diff": 4.558976054097002,
+        "log2_ratio": 0.022804403454697256
+      },
+      {
+        "lang": "uig-latn",
+        "twin": "uig",
+        "tokenizer": "bpe",
+        "n_seeds": 3,
+        "bits_per_verse": 290.44303210360164,
+        "twin_bits_per_verse": 287.0148518566434,
+        "diff": 3.4281802469582203,
+        "log2_ratio": 0.01712982672448497
+      }
+    ]
   },
   "confirmatory": {
     "status": "failed",
@@ -280,7 +335,11 @@
       "translation_style"
     ],
     "skipped_columns": [],
-    "transforms": {},
+    "transforms": {
+      "eng/postpositions": "exploratory (one component of the head-direction flip)",
+      "eng/sov": "confirmatory",
+      "eng/vso": "confirmatory"
+    },
     "identity": "identity",
     "quality_risk_langs": [
       "ell",
@@ -295,7 +354,9 @@
       "verses_bpe": "bible_bpe_verses.csv",
       "languages_bpe": "bible_bpe_languages.csv",
       "verses_byte": "bible_byte_verses.csv",
-      "languages_byte": "bible_byte_languages.csv"
+      "languages_byte": "bible_byte_languages.csv",
+      "cf_verses": "counterfactual_verses.csv",
+      "cf_runs": "counterfactual_runs.csv"
     },
     "bp_from_bible_langs": [
       "jav",
@@ -505,192 +566,202 @@
     "tokenizer": "bpe",
     "length_measure": "cross-language mean of centred log2 bytes",
     "proper_noun_density": "from /home/runner/work/same-content-different-grammar/same-content-different-grammar/data/bible/verse_meta.csv (673 verses matched)",
-    "n_hard_everywhere": 27,
-    "n_hard_in_some": 89,
+    "n_hard_everywhere": 22,
+    "n_hard_in_some": 125,
     "hard_everywhere": [
       {
         "verse_id": "JAS 3:11",
         "content_type": "exhortation",
-        "mean_S": 0.780008238740847,
-        "share_langs_top_quintile": 0.9310344827586207
-      },
-      {
-        "verse_id": "1PE 3:3",
-        "content_type": "exhortation",
-        "mean_S": 0.6914925518218547,
-        "share_langs_top_quintile": 0.9310344827586207
+        "mean_S": 0.708861434200149,
+        "share_langs_top_quintile": 0.88
       },
       {
         "verse_id": "PHP 4:2",
         "content_type": "exhortation",
-        "mean_S": 0.6107541137185104,
-        "share_langs_top_quintile": 1.0
+        "mean_S": 0.6707534803166761,
+        "share_langs_top_quintile": 0.96
       },
       {
-        "verse_id": "GAL 4:10",
-        "content_type": "argument",
-        "mean_S": 0.5876617864267333,
-        "share_langs_top_quintile": 0.8275862068965517
-      },
-      {
-        "verse_id": "EPH 5:4",
+        "verse_id": "1PE 3:3",
         "content_type": "exhortation",
-        "mean_S": 0.5665206203089526,
-        "share_langs_top_quintile": 0.8620689655172413
-      },
-      {
-        "verse_id": "1PE 1:24",
-        "content_type": "exhortation",
-        "mean_S": 0.5485244529678747,
-        "share_langs_top_quintile": 0.8620689655172413
-      },
-      {
-        "verse_id": "JAS 3:4",
-        "content_type": "exhortation",
-        "mean_S": 0.5482899182342668,
-        "share_langs_top_quintile": 0.7931034482758621
-      },
-      {
-        "verse_id": "JAS 3:8",
-        "content_type": "exhortation",
-        "mean_S": 0.533869119554869,
-        "share_langs_top_quintile": 0.8620689655172413
-      },
-      {
-        "verse_id": "1TH 5:19",
-        "content_type": "exhortation",
-        "mean_S": 0.523169908324119,
-        "share_langs_top_quintile": 0.7586206896551724
-      },
-      {
-        "verse_id": "1PE 5:8",
-        "content_type": "exhortation",
-        "mean_S": 0.5211600448987251,
-        "share_langs_top_quintile": 0.8620689655172413
-      },
-      {
-        "verse_id": "GAL 4:24-25",
-        "content_type": "argument",
-        "mean_S": 0.518203060188231,
-        "share_langs_top_quintile": 0.8620689655172413
+        "mean_S": 0.6277855282116116,
+        "share_langs_top_quintile": 0.9
       },
       {
         "verse_id": "JAS 5:2",
         "content_type": "exhortation",
-        "mean_S": 0.5171116319792775,
-        "share_langs_top_quintile": 0.7586206896551724
+        "mean_S": 0.5475091212949483,
+        "share_langs_top_quintile": 0.82
+      },
+      {
+        "verse_id": "GAL 4:10",
+        "content_type": "argument",
+        "mean_S": 0.5299980744513747,
+        "share_langs_top_quintile": 0.78
+      },
+      {
+        "verse_id": "COL 4:14",
+        "content_type": "names_lists",
+        "mean_S": 0.5186847984993398,
+        "share_langs_top_quintile": 0.84
+      },
+      {
+        "verse_id": "1TH 5:19",
+        "content_type": "exhortation",
+        "mean_S": 0.5138818079721927,
+        "share_langs_top_quintile": 0.8
+      },
+      {
+        "verse_id": "1PE 1:24",
+        "content_type": "exhortation",
+        "mean_S": 0.5052622262055928,
+        "share_langs_top_quintile": 0.84
+      },
+      {
+        "verse_id": "1PE 5:8",
+        "content_type": "exhortation",
+        "mean_S": 0.4997020007084255,
+        "share_langs_top_quintile": 0.86
       },
       {
         "verse_id": "JAS 3:5",
         "content_type": "exhortation",
-        "mean_S": 0.5140747511304881,
-        "share_langs_top_quintile": 0.8620689655172413
+        "mean_S": 0.49035877955371127,
+        "share_langs_top_quintile": 0.84
       },
       {
-        "verse_id": "JAS 3:7",
+        "verse_id": "JAS 3:4",
         "content_type": "exhortation",
-        "mean_S": 0.5098540480427826,
-        "share_langs_top_quintile": 0.8275862068965517
+        "mean_S": 0.4891677120870269,
+        "share_langs_top_quintile": 0.78
+      },
+      {
+        "verse_id": "JAS 3:8",
+        "content_type": "exhortation",
+        "mean_S": 0.4805491498472098,
+        "share_langs_top_quintile": 0.86
       },
       {
         "verse_id": "JAS 4:9",
         "content_type": "exhortation",
-        "mean_S": 0.5004790399933746,
-        "share_langs_top_quintile": 0.8620689655172413
+        "mean_S": 0.4691597270024878,
+        "share_langs_top_quintile": 0.8
+      },
+      {
+        "verse_id": "EPH 5:4",
+        "content_type": "exhortation",
+        "mean_S": 0.4682819538021967,
+        "share_langs_top_quintile": 0.8
+      },
+      {
+        "verse_id": "EPH 4:23",
+        "content_type": "exhortation",
+        "mean_S": 0.4624797003617144,
+        "share_langs_top_quintile": 0.76
       }
     ],
     "hard_in_some": [
       {
-        "verse_id": "GAL 4:29",
+        "verse_id": "COL 2:22",
         "content_type": "argument",
-        "mean_S": 0.0015649185130013727,
-        "sd_S_across_langs": 0.4811590255740794,
-        "share_langs_top_quintile": 0.20689655172413793
-      },
-      {
-        "verse_id": "PHP 3:14",
-        "content_type": "argument",
-        "mean_S": 0.24030467551303133,
-        "sd_S_across_langs": 0.4445350949153922,
-        "share_langs_top_quintile": 0.4482758620689655
-      },
-      {
-        "verse_id": "PHP 4:13",
-        "content_type": "narrative",
-        "mean_S": 0.030281909837591284,
-        "sd_S_across_langs": 0.4435114173124009,
-        "share_langs_top_quintile": 0.20689655172413793
-      },
-      {
-        "verse_id": "EPH 5:13",
-        "content_type": "exhortation",
-        "mean_S": -0.019880682393444486,
-        "sd_S_across_langs": 0.42484897080667,
-        "share_langs_top_quintile": 0.2413793103448276
-      },
-      {
-        "verse_id": "GAL 4:11",
-        "content_type": "argument",
-        "mean_S": -0.016223092909114025,
-        "sd_S_across_langs": 0.3926003309804208,
-        "share_langs_top_quintile": 0.20689655172413793
-      },
-      {
-        "verse_id": "PHP 2:4",
-        "content_type": "exhortation",
-        "mean_S": 0.03050848833733561,
-        "sd_S_across_langs": 0.3890041032595885,
-        "share_langs_top_quintile": 0.2413793103448276
-      },
-      {
-        "verse_id": "GAL 6:15",
-        "content_type": "exhortation",
-        "mean_S": -0.0057455308825915255,
-        "sd_S_across_langs": 0.3866192471955896,
-        "share_langs_top_quintile": 0.2413793103448276
+        "mean_S": 0.1971742726714301,
+        "sd_S_across_langs": 0.4971308594452719,
+        "share_langs_top_quintile": 0.38
       },
       {
         "verse_id": "COL 2:9",
         "content_type": "argument",
-        "mean_S": 0.18821761252608454,
-        "sd_S_across_langs": 0.3862288529214779,
-        "share_langs_top_quintile": 0.4482758620689655
+        "mean_S": 0.1749409575272197,
+        "sd_S_across_langs": 0.41607210300293973,
+        "share_langs_top_quintile": 0.5
       },
       {
-        "verse_id": "EPH 6:12",
+        "verse_id": "EPH 5:13",
         "content_type": "exhortation",
-        "mean_S": 0.18913947934879638,
-        "sd_S_across_langs": 0.38507444373871824,
-        "share_langs_top_quintile": 0.3793103448275862
+        "mean_S": -0.01407620228852581,
+        "sd_S_across_langs": 0.4131069053881377,
+        "share_langs_top_quintile": 0.22
       },
       {
-        "verse_id": "COL 2:17",
+        "verse_id": "PHP 3:14",
         "content_type": "argument",
-        "mean_S": 0.0945531534630709,
-        "sd_S_across_langs": 0.37709082881215467,
-        "share_langs_top_quintile": 0.3103448275862069
+        "mean_S": 0.24353465600384575,
+        "sd_S_across_langs": 0.40327185408798877,
+        "share_langs_top_quintile": 0.44
+      },
+      {
+        "verse_id": "JAS 2:17",
+        "content_type": "argument",
+        "mean_S": 0.03515614264406358,
+        "sd_S_across_langs": 0.4001907595681567,
+        "share_langs_top_quintile": 0.26
+      },
+      {
+        "verse_id": "1PE 2:22",
+        "content_type": "exhortation",
+        "mean_S": 0.04027076050496515,
+        "sd_S_across_langs": 0.38637426001978925,
+        "share_langs_top_quintile": 0.32
+      },
+      {
+        "verse_id": "1PE 2:1",
+        "content_type": "exhortation",
+        "mean_S": 0.15575754589916174,
+        "sd_S_across_langs": 0.37954315881984046,
+        "share_langs_top_quintile": 0.38
+      },
+      {
+        "verse_id": "GAL 4:26",
+        "content_type": "argument",
+        "mean_S": 0.18972349993148924,
+        "sd_S_across_langs": 0.37651427044434815,
+        "share_langs_top_quintile": 0.28
+      },
+      {
+        "verse_id": "PHP 4:13",
+        "content_type": "narrative",
+        "mean_S": 0.011030469855873005,
+        "sd_S_across_langs": 0.36865734703009073,
+        "share_langs_top_quintile": 0.2
+      },
+      {
+        "verse_id": "GAL 4:11",
+        "content_type": "argument",
+        "mean_S": 0.04517340979251463,
+        "sd_S_across_langs": 0.3657479314283893,
+        "share_langs_top_quintile": 0.32
       }
     ],
     "language_specific_by_lang": [
+      {
+        "lang": "heb",
+        "family": "Afro-Asiatic",
+        "n_language_specific_hard": 30
+      },
+      {
+        "lang": "plt",
+        "family": "Austronesian",
+        "n_language_specific_hard": 22
+      },
+      {
+        "lang": "jav",
+        "family": "Austronesian",
+        "n_language_specific_hard": 22
+      },
+      {
+        "lang": "ind",
+        "family": "Austronesian",
+        "n_language_specific_hard": 22
+      },
       {
         "lang": "pes",
         "family": "Indo-European",
         "n_language_specific_hard": 21
       },
       {
-        "lang": "ind",
-        "family": "Austronesian",
-        "n_language_specific_hard": 21
-      },
-      {
-        "lang": "jav",
-        "family": "Austronesian",
-        "n_language_specific_hard": 20
-      },
-      {
-        "lang": "mya",
-        "family": "Sino-Tibetan",
-        "n_language_specific_hard": 17
+        "lang": "ipk",
+        "family": "Eskimo-Aleut",
+        "n_language_specific_hard": 16
       },
       {
         "lang": "vie",
@@ -698,264 +769,254 @@
         "n_language_specific_hard": 16
       },
       {
-        "lang": "pol",
-        "family": "Indo-European",
+        "lang": "mya",
+        "family": "Sino-Tibetan",
+        "n_language_specific_hard": 14
+      },
+      {
+        "lang": "gug",
+        "family": "Tupian",
+        "n_language_specific_hard": 14
+      },
+      {
+        "lang": "quc",
+        "family": "Mayan",
         "n_language_specific_hard": 13
-      },
-      {
-        "lang": "tel",
-        "family": "Dravidian",
-        "n_language_specific_hard": 7
-      },
-      {
-        "lang": "eng",
-        "family": "Indo-European",
-        "n_language_specific_hard": 6
-      },
-      {
-        "lang": "uig",
-        "family": "Turkic",
-        "n_language_specific_hard": 5
-      },
-      {
-        "lang": "urd",
-        "family": "Indo-European",
-        "n_language_specific_hard": 5
       }
     ],
-    "n_language_specific_pairs": 167,
+    "n_language_specific_pairs": 303,
     "correlation": {
-      "n_langs": 29,
+      "n_langs": 50,
       "n_verses": 673,
-      "mean_pairwise_rho_S": 0.4366782190563714,
-      "median_pairwise_rho_S": 0.4536623555136756,
-      "min_pairwise_rho_S": 0.194607198129008,
-      "mean_pairwise_rho_D": 0.867624129260321,
-      "within_family_rho_S": 0.4680477880759584,
-      "between_family_rho_S": 0.42812288205102944,
-      "split_half_reliability_S": 0.9495718523160548,
-      "seed_noise_ceiling_S": 0.9721113524609232,
-      "share_variance_shared_S": 0.5063592740974401,
-      "verse_mean_rho_bpe_vs_byte": 0.8413007753178212
+      "mean_pairwise_rho_S": 0.3952822511349163,
+      "median_pairwise_rho_S": 0.39527568063128976,
+      "min_pairwise_rho_S": 0.1517944144867086,
+      "mean_pairwise_rho_D": 0.8650367069954258,
+      "within_family_rho_S": 0.4159990221984513,
+      "between_family_rho_S": 0.3925225702531873,
+      "split_half_reliability_S": 0.9633222272303561,
+      "seed_noise_ceiling_S": 0.9700002049528729,
+      "share_variance_shared_S": 0.46385720324802315,
+      "verse_mean_rho_bpe_vs_byte": 0.8368094638660576
     },
     "regression": [
       {
         "outcome": "mean_S",
         "term": "const",
-        "coef": -0.04520328272225769,
-        "se": 0.014980669246235864,
-        "ci_lo": -0.07456485490918678,
-        "ci_hi": -0.015841710535328596,
-        "p": 0.002549188200793299,
+        "coef": -0.044521271073130544,
+        "se": 0.013217331915534324,
+        "ci_lo": -0.07042676559928962,
+        "ci_hi": -0.018615776546971465,
+        "p": 0.0007560560570880327,
         "n": 673,
-        "r2": 0.13263660889648843
+        "r2": 0.15939499651231304
       },
       {
         "outcome": "mean_S",
         "term": "log2_length",
-        "coef": 0.040758923170642544,
-        "se": 0.01352226375887042,
-        "ci_lo": 0.01425577321380531,
-        "ci_hi": 0.06726207312747978,
-        "p": 0.0025765062125780035,
+        "coef": 0.05652843853857551,
+        "se": 0.013700355875757558,
+        "ci_lo": 0.029676234446708985,
+        "ci_hi": 0.08338064263044204,
+        "p": 3.6903709410683675e-05,
         "n": 673,
-        "r2": 0.13263660889648843
+        "r2": 0.15939499651231304
       },
       {
         "outcome": "mean_S",
         "term": "proper_noun_density",
-        "coef": 0.01112847075161962,
-        "se": 0.011531278677923423,
-        "ci_lo": -0.011472420152804938,
-        "ci_hi": 0.03372936165604418,
-        "p": 0.334510636285426,
+        "coef": 0.011674073838855114,
+        "se": 0.010521705720274183,
+        "ci_lo": -0.008948090428811353,
+        "ci_hi": 0.03229623810652158,
+        "p": 0.26720465491166,
         "n": 673,
-        "r2": 0.13263660889648843
+        "r2": 0.15939499651231304
       },
       {
         "outcome": "mean_S",
         "term": "translation_freedom",
-        "coef": 0.05968097531007751,
-        "se": 0.011920923692844415,
-        "ci_lo": 0.036316394209652235,
-        "ci_hi": 0.08304555641050279,
-        "p": 5.545593161750535e-07,
+        "coef": 0.07943156046328673,
+        "se": 0.011925569008307595,
+        "ci_lo": 0.05605787471185679,
+        "ci_hi": 0.10280524621471666,
+        "p": 2.7269395954801094e-11,
         "n": 673,
-        "r2": 0.13263660889648843
+        "r2": 0.15939499651231304
       },
       {
         "outcome": "mean_S",
         "term": "content_type=exhortation",
-        "coef": 0.11917550909569523,
-        "se": 0.02003773906961205,
-        "ci_lo": 0.07990226218764448,
-        "ci_hi": 0.15844875600374597,
-        "p": 2.7218115109082133e-09,
+        "coef": 0.1108685414625516,
+        "se": 0.01781096968451796,
+        "ci_lo": 0.07595968235116167,
+        "ci_hi": 0.1457774005739415,
+        "p": 4.82374930146915e-10,
         "n": 673,
-        "r2": 0.13263660889648843
+        "r2": 0.15939499651231304
       },
       {
         "outcome": "mean_S",
         "term": "content_type=narrative",
-        "coef": 0.0039024571958736366,
-        "se": 0.025914385078560892,
-        "ci_lo": -0.046888804239607895,
-        "ci_hi": 0.054693718631355165,
-        "p": 0.8802988474687166,
+        "coef": 0.01577413756325696,
+        "se": 0.022850125169537567,
+        "ci_lo": -0.029011284811268866,
+        "ci_hi": 0.06055955993778278,
+        "p": 0.48998639291271606,
         "n": 673,
-        "r2": 0.13263660889648843
+        "r2": 0.15939499651231304
       },
       {
         "outcome": "mean_S",
         "term": "content_type=names_lists",
-        "coef": -0.1857865060815275,
-        "se": 0.0767216818320889,
-        "ci_lo": -0.3361582393057627,
-        "ci_hi": -0.035414772857292276,
-        "p": 0.0154538555221144,
+        "coef": -0.16073996782404942,
+        "se": 0.07427931481825689,
+        "ci_lo": -0.30632474966414525,
+        "ci_hi": -0.015155185983953573,
+        "p": 0.030464834446185942,
         "n": 673,
-        "r2": 0.13263660889648843
+        "r2": 0.15939499651231304
       },
       {
         "outcome": "sd_S_across_langs",
         "term": "const",
-        "coef": 0.25736430540209004,
-        "se": 0.003040486398828756,
-        "ci_lo": 0.2514050615649018,
-        "ci_hi": 0.2633235492392783,
+        "coef": 0.2609792228638278,
+        "se": 0.002637090598503145,
+        "ci_lo": 0.25581062026679247,
+        "ci_hi": 0.26614782546086313,
         "p": 0.0,
         "n": 673,
-        "r2": 0.5261041656605947
+        "r2": 0.5583364836575797
       },
       {
         "outcome": "sd_S_across_langs",
         "term": "log2_length",
-        "coef": -0.0163390308454582,
-        "se": 0.002714728091751883,
-        "ci_lo": -0.02165980013311104,
-        "ci_hi": -0.011018261557805362,
-        "p": 1.7586463788307572e-09,
+        "coef": -0.017557661030997138,
+        "se": 0.002658451820326866,
+        "ci_lo": -0.02276813085347274,
+        "ci_hi": -0.012347191208521534,
+        "p": 3.989463026892699e-11,
         "n": 673,
-        "r2": 0.5261041656605947
+        "r2": 0.5583364836575797
       },
       {
         "outcome": "sd_S_across_langs",
         "term": "proper_noun_density",
-        "coef": -0.0012705095041015324,
-        "se": 0.0021024756153957677,
-        "ci_lo": -0.005391285988650923,
-        "ci_hi": 0.002850266980447858,
-        "p": 0.545649426305271,
+        "coef": -0.001956061297277378,
+        "se": 0.0019232251751952728,
+        "ci_lo": -0.005725513374820848,
+        "ci_hi": 0.0018133907802660924,
+        "p": 0.3091184812179254,
         "n": 673,
-        "r2": 0.5261041656605947
+        "r2": 0.5583364836575797
       },
       {
         "outcome": "sd_S_across_langs",
         "term": "translation_freedom",
-        "coef": 0.03803414253937925,
-        "se": 0.002560705631932467,
-        "ci_lo": 0.033015251725782735,
-        "ci_hi": 0.043053033352975764,
-        "p": 6.653083569918433e-50,
+        "coef": 0.03468611901479697,
+        "se": 0.0024613384374725044,
+        "ci_lo": 0.02986198432358677,
+        "ci_hi": 0.03951025370600717,
+        "p": 4.230537279759089e-45,
         "n": 673,
-        "r2": 0.5261041656605947
+        "r2": 0.5583364836575797
       },
       {
         "outcome": "sd_S_across_langs",
         "term": "content_type=exhortation",
-        "coef": -0.006920579414778088,
-        "se": 0.0039811574641153615,
-        "ci_lo": -0.014723504661227009,
-        "ci_hi": 0.0008823458316708326,
-        "p": 0.08215206564251785,
+        "coef": -0.005570827756294751,
+        "se": 0.0034781212462756195,
+        "ci_lo": -0.012387820132858534,
+        "ci_hi": 0.0012461646202690307,
+        "p": 0.1092269931444705,
         "n": 673,
-        "r2": 0.5261041656605947
+        "r2": 0.5583364836575797
       },
       {
         "outcome": "sd_S_across_langs",
         "term": "content_type=narrative",
-        "coef": 0.005877882206995704,
-        "se": 0.004913062587757965,
-        "ci_lo": -0.0037515435188010668,
-        "ci_hi": 0.015507307932792473,
-        "p": 0.2315489067735378,
+        "coef": -0.000601143508670102,
+        "se": 0.004403812973963568,
+        "ci_lo": -0.009232458332288923,
+        "ci_hi": 0.008030171314948717,
+        "p": 0.8914218892728111,
         "n": 673,
-        "r2": 0.5261041656605947
+        "r2": 0.5583364836575797
       },
       {
         "outcome": "sd_S_across_langs",
         "term": "content_type=names_lists",
-        "coef": 0.02838296591596236,
-        "se": 0.014956875062521021,
-        "ci_lo": -0.0009319705278441094,
-        "ci_hi": 0.057697902359768835,
-        "p": 0.05774174531507964,
+        "coef": 0.02956519933925161,
+        "se": 0.01473028478553505,
+        "ci_lo": 0.0006943716775845987,
+        "ci_hi": 0.05843602700091862,
+        "p": 0.044738692857312336,
         "n": 673,
-        "r2": 0.5261041656605947
+        "r2": 0.5583364836575797
       }
     ],
     "spearman": [
       {
         "outcome": "mean_D",
         "predictor": "log2_length",
-        "rho": 0.9407410020238007,
+        "rho": 0.95049695863019,
         "p": 0.0,
         "n": 673
       },
       {
         "outcome": "mean_D",
         "predictor": "proper_noun_density",
-        "rho": 0.07039074801125351,
-        "p": 0.06800653963429516,
+        "rho": 0.07278788875214841,
+        "p": 0.05912336818483933,
         "n": 673
       },
       {
         "outcome": "mean_D",
         "predictor": "translation_freedom",
-        "rho": -0.490828019780714,
-        "p": 4.2998960300933464e-42,
+        "rho": -0.548423389730582,
+        "p": 4.151579901068493e-54,
         "n": 673
       },
       {
         "outcome": "mean_S",
         "predictor": "log2_length",
-        "rho": -0.03921082169579751,
-        "p": 0.3097644687113431,
+        "rho": -0.03915984088001628,
+        "p": 0.31039442714443494,
         "n": 673
       },
       {
         "outcome": "mean_S",
         "predictor": "proper_noun_density",
-        "rho": -0.06455540785844736,
-        "p": 0.09425947110347199,
+        "rho": -0.06256876476687431,
+        "p": 0.10485774931247918,
         "n": 673
       },
       {
         "outcome": "mean_S",
         "predictor": "translation_freedom",
-        "rho": 0.15627600218441973,
-        "p": 4.668010376659251e-05,
+        "rho": 0.20810577649254508,
+        "p": 5.080907415302717e-08,
         "n": 673
       },
       {
         "outcome": "sd_S_across_langs",
         "predictor": "log2_length",
-        "rho": -0.5729563424701454,
-        "p": 5.634766653507649e-60,
+        "rho": -0.6377210323461663,
+        "p": 4.1620993555302654e-78,
         "n": 673
       },
       {
         "outcome": "sd_S_across_langs",
         "predictor": "proper_noun_density",
-        "rho": -0.0678677693188038,
-        "p": 0.07850989628846086,
+        "rho": -0.10368361576156764,
+        "p": 0.007101552572963874,
         "n": 673
       },
       {
         "outcome": "sd_S_across_langs",
         "predictor": "translation_freedom",
-        "rho": 0.6999669549831917,
-        "p": 3.51302027006634e-100,
+        "rho": 0.7601422691509927,
+        "p": 9.179158344972431e-128,
         "n": 673
       }
     ],
@@ -963,34 +1024,34 @@
       {
         "content_type": "argument",
         "n": 212,
-        "mean_S": -0.036784911187036105,
-        "mean_D": 0.13482017526184112,
-        "sd_S_across_langs": 0.2524837844497263,
-        "share_hard_everywhere": 0.014150943396226415
+        "mean_S": -0.03512628263443207,
+        "mean_D": 0.1341600973923104,
+        "sd_S_across_langs": 0.25501123790670477,
+        "share_hard_everywhere": 0.009433962264150943
       },
       {
         "content_type": "exhortation",
         "n": 324,
-        "mean_S": 0.0688396194879403,
-        "mean_D": -0.042400441300947625,
-        "sd_S_across_langs": 0.2562155609995351,
-        "share_hard_everywhere": 0.06481481481481481
+        "mean_S": 0.06380180590937085,
+        "mean_D": -0.04153166905927067,
+        "sd_S_across_langs": 0.2625820359910284,
+        "share_hard_everywhere": 0.05555555555555555
       },
       {
         "content_type": "names_lists",
         "n": 46,
-        "mean_S": -0.23385628537041797,
-        "mean_D": -0.2937643422818682,
-        "sd_S_across_langs": 0.2815410612262426,
+        "mean_S": -0.21981058567313677,
+        "mean_D": -0.28824693925821626,
+        "sd_S_across_langs": 0.28325188607432505,
         "share_hard_everywhere": 0.021739130434782608
       },
       {
         "content_type": "narrative",
         "n": 91,
-        "mean_S": -0.04118952104837104,
-        "mean_D": -0.014626092626783983,
-        "sd_S_across_langs": 0.25618813884165575,
-        "share_hard_everywhere": 0.02197802197802198
+        "mean_S": -0.034216772034860954,
+        "mean_D": -0.0189705567702004,
+        "sd_S_across_langs": 0.2524265389879083,
+        "share_hard_everywhere": 0.01098901098901099
       }
     ]
   },
@@ -1001,19 +1062,24 @@
     "figures/fig2_rankings.pdf",
     "figures/fig3_tokenizer_agreement.png",
     "figures/fig3_tokenizer_agreement.pdf",
+    "figures/fig5_counterfactual.png",
+    "figures/fig5_counterfactual.pdf",
     "figures/fig6_ngram_baseline.png",
     "figures/fig6_ngram_baseline.pdf",
     "figures/fig7_verse_difficulty.png",
     "figures/fig7_verse_difficulty.pdf"
   ],
-  "seconds": 287.3,
+  "seconds": 346.7,
   "normalization": {
     "status": "ok",
     "label": "exploratory (not registered in prereg/)",
     "arm": "bible",
-    "n_langs": 29,
+    "n_langs": 49,
     "units_source": {
       "covariates.csv (NT means)": [
+        "aii",
+        "amh",
+        "arb",
         "azj",
         "ben",
         "cmn",
@@ -1022,27 +1088,44 @@
         "eng",
         "fin",
         "fra",
+        "gug",
+        "hat",
+        "hau",
+        "heb",
         "hin",
         "hun",
+        "ibo",
         "ind",
+        "ipk",
         "jav",
         "jpn",
         "kor",
+        "luo",
         "mal",
+        "mri",
         "mya",
         "ory",
         "pes",
+        "plt",
         "pol",
         "por",
+        "quc",
+        "quy",
         "rus",
+        "som",
         "spa",
+        "swh",
         "tam",
         "tel",
+        "tgl",
         "tha",
+        "tpi",
         "tur",
         "uig",
         "urd",
-        "vie"
+        "vie",
+        "yor",
+        "zul"
       ]
     },
     "no_word_count": [
@@ -1057,156 +1140,156 @@
         "tokenizer": "bpe",
         "normalization": "per_char",
         "against": "per_verse",
-        "n_langs": 29,
-        "spearman_rho": -0.1842364532019704,
-        "rho_lo": -0.557928992905474,
-        "rho_hi": 0.22693926830605848,
-        "kendall_tau": -0.12315270935960589,
-        "max_rank_shift": 26.0,
-        "top_movers": "cmn 3\u219229, kor 1\u219227, ind 26\u21921"
+        "n_langs": 49,
+        "spearman_rho": 0.21459183673469387,
+        "rho_lo": -0.11510300122086842,
+        "rho_hi": 0.5028177607087421,
+        "kendall_tau": 0.15476190476190474,
+        "max_rank_shift": 43.0,
+        "top_movers": "kor 4\u219247, ind 43\u21923, cmn 10\u219249"
       },
       {
         "arm": "bible",
         "tokenizer": "bpe",
         "normalization": "per_char",
         "against": "per_word",
-        "n_langs": 25,
-        "spearman_rho": 0.3384615384615385,
-        "rho_lo": -0.12094934491824118,
-        "rho_hi": 0.6985022323844183,
-        "kendall_tau": 0.23333333333333328,
-        "max_rank_shift": 21.0,
-        "top_movers": "tam 24\u21923, mal 25\u21926, vie 2\u219217"
+        "n_langs": 45,
+        "spearman_rho": 0.5686429512516469,
+        "rho_lo": 0.3285234843464274,
+        "rho_hi": 0.7452721682074998,
+        "kendall_tau": 0.40202020202020194,
+        "max_rank_shift": 30.0,
+        "top_movers": "tam 40\u219210, quy 35\u21928, vie 10\u219235"
       },
       {
         "arm": "bible",
         "tokenizer": "bpe",
         "normalization": "per_char",
         "against": "per_byte",
-        "n_langs": 29,
-        "spearman_rho": 0.36354679802955653,
-        "rho_lo": 0.014053158778325239,
-        "rho_hi": 0.6526397785915873,
-        "kendall_tau": 0.2807881773399014,
-        "max_rank_shift": 18.0,
-        "top_movers": "tha 5\u219223, ind 16\u21921, jpn 14\u219228"
+        "n_langs": 49,
+        "spearman_rho": 0.26132653061224487,
+        "rho_lo": 0.009400398711854014,
+        "rho_hi": 0.49077849069413315,
+        "kendall_tau": 0.22108843537414963,
+        "max_rank_shift": 36.0,
+        "top_movers": "tha 5\u219241, tel 8\u219240, amh 18\u219246"
       },
       {
         "arm": "bible",
         "tokenizer": "bpe",
         "normalization": "per_word",
         "against": "per_verse",
-        "n_langs": 25,
-        "spearman_rho": 0.1746153846153846,
-        "rho_lo": -0.23868933983620025,
-        "rho_hi": 0.5587079882905511,
-        "kendall_tau": 0.12666666666666662,
-        "max_rank_shift": 19.0,
-        "top_movers": "kor 1\u219220, ind 23\u21925, tur 4\u219222"
+        "n_langs": 45,
+        "spearman_rho": 0.42411067193675883,
+        "rho_lo": 0.11245857438046046,
+        "rho_hi": 0.6856061827869914,
+        "kendall_tau": 0.3191919191919192,
+        "max_rank_shift": 36.0,
+        "top_movers": "quc 39\u21923, zul 8\u219241, kor 4\u219234"
       },
       {
         "arm": "bible",
         "tokenizer": "bpe",
         "normalization": "per_word",
         "against": "per_byte",
-        "n_langs": 25,
-        "spearman_rho": -0.16538461538461538,
-        "rho_lo": -0.5476322574928892,
-        "rho_hi": 0.26960507212201446,
-        "kendall_tau": -0.11333333333333331,
-        "max_rank_shift": 23.0,
-        "top_movers": "tam 1\u219224, mal 3\u219225, tel 6\u219223"
+        "n_langs": 45,
+        "spearman_rho": 0.01949934123847167,
+        "rho_lo": -0.26559694387198973,
+        "rho_hi": 0.3225999083156078,
+        "kendall_tau": 0.02424242424242424,
+        "max_rank_shift": 41.0,
+        "top_movers": "mal 3\u219244, tam 1\u219240, arb 10\u219243"
       },
       {
         "arm": "bible",
         "tokenizer": "bpe",
         "normalization": "per_byte",
         "against": "per_verse",
-        "n_langs": 29,
-        "spearman_rho": -0.36354679802955653,
-        "rho_lo": -0.6668440320116796,
-        "rho_hi": 0.028357848279100723,
-        "kendall_tau": -0.2610837438423645,
-        "max_rank_shift": 26.0,
-        "top_movers": "cmn 3\u219229, mya 29\u21924, tam 25\u21921"
+        "n_langs": 49,
+        "spearman_rho": -0.20551020408163262,
+        "rho_lo": -0.45792913378536715,
+        "rho_hi": 0.08761578422116273,
+        "kendall_tau": -0.141156462585034,
+        "max_rank_shift": 45.0,
+        "top_movers": "mya 49\u21924, tam 41\u21921, cmn 10\u219249"
       },
       {
         "arm": "bible",
         "tokenizer": "byte",
         "normalization": "per_char",
         "against": "per_verse",
-        "n_langs": 6,
-        "spearman_rho": 0.3142857142857143,
-        "rho_lo": -0.9999999999999999,
-        "rho_hi": 1.0,
-        "kendall_tau": 0.2,
-        "max_rank_shift": 3.0,
-        "top_movers": "deu 5\u21922, spa 1\u21924, por 3\u21925"
+        "n_langs": 10,
+        "spearman_rho": 0.49090909090909085,
+        "rho_lo": -0.20535424215919026,
+        "rho_hi": 0.9374999999999999,
+        "kendall_tau": 0.37777777777777777,
+        "max_rank_shift": 6.0,
+        "top_movers": "rus 4\u219210, deu 7\u21922, spa 1\u21924"
       },
       {
         "arm": "bible",
         "tokenizer": "byte",
         "normalization": "per_char",
         "against": "per_word",
-        "n_langs": 6,
-        "spearman_rho": 0.6,
-        "rho_lo": -0.6363636363636362,
-        "rho_hi": 1.0,
-        "kendall_tau": 0.4666666666666666,
-        "max_rank_shift": 3.0,
-        "top_movers": "deu 5\u21922, por 3\u21925, eng 2\u21923"
+        "n_langs": 10,
+        "spearman_rho": 0.309090909090909,
+        "rho_lo": -0.5658385093167703,
+        "rho_hi": 0.8989930955120815,
+        "kendall_tau": 0.19999999999999998,
+        "max_rank_shift": 7.0,
+        "top_movers": "urd 1\u21928, deu 7\u21922, hin 2\u21927"
       },
       {
         "arm": "bible",
         "tokenizer": "byte",
         "normalization": "per_char",
         "against": "per_byte",
-        "n_langs": 6,
-        "spearman_rho": 0.942857142857143,
-        "rho_lo": 0.5000000000000001,
-        "rho_hi": 1.0,
-        "kendall_tau": 0.8666666666666666,
-        "max_rank_shift": 1.0,
-        "top_movers": "eng 4\u21923, spa 3\u21924"
+        "n_langs": 10,
+        "spearman_rho": -0.18787878787878787,
+        "rho_lo": -0.6543422733077905,
+        "rho_hi": 0.5726292575349163,
+        "kendall_tau": -0.022222222222222223,
+        "max_rank_shift": 6.0,
+        "top_movers": "rus 4\u219210, hin 1\u21927, eng 8\u21923"
       },
       {
         "arm": "bible",
         "tokenizer": "byte",
         "normalization": "per_word",
         "against": "per_verse",
-        "n_langs": 6,
-        "spearman_rho": 0.6,
-        "rho_lo": -0.8000000000000002,
-        "rho_hi": 1.0,
-        "kendall_tau": 0.4666666666666666,
-        "max_rank_shift": 3.0,
-        "top_movers": "spa 1\u21924, eng 4\u21922, fra 2\u21921"
+        "n_langs": 10,
+        "spearman_rho": 0.04242424242424241,
+        "rho_lo": -0.6862745098039215,
+        "rho_hi": 0.7721518987341772,
+        "kendall_tau": 0.022222222222222223,
+        "max_rank_shift": 7.0,
+        "top_movers": "hin 9\u21922, urd 8\u21921, spa 1\u21926"
       },
       {
         "arm": "bible",
         "tokenizer": "byte",
         "normalization": "per_word",
         "against": "per_byte",
-        "n_langs": 6,
-        "spearman_rho": 0.48571428571428577,
-        "rho_lo": -1.0,
-        "rho_hi": 1.0,
-        "kendall_tau": 0.3333333333333333,
-        "max_rank_shift": 3.0,
-        "top_movers": "deu 2\u21925, eng 4\u21922, por 5\u21923"
+        "n_langs": 10,
+        "spearman_rho": 0.3696969696969697,
+        "rho_lo": -0.4940591212330343,
+        "rho_hi": 0.8868101415094339,
+        "kendall_tau": 0.24444444444444444,
+        "max_rank_shift": 6.0,
+        "top_movers": "ell 2\u21928, rus 4\u21929, por 9\u21925"
       },
       {
         "arm": "bible",
         "tokenizer": "byte",
         "normalization": "per_byte",
         "against": "per_verse",
-        "n_langs": 6,
-        "spearman_rho": 0.48571428571428577,
-        "rho_lo": -0.8000000000000002,
-        "rho_hi": 1.0,
-        "kendall_tau": 0.3333333333333333,
-        "max_rank_shift": 3.0,
-        "top_movers": "deu 5\u21922, por 3\u21925, spa 1\u21923"
+        "n_langs": 10,
+        "spearman_rho": -0.18787878787878787,
+        "rho_lo": -0.9091055718475073,
+        "rho_hi": 0.5471698113207548,
+        "kendall_tau": -0.19999999999999998,
+        "max_rank_shift": 8.0,
+        "top_movers": "hin 9\u21921, por 3\u21929, spa 1\u21927"
       }
     ],
     "models": {
@@ -1217,67 +1300,93 @@
         "per_verse": {
           "H1": {
             "term": "word_order3SOV",
-            "est": -0.0449002279603054,
-            "se": 0.0707147066571051,
-            "df": 11.5197988420233,
-            "p": 0.537868797538686,
+            "est": 0.0915071298274315,
+            "se": 0.0500843213604918,
+            "df": 37.9999618678834,
+            "p": 0.0755526749328365,
             "ci90": [
-              -0.171373350686041,
-              0.0815728947654299
+              0.00706724272835689,
+              0.175947016926506
             ],
             "ci95": [
-              -0.199689682572667,
-              0.109889226652056
+              -0.0098832813794402,
+              0.192897541034303
             ],
-            "p_tost": 0.364522326565895,
+            "p_tost": 0.66497808334367,
             "bounds": [
               -0.07,
               0.07
             ],
-            "pct_change": -3.06431478541447,
+            "pct_change": 6.54826713651284,
             "verdict": "inconclusive",
             "model_used": "default optimizer",
             "converged": true,
             "singular": true,
-            "n_obs": 56532,
-            "singular_rule": "singular fit, but not in the family term (family SD > 0); kept as fitted",
-            "n_langs": 29
+            "n_obs": 98931,
+            "singular_rule": "original fit singular: refitted without (1|family); verdict from the refit, both reported",
+            "singular_original_fit": {
+              "term": "word_order3SOV",
+              "est": 0.0915071297045629,
+              "se": 0.0500832328330375,
+              "df": 38.0025311494258,
+              "p": 0.0755460485442287,
+              "ci90": [
+                0.00706922043575048,
+                0.175945038973375
+              ],
+              "ci95": [
+                -0.00988085278918382,
+                0.19289511219831
+              ],
+              "p_tost": 0.664981529871875,
+              "bounds": [
+                -0.07,
+                0.07
+              ],
+              "pct_change": 6.54826712743857,
+              "verdict": "inconclusive",
+              "model_used": "default optimizer",
+              "converged": true,
+              "singular": true,
+              "n_obs": 98931
+            },
+            "n_langs": 49
           },
           "H3": {
             "delta_adj_r2": {
-              "writing": 0.140234270054078,
-              "syntax": -0.120575991717057,
-              "morphology": 0.0745686190491698,
-              "pragmatics": -0.0249817159172825
+              "writing": 0.118499505633848,
+              "syntax": 0.0722603969124493,
+              "morphology": 0.160610432181451,
+              "pragmatics": -0.00373145173411182
             },
             "D": {
-              "syntax": 0.260810261771135,
-              "morphology": 0.0656656510049085,
-              "pragmatics": 0.165215985971361
+              "syntax": 0.046239108721399,
+              "morphology": -0.0421109265476031,
+              "pragmatics": 0.12223095736796
             },
             "lower95_one_sided": {
-              "syntax": -0.203953332806038,
-              "morphology": -0.351900727535824,
-              "pragmatics": -0.205680331637665
+              "syntax": -0.376497935974379,
+              "morphology": -0.363041167106442,
+              "pragmatics": -0.157483925494371
             },
             "p_one_sided_negative": {
-              "syntax": 0.781094527363184,
-              "morphology": 0.472636815920398,
-              "pragmatics": 0.810945273631841
+              "syntax": 0.323383084577114,
+              "morphology": 0.258706467661692,
+              "pragmatics": 0.711442786069652
             },
             "p_holm": {
-              "syntax": 1,
-              "morphology": 1,
-              "pragmatics": 1
+              "syntax": 0.776119402985075,
+              "morphology": 0.776119402985075,
+              "pragmatics": 0.776119402985075
             },
             "upper_holm": {
-              "syntax": 0.514338082155443,
-              "morphology": 0.439759549457931,
-              "pragmatics": 0.457409336443151
+              "syntax": 0.279175924526824,
+              "morphology": 0.235425950918432,
+              "pragmatics": 0.331227438164895
             },
             "n_boot": 200,
             "boot_failed": 0,
-            "n_langs": 29,
+            "n_langs": 49,
             "verdict": "inconclusive",
             "test": "intersection-union: every D_g = gain(writing) - gain(g) has a one-sided 95% lower bound above 0",
             "bootstrap": "language-level (languages resampled with replacement)"
@@ -1286,53 +1395,53 @@
         "per_char": {
           "H1": {
             "term": "word_order3SOV",
-            "est": 0.375861611114076,
-            "se": 0.250246019522476,
-            "df": 5.44228190452887,
-            "p": 0.188742209078828,
+            "est": 0.209101863859855,
+            "se": 0.12077054454239,
+            "df": 31.6239226562814,
+            "p": 0.0931275298872254,
             "ci90": [
-              -0.119483372371725,
-              0.871206594599876
+              0.00445746667252056,
+              0.41374626104719
             ],
             "ci95": [
-              -0.252005843102284,
-              1.00372906533044
+              -0.0370144712289321,
+              0.455218198948643
             ],
-            "p_tost": 0.864052184270745,
+            "p_tost": 0.870978808632439,
             "bounds": [
               -0.07,
               0.07
             ],
-            "pct_change": 29.761428878978,
+            "pct_change": 15.5968322721049,
             "verdict": "inconclusive",
             "model_used": "default optimizer",
             "converged": true,
             "singular": true,
-            "n_obs": 56532,
+            "n_obs": 98931,
             "singular_rule": "singular fit, but not in the family term (family SD > 0); kept as fitted",
-            "n_langs": 29
+            "n_langs": 49
           },
           "H3": {
             "delta_adj_r2": {
-              "writing": 0.379224970386644,
-              "syntax": 0.225423312352035,
-              "morphology": 0.138934312648593,
-              "pragmatics": -0.0594189642612053
+              "writing": 0.396623615935041,
+              "syntax": 0.280307661226096,
+              "morphology": -0.00483615323284758,
+              "pragmatics": 0.023604881438306
             },
             "D": {
-              "syntax": 0.153801658034609,
-              "morphology": 0.240290657738051,
-              "pragmatics": 0.43864393464785
+              "syntax": 0.116315954708945,
+              "morphology": 0.401459769167889,
+              "pragmatics": 0.373018734496735
             },
             "lower95_one_sided": {
-              "syntax": -0.258035864316973,
-              "morphology": -0.145289654980062,
-              "pragmatics": -0.0766605707669985
+              "syntax": -0.198020634137684,
+              "morphology": -0.164120214278148,
+              "pragmatics": -0.0185144095369304
             },
             "p_one_sided_negative": {
-              "syntax": 0.62,
-              "morphology": 0.835,
-              "pragmatics": 0.91
+              "syntax": 0.671641791044776,
+              "morphology": 0.855721393034826,
+              "pragmatics": 0.915422885572139
             },
             "p_holm": {
               "syntax": 1,
@@ -1340,13 +1449,13 @@
               "pragmatics": 1
             },
             "upper_holm": {
-              "syntax": 0.791947748152164,
-              "morphology": 0.866652059681815,
-              "pragmatics": 1.06748865961266
+              "syntax": 0.659009243688124,
+              "morphology": 0.776767498401705,
+              "pragmatics": 0.730608805095827
             },
             "n_boot": 200,
-            "boot_failed": 1,
-            "n_langs": 29,
+            "boot_failed": 0,
+            "n_langs": 49,
             "verdict": "inconclusive",
             "test": "intersection-union: every D_g = gain(writing) - gain(g) has a one-sided 95% lower bound above 0",
             "bootstrap": "language-level (languages resampled with replacement)"
@@ -1355,68 +1464,68 @@
         "per_word": {
           "H1": {
             "term": "word_order3SOV",
-            "est": 0.248750912616534,
-            "se": 0.326176104248612,
-            "df": 4.73679571174445,
-            "p": 0.481911963687798,
+            "est": 0.255563806648768,
+            "se": 0.180240090380054,
+            "df": 33.827169055721,
+            "p": 0.165364450005588,
             "ci90": [
-              -0.416663808465004,
-              0.914165633698072
+              -0.0492521443402675,
+              0.560379757637804
             ],
             "ci95": [
-              -0.603920325159579,
-              1.10142215039265
+              -0.110797073724448,
+              0.621924687021984
             ],
-            "p_tost": 0.695751159542664,
+            "p_tost": 0.844733489807739,
             "bounds": [
               -0.07,
               0.07
             ],
-            "pct_change": 18.8177943413285,
+            "pct_change": 19.3802190958497,
             "verdict": "inconclusive",
             "model_used": "default optimizer",
             "converged": true,
             "singular": true,
-            "n_obs": 48456,
+            "n_obs": 90855,
             "singular_rule": "singular fit, but not in the family term (family SD > 0); kept as fitted",
-            "n_langs": 25
+            "n_langs": 45
           },
           "H3": {
             "delta_adj_r2": {
-              "writing": -0.109468555513299,
-              "syntax": -0.236535450508361,
-              "morphology": 0.530366685729834,
-              "pragmatics": -0.140976264288854
+              "writing": 0.00630169828813809,
+              "syntax": 0.0837464725234836,
+              "morphology": 0.587084760529003,
+              "pragmatics": -0.0933166823627496
             },
             "D": {
-              "syntax": 0.127066894995062,
-              "morphology": -0.639835241243133,
-              "pragmatics": 0.0315077087755546
+              "syntax": -0.0774447742353455,
+              "morphology": -0.580783062240865,
+              "pragmatics": 0.0996183806508877
             },
             "lower95_one_sided": {
-              "syntax": -0.904453125323448,
-              "morphology": -0.770666659428419,
-              "pragmatics": -0.432758383975114
+              "syntax": -0.616416511069422,
+              "morphology": -0.782508763254893,
+              "pragmatics": -0.161634882286731
             },
             "p_one_sided_negative": {
-              "syntax": 0.189054726368159,
-              "morphology": 0.0895522388059701,
-              "pragmatics": 0.477611940298507
+              "syntax": 0.0895522388059701,
+              "morphology": 0.00995024875621891,
+              "pragmatics": 0.656716417910448
             },
             "p_holm": {
-              "syntax": 0.378109452736318,
-              "morphology": 0.26865671641791,
-              "pragmatics": 0.477611940298507
+              "syntax": 0.17910447761194,
+              "morphology": 0.0298507462686567,
+              "pragmatics": 0.656716417910448
             },
             "upper_holm": {
-              "syntax": 0.224721244302686,
-              "morphology": 0.215570085597861,
-              "pragmatics": 0.234174110866672
+              "syntax": 0.0674190204679239,
+              "morphology": -0.138287005508683,
+              "pragmatics": 0.216284607674249
             },
             "n_boot": 200,
             "boot_failed": 0,
-            "n_langs": 25,
-            "verdict": "inconclusive",
+            "n_langs": 45,
+            "verdict": "refuted",
             "test": "intersection-union: every D_g = gain(writing) - gain(g) has a one-sided 95% lower bound above 0",
             "bootstrap": "language-level (languages resampled with replacement)"
           }
@@ -1424,48 +1533,48 @@
         "per_byte": {
           "H1": {
             "term": "word_order3SOV",
-            "est": 0.101119970444573,
-            "se": 0.130441174414709,
-            "df": 6.34941992092374,
-            "p": 0.466095492048967,
+            "est": 0.151799914708977,
+            "se": 0.0806156642091438,
+            "df": 37.7358982591458,
+            "p": 0.0674249313441529,
             "ci90": [
-              -0.149874393176377,
-              0.352114334065523
+              0.0158618072500382,
+              0.287738022167917
             ],
             "ci95": [
-              -0.213848262209753,
-              0.416088203098899
+              -0.0114354821637845,
+              0.315035311581739
             ],
-            "p_tost": 0.590524951297651,
+            "p_tost": 0.841642199864167,
             "bounds": [
               -0.07,
               0.07
             ],
-            "pct_change": 7.26058079787644,
+            "pct_change": 11.0954641276011,
             "verdict": "inconclusive",
             "model_used": "default optimizer",
             "converged": true,
             "singular": true,
-            "n_obs": 56532,
+            "n_obs": 98931,
             "singular_rule": "singular fit, but not in the family term (family SD > 0); kept as fitted",
-            "n_langs": 29
+            "n_langs": 49
           },
           "H3": {
             "delta_adj_r2": {
-              "writing": 0.97563065783615,
-              "syntax": 0.140561654005551,
-              "morphology": 0.122786326277262,
-              "pragmatics": -0.0416376328196477
+              "writing": 0.873511034112831,
+              "syntax": 0.226953383590955,
+              "morphology": 0.152706296065696,
+              "pragmatics": -0.0176997008868462
             },
             "D": {
-              "syntax": 0.835069003830599,
-              "morphology": 0.852844331558888,
-              "pragmatics": 1.0172682906558
+              "syntax": 0.646557650521877,
+              "morphology": 0.720804738047135,
+              "pragmatics": 0.891210734999678
             },
             "lower95_one_sided": {
-              "syntax": 0.338113527177425,
-              "morphology": 0.45166889580291,
-              "pragmatics": 0.538372334716098
+              "syntax": 0.298463036444757,
+              "morphology": 0.464241448293042,
+              "pragmatics": 0.594468911650421
             },
             "p_one_sided_negative": {
               "syntax": 1,
@@ -1478,13 +1587,13 @@
               "pragmatics": 1
             },
             "upper_holm": {
-              "syntax": 0.9367395600262,
-              "morphology": 0.980894319104937,
-              "pragmatics": 1.07314563079705
+              "syntax": 0.79318345845026,
+              "morphology": 0.85648813969357,
+              "pragmatics": 0.92114567013719
             },
             "n_boot": 200,
             "boot_failed": 0,
-            "n_langs": 29,
+            "n_langs": 49,
             "verdict": "supported",
             "test": "intersection-union: every D_g = gain(writing) - gain(g) has a one-sided 95% lower bound above 0",
             "bootstrap": "language-level (languages resampled with replacement)"
