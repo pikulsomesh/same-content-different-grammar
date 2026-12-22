@@ -38,13 +38,20 @@ def load_split(data_dir: str | Path, name: str) -> Split:
     return Split(texts, ids)
 
 
-def encode_docs(tok, texts: list[str]) -> list[np.ndarray]:
-    if hasattr(tok, "encode_batch"):
-        encoded = tok.encode_batch(texts)
-    else:
-        encoded = [tok.encode(t) for t in texts]
+def encode_docs(tok, texts: list[str], chunk: int = 8192) -> list[np.ndarray]:
+    """Encode each text as ``[eos, *ids, eos]`` (int32).
+
+    Works in chunks so peak memory stays near the size of the int32 result: encoding all 2.66M lines of
+    the 500 MB UN slice in one ``encode_batch`` call (tokenizer Encoding objects plus Python int lists)
+    ran a 16 GB hosted runner out of memory. Output is identical to encoding everything at once.
+    """
     eos = tok.eos_id
-    return [np.asarray([eos, *ids, eos], dtype=np.int32) for ids in encoded]
+    out: list[np.ndarray] = []
+    for i in range(0, len(texts), chunk):
+        part = texts[i:i + chunk]
+        encoded = tok.encode_batch(part) if hasattr(tok, "encode_batch") else [tok.encode(t) for t in part]
+        out.extend(np.asarray([eos, *ids, eos], dtype=np.int32) for ids in encoded)
+    return out
 
 
 @dataclass
