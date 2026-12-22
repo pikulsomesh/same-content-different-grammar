@@ -1,6 +1,6 @@
 # Analysis report
 
-Results `build/interim/results_included` · language table `built from typology/data/features_coded.csv + data/bible/selection.csv` · 393 runs · arms: bible (50 languages), bible-cf (5 counterfactual variants), bible-ngram (52 languages, 28 counterfactual variants, 8 extra translations), bible-ngram-char (52 languages, 28 counterfactual variants, 8 extra translations), bible-xt (1 extra translations), os-5mb (4 languages)
+Results `build/interim/results_included` · language table `built from typology/data/features_coded.csv + data/bible/selection.csv` · 422 runs · arms: bible (50 languages), bible-cf (6 counterfactual variants), bible-llama (7 languages), bible-ngram (52 languages, 28 counterfactual variants, 8 extra translations), bible-ngram-char (52 languages, 28 counterfactual variants, 8 extra translations), bible-xt (4 extra translations), os-5mb (5 languages)
 
 Primary outcome: log2 of the total bits needed to encode each held-out verse at the final checkpoint (prereg section 4). A ranking orders languages by mean log2 bits per verse. Learning speed is the area under the mean-surprisal curve over the 20 checkpoints divided by the final surprisal.
 
@@ -8,23 +8,25 @@ Primary outcome: log2 of the total bits needed to encode each held-out verse at 
 
 | check | question | value | threshold | passed | status |
 |---|---|---|---|---|---|
-| G1a | Bible rankings stable across seeds | 0.927 | 0.900 | n/a | incomplete: 10 of 50 registered languages with 3 seeds under both tokenizers |
-| G1b | Rankings agree across tokenizers (reported, not a gate) | 0.794 | — | n/a | ok |
+| G1a | Bible rankings stable across seeds | 0.945 | 0.900 | n/a | incomplete: 11 of 50 registered languages with 3 seeds under both tokenizers |
+| G1b | Rankings agree across tokenizers (reported, not a gate) | 0.776 | — | n/a | ok |
 | G2 | UN rankings at 5 MB match rankings at 500 MB | — | 0.800 | n/a | incomplete: no un-5mb / un-500mb runs |
-| G3 | Translation noise is small relative to language differences | 0.036 | 0.200 | n/a | incomplete: 0 of 8 registered G3 languages with an extra translation (3 seeds) |
+| G3 | Translation noise is small relative to language differences | 0.402 | 0.200 | n/a | incomplete: 3 of 8 registered G3 languages with an extra translation (3 seeds) |
 
 
-G1a seed pairs: bpe: seed 0 vs 1 0.999; bpe: seed 0 vs 2 1.000; bpe: seed 1 vs 2 0.999; byte: seed 0 vs 1 0.964; byte: seed 0 vs 2 0.927; byte: seed 1 vs 2 0.964
+G1a seed pairs: bpe: seed 0 vs 1 0.999; bpe: seed 0 vs 2 1.000; bpe: seed 1 vs 2 0.999; byte: seed 0 vs 1 0.973; byte: seed 0 vs 2 0.945; byte: seed 1 vs 2 0.973
 
-G3: between-translation variance 0.00064, between-language variance 0.01730, 1 languages with extra translations: spa (main edition 2020; extra spa__spaRV1909).
+G3: between-translation variance 0.00721, between-language variance 0.01072, 4 languages with extra translations: eng (main edition 2018; extra eng__engwebp); hin (main edition 2019; extra hin__hin2017); spa (main edition 2020; extra spa__spaRV1909); tam (main edition 2022; extra tam__tam2017).
 
 G3 (brief's version, reported): translation-style eta squared 0.100.
 
 **Outcome:** `incomplete`. The gate cannot be decided until every check has its inputs.
 
-Writing-residualized gate values (reported, not gating; rankings replaced by residuals of the writing-system model): G1a 0.952 (log byte premium + script type + space separation); G2 n/a (no UN runs).
+Writing-residualized gate values (reported, not gating; rankings replaced by residuals of the writing-system model): G1a 0.873 (log byte premium + script type + space separation); G2 n/a (no UN runs).
 
-Neural vs n-gram compression baseline rankings (Spearman rho): bpe vs bible-ngram-char 0.719 (50 languages); byte vs bible-ngram-char 0.600 (10 languages); bpe vs bible-ngram 0.684 (50 languages); byte vs bible-ngram 0.733 (10 languages).
+Neural vs n-gram compression baseline rankings (Spearman rho): bpe vs bible-ngram-char 0.719 (50 languages); byte vs bible-ngram-char 0.552 (12 languages); bpe vs bible-ngram 0.684 (50 languages); byte vs bible-ngram 0.622 (12 languages).
+
+Llama-style robustness (exploratory): Spearman rho of the Llama-style ranking against the GPT-2 ranking: bible-llama vs bible (bpe) 1.000 (7 languages).
 
 Same-text script controls (outside the sample; bits per verse, seed means, final checkpoint):
 
@@ -72,7 +74,7 @@ Execution halted
 | yor | 7 [7–7] | nan [nan–nan] |
 | hau | 8 [8–8] | nan [nan–nan] |
 | zul | 9 [9–9] | nan [nan–nan] |
-| ory | 10 [10–10] | nan [nan–nan] |
+| ory | 10 [10–10] | 5 [5–5] |
 | cmn | 11 [11–12] | nan [nan–nan] |
 | spa | 12 [11–12] | 1 [1–1] |
 | hat | 13 [13–13] | nan [nan–nan] |
@@ -84,24 +86,24 @@ Execution halted
 | vie | 19 [18–19] | nan [nan–nan] |
 | amh | 20 [20–21] | nan [nan–nan] |
 | luo | 21 [21–23] | nan [nan–nan] |
-| ell | 22 [20–23] | 6 [5–7] |
+| ell | 22 [20–23] | 7 [6–8] |
 | azj | 23 [21–23] | nan [nan–nan] |
 | rus | 24 [24–24] | 4 [4–4] |
 | ibo | 25 [25–26] | nan [nan–nan] |
-| eng | 26 [25–26] | 5 [5–6] |
-| urd | 27 [27–28] | 8 [8–9] |
+| eng | 26 [25–26] | 6 [6–7] |
+| urd | 27 [27–28] | 9 [9–10] |
 | por | 28 [27–28] | 3 [2–3] |
 | som | 29 [29–29] | nan [nan–nan] |
-| hin | 30 [30–30] | 9 [8–10] |
+| hin | 30 [30–30] | 10 [9–11] |
 | quy | 31 [31–32] | nan [nan–nan] |
 | jpn | 32 [31–33] | nan [nan–nan] |
-| deu | 33 [32–33] | 7 [6–7] |
+| deu | 33 [32–33] | 8 [7–8] |
 | hun | 34 [34–34] | nan [nan–nan] |
 | tel | 35 [35–35] | nan [nan–nan] |
-| ben | 36 [36–36] | nan [nan–nan] |
+| ben | 36 [36–36] | 12 [12–12] |
 | jav | 37 [37–38] | nan [nan–nan] |
 | fin | 38 [37–38] | nan [nan–nan] |
-| pol | 39 [39–40] | 10 [9–10] |
+| pol | 39 [39–40] | 11 [10–11] |
 | tha | 40 [39–40] | nan [nan–nan] |
 | mal | 41 [41–41] | nan [nan–nan] |
 | tam | 42 [42–42] | nan [nan–nan] |
@@ -119,7 +121,8 @@ Execution halted
 
 | tokenizer | base | variant | cls | control | n_seeds | d_mean_log2_bits | p_mean_log2_bits | d_auc_norm | p_auc_norm |
 |---|---|---|---|---|---|---|---|---|---|
-| bpe | eng | postpositions | exploratory (one component of the head-direction flip) | identity | 3 | 0.033 | 0.002 | -0.001 | 0.238 |
+| bpe | eng | postpositions | exploratory (one component of the head-direction flip) | identity | 5 | 0.034 | 0.000 | -0.002 | 0.054 |
+| bpe | eng | relcl_pre | exploratory (one component of the head-direction flip) | identity | 2 | 0.017 | 0.047 | -0.002 | 0.480 |
 | bpe | eng | sov | confirmatory | identity | 5 | 0.039 | 0.000 | -0.004 | 0.004 |
 | bpe | eng | vso | confirmatory | identity | 5 | 0.022 | 0.000 | -0.001 | 0.325 |
 
@@ -129,7 +132,7 @@ Execution halted
 bible, tokenizer bpe, 50 languages x 673 shared test verses. Per-content difficulty S = log2 bits centred within language, minus the within-language fit on content length (cross-language mean of centred log2 bytes). Proper-noun density: from /home/runner/work/same-content-different-grammar/same-content-different-grammar/data/bible/verse_meta.csv (673 verses matched). Definitions and thresholds: `src/scdg/analysis/verses.py`; content types: `data/bible/verse_sections.csv` (provisional).
 
 - Cross-language agreement of S: mean pairwise Spearman rho 0.395 (median 0.395, min 0.152); within family 0.416, between families 0.393. Total difficulty D (length included): 0.865.
-- Split-half reliability of verse means across languages (Spearman-Brown) 0.963; seed noise ceiling within a language 0.970; share of S variance that is shared across languages 0.464. verse means, bpe vs byte rho 0.837.
+- Split-half reliability of verse means across languages (Spearman-Brown) 0.963; seed noise ceiling within a language 0.970; share of S variance that is shared across languages 0.464. verse means, bpe vs byte rho 0.848.
 - **22 verses hard everywhere** (top quintile of S in >= 75% of languages); **125 hard in some** (top quintile in >= 20% and bottom half in >= 25%); 303 verse-language pairs more than 3 robust SDs harder than the verse's cross-language mean.
 
 Hardest verses everywhere:
@@ -230,7 +233,7 @@ Verse-level OLS (HC3 SEs; continuous predictors per 1 SD; content type vs `argum
 ![figures/fig7_verse_difficulty.png](figures/fig7_verse_difficulty.png)
 
 
-_Built in 346.7 s._
+_Built in 276.5 s._
 
 
 ## Other cost normalizations — exploratory (not registered)
@@ -246,12 +249,12 @@ Unit counts: covariates.csv (NT means) (49 languages).
 | bible | bpe | per character | 49 | 0.215 | -0.115 | 0.503 | 0.155 | 43.000 | kor 4→47, ind 43→3, cmn 10→49 |
 | bible | bpe | per whitespace word | 45 | 0.424 | 0.112 | 0.686 | 0.319 | 36.000 | quc 39→3, zul 8→41, kor 4→34 |
 | bible | bpe | per UTF-8 byte | 49 | -0.206 | -0.458 | 0.088 | -0.141 | 45.000 | mya 49→4, tam 41→1, cmn 10→49 |
-| bible | byte | per character | 10 | 0.491 | -0.205 | 0.937 | 0.378 | 6.000 | rus 4→10, deu 7→2, spa 1→4 |
-| bible | byte | per whitespace word | 10 | 0.042 | -0.686 | 0.772 | 0.022 | 7.000 | hin 9→2, urd 8→1, spa 1→6 |
-| bible | byte | per UTF-8 byte | 10 | -0.188 | -0.909 | 0.547 | -0.200 | 8.000 | hin 9→1, por 3→9, spa 1→7 |
+| bible | byte | per character | 12 | 0.524 | -0.088 | 0.928 | 0.424 | 8.000 | rus 4→12, deu 8→3, spa 1→5 |
+| bible | byte | per whitespace word | 12 | 0.182 | -0.544 | 0.733 | 0.091 | 8.000 | hin 10→2, urd 9→1, rus 4→11 |
+| bible | byte | per UTF-8 byte | 12 | -0.259 | -0.815 | 0.429 | -0.212 | 9.000 | ben 12→3, hin 10→2, spa 1→9 |
 
 
-Between the alternative normalizations (Spearman rho): bpe: per character vs per whitespace word 0.569; bpe: per character vs per UTF-8 byte 0.261; bpe: per whitespace word vs per UTF-8 byte 0.019; byte: per character vs per whitespace word 0.309; byte: per character vs per UTF-8 byte -0.188; byte: per whitespace word vs per UTF-8 byte 0.370.
+Between the alternative normalizations (Spearman rho): bpe: per character vs per whitespace word 0.569; bpe: per character vs per UTF-8 byte 0.261; bpe: per whitespace word vs per UTF-8 byte 0.019; byte: per character vs per whitespace word 0.392; byte: per character vs per UTF-8 byte 0.000; byte: per whitespace word vs per UTF-8 byte 0.063.
 
 
 **Primary H1–H3 models refit on each normalization** (registered predictors, random effects and SESOI ±0.070 log2; H3 bootstrap 200 draws, fewer than registered)
@@ -259,7 +262,7 @@ Between the alternative normalizations (Spearman rho): bpe: per character vs per
 | normalization | H1 estimate | H1 90% CI | H1 verdict | H2 estimate | H2 90% CI | H2 verdict | H3 min D_g | H3 min lower bound | H3 verdict |
 |---|---|---|---|---|---|---|---|---|---|
 | per verse (registered) | 0.092 | [0.007, 0.176] | inconclusive | n/a | n/a | n/a | -0.042 | -0.376 | inconclusive |
-| per character | 0.209 | [0.004, 0.414] | inconclusive | n/a | n/a | n/a | 0.116 | -0.198 | inconclusive |
+| per character | 0.209 | [0.005, 0.414] | inconclusive | n/a | n/a | n/a | 0.116 | -0.198 | inconclusive |
 | per whitespace word | 0.256 | [-0.049, 0.560] | inconclusive | n/a | n/a | n/a | -0.581 | -0.783 | refuted |
 | per UTF-8 byte | 0.152 | [0.016, 0.288] | inconclusive | n/a | n/a | n/a | 0.647 | 0.298 | supported |
 

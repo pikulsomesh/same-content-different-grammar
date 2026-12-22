@@ -17,6 +17,9 @@ bible,azj,bpe,2,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 bible,ben,bpe,0,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 bible,ben,bpe,1,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 bible,ben,bpe,2,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
+bible,ben,byte,0,9cb09479e46efd70ea6c65b42ca7d744e97ac1eb,test,post-tag,1
+bible,ben,byte,1,9cb09479e46efd70ea6c65b42ca7d744e97ac1eb,test,post-tag,1
+bible,ben,byte,2,9cb09479e46efd70ea6c65b42ca7d744e97ac1eb,test,post-tag,1
 bible,cmn,bpe,0,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 bible,cmn,bpe,1,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 bible,cmn,bpe,2,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
@@ -104,6 +107,7 @@ bible,mya,bpe,2,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 bible,ory,bpe,0,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 bible,ory,bpe,1,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 bible,ory,bpe,2,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
+bible,ory,byte,0,9cb09479e46efd70ea6c65b42ca7d744e97ac1eb,test,post-tag,1
 bible,pes,bpe,0,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 bible,pes,bpe,1,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 bible,pes,bpe,2,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
@@ -193,6 +197,10 @@ bible-cf,eng-cf-identity,bpe,4,c026bebb984e5807fcd020efc92e8797ebe6c151,test,pos
 bible-cf,eng-cf-postpositions,bpe,0,c026bebb984e5807fcd020efc92e8797ebe6c151,test,post-tag,1
 bible-cf,eng-cf-postpositions,bpe,1,c026bebb984e5807fcd020efc92e8797ebe6c151,test,post-tag,1
 bible-cf,eng-cf-postpositions,bpe,2,c026bebb984e5807fcd020efc92e8797ebe6c151,test,post-tag,1
+bible-cf,eng-cf-postpositions,bpe,3,c026bebb984e5807fcd020efc92e8797ebe6c151,test,post-tag,1
+bible-cf,eng-cf-postpositions,bpe,4,c026bebb984e5807fcd020efc92e8797ebe6c151,test,post-tag,1
+bible-cf,eng-cf-relcl_pre,bpe,0,c026bebb984e5807fcd020efc92e8797ebe6c151,test,post-tag,1
+bible-cf,eng-cf-relcl_pre,bpe,1,c026bebb984e5807fcd020efc92e8797ebe6c151,test,post-tag,1
 bible-cf,eng-cf-sov,bpe,0,c026bebb984e5807fcd020efc92e8797ebe6c151,test,post-tag,1
 bible-cf,eng-cf-sov,bpe,1,c026bebb984e5807fcd020efc92e8797ebe6c151,test,post-tag,1
 bible-cf,eng-cf-sov,bpe,2,c026bebb984e5807fcd020efc92e8797ebe6c151,test,post-tag,1
@@ -208,7 +216,17 @@ bible-cf,tur-cf-identity,bpe,1,533821243f0b1c12c852def8d1795d224bf64a3a,test,pos
 bible-cf,tur-cf-identity,bpe,2,533821243f0b1c12c852def8d1795d224bf64a3a,test,post-tag,1
 bible-cf,tur-cf-identity,bpe,3,533821243f0b1c12c852def8d1795d224bf64a3a,test,post-tag,1
 bible-cf,tur-cf-identity,bpe,4,533821243f0b1c12c852def8d1795d224bf64a3a,test,post-tag,1
+bible-cf,tur-cf-identity,byte,0,533821243f0b1c12c852def8d1795d224bf64a3a,test,post-tag,1
 bible-cf,tur-cf-identity,byte,1,533821243f0b1c12c852def8d1795d224bf64a3a,test,post-tag,1
+bible-cf,tur-cf-identity,byte,2,533821243f0b1c12c852def8d1795d224bf64a3a,test,post-tag,1
+bible-cf,tur-cf-identity,byte,3,533821243f0b1c12c852def8d1795d224bf64a3a,test,post-tag,1
+bible-llama,cmn,bpe,0,fa0bd6931ebf59d66e1b67b786e323a8f07d6b1c,test,post-tag,1
+bible-llama,eng,bpe,0,fa0bd6931ebf59d66e1b67b786e323a8f07d6b1c,test,post-tag,1
+bible-llama,fin,bpe,0,fa0bd6931ebf59d66e1b67b786e323a8f07d6b1c,test,post-tag,1
+bible-llama,hin,bpe,0,fa0bd6931ebf59d66e1b67b786e323a8f07d6b1c,test,post-tag,1
+bible-llama,jpn,bpe,0,fa0bd6931ebf59d66e1b67b786e323a8f07d6b1c,test,post-tag,1
+bible-llama,rus,bpe,0,fa0bd6931ebf59d66e1b67b786e323a8f07d6b1c,test,post-tag,1
+bible-llama,tur,bpe,0,fa0bd6931ebf59d66e1b67b786e323a8f07d6b1c,test,post-tag,1
 bible-ngram,aii,byte,0,,test,post-tag (committed),1
 bible-ngram,amh,byte,0,,test,post-tag (committed),1
 bible-ngram,arb,byte,0,,test,post-tag (committed),1
@@ -385,8 +403,16 @@ bible-ngram-char,vie,byte,0,,test,post-tag (committed),1
 bible-ngram-char,vie__vie1934,byte,0,,test,post-tag (committed),1
 bible-ngram-char,yor,byte,0,,test,post-tag (committed),1
 bible-ngram-char,zul,byte,0,,test,post-tag (committed),1
+bible-xt,eng__engwebp,bpe,0,fa0bd6931ebf59d66e1b67b786e323a8f07d6b1c,test,post-tag,1
 bible-xt,eng__engwebp,bpe,1,fa0bd6931ebf59d66e1b67b786e323a8f07d6b1c,test,post-tag,1
+bible-xt,eng__engwebp,bpe,2,fa0bd6931ebf59d66e1b67b786e323a8f07d6b1c,test,post-tag,1
+bible-xt,hin__hin2017,bpe,0,fa0bd6931ebf59d66e1b67b786e323a8f07d6b1c,test,post-tag,1
+bible-xt,hin__hin2017,bpe,1,fa0bd6931ebf59d66e1b67b786e323a8f07d6b1c,test,post-tag,1
+bible-xt,hin__hin2017,bpe,2,fa0bd6931ebf59d66e1b67b786e323a8f07d6b1c,test,post-tag,1
 bible-xt,spa__spaRV1909,bpe,0,fa0bd6931ebf59d66e1b67b786e323a8f07d6b1c,test,post-tag,1
+bible-xt,spa__spaRV1909,bpe,1,fa0bd6931ebf59d66e1b67b786e323a8f07d6b1c,test,post-tag,1
+bible-xt,spa__spaRV1909,bpe,2,fa0bd6931ebf59d66e1b67b786e323a8f07d6b1c,test,post-tag,1
+bible-xt,tam__tam2017,bpe,0,fa0bd6931ebf59d66e1b67b786e323a8f07d6b1c,test,post-tag,1
 os-5mb,arb,bpe,0,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 os-5mb,arb,bpe,1,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 os-5mb,arb,bpe,2,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
@@ -399,3 +425,5 @@ os-5mb,eng,bpe,2,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 os-5mb,fra,bpe,0,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 os-5mb,fra,bpe,1,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 os-5mb,fra,bpe,2,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
+os-5mb,rus,bpe,0,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
+os-5mb,rus,bpe,1,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1

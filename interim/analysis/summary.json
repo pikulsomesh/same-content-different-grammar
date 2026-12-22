@@ -2,10 +2,11 @@
   "results": "build/interim/results_included",
   "languages": "built from typology/data/features_coded.csv + data/bible/selection.csv",
   "fake": false,
-  "n_runs": 393,
+  "n_runs": 422,
   "arms": [
     "bible",
     "bible-cf",
+    "bible-llama",
     "bible-ngram",
     "bible-ngram-char",
     "bible-xt",
@@ -14,14 +15,16 @@
   "n_langs": {
     "bible": 50,
     "bible-cf": 0,
+    "bible-llama": 7,
     "bible-ngram": 52,
     "bible-ngram-char": 52,
     "bible-xt": 0,
-    "os-5mb": 4
+    "os-5mb": 5
   },
   "n_variants": {
     "bible": 0,
-    "bible-cf": 5,
+    "bible-cf": 6,
+    "bible-llama": 0,
     "bible-ngram": 28,
     "bible-ngram-char": 28,
     "bible-xt": 0,
@@ -30,9 +33,10 @@
   "n_translations": {
     "bible": 0,
     "bible-cf": 0,
+    "bible-llama": 0,
     "bible-ngram": 8,
     "bible-ngram-char": 8,
-    "bible-xt": 1,
+    "bible-xt": 4,
     "os-5mb": 0
   },
   "script_controls": [
@@ -53,13 +57,13 @@
           "bpe: seed 0 vs 1": 0.9986554621848739,
           "bpe: seed 0 vs 2": 0.9995198079231692,
           "bpe: seed 1 vs 2": 0.9985594237695078,
-          "byte: seed 0 vs 1": 0.9636363636363635,
-          "byte: seed 0 vs 2": 0.9272727272727272,
-          "byte: seed 1 vs 2": 0.9636363636363635
+          "byte: seed 0 vs 1": 0.9727272727272729,
+          "byte: seed 0 vs 2": 0.9454545454545454,
+          "byte: seed 1 vs 2": 0.9727272727272729
         },
         "n_langs": 50,
-        "status": "incomplete: 10 of 50 registered languages with 3 seeds under both tokenizers",
-        "value": 0.9272727272727272,
+        "status": "incomplete: 11 of 50 registered languages with 3 seeds under both tokenizers",
+        "value": 0.9454545454545454,
         "passed": null,
         "n_langs_expected": 50,
         "missing_langs": [
@@ -67,7 +71,6 @@
           "amh",
           "arb",
           "azj",
-          "ben",
           "cmn",
           "epo",
           "fin",
@@ -109,7 +112,7 @@
         "gate": "G1b",
         "question": "Rankings agree across tokenizers (reported, not a gate)",
         "statistic": "Spearman rho of seed-averaged rankings, A vs B",
-        "value": 0.7939393939393938,
+        "value": 0.7762237762237763,
         "threshold": null,
         "passed": null,
         "status": "ok",
@@ -133,31 +136,52 @@
         "statistic": "between-translation variance / (between-translation + between-language variance)",
         "languages_used": [
           {
+            "lang": "eng",
+            "extra_translations": [
+              "eng__engwebp"
+            ],
+            "main_edition_year": 2018
+          },
+          {
+            "lang": "hin",
+            "extra_translations": [
+              "hin__hin2017"
+            ],
+            "main_edition_year": 2019
+          },
+          {
             "lang": "spa",
             "extra_translations": [
               "spa__spaRV1909"
             ],
             "main_edition_year": 2020
+          },
+          {
+            "lang": "tam",
+            "extra_translations": [
+              "tam__tam2017"
+            ],
+            "main_edition_year": 2022
           }
         ],
-        "status": "incomplete: 0 of 8 registered G3 languages with an extra translation (3 seeds)",
-        "value": 0.035514487146920466,
+        "status": "incomplete: 3 of 8 registered G3 languages with an extra translation (3 seeds)",
+        "value": 0.4022373906071481,
         "passed": null,
-        "n_langs_with_extra": 1,
-        "var_between_translation": 0.0006370295321958193,
-        "var_between_language": 0.017300144375468434,
-        "var_seed_in_means": 4.697092094038121e-06,
-        "share_naive": 0.034531883291501614,
+        "n_langs_with_extra": 4,
+        "var_between_translation": 0.007214956107252736,
+        "var_between_language": 0.010722103638392206,
+        "var_seed_in_means": 4.811254113350438e-06,
+        "share_naive": 0.28693550307601917,
         "per_language_variance": {
-          "spa": 0.0006417266242898575
+          "eng": 0.007525764369296108,
+          "hin": 0.0018304413106619267,
+          "spa": 0.0008321038788065265,
+          "tam": 0.018690759886699784
         },
         "n_langs_expected": 8,
         "missing_langs": [
           "cmn",
-          "eng",
-          "hin",
           "ind",
-          "spa",
           "swh",
           "tam",
           "vie"
@@ -176,14 +200,14 @@
     },
     "residualized": {
       "G1a": {
-        "value": 0.9515151515151514,
+        "value": 0.8727272727272729,
         "components": {
           "bpe: seed 0 vs 1": 0.9985353792885184,
           "bpe: seed 0 vs 2": 0.9985594237695078,
           "bpe: seed 1 vs 2": 0.997863094239464,
-          "byte: seed 0 vs 1": 0.9515151515151514,
-          "byte: seed 0 vs 2": 0.9999999999999999,
-          "byte: seed 1 vs 2": 0.9515151515151514
+          "byte: seed 0 vs 1": 0.8727272727272729,
+          "byte: seed 0 vs 2": 0.9181818181818183,
+          "byte: seed 1 vs 2": 0.9545454545454546
         },
         "reported_only": true,
         "residualized_on": "log byte premium + script type + space separation"
@@ -199,19 +223,24 @@
         "n_langs": 50
       },
       "byte vs bible-ngram-char": {
-        "rho": 0.6,
-        "n_langs": 10
+        "rho": 0.5524475524475525,
+        "n_langs": 12
       },
       "bpe vs bible-ngram": {
         "rho": 0.684033613445378,
         "n_langs": 50
       },
       "byte vs bible-ngram": {
-        "rho": 0.7333333333333332,
-        "n_langs": 10
+        "rho": 0.6223776223776225,
+        "n_langs": 12
       }
     },
-    "architecture_agreement": {},
+    "architecture_agreement": {
+      "bible-llama vs bible (bpe)": {
+        "rho": 1.0,
+        "n_langs": 7
+      }
+    },
     "script_controls": [
       {
         "lang": "arb-latn",
@@ -337,6 +366,7 @@
     "skipped_columns": [],
     "transforms": {
       "eng/postpositions": "exploratory (one component of the head-direction flip)",
+      "eng/relcl_pre": "exploratory (one component of the head-direction flip)",
       "eng/sov": "confirmatory",
       "eng/vso": "confirmatory"
     },
@@ -797,7 +827,7 @@
       "split_half_reliability_S": 0.9633222272303561,
       "seed_noise_ceiling_S": 0.9700002049528729,
       "share_variance_shared_S": 0.46385720324802315,
-      "verse_mean_rho_bpe_vs_byte": 0.8368094638660576
+      "verse_mean_rho_bpe_vs_byte": 0.8483212076414377
     },
     "regression": [
       {
@@ -1069,7 +1099,7 @@
     "figures/fig7_verse_difficulty.png",
     "figures/fig7_verse_difficulty.pdf"
   ],
-  "seconds": 346.7,
+  "seconds": 276.5,
   "normalization": {
     "status": "ok",
     "label": "exploratory (not registered in prereg/)",
@@ -1218,78 +1248,78 @@
         "tokenizer": "byte",
         "normalization": "per_char",
         "against": "per_verse",
-        "n_langs": 10,
-        "spearman_rho": 0.49090909090909085,
-        "rho_lo": -0.20535424215919026,
-        "rho_hi": 0.9374999999999999,
-        "kendall_tau": 0.37777777777777777,
-        "max_rank_shift": 6.0,
-        "top_movers": "rus 4\u219210, deu 7\u21922, spa 1\u21924"
+        "n_langs": 12,
+        "spearman_rho": 0.5244755244755246,
+        "rho_lo": -0.08778661886461529,
+        "rho_hi": 0.927713018137532,
+        "kendall_tau": 0.4242424242424242,
+        "max_rank_shift": 8.0,
+        "top_movers": "rus 4\u219212, deu 8\u21923, spa 1\u21925"
       },
       {
         "arm": "bible",
         "tokenizer": "byte",
         "normalization": "per_char",
         "against": "per_word",
-        "n_langs": 10,
-        "spearman_rho": 0.309090909090909,
-        "rho_lo": -0.5658385093167703,
-        "rho_hi": 0.8989930955120815,
-        "kendall_tau": 0.19999999999999998,
-        "max_rank_shift": 7.0,
-        "top_movers": "urd 1\u21928, deu 7\u21922, hin 2\u21927"
+        "n_langs": 12,
+        "spearman_rho": 0.3916083916083916,
+        "rho_lo": -0.38930987292277613,
+        "rho_hi": 0.8642857142857142,
+        "kendall_tau": 0.2424242424242424,
+        "max_rank_shift": 8.0,
+        "top_movers": "urd 1\u21929, ory 9\u21922, hin 2\u21928"
       },
       {
         "arm": "bible",
         "tokenizer": "byte",
         "normalization": "per_char",
         "against": "per_byte",
-        "n_langs": 10,
-        "spearman_rho": -0.18787878787878787,
-        "rho_lo": -0.6543422733077905,
-        "rho_hi": 0.5726292575349163,
-        "kendall_tau": -0.022222222222222223,
-        "max_rank_shift": 6.0,
-        "top_movers": "rus 4\u219210, hin 1\u21927, eng 8\u21923"
+        "n_langs": 12,
+        "spearman_rho": 0.0,
+        "rho_lo": -0.622842448096777,
+        "rho_hi": 0.657142857142857,
+        "kendall_tau": 0.0606060606060606,
+        "max_rank_shift": 7.0,
+        "top_movers": "ben 3\u219210, eng 10\u21924, hin 2\u21928"
       },
       {
         "arm": "bible",
         "tokenizer": "byte",
         "normalization": "per_word",
         "against": "per_verse",
-        "n_langs": 10,
-        "spearman_rho": 0.04242424242424241,
-        "rho_lo": -0.6862745098039215,
-        "rho_hi": 0.7721518987341772,
-        "kendall_tau": 0.022222222222222223,
-        "max_rank_shift": 7.0,
-        "top_movers": "hin 9\u21922, urd 8\u21921, spa 1\u21926"
+        "n_langs": 12,
+        "spearman_rho": 0.18181818181818185,
+        "rho_lo": -0.5436009817671809,
+        "rho_hi": 0.7328519855595669,
+        "kendall_tau": 0.0909090909090909,
+        "max_rank_shift": 8.0,
+        "top_movers": "hin 10\u21922, urd 9\u21921, rus 4\u219211"
       },
       {
         "arm": "bible",
         "tokenizer": "byte",
         "normalization": "per_word",
         "against": "per_byte",
-        "n_langs": 10,
-        "spearman_rho": 0.3696969696969697,
-        "rho_lo": -0.4940591212330343,
-        "rho_hi": 0.8868101415094339,
-        "kendall_tau": 0.24444444444444444,
-        "max_rank_shift": 6.0,
-        "top_movers": "ell 2\u21928, rus 4\u21929, por 9\u21925"
+        "n_langs": 12,
+        "spearman_rho": 0.06293706293706294,
+        "rho_lo": -0.6441596628050781,
+        "rho_hi": 0.6737921499347107,
+        "kendall_tau": 0.0303030303030303,
+        "max_rank_shift": 8.0,
+        "top_movers": "ory 1\u21929, ben 3\u219210, eng 10\u21924"
       },
       {
         "arm": "bible",
         "tokenizer": "byte",
         "normalization": "per_byte",
         "against": "per_verse",
-        "n_langs": 10,
-        "spearman_rho": -0.18787878787878787,
-        "rho_lo": -0.9091055718475073,
-        "rho_hi": 0.5471698113207548,
-        "kendall_tau": -0.19999999999999998,
-        "max_rank_shift": 8.0,
-        "top_movers": "hin 9\u21921, por 3\u21929, spa 1\u21927"
+        "n_langs": 12,
+        "spearman_rho": -0.25874125874125875,
+        "rho_lo": -0.8149466192170819,
+        "rho_hi": 0.4285972150593088,
+        "kendall_tau": -0.2121212121212121,
+        "max_rank_shift": 9.0,
+        "top_movers": "ben 12\u21923, hin 10\u21922, spa 1\u21929"
       }
     ],
     "models": {
@@ -1300,24 +1330,24 @@
         "per_verse": {
           "H1": {
             "term": "word_order3SOV",
-            "est": 0.0915071298274315,
-            "se": 0.0500843213604918,
-            "df": 37.9999618678834,
-            "p": 0.0755526749328365,
+            "est": 0.0915071298711809,
+            "se": 0.0500843110732409,
+            "df": 37.9999741570719,
+            "p": 0.0755526146575283,
             "ci90": [
-              0.00706724272835689,
-              0.175947016926506
+              0.00706726079818591,
+              0.175946998944176
             ],
             "ci95": [
-              -0.0098832813794402,
-              0.192897541034303
+              -0.0098832594334394,
+              0.192897519175801
             ],
-            "p_tost": 0.66497808334367,
+            "p_tost": 0.664978115857146,
             "bounds": [
               -0.07,
               0.07
             ],
-            "pct_change": 6.54826713651284,
+            "pct_change": 6.5482671397439,
             "verdict": "inconclusive",
             "model_used": "default optimizer",
             "converged": true,
@@ -1326,26 +1356,26 @@
             "singular_rule": "original fit singular: refitted without (1|family); verdict from the refit, both reported",
             "singular_original_fit": {
               "term": "word_order3SOV",
-              "est": 0.0915071297045629,
-              "se": 0.0500832328330375,
-              "df": 38.0025311494258,
-              "p": 0.0755460485442287,
+              "est": 0.0915071296115,
+              "se": 0.0500842951602581,
+              "df": 37.9999535788846,
+              "p": 0.0755525306324372,
               "ci90": [
-                0.00706922043575048,
-                0.175945038973375
+                0.00706728622465792,
+                0.175946972998342
               ],
               "ci95": [
-                -0.00988085278918382,
-                0.19289511219831
+                -0.00988322928206627,
+                0.192897488505066
               ],
-              "p_tost": 0.664981529871875,
+              "p_tost": 0.664978162535915,
               "bounds": [
                 -0.07,
                 0.07
               ],
-              "pct_change": 6.54826712743857,
+              "pct_change": 6.54826712056553,
               "verdict": "inconclusive",
-              "model_used": "default optimizer",
+              "model_used": "bobyqa",
               "converged": true,
               "singular": true,
               "n_obs": 98931
@@ -1395,24 +1425,24 @@
         "per_char": {
           "H1": {
             "term": "word_order3SOV",
-            "est": 0.209101863859855,
-            "se": 0.12077054454239,
-            "df": 31.6239226562814,
-            "p": 0.0931275298872254,
+            "est": 0.20925555993965,
+            "se": 0.12077262709808,
+            "df": 31.59705832917,
+            "p": 0.092911485432462,
             "ci90": [
-              0.00445746667252056,
-              0.41374626104719
+              0.00460238467947344,
+              0.413908735199826
             ],
             "ci95": [
-              -0.0370144712289321,
-              0.455218198948643
+              -0.036873327347245,
+              0.455384447226545
             ],
-            "p_tost": 0.870978808632439,
+            "p_tost": 0.871228630071496,
             "bounds": [
               -0.07,
               0.07
             ],
-            "pct_change": 15.5968322721049,
+            "pct_change": 15.6091479215457,
             "verdict": "inconclusive",
             "model_used": "default optimizer",
             "converged": true,
@@ -1464,24 +1494,24 @@
         "per_word": {
           "H1": {
             "term": "word_order3SOV",
-            "est": 0.255563806648768,
-            "se": 0.180240090380054,
-            "df": 33.827169055721,
-            "p": 0.165364450005588,
+            "est": 0.255686636902889,
+            "se": 0.180222592706318,
+            "df": 33.8394641605696,
+            "p": 0.165123870660115,
             "ci90": [
-              -0.0492521443402675,
-              0.560379757637804
+              -0.0490966053662837,
+              0.560469879172061
             ],
             "ci95": [
-              -0.110797073724448,
-              0.621924687021984
+              -0.11063374880243,
+              0.622007022608207
             ],
-            "p_tost": 0.844733489807739,
+            "p_tost": 0.844915577739735,
             "bounds": [
               -0.07,
               0.07
             ],
-            "pct_change": 19.3802190958497,
+            "pct_change": 19.3903834940571,
             "verdict": "inconclusive",
             "model_used": "default optimizer",
             "converged": true,
@@ -1533,24 +1563,24 @@
         "per_byte": {
           "H1": {
             "term": "word_order3SOV",
-            "est": 0.151799914708977,
-            "se": 0.0806156642091438,
-            "df": 37.7358982591458,
-            "p": 0.0674249313441529,
+            "est": 0.151800781473338,
+            "se": 0.080707978749935,
+            "df": 37.5947365768823,
+            "p": 0.0677530026983408,
             "ci90": [
-              0.0158618072500382,
-              0.287738022167917
+              0.0156941492368459,
+              0.287907413709831
             ],
             "ci95": [
-              -0.0114354821637845,
-              0.315035311581739
+              -0.0116418382508984,
+              0.315243401197575
             ],
-            "p_tost": 0.841642199864167,
+            "p_tost": 0.841359448948893,
             "bounds": [
               -0.07,
               0.07
             ],
-            "pct_change": 11.0954641276011,
+            "pct_change": 11.0955308732509,
             "verdict": "inconclusive",
             "model_used": "default optimizer",
             "converged": true,
