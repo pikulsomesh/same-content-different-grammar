@@ -44,6 +44,14 @@
 \end{figure}
 
 \input{generated/para_h4}
+The speed half of H4 has a measurement limit that we report beside its verdict rather than change. In
+an exploratory look at the first counterfactual runs, most of the drop in loss happens before the first
+checkpoint (epoch 2 of 40), so normalized AUC varies across runs by only about 3\%, and the registered
+2\% speed margin is close to unreachable; edits shift the level of the curve from the first checkpoint
+on, and the checkpoint grid cannot resolve a change in its shape. Two checks on the same runs guard the
+endpoint comparison: the identity copies score within 0.005 $\lb$ bits of the natural English and
+Turkish texts, so the relinearizer itself adds almost nothing, and edit effects at the final and at the
+dev-best checkpoint agree within 0.004, so overfitting does not drive them.
 
 \input{generated/para_h2b}
 
