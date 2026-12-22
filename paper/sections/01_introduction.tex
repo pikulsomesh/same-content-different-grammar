@@ -47,7 +47,20 @@ every model encodes the same held-out verses, so total bits per verse are compar
 and tokenizers. With word order and morphology entangled with script and family, this arm can only
 bound their effects (H1, H2), and a character 5-gram shows how much of its ranking any compressor
 already finds. \input{generated/abs_bible}
-This is why the causal arms are needed.
+
+Holding content fixed also shows how little room language leaves, in analyses we did not register in
+advance (\cref{sec:content-share}). The 50 test sets differ 4.9-fold in UTF-8 bytes, but the models'
+code lengths differ only 1.48-fold: bits grow with bytes at an elasticity of 0.12, where a cost
+proportional to length would give 1. Split per verse, 86\% of the variance in cost belongs to the verse,
+2.8\% to the language and 11\% to their interaction. That interaction is mostly the translation, not
+the language. The same text in another script keeps its verse-level pattern ($r = 0.92$--$0.95$),
+but a second translation of the same language shares little of it ($r = 0.04$--$0.23$), against
+$0.02$ for unrelated languages (\cref{app:results-fingerprint}). The language ranking is real
+but coarse: all language pairs further apart than our smallest effect of interest are resolved
+(\cref{app:results-rank-stability}). So on content-parallel text, language differences are small next
+to content, and differences between translations are comparable to the effects we set out to detect.
+An effect of grammar has to be found inside this small margin, which is why we measure it by editing one
+feature of one text and holding everything else fixed.
 
 All hypotheses, tests and equivalence margins were registered before any reported run was trained.
 One pipeline pilot, run before the trainer had a guard against it, scored the test books once under
@@ -68,7 +81,12 @@ GitHub-hosted CPU runners and one Mac Mini (on its built-in Apple GPU), with no 
         advance (H2b, H4). \result{largest effects}.
   \item Learning curves for 50 languages on content-parallel text under one recipe, compared with a
         5-gram baseline, and registered tests that can only bound the cross-language effects of
-        word order, morphology and script (H1--H3).
+        word order, morphology and script (H1--H3). The ranking is set early in training and is stable
+        under verse resampling, an equal-bytes budget and a second architecture (exploratory).
+  \item An exploratory decomposition of per-verse cost into content (86\%), language (3\%) and their
+        interaction (11\%), with evidence that the interaction belongs to the translation rather than
+        to the language, which bounds what content-parallel text can control and motivates
+        edits at fixed content.
   \item Released code, models, per-checkpoint metrics, the typological codebook and the
         pre-registration with its deviations log.
 \end{enumerate}
