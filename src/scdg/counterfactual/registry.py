@@ -95,6 +95,9 @@ VARIANTS: dict[str, Variant] = {v.dirname: v for v in [
     _v("eng", "consistent_head_final", "harmonic head-final bundle", ["case_pron", "head_final", "sov"],
        note="prereg H4 prediction 2 and H1b secondary: case (confirmatory case_pron) + postpositions + prenominal relatives + SOV; same stack as RQ4 and UN"),
     _v("eng", "prodrop", "maximal pro-drop", ["prodrop"], note="upper bound: every personal subject pronoun deleted, not discourse-conditioned"),
+    _v("eng", "parsenoise", "parse-noise control", ["parsenoise"],
+       note="exploratory, not registered for the Bible arm: same transform as the UN H1b parse-noise control (swaps two units "
+            "at one hash-chosen head in ~25% of sentences), to test whether the Bible reorder costs are parser noise"),
     _v("tur", "identity", "control"),
     _v("tur", "fusionalize", "morphological type (agglutinative -> fusional)", ["fusionalize"],
        note="prereg H2b: noun number+possessor+case and verb TAM+copula+person chains -> one portmanteau ending per bundle"),
