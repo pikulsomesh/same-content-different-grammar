@@ -89,3 +89,9 @@ def test_writer_pending_and_verdict(tmp_path):
     assert "verdict 'supported'" in h2b and r"\provnote" not in h2b  # H2b group complete
     rows = w.table_rows()
     assert r"+0.7\%" in rows and "supported" in rows
+
+
+def test_nonzero_note_flags_equivalent_but_nonzero():
+    note = ir.nonzero_note([("SOV: ", {"est": 0.039, "ci95": [0.03, 0.048]}), ("VSO: ", {"est": 0.0, "ci95": [-0.01, 0.01]})])
+    assert "SOV: +2.7" in note and "excludes zero" in note and "VSO" not in note
+    assert ir.nonzero_note([("", {"est": 0.1, "ci95": [0.08, 0.12]})]) == ""  # outside the bounds: the verdict says it

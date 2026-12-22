@@ -64,6 +64,21 @@ cross-language range. This is why translation style is a registered control and 
 translation noise directly; we flag Indonesian, Persian, Tamil, Javanese and Burmese as
 paraphrase-heavy texts.
 
+A second exploratory probe (\path{docs/exploratory-script-translation.md}, interim results) separates
+script from language and from translation. In the 10 languages trained with both tokenizers, the byte
+model is worse everywhere (by 0.08--0.24 $\lb$ bits; Spearman 0.79 between the two rankings). The gap
+splits into a script cost (byte model minus character 5-gram), which tracks log bytes per character
+($r = 0.94$, about 0.12 per doubling), and a language-specific BPE gain (BPE minus character 5-gram),
+which does not track script ($r = 0.43$). Writing the same text in another script costs BPE about
+0.02: the romanized Arabic Bible is a lossless one-to-one map of the original and scores 0.021 worse
+(seed SD 0.002), below the margin and about 4\% of the BPE range across languages. We read BPE
+rankings as nearly script-neutral and byte rankings as script-loaded. Swapping translations moves the
+character 5-gram by 0.01--0.35, at or above the margin in 4 of 8 languages, and the two neural
+second-translation runs available so far match the 5-gram shift within 0.01. A rough variance-share
+proxy, which is not the registered G3 statistic, is well above the 0.20 threshold, so G3 may fail. If
+it does, language rankings carry a translation component about as large as the differences between
+languages.
+
 \subsection{Additional figures}
 \label{app:figures}
 

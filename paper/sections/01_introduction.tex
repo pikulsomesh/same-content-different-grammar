@@ -29,15 +29,17 @@ but attested, Persian being one example; the consistently head-final variant tha
 Hindi or Turkish is shown beside it as a secondary. A word-shuffled positive control, applied to
 10\%, 25\% or all sentences, shows how large a cost the comparison can detect. If the SOV penalty
 across natural languages is a property of word order, it should appear here and track the
-natural-language gap at each size. For this version, 5 and 50\,MB have three seeds and 500\,MB has
-one, so the 500\,MB result is provisional.
+natural-language gap at each size. Because the model is fixed at about 10M parameters, H1b tests a
+data account of that gap; it cannot test an account in which the gap comes from model size, which
+only the secondary 40M capacity arm touches. For this version, 5 and 50\,MB have three seeds and the
+500\,MB tier at most one, so any 500\,MB result is provisional.
 
 Comparisons across real languages cannot separate one feature from the features it travels with:
 verb-final languages usually also have postpositions and case \citep{dryer2013wals}. Following
 \citet{ravfogel2019studying} and \citet{kallini2024mission}, we therefore edit natural corpora. We
 parse the English, Hindi and Turkish New Testament, change one feature by a deterministic rule, and
 train on each copy under one recipe. These are narrow interventions on three corpora, reported as
-effect sizes on final quality and on learning speed (H2b, H4).
+effect sizes on final quality and on the learning curve (H2b, H4).
 
 As a descriptive backdrop we train small models on the New Testament in 49 natural languages from 17
 families, plus Esperanto. The texts are content-parallel, separate translations of one source, and
@@ -56,11 +58,13 @@ GitHub-hosted CPU runners and one Mac Mini, with no GPU \tbd{total runs and comp
 \paragraph{Contributions.}
 \begin{enumerate}[leftmargin=*]
   \item A causal estimate of the cost of verb-final clause order at fixed content, model and recipe,
-        at 5 and 50\,MB with a provisional 500\,MB point, each compared with the natural-language
-        gap at the same size and calibrated by a graded positive control (H1b).
+        at 5 and 50\,MB (and a provisional 500\,MB point where its runs have finished), each compared
+        with the natural-language gap at the same size and calibrated at 5 and 50\,MB by a graded
+        positive control (H1b). At a fixed model size this tests a data account of the SOV gap, not a
+        model-size account.
         \result{estimate at each size}.
   \item Effect sizes of single-feature edits to the English, Hindi and Turkish New Testament,
-        separating final quality from learning speed, with three signed predictions registered in
+        on final quality and on the learning curve, with three signed predictions registered in
         advance (H2b, H4). \result{largest effects}.
   \item Learning curves for 50 languages on content-parallel text under one recipe, compared with a
         5-gram baseline, and registered tests that can only bound the cross-language effects of
