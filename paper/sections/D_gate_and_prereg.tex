@@ -33,7 +33,8 @@ the eligible runs after each batch of results (\path{scripts/interim.py}), and t
 from those builds (\path{paper/scripts/integrate_results.py}). Interim looks change no registered
 choice. A value from an arm that is not complete carries a dagger, and a test without a verdict is
 marked pending. The interim Bible runs give a median seed SD of mean $\lb$ bits per verse of \ResSeedSD,
-about ten times below the 0.03 that the analytic power of H1b and H4 assumed.
+about ten times below the 0.03 that the analytic power of H4 assumed. This says nothing about H1b: the
+UN models are larger and train on different data, so their seed SD has to come from the UN runs.
 
 \paragraph{Exclusions.} A run with non-finite training loss, or whose final test surprisal exceeds
 its own first checkpoint, is rerun once with the next unused seed; if the rerun also fails, the
@@ -114,10 +115,20 @@ Dec 21 & Bible recipe frozen from the pooled pilot sweep: width 128, 40 epochs, 
 \end{longtable}
 }
 
-\paragraph{Deviations after the freeze.} Three changes followed the freeze commit, each before the
-affected results were seen (\path{prereg/DEVIATIONS.md}): (a) the synthetic-arm composition was fixed
+\paragraph{Deviations after the freeze.} Four changes followed the freeze commit
+(\path{prereg/DEVIATIONS.md}): (a) the synthetic-arm composition was fixed
 at 20 languages in four word-order $\times$ morphology cells, when 106 Bible runs existed but no gate
 value had been computed; (b) a counterfactual renderer fix (punctuation spacing, PR 125), after which
 the variant data were rebuilt and the affected runs retrained; (c) the registered scale learning-rate
 and batch check ran after the freeze commit and before the tag was pushed (learning rate $10^{-3}$,
-batch 32). Results seen: none, in all three.
+batch 32); (d) on December 22, an independent check of the analysis code against the registered text
+brought the code in line with it, with no registered rule changed: a term that does not vary in a data
+subset is dropped from that fit and listed, and a fit that still fails is reported as not estimable
+(before, one such secondary stopped the confirmatory script, so H1--H4 had no result); the H4 Holm family
+is all 7 registered pairs, a missing one counting as $p = 1$; H1b needs all three sizes; G2 stays
+incomplete until all six UN languages have both sizes; and the failed-run rule uses the registered seed
+count per arm. The same entry discloses, without a code change, that the frozen code applies the
+singular-fit rule only when the family variance itself is at the boundary (\cref{sec:lmm}). No results
+had been seen for (a)--(c). Before (d), interim results existed and some had been seen: G1a values, an
+exploratory H1 estimate and the exploratory counterfactual curves of a December 22 stress test. None of
+the four changes depends on the direction or size of any result.

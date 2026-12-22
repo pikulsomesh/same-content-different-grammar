@@ -90,7 +90,9 @@ def fetch_progress(dest: Path, ref: str = "origin/progress") -> Path:
     return dest / "interim"
 
 
-WITHHOLD_UNTIL_COMPLETE = {"G3": ["Bible extra translations (G3)"]}
+# Gates whose value is printed only once their runs are complete (REVIEW4 fix 9): a partial G1a or G3 reads
+# as a gate result; until then the paper says "incomplete (n of N runs)".
+WITHHOLD_UNTIL_COMPLETE = {"G1a": ["Bible, 50 languages"], "G3": ["Bible extra translations (G3)"]}
 
 
 def sample_langs() -> set[str]:
@@ -285,16 +287,91 @@ def tost_values(t: dict | None, prefix: str = "") -> tuple[dict, dict]:
 
 
 def nonzero_note(rows: list[tuple[str, dict]]) -> str:
-    """Equivalence and a difference from zero are separate questions: say which estimates inside the bounds
-    still exclude zero, so that "equivalent" is never read as "no cost" (stress test, Dec 22)."""
-    hits = [(lab, t) for lab, t in rows if t and t.get("ci95") and t.get("est") is not None
-            and None not in t["ci95"] and (t["ci95"][0] > 0 or t["ci95"][1] < 0) and abs(t["est"]) < SESOI]
-    if not hits:
+    """Keep three questions apart that a TOST verdict can blur (stress test and REVIEW4, Dec 22):
+    an estimate inside the bounds whose 95% CI excludes zero is not "no cost"; an estimate outside the
+    bounds whose 95% CI still reaches inside them is a nonzero difference, not one of at least 5%; and a
+    95% CI that includes zero is quoted as such, beside the 90% TOST interval the templates give."""
+    def ok(t):
+        return t and t.get("ci95") and t.get("est") is not None and None not in t["ci95"]
+    rows = [(lab, t) for lab, t in rows if ok(t)]
+    excl = lambda t: t["ci95"][0] > 0 or t["ci95"][1] < 0
+    inside = [(l, t) for l, t in rows if excl(t) and abs(t["est"]) < SESOI]
+    reach = [(l, t) for l, t in rows if excl(t) and abs(t["est"]) >= SESOI
+             and min(abs(t["ci95"][0]), abs(t["ci95"][1])) < SESOI]
+    # Only where the interval also reaches past a bound (inconclusive); an equivalent estimate needs no reminder.
+    zero = [(l, t) for l, t in rows if not excl(t) and max(abs(t["ci95"][0]), abs(t["ci95"][1])) >= SESOI]
+    one = lambda xs, a, b: a if len(xs) == 1 else b
+    out = ""
+    if inside:
+        parts = and_join([f"{lab}{pct(t['est'])} (95\\% CI {ci(t['ci95'], True)})" for lab, t in inside])
+        out += (f" Equivalence within $\\pm$5\\% is not the absence of an effect: {parts} "
+                + one(inside, "lies", "lie") + " inside the bounds but " + one(inside, "excludes", "exclude") + " zero.")
+    if reach:
+        parts = and_join([f"{lab}{pct(t['est'])} (95\\% CI {ci(t['ci95'], True)})" for lab, t in reach])
+        out += (f" {parts} " + one(reach, "lies", "lie") + " outside the $\\pm$5\\% bounds, but "
+                + one(reach, "its interval still includes", "their intervals still include")
+                + " effects smaller than 5\\%: the data establish a nonzero difference, not one of at least 5\\%.")
+    if zero:
+        parts = and_join([f"{lab}{ci(t['ci95'], True)}" for lab, t in zero])
+        out += f" The 95\\% {one(zero, 'interval', 'intervals')} ({parts}) {one(zero, 'includes', 'include')} zero."
+    return out
+
+
+def low_power(md: str, sd) -> str:
+    """Resolve the H1/H2 template's low-power conditional from the realized residual SD."""
+    a, b = "⟨If residual SD > 0.07:⟩", "⟨If residual SD ≤ 0.07:"
+    if sd is None or a not in md or b not in md:
+        return md
+    i = md.index(b)
+    j = md.index(".⟩", i) + 2
+    if float(sd) > 0.07:
+        return (md[:i] + md[j:].lstrip()).replace(a + " ", "").replace(a, "")
+    k = md.index(a)
+    end = md.index("SOV languages.", k) + len("SOV languages.")
+    return md[:k] + "The test had reasonable power, and the interval is wide around ⟨est⟩." + md[end:i] + md[j:]
+
+
+def h1_secondaries(t: dict, ngram: dict) -> str:
+    """REVIEW4 fix 6: put the registered secondaries that bear on reading H1 beside it, as estimates
+    without verdict words: the character 5-gram refit and the model with the morphology block."""
+    prim = (t or {}).get("primary") or {}
+    ng = (ngram or {}).get("H1") or {}
+    mo = ((t or {}).get("secondary") or {}).get("also_adjusted_for_morphology") or {}
+    parts = []
+    if ng.get("est") is not None:
+        parts.append(f"against the character 5-gram (registered refit) the difference is {pct(ng['est'])} "
+                     f"({num(ng['est'])} $\\lb$ bits; 90\\% CI {ci(ng.get('ci90'))})")
+    if mo.get("est") is not None:
+        parts.append(f"with the morphology block added it is {pct(mo['est'])} (90\\% CI {ci(mo.get('ci90'))})")
+    if not parts:
         return ""
-    parts = and_join([f"{lab}{pct(t['est'])} (95\\% CI {ci(t['ci95'], True)})" for lab, t in hits])
-    return (f" Equivalence within $\\pm$5\\% is not the absence of an effect: {parts} "
-            + ("lies" if len(hits) == 1 else "lie") + " inside the bounds but "
-            + ("excludes" if len(hits) == 1 else "exclude") + " zero.")
+    out = " As secondaries, " + and_join(parts) + "."
+    if (ng.get("est") is not None and prim.get("est") is not None and abs(ng["est"]) < abs(prim["est"]) / 2
+            and mo.get("est") is not None and (mo["est"] < 0) != (prim["est"] < 0)):
+        out += (" Most of the cross-language SOV gap at this scale is therefore visible to a 5-gram, and it is"
+                " collinear with agglutination.")
+    return out
+
+
+def h4_incomplete(t: dict) -> str | None:
+    """H4 while its registered Holm family is incomplete: no scenario covers this state, so say exactly
+    that and report every transform's endpoint estimate (95% CI), marking exploratory ones."""
+    tr = t.get("transforms") or []
+    fam = int(t.get("holm_family_size") or 7)
+    conf = [x for x in tr if x.get("class") == "confirmatory"]
+    if len(conf) >= fam:
+        return None
+    def row(x):
+        s1 = x.get("step1") or {}
+        if s1.get("est") is None:
+            return None
+        tag = "" if x.get("class") == "confirmatory" else " (exploratory)"
+        return f"{x.get('base')} {tex_escape(str(x.get('variant')))}{tag} {pct(s1['est'])} ({ci(s1.get('ci95'), True)})"
+    rows = [r for r in map(row, tr) if r]
+    out = (f"H4 is inconclusive for now: {len(conf)} of the {fam} registered (base, transform) pairs have run, and "
+           "the registered rule counts a missing pair as $p = 1$. Final $\\lb$ bits per verse against each identity "
+           "control, with 95\\% CIs over verses: " + and_join(rows) + "." if rows else "")
+    return out + nonzero_note([(f"{x.get('base')} {tex_escape(str(x.get('variant')))}: ", x.get("step1")) for x in conf])
 
 
 def h1b_choice(h: dict) -> tuple[str, list[str]] | None:
@@ -372,7 +449,7 @@ class Writer:
         return rf"\pending{{{test}: {what} ({why}; filled automatically once the pipeline returns it)}}"
 
     def paragraph(self, test: str, md_file: str, choice, values=None, cis=None, prefix_path=None, form=0,
-                  note: str = "") -> None:
+                  note: str = "", pre=None, override: str | None = None) -> None:
         groups = GROUPS[test]
         if not choice:
             reason = "no verdict yet" if self.st.started(groups) else "runs not started"
@@ -382,7 +459,16 @@ class Writer:
             return
         verdict, path = choice
         path = (prefix_path or []) + path
+        if override is not None:  # a registered state no scenario covers (e.g. an incomplete Holm family)
+            head = "" if self.st.complete(groups) else (
+                r"\provnote{%d of %d registered runs; verdict and numbers are interim}" % self.st.counts(groups) + " ")
+            self.files[f"para_{test.lower()}.tex"] = f"% {test}: verdict '{verdict}', interim state text\n" + head + override + "\n"
+            self.files[f"abs_{test.lower()}.tex"] = self.pending(test, "abstract sentence once the verdict is final") + "\n"
+            self.status.append(f"- {test}: **{verdict}** (interim state text, no scenario)")
+            return
         para = scenario_paragraph(md_file, path, form=form)
+        if para is not None and pre:
+            para = pre(para)
         if para is None:
             self.files[f"para_{test.lower()}.tex"] = rf"\result{{{test}: verdict {verdict}, no scenario paragraph under {' / '.join(path)}}}" + "\n"
             self.status.append(f"- {test}: verdict {verdict} but no scenario text found ({path})")
@@ -415,8 +501,15 @@ class Writer:
             sd = ((c.get("low_power_rule") or {}).get(test) or {}).get("value")
             if sd is not None:
                 v["sd"] = num(sd)
+            sec = t.get("secondary") or {}
+            for key, name in (("unadjusted", "pct_unadj"), ("also_adjusted_for_morphology", "pct_morph")):
+                if (sec.get(key) or {}).get("est") is not None:
+                    v[name] = pct(sec[key]["est"])
+            note = nonzero_note([("", t.get("primary"))])
+            if test == "H1":
+                note += h1_secondaries(t, (c.get("baseline_relative") or {}).get("y_ngram_char") or {})
             self.paragraph(test, f"{test.lower()}.md", simple_choice(t.get("primary") or t), v, ci_,
-                           note=nonzero_note([("", t.get("primary"))]))
+                           note=note, pre=lambda md, sd=sd: low_power(md, sd))
         t = c.get("H2b") or {}
         v, ci_ = tost_values(t.get("primary"))
         self.paragraph("H2b", "h2b.md", simple_choice(t.get("primary") or t), v, ci_,
@@ -428,9 +521,11 @@ class Writer:
         if "n_pass_both" in t:
             v = {"n": str(t["n_pass_both"]), "k": str(t.get("n_confirmatory"))}
         moved = [x for x in t.get("transforms") or [] if x.get("class") == "confirmatory" and not x.get("converges")]
+        override = h4_incomplete(t) if t.get("verdict") == "inconclusive" else None
         self.paragraph("H4", "h4.md", simple_choice(t), v, form=0 if moved else 1,
                        note=nonzero_note([(f"{x.get('base')} {tex_escape(str(x.get('variant')))}: ", x.get("step1"))
-                                          for x in t.get("transforms") or [] if x.get("class") == "confirmatory"]))
+                                          for x in t.get("transforms") or [] if x.get("class") == "confirmatory"]),
+                       override=override)
         # Gates (G1b is reported only and has no pass/fail paragraph of its own).
         for g, head in (("G1a", "## G1a"), ("G2", "## G2"), ("G3", "## G3")):
             chk = self.gate(g)
@@ -558,7 +653,7 @@ class Writer:
                 f"{P(num(ba['rho'], 2))})" + (", and the neural model needs more bits than the 5-gram for "
                 + and_join([nm(k) for k in worse]) if worse else "") + ".\n")
             txt.append(f"The neural ranking agrees with the character 5-gram's (Spearman $\\rho$ = {P(num(ba['rho'], 2))}"
-                       f" over {ba.get('n_langs')} languages), so most of the ordering is visible to a model without "
+                       f" over {ba.get('n_langs')} languages), so much of the ordering is visible to a model without "
                        "long context.")
         if diff:
             if worse:
@@ -581,7 +676,13 @@ class Writer:
         for g in ("G1a", "G1b", "G2", "G3"):
             chk = self.gate(g)
             mac = {"G1a": "ResGOneA", "G1b": "ResGOneB", "G2": "ResGTwo", "G3": "ResGThree"}[g]
-            L.append(rf"\renewcommand{{\{mac}}}{{{self.st.wrap(g, num(chk.get('value'))) if chk.get('value') is not None else r'\rr'}}}")
+            if chk.get("value") is not None:
+                val = self.st.wrap(g, num(chk["value"]))
+            elif g in WITHHOLD_UNTIL_COMPLETE and self.st.started(WITHHOLD_UNTIL_COMPLETE[g]):
+                val = "incomplete (%d of %d runs)" % self.st.counts(WITHHOLD_UNTIL_COMPLETE[g])
+            else:
+                val = r"\rr"
+            L.append(rf"\renewcommand{{\{mac}}}{{{val}}}")
         rho = (((self.s.get("gates") or {}).get("baseline_agreement") or {}).get("bpe vs bible-ngram-char") or {}).get("rho")
         L.append(rf"\renewcommand{{\ResNgramRho}}{{{self.st.wrap('ngram', num(rho, 2)) if rho is not None else r'\rr'}}}")
         sds = getattr(self, "sds", None)

@@ -38,20 +38,18 @@
   \simfig{fig5_counterfactual}
   \caption{\result{state the main causal result in the caption}. Per-transform difference from
   the identity control: left, final $\lb$ bits per verse, with the $\pm0.070$ equivalence band;
-  right, normalized learning-curve AUC. English, Hindi and Turkish bases; filled markers are
-  confirmatory transforms, hollow ones exploratory; error bars are 95\% CIs over seeds ($n$ per row).}
+  right, normalized learning-curve AUC. Rows appear for each base (English, Hindi, Turkish) as its runs
+  finish; filled markers are confirmatory transforms, hollow ones exploratory; error bars are descriptive
+  95\% Welch intervals over seeds ($n$ per row), while the registered test uses 90\% TOST intervals from
+  the mixed model.}
   \label{fig:counterfactual}
 \end{figure}
 
 \input{generated/para_h4}
-The speed half of H4 has a measurement limit that we report beside its verdict rather than change. In
-an exploratory look at the first counterfactual runs, most of the drop in loss happens before the first
-checkpoint (epoch 2 of 40), so normalized AUC varies across runs by only about 3\%, and the registered
-2\% speed margin is close to unreachable; edits shift the level of the curve from the first checkpoint
-on, and the checkpoint grid cannot resolve a change in its shape. Two checks on the same runs guard the
-endpoint comparison: the identity copies score within 0.005 $\lb$ bits of the natural English and
-Turkish texts, so the relinearizer itself adds almost nothing, and edit effects at the final and at the
-dev-best checkpoint agree within 0.004, so overfitting does not drive them.
+Because even the harmonic VSO edit costs something, part of each edit's effect may be a cost of
+editing; the Bible arm has no parse-noise control. Endpoint differences enter normalized AUC, so a
+``faster'' $\Delta$AUC beside an endpoint cost, as for SOV, is not faster learning, and the checkpoint
+grid barely resolves speed (\cref{app:limitations}).
 
 \input{generated/para_h2b}
 
@@ -72,17 +70,19 @@ dev-best checkpoint agree within 0.004, so overfitting does not drive them.
 \end{figure}
 
 \input{generated/interim_bible}
-Where the neural model trails the 5-gram, the cause is mostly the baseline and the units, not the
-network: in large-inventory scripts a character 5-gram already spans several words, and a 4,096-token
-byte-level BPE spends its merges on assembling characters (\cref{app:ngram}). Translation style moves
-single languages by up to half the cross-language range (\cref{app:results-surprises}).
-The ranking is coarse-grained but robust: rank intervals that include test-verse sampling have a median
-width of 3, all language pairs further apart than the margin are resolved, and the ordering is already set
-early in training, at the dev-best checkpoint and under an equal-bytes budget ($\rho \geq 0.96$;
-exploratory, \cref{app:results-rank-stability}). Language is also a small part of the cost: the test
+Where the neural model trails the 5-gram, the cause is partly the units and partly overfitting: in
+large-inventory scripts a character 5-gram already spans several words, a 4,096-token byte-level BPE
+spends its merges on assembling characters, and Mandarin, with the fewest training tokens, overfits most
+(\cref{app:ngram}). Translation style moves single languages by up to half the cross-language range
+(\cref{app:results-surprises}), and a second translation moves verse-level profiles almost as much as
+changing language (\cref{app:results-fingerprint}).
+The ranking is coarse-grained: it is robust to verse sampling, seeds, training time and recipe (median
+90\% rank interval 3; $\rho \geq 0.96$ early in training, at the dev-best checkpoint and under an
+equal-bytes budget), but not to the choice of translation (exploratory,
+\cref{app:results-rank-stability}). Language is also a small part of the cost: the test
 verses take 4.9 times as many bytes in the longest translation as in the shortest, but code length varies
 only 1.48-fold, and the verse accounts for 86\% of the variance in per-verse bits against 3\% for the
-language (exploratory, \cref{sec:content-share}). Any effect of grammar acts inside that 3\%.
+language (exploratory, \cref{sec:content-share}).
 Per-language values are in \cref{fig:rankings} and tokenizer agreement in \cref{fig:tokenizers}
 (\cref{app:figures}).
 

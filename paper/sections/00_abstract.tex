@@ -4,12 +4,14 @@ models (LMs) than subject--verb--object (SVO) ones as training data grows from 5
 languages differ in the amount, content and quality of their training text, so the effect of grammar
 cannot be separated from the effect of data. We estimate effects of grammar with content held fixed.
 On the English side of the United Nations (UN) corpus at 5, 50 and 500\,MB, we train about
-10M-parameter GPT-2 models on a parse-and-relinearize identity copy and on a copy in which only the
-verb moves to the end of its clause, leaving an otherwise head-initial English; a word-shuffled
+10M-parameter GPT-2 models on a parse-and-relinearize identity copy and on a rigidly verb-final copy
+of an otherwise head-initial English; a word-shuffled
 positive control, given in graded doses, shows how large a cost the comparison can detect. On the
 New Testament in English, Hindi and Turkish we apply single-feature edits (word order, adposition
-and relative-clause order, artificial gender, case marking, fusional morphology, script) and
-estimate their effects on final quality and on the learning curve. As a descriptive
+and relative-clause order, artificial gender, case marking, cumulative exponence, script) and
+estimate their effects on final quality and on the learning curve, which our checkpoint grid can only
+coarsely resolve. The scale runs are not finished in this version: the first 500\,MB attempt failed and
+is being rerun, so any 500\,MB value is provisional. As a descriptive
 backdrop we train models of about 1.5M parameters on content-parallel New Testament text in 50
 languages, scored by the bits needed to encode the same held-out verses and compared with a
 character 5-gram. All tests and equivalence margins were registered before any reported run was

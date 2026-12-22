@@ -131,13 +131,15 @@ splits into a script cost (byte model minus character 5-gram), which tracks log 
 ($r = 0.94$, about 0.12 per doubling), and a language-specific BPE gain (BPE minus character 5-gram),
 which does not track script ($r = 0.43$). Writing the same text in another script costs BPE about
 0.02: the romanized Arabic Bible is a lossless one-to-one map of the original and scores 0.021 worse
-(seed SD 0.002), below the margin and about 4\% of the BPE range across languages. We read BPE
-rankings as nearly script-neutral and byte rankings as script-loaded. Swapping translations moves the
+(seed SD 0.002), below the margin and about 4\% of the BPE range across languages. A lossless
+re-encoding of a fully vowelled text thus costs BPE about 0.02; this does not test orthographic depth or
+logography. Byte rankings are script-loaded or under-trained: the byte models were still improving at
+the end of training (0.02--0.03 lower over the last fifth of epochs),. Swapping translations moves the
 character 5-gram by 0.01--0.35, at or above the margin in 4 of 8 languages, and the two neural
 second-translation runs available so far match the 5-gram shift within 0.01. A rough variance-share
-proxy, which is not the registered G3 statistic, is well above the 0.20 threshold, so G3 may fail. If
-it does, language rankings carry a translation component about as large as the differences between
-languages.
+proxy, which is not the registered G3 statistic, is above the 0.20 threshold; G3 itself waits for its
+runs. A second translation moves verse-level profiles almost as much as changing language
+(\cref{app:results-fingerprint}).
 
 \subsection{How certain and how stable is the ranking? (exploratory)}
 \label{app:results-rank-stability}
@@ -145,7 +147,7 @@ The registered gates check seed stability (G1a) and tokenizer agreement (G1b). H
 arm (50 languages, 3 seeds), how much of the ranking survives other perturbations; none of these analyses is
 pre-registered (\path{scripts/ranking_stability.py}). \emph{Test verses.} A bootstrap that resamples the 673 held-out
 verses (one draw shared by all languages, since they are parallel) and seeds within each language gives a median 90\%
-rank interval of 3 ranks (widest: 10, Vietnamese). Of the 1,225 language pairs, 1,092 are resolved (95\% interval of
+rank interval of 3 ranks (widest: 10, Vietnamese). Of the 1,225 language pairs, 1,092 are resolved (unadjusted for multiple comparisons; 95\% interval of
 the paired difference excludes zero), including all 864 pairs that differ by more than the margin; every unresolved pair
 differs by less than 0.035 $\lb$ bits. Resampling seeds alone resolves 1,211 pairs, so the remaining uncertainty is
 about which verses are tested, not about training noise. Ranking on a single test book agrees with the full ranking at
@@ -176,7 +178,8 @@ The test sets differ 4.9-fold in UTF-8 bytes across the 50 languages (coefficien
 BPE models' total code length differs only 1.48-fold (CV 0.10): the log--log elasticity of bits on bytes is
 0.12 (90\% bootstrap CI over languages 0.08--0.16), where a cost proportional to text length would give 1
 (\cref{fig:content-share}, left). A two-way decomposition of $\lb$ bits per verse (50 languages $\times$ 673
-verses, seed means) assigns 86.0\% of the variance to the verse (90\% verse-bootstrap CI 84.7--87.1), 2.8\% to
+verses, seed means) assigns 86.0\% of the variance to the verse (90\% verse-bootstrap CI 84.7--87.1; the
+bootstrap resamples verses only and ignores clustering by language), 2.8\% to
 the language (2.6--3.1) and 11.2\% to their interaction (10.3--12.2); seed noise accounts for 1.4\% of the
 interaction. The same split of $\lb$ bytes gives the language 39\% (\cref{fig:content-share}, right): most of the
 cross-language variation in length is compressed away. Language-centred verse difficulty correlates across

@@ -21,11 +21,13 @@ Pisin count as Indo-European. A linguist on the author team reviewed every coded
 review packet. The linguist wrote one answer set directly and produced a second by
 reviewing a language model's answers to the same packet. Values on which the two agreed were adopted;
 where they differed (creoles as their own family, the Syriac script as an alphabet rather than an abjad, Burmese
-case), the source value was kept and registered sensitivity refits use the alternative codings.
+case), the source value was kept and registered sensitivity refits use the alternative codings. The
+coding was done by one linguist and checked against a language model's answers; it is not independent
+double coding.
 
 {\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{longtable}{@{}llllllllrrr@{}}
-\caption{The 50 languages of the Bible arm (18 families, 17 without Esperanto; Indo-European capped at 15).
+\caption{The 50 languages of the Bible arm (18 families counting ``constructed'' for Esperanto, 17 without it; Indo-European capped at 15).
 Order: dominant word order (WALS 81A; ``none dom.''\ = no dominant order). Morph.: registered
 morphological type. Case, Gender: present in the coded grammar. BP: byte premium relative to English
 \citep{arnett2024bit}. Bytes and BPE tokens are means per training verse on the processed text
@@ -83,6 +85,8 @@ were replaced before any training (\cref{sec:data-languages}): Welsh by Esperant
 Azerbaijani, Mongolian by Iñupiaq, Georgian by Tok Pisin, Khmer by Dholuo, Maltese by Igbo, Basque
 by K'iche' and Armenian by Assyrian Neo-Aramaic (chosen over Central Kurdish to keep Indo-European
 at 15). eBible labels the Azerbaijani text \texttt{azb} (South Azerbaijani), but it is Latin-script
-North Azerbaijani, so we code it \texttt{azj}. Three other texts are coded for their variety's own
-code: South Bolivian Quechua (\texttt{quh}) as \texttt{quy}, Eastern Bolivian Guarani (\texttt{gui}) as
-\texttt{gug}, and the Iñupiaq text (\texttt{esk}) as \texttt{ipk}.
+North Azerbaijani, so we code it \texttt{azj}. Three other texts are released under a related code,
+because their variety lacks one in our pipeline: South Bolivian Quechua (\texttt{quh}) under \texttt{quy}
+(Ayacucho), Eastern Bolivian Guarani (\texttt{gui}) under \texttt{gug} (Paraguayan), and Iñupiaq
+(\texttt{esk}) under \texttt{ipk}; the Guarani features are taken from Paraguayan Guaraní (WALS
+\texttt{gua}) and are approximate.

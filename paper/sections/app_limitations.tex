@@ -41,6 +41,19 @@ alphabet rather than an abjad, the two creoles as their own group rather than In
 Burmese without case) and two exploratory alignment recodings (Igbo as nominative--accusative, and
 Assyrian Neo-Aramaic as nominative--accusative rather than split).
 
+\paragraph{Learning speed in H4.}
+Step 1 of H4 lets endpoints differ by up to
+5\%, and normalized AUC divides by the endpoint, so differences in final surprisal enter $\Delta$AUC: a
+significant ``faster'' $\Delta$AUC beside an endpoint cost, as for SOV, should not be read as faster
+learning. The speed half of H4 has a measurement limit that we report beside its verdict rather than change. In
+an exploratory look at the first counterfactual runs, most of the drop in loss happens before the first
+checkpoint (epoch 2 of 40), so normalized AUC varies across runs by only about 3\%, and the registered
+2\% speed margin is close to unreachable; edits shift the level of the curve from the first checkpoint
+on, and the checkpoint grid cannot resolve a change in its shape. Two checks on the same runs guard the
+endpoint comparison: the identity copies score within 0.005 $\lb$ bits of the natural English and
+Turkish texts, so the relinearizer itself adds almost nothing, and edit effects at the final and at the
+dev-best checkpoint agree within 0.004, so overfitting does not drive them.
+
 \paragraph{Counterfactual transforms.}
 Transforms are applied to three base languages (English, Hindi and Turkish) and depend on an
 automatic parser whose errors fall disproportionately on the sentences a transform changes. On
