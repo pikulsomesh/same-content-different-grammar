@@ -1,9 +1,10 @@
 \section{Results}
 \label{sec:results}
 
-\authornote{Every number in this section is a placeholder. Fill only from results/ via the figure
-and table scripts; report each pre-registered test with its verdict even when inconclusive, and
-label everything else exploratory.}
+% Every number below comes from paper/generated/, written by paper/scripts/integrate_results.py from the
+% registered pipeline's output (scripts/interim.py on the `progress` branch). Do not type numbers here.
+% A dagger marks values from arms that are not complete; [PENDING] marks tests with no verdict yet.
+% Verdict paragraphs are the pre-written ones in paper/scenarios/ for the verdict the pipeline returned.
 
 \subsection{Word order across scale at fixed content (H1b)}
 \label{sec:results-h1b}
@@ -24,13 +25,10 @@ label everything else exploratory.}
   \label{fig:h1b}
 \end{figure}
 
-\result{H1b, estimates first and verdicts second: verb-final minus identity at 5 and 50\,MB with
-90\% CIs, each beside the gap \citet{arzt2026left} report at the same size (about 0 at 5\,MB, 6\% at
-100\,MB); the one-seed 500\,MB estimate, labelled provisional; the slope over $\lb$ size with its
-95\% CI, with a growth claim only if that interval excludes zero; the positive-control dose that
-shows sensitivity at each size; the S-O-V-X and head-final secondaries; the parse-noise bound and
-the hand-check accuracy per size; tokens seen and dev-best epoch per size. Copy the paragraph from
-\path{paper/scenarios/h1b.md} that matches the verdict}.
+% Also report beside the verdict (REVIEW3 fix 5): each size against \citet{arzt2026left} at the same size
+% (about 0 at 5 MB, 6% at 100 MB); slope CI, growth claimed only if it excludes zero; the parse-noise bound
+% and hand-check accuracy per size; tokens seen and dev-best epoch per size.
+\input{generated/para_h1b}
 
 \subsection{Single-feature edits on the Bible (H4)}
 \label{sec:results-rq3}
@@ -45,17 +43,13 @@ the hand-check accuracy per size; tokens seen and dev-best epoch per size. Copy 
   \label{fig:counterfactual}
 \end{figure}
 
-\result{H4: which edits converge at the endpoint and which change speed, with Holm-adjusted
-intervals; the three signed predictions; the speed sensitivity from the 20\% checkpoint beside the
-primary speed measure. H2b: fusional minus agglutinative Turkish under BPE (verdict) and bytes
-(reported). One sentence on the exploratory lossy edits}.
+\input{generated/para_h4}
+
+\input{generated/para_h2b}
 
 \subsection{Across 50 languages on content-parallel text (H1--H3)}
 \label{sec:results-rq1}
 \label{sec:results-rq2}
-
-\authornote{Internal review round 3 (\path{paper/REVIEW3.md}, fix 1): add the character 5-gram to
-the ranking figure; owned by the figure scripts.}
 
 \begin{figure}[t]
   \centering
@@ -68,14 +62,9 @@ the ranking figure; owned by the figure scripts.}
   \label{fig:curves}
 \end{figure}
 
-\result{Lead with the comparison against the character 5-gram: the Spearman correlation between the
-neural and 5-gram rankings, and neural minus 5-gram bits per language. Name the languages where the
-neural model does no better than the 5-gram and say which explanation the data favour (bytes per BPE
-token, character inventory, the context a character 5-gram spans in logographic and syllabic
-scripts); the arm measures learning at about 1M parameters and 1\,MB, where a 5-gram is competitive.
-Then the spread of final bits with seed intervals and the G3 translation share beside it, as in
-\citet{mielke2019what}. Per-language values are in \cref{fig:rankings} and tokenizer agreement in
-\cref{fig:tokenizers} (\cref{app:figures})}.
+\input{generated/interim_bible}
+Per-language values are in \cref{fig:rankings} and tokenizer agreement in \cref{fig:tokenizers}
+(\cref{app:figures}).
 
 \begin{table}[t]
   \centering
@@ -83,7 +72,8 @@ Then the spread of final bits with seed intervals and the G3 translation share b
   ($\pm0.070 \approx \pm5\%$) at the final checkpoint; the dev-best column repeats the estimate at
   each run's best development checkpoint (registered secondary). Interval levels follow the test:
   90\% for equivalence (TOST), 95\% two-sided for the positive control, one-sided 95\% for the H3
-  intersection--union test. Verdict rules are in \cref{app:prereg}. Rows in grey are secondary.}
+  intersection--union test. Verdict rules are in \cref{app:prereg}. Rows in grey are secondary. $^\dagger$Provisional: the arm is
+  not complete (\ResStamp).}
   \label{tab:hypotheses}
   \small
   \setlength{\tabcolsep}{4pt}
@@ -91,21 +81,15 @@ Then the spread of final bits with seed intervals and the G3 translation share b
     \toprule
     Test & Contrast or statistic & Estimate & Interval & Dev-best & Verdict \\
     \midrule
-    H1b & Verb-final $-$ identity, UN English, 5 / 50 / 500\,MB & \rr & \rr & \rr & \rr \\
-    \textcolor{gray}{H1b} & \textcolor{gray}{Parse-noise control (systematic-error bound)} & \rr & \rr & & \\
-    \textcolor{gray}{H1b} & \textcolor{gray}{Graded local shuffle $-$ identity, each size} & \rr & \rr & & \rr \\
-    H2b & Turkish fusionalized $-$ identity (BPE; bytes) & \rr & \rr & \rr & \rr \\
-    H4 & Edits passing both steps (of 7) & \rr & Holm & & \rr \\
-    H1 & SOV $-$ SVO (BPE) & \rr & \rr & \rr & \rr \\
-    H2 & Agglutinative $-$ fusional (bytes) & \rr & \rr & \rr & \rr \\
-    H1, H2 & Residual SD (low power if $>0.07$) & \rr & & & \\
-    H3 & $\Delta R^2_{\text{writing}} - \Delta R^2_{g}$, each block $g$ & \rr & \rr & & \rr \\
-    \textcolor{gray}{5-gram} & \textcolor{gray}{Spearman $\rho$, neural vs character 5-gram} & \rr & \rr & & \\
+    \inputtable{generated/hyp_rows.tex}
     \bottomrule
   \end{tabular}
 \end{table}
 
-\result{One paragraph for H1--H3: the realized residual SD and whether the low-power rule fired; H1
-and H2 estimates as bounds; H3 block-wise gains with their bootstrap bounds and the refit on neural
-minus 5-gram bits; the Uyghur two-script contrast. Exploratory pairs and coding sensitivity go to
-\cref{app:results}}.
+% Also (REVIEW3 fix 7): H3 refit without sparsely coded features; exploratory pairs and coding sensitivity go to
+% the appendix (\cref{app:results}).
+\input{generated/para_h1}
+
+\input{generated/para_h2}
+
+\input{generated/para_h3}
