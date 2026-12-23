@@ -197,7 +197,7 @@ slower") **not supported**, and its "faster" sign is an artefact of dividing AUC
   licence (metrics only); UN and OpenSubtitles manifests not committed.
 - **Typology coverage is uneven**: 7 languages have none of the 28 WALS features, 8 have no Grambank entry;
   Indo-European is 16 of 50 by Glottolog, over the cap of 15; byte-premium sources disagree by over 15% for three
-  languages (`typology/discrepancies.md`).
+  languages (`typology/docs/discrepancies.md`, written before Assyrian Neo-Aramaic replaced Central Kurdish).
 
 ## 7. Open, and could still turn negative
 
