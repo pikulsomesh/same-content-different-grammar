@@ -1,6 +1,6 @@
 # Analysis report
 
-Results `build/interim/results_included` · language table `built from typology/data/features_coded.csv + data/bible/selection.csv` · 529 runs · arms: bible (50 languages), bible-cf (13 counterfactual variants), bible-llama (12 languages), bible-ngram (52 languages, 28 counterfactual variants, 8 extra translations), bible-ngram-char (52 languages, 28 counterfactual variants, 8 extra translations), bible-xt (8 extra translations), os-5mb (8 languages), un-5mb (3 languages)
+Results `build/interim/results_included` · language table `built from typology/data/features_coded.csv + data/bible/selection.csv` · 536 runs · arms: bible (50 languages), bible-cf (13 counterfactual variants), bible-llama (12 languages), bible-ngram (52 languages, 28 counterfactual variants, 8 extra translations), bible-ngram-char (52 languages, 28 counterfactual variants, 8 extra translations), bible-xt (8 extra translations), os-5mb (8 languages), un-50mb-40m (2 counterfactual variants), un-5mb (3 languages)
 
 Primary outcome: log2 of the total bits needed to encode each held-out verse at the final checkpoint (prereg section 4). A ranking orders languages by mean log2 bits per verse. Learning speed is the area under the mean-surprisal curve over the 20 checkpoints divided by the final surprisal.
 
@@ -8,13 +8,13 @@ Primary outcome: log2 of the total bits needed to encode each held-out verse at 
 
 | check | question | value | threshold | passed | status |
 |---|---|---|---|---|---|
-| G1a | Bible rankings stable across seeds | 0.974 | 0.900 | n/a | incomplete: 23 of 50 registered languages with 3 seeds under both tokenizers |
-| G1b | Rankings agree across tokenizers (reported, not a gate) | 0.906 | — | n/a | ok |
+| G1a | Bible rankings stable across seeds | 0.977 | 0.900 | n/a | incomplete: 24 of 50 registered languages with 3 seeds under both tokenizers |
+| G1b | Rankings agree across tokenizers (reported, not a gate) | 0.909 | — | n/a | ok |
 | G2 | UN rankings at 5 MB match rankings at 500 MB | — | 0.800 | n/a | incomplete: no un-5mb / un-500mb runs |
 | G3 | Translation noise is small relative to language differences | 0.405 | 0.200 | no | ok |
 
 
-G1a seed pairs: bpe: seed 0 vs 1 0.999; bpe: seed 0 vs 2 1.000; bpe: seed 1 vs 2 0.999; byte: seed 0 vs 1 0.986; byte: seed 0 vs 2 0.974; byte: seed 1 vs 2 0.982
+G1a seed pairs: bpe: seed 0 vs 1 0.999; bpe: seed 0 vs 2 1.000; bpe: seed 1 vs 2 0.999; byte: seed 0 vs 1 0.988; byte: seed 0 vs 2 0.977; byte: seed 1 vs 2 0.984
 
 G3: between-translation variance 0.00726, between-language variance 0.01067, 8 languages with extra translations: cmn (main edition 1919; extra cmn__cmnfeb); eng (main edition 2018; extra eng__engwebp); hin (main edition 2019; extra hin__hin2017); ind (main edition 2021; extra ind__indags); spa (main edition 2020; extra spa__spaRV1909); swh (main edition 2018; extra swh__swhulb); tam (main edition 2022; extra tam__tam2017); vie (main edition 2015; extra vie__vie1934).
 
@@ -22,11 +22,17 @@ G3 (brief's version, reported): translation-style eta squared 0.100.
 
 **Outcome:** `G1a_or_G3_fails`. Generate the full 50-language synthetic corpus.
 
-Writing-residualized gate values (reported, not gating; rankings replaced by residuals of the writing-system model): G1a 0.977 (log byte premium + script type + space separation); G2 n/a (no UN runs).
+Writing-residualized gate values (reported, not gating; rankings replaced by residuals of the writing-system model): G1a 0.976 (log byte premium + script type + space separation); G2 n/a (no UN runs).
 
-Neural vs n-gram compression baseline rankings (Spearman rho): bpe vs bible-ngram-char 0.719 (50 languages); byte vs bible-ngram-char 0.785 (23 languages); bpe vs bible-ngram 0.684 (50 languages); byte vs bible-ngram 0.785 (23 languages).
+Neural vs n-gram compression baseline rankings (Spearman rho): bpe vs bible-ngram-char 0.719 (50 languages); byte vs bible-ngram-char 0.803 (24 languages); bpe vs bible-ngram 0.684 (50 languages); byte vs bible-ngram 0.805 (24 languages).
 
 Llama-style robustness (exploratory): Spearman rho of the Llama-style ranking against the GPT-2 ranking: bible-llama vs bible (bpe) 0.993 (12 languages).
+
+Capacity arm (prereg section 5, secondary): the H1b contrast (variant − identity, UN English, mean log2 bits per sentence) with the larger model, beside the 10M model at the same data size. Never pooled into H1b; with one seed there is no interval.
+
+| arm | model | variant | seeds | d | ci | seeds_10M | d_10M | ci_10M | d_minus_10M |
+|---|---|---|---|---|---|---|---|---|---|
+| un-50mb-40m | 40M | xov | 1 | 0.060 | [n/a, n/a] | 0 | n/a | [n/a, n/a] | n/a |
 
 Same-text script controls (outside the sample; bits per verse, seed means, final checkpoint):
 
@@ -51,19 +57,19 @@ R version 4.3.3 (2024-02-29), lme4 1.1.35.1, lmerTest 3.1.3. SESOI ±0.07 log2 b
 
 ### H1: SOV vs SVO changes final verse surprisal by less than 5%
 
-- Primary (SOV − SVO, adjusted for writing system): estimate 0.092 log2 bits (6.5%), 90% CI [0.007, 0.176], 95% CI [-0.010, 0.193], Satterthwaite df 38.0, TOST p 0.665 → **inconclusive**. Model: default optimizer, singular fit; original fit singular: refitted without (1|family); verdict from the refit, both reported. Singular original fit (bobyqa): estimate 0.092, 90% CI [0.007, 0.176], 95% CI [-0.010, 0.193] → inconclusive.
+- Primary (SOV − SVO, adjusted for writing system): estimate 0.092 log2 bits (6.5%), 90% CI [0.007, 0.176], 95% CI [-0.010, 0.193], Satterthwaite df 38.0, TOST p 0.665 → **inconclusive**. Model: default optimizer, singular fit; original fit singular: refitted without (1|family); verdict from the refit, both reported. Singular original fit (default optimizer): estimate 0.092, 90% CI [0.007, 0.176], 95% CI [-0.010, 0.193] → inconclusive.
 - Realized writing-adjusted residual SD (language level, as in the power simulation): 0.119 for this model; rule value 0.119 vs threshold 0.07 → **low-powered**: an inconclusive verdict is expected, not evidence; the word-order claim rests on H1b and the Bible SOV counterfactual, the morphology claim on H2b.
 - VIF of word order in the primary model: 2.02
-- Secondary, unadjusted: estimate 0.106 log2 bits (7.6%), 90% CI [0.041, 0.172], 95% CI [0.028, 0.185], Satterthwaite df 44.0, TOST p 0.821 → **refuted**. Model: default optimizer, singular fit; singular fit, but not in the family term (family SD > 0); kept as fitted.
-- Secondary, also adjusted for morphology: estimate -0.072 log2 bits (-4.9%), 90% CI [-0.195, 0.051], 95% CI [-0.220, 0.076], Satterthwaite df 32.0, TOST p 0.512 → **inconclusive**. Model: default optimizer, singular fit; original fit singular: refitted without (1|family); verdict from the refit, both reported. Singular original fit (default optimizer): estimate -0.072, 90% CI [-0.195, 0.051], 95% CI [-0.220, 0.076] → inconclusive.
+- Secondary, unadjusted: estimate 0.106 log2 bits (7.6%), 90% CI [0.041, 0.172], 95% CI [0.028, 0.185], Satterthwaite df 44.0, TOST p 0.821 → **refuted**. Model: default optimizer, singular fit; original fit singular: refitted without (1|family); verdict from the refit, both reported. Singular original fit (default optimizer): estimate 0.106, 90% CI [0.041, 0.172], 95% CI [0.028, 0.185] → refuted.
+- Secondary, also adjusted for morphology: estimate -0.072 log2 bits (-4.9%), 90% CI [-0.195, 0.051], 95% CI [-0.220, 0.076], Satterthwaite df 32.0, TOST p 0.512 → **inconclusive**. Model: default optimizer, singular fit; singular fit, but not in the family term (family SD > 0); kept as fitted.
 - Secondary, tokenizer B: estimate -0.095 log2 bits (-6.4%), 90% CI [-0.270, 0.079], 95% CI [-0.320, 0.129], Satterthwaite df 4.5, TOST p 0.612 → **inconclusive**. Model: bobyqa.
 - Robustness, language means, (1|family): estimate 0.092; wild cluster bootstrap (Rademacher, family level, 17 families; OLS estimate 0.092, CR1 SE 0.050) 95% CI [-0.011, 0.193], 90% CI [0.011, 0.175], WCR p 0.112 (2000 draws, 0 failed); leave-one-family-out range [0.061, 0.117]; families that move the result across a bound or zero: Eskimo-Aleut.
 - Robustness, without the high-risk editions: estimate 0.116 log2 bits (8.3%), 90% CI [0.030, 0.201], 95% CI [0.013, 0.218], Satterthwaite df 31.0, TOST p 0.814 → **refuted**. Model: default optimizer, singular fit; original fit singular: refitted without (1|family); verdict from the refit, both reported. Singular original fit (default optimizer): estimate 0.116, 90% CI [0.030, 0.201], 95% CI [0.013, 0.218] → refuted.
 - Sensitivity, without languages that have any `not coded` feature: estimate -0.006 log2 bits (-0.4%), 90% CI [-0.143, 0.131], 95% CI [-0.172, 0.160], Satterthwaite df 16.0, TOST p 0.213 → **inconclusive**. Model: default optimizer, singular fit; original fit singular: refitted without (1|family); verdict from the refit, both reported. Singular original fit (default optimizer): estimate -0.006, 90% CI [-0.142, 0.130], 95% CI [-0.172, 0.160] → inconclusive.
 - Robustness, without editions published before 1950: estimate 0.113 log2 bits (8.1%), 90% CI [0.023, 0.202], 95% CI [0.005, 0.220], Satterthwaite df 32.0, TOST p 0.788 → **refuted**. Model: default optimizer, singular fit; original fit singular: refitted without (1|family); verdict from the refit, both reported. Singular original fit (default optimizer): estimate 0.113, 90% CI [0.023, 0.202], 95% CI [0.005, 0.220] → refuted.
 - Exploratory (not registered), without languages whose Goldfish model may have seen Bible text: estimate 0.103 log2 bits (7.4%), 90% CI [-0.043, 0.249], 95% CI [-0.075, 0.281], Satterthwaite df 14.0, TOST p 0.652 → **inconclusive**. Model: default optimizer, singular fit; original fit singular: refitted without (1|family); verdict from the refit, both reported. Singular original fit (default optimizer): estimate 0.103, 90% CI [-0.043, 0.249], 95% CI [-0.075, 0.281] → inconclusive.
-- Sensitivity, writing block: primary block + log2 grapheme inventory: estimate 0.109 log2 bits (7.9%), 90% CI [0.025, 0.194], 95% CI [0.008, 0.210], Satterthwaite df 37.8, TOST p 0.783 → **refuted**. Model: default optimizer, singular fit; original fit singular: refitted without (1|family); verdict from the refit, both reported. Singular original fit (default optimizer): estimate 0.109, 90% CI [0.025, 0.194], 95% CI [0.008, 0.211] → refuted.
-- Sensitivity, writing block: log byte premium + log2 grapheme inventory + space separation (no script type): estimate 0.095 log2 bits (6.8%), 90% CI [0.015, 0.175], 95% CI [-0.001, 0.191], Satterthwaite df 41.0, TOST p 0.702 → **inconclusive**. Model: default optimizer, singular fit; original fit singular: refitted without (1|family); verdict from the refit, both reported. Singular original fit (bobyqa): estimate 0.095, 90% CI [0.015, 0.175], 95% CI [-0.001, 0.191] → inconclusive.
+- Sensitivity, writing block: primary block + log2 grapheme inventory: estimate 0.109 log2 bits (7.9%), 90% CI [0.025, 0.194], 95% CI [0.008, 0.211], Satterthwaite df 37.0, TOST p 0.781 → **refuted**. Model: default optimizer, singular fit; original fit singular: refitted without (1|family); verdict from the refit, both reported. Singular original fit (default optimizer): estimate 0.109, 90% CI [0.025, 0.194], 95% CI [0.008, 0.211] → refuted.
+- Sensitivity, writing block: log byte premium + log2 grapheme inventory + space separation (no script type): estimate 0.095 log2 bits (6.8%), 90% CI [0.015, 0.175], 95% CI [-0.001, 0.191], Satterthwaite df 41.0, TOST p 0.702 → **inconclusive**. Model: default optimizer, singular fit; original fit singular: refitted without (1|family); verdict from the refit, both reported. Singular original fit (default optimizer): estimate 0.095, 90% CI [0.015, 0.175], 95% CI [-0.001, 0.191] → inconclusive.
 
 ### H1b: word order across UN data sizes
 
@@ -71,19 +77,19 @@ Not run: no UN English identity and verb-final/S-O-V-X runs
 
 ### H2: Agglutinative and fusional languages differ by less than 5% with byte-level input
 
-- Primary (agglutinative − fusional, bytes, adjusted for writing system): estimate 0.167 log2 bits (12.3%), 90% CI [-0.007, 0.341], 95% CI [-0.048, 0.382], Satterthwaite df 9.2, TOST p 0.833 → **inconclusive**. Model: bobyqa.
+- Primary (agglutinative − fusional, bytes, adjusted for writing system): estimate 0.167 log2 bits (12.3%), 90% CI [-0.007, 0.341], 95% CI [-0.048, 0.381], Satterthwaite df 9.2, TOST p 0.833 → **inconclusive**. Model: default optimizer.
 - Realized writing-adjusted residual SD (language level, as in the power simulation): 0.087 for this model; rule value 0.119 vs threshold 0.07 → **low-powered**: an inconclusive verdict is expected, not evidence; the word-order claim rests on H1b and the Bible SOV counterfactual, the morphology claim on H2b.
-- Secondary, tokenizer A: estimate 0.044 log2 bits (3.1%), 90% CI [-0.022, 0.110], 95% CI [-0.035, 0.123], Satterthwaite df 35.3, TOST p 0.256 → **inconclusive**. Model: default optimizer, singular fit; singular fit, but not in the family term (family SD > 0); kept as fitted.
-- Secondary, Grambank flexivity (18 languages with ≥10 coded features): 0.208 log2 bits per unit flexivity (0-1), 95% CI [-0.098, 0.513].
-- Secondary, morphology × tokenizer: gap under BPE 0.049, change under bytes -0.021 (one-sided 95% bound 0.025); gap shrinks: **no**. Model: bobyqa.
-- Robustness, language means, (1|family): estimate 0.043; wild cluster bootstrap (Rademacher, family level, 6 families; OLS estimate 0.043, CR1 SE 0.054) 95% CI [-0.069, 0.155], 90% CI [-0.051, 0.137], WCR p 0.464 (2000 draws, 0 failed); leave-one-family-out range [0.024, 0.196]; families that move the result across a bound or zero: Koreanic, Turkic.
-- Robustness, without the high-risk editions: estimate 0.080 log2 bits (5.7%), 90% CI [0.002, 0.158], 95% CI [-0.015, 0.175], Satterthwaite df 13.0, TOST p 0.589 → **inconclusive**. Model: default optimizer; original fit singular: refitted without (1|family); verdict from the refit, both reported. Singular original fit (bobyqa): estimate 0.080, 90% CI [0.002, 0.158], 95% CI [-0.015, 0.175] → inconclusive.
-- Robustness 5, without low-confidence morphology codings: estimate -0.008 log2 bits (-0.5%), 90% CI [-0.581, 0.566], 95% CI [-1.035, 1.019], Satterthwaite df 1.2, TOST p 0.343 → **inconclusive**. Model: bobyqa.
-- Sensitivity, without languages that have any `not coded` feature: estimate -0.011 log2 bits (-0.7%), 90% CI [-0.736, 0.715], 95% CI [-1.137, 1.116], Satterthwaite df 1.7, TOST p 0.408 → **inconclusive**. Model: default optimizer.
-- Robustness, without editions published before 1950: estimate 0.177 log2 bits (13.0%), 90% CI [-0.012, 0.366], 95% CI [-0.055, 0.409], Satterthwaite df 10.6, TOST p 0.834 → **inconclusive**. Model: bobyqa.
-- Exploratory (not registered), without languages whose Goldfish model may have seen Bible text: estimate -0.093 log2 bits (-6.2%), 90% CI [-1.969, 1.784], 95% CI [-4.338, 4.153], Satterthwaite df 0.9, TOST p 0.532 → **inconclusive**. Model: default optimizer.
-- Sensitivity, writing block: primary block + log2 grapheme inventory: estimate 0.077 log2 bits (5.5%), 90% CI [0.004, 0.150], 95% CI [-0.012, 0.166], Satterthwaite df 14.0, TOST p 0.565 → **inconclusive**. Model: default optimizer; original fit singular: refitted without (1|family); verdict from the refit, both reported. Singular original fit (default optimizer): estimate 0.077, 90% CI [0.004, 0.150], 95% CI [-0.012, 0.166] → inconclusive.
-- Sensitivity, writing block: log byte premium + log2 grapheme inventory + space separation (no script type): estimate 0.245 log2 bits (18.5%), 90% CI [0.109, 0.380], 95% CI [0.080, 0.409], Satterthwaite df 15.8, TOST p 0.980 → **refuted**. Model: default optimizer.
+- Secondary, tokenizer A: estimate 0.044 log2 bits (3.1%), 90% CI [-0.024, 0.112], 95% CI [-0.038, 0.126], Satterthwaite df 18.7, TOST p 0.258 → **inconclusive**. Model: default optimizer, singular fit; singular fit, but not in the family term (family SD > 0); kept as fitted.
+- Secondary, Grambank flexivity (19 languages with ≥10 coded features): 0.208 log2 bits per unit flexivity (0-1), 95% CI [-0.098, 0.513].
+- Secondary, morphology × tokenizer: gap under BPE 0.049, change under bytes -0.021 (one-sided 95% bound 0.025); gap shrinks: **no**. Model: default optimizer.
+- Robustness, language means, (1|family): estimate 0.043; wild cluster bootstrap (Rademacher, family level, 7 families; OLS estimate 0.043, CR1 SE 0.054) 95% CI [-0.069, 0.155], 90% CI [-0.051, 0.137], WCR p 0.474 (2000 draws, 0 failed); leave-one-family-out range [0.024, 0.174]; families that move the result across a bound or zero: Koreanic, Turkic.
+- Robustness, without the high-risk editions: estimate 0.080 log2 bits (5.7%), 90% CI [0.002, 0.158], 95% CI [-0.015, 0.175], Satterthwaite df 13.0, TOST p 0.589 → **inconclusive**. Model: default optimizer; original fit singular: refitted without (1|family); verdict from the refit, both reported. Singular original fit (Nelder-Mead): estimate 0.080, 90% CI [0.002, 0.158], 95% CI [-0.015, 0.175] → inconclusive.
+- Robustness 5, without low-confidence morphology codings: estimate -0.008 log2 bits (-0.5%), 90% CI [-0.582, 0.566], 95% CI [-1.036, 1.021], Satterthwaite df 1.2, TOST p 0.343 → **inconclusive**. Model: bobyqa.
+- Sensitivity, without languages that have any `not coded` feature: estimate -0.011 log2 bits (-0.7%), 90% CI [-0.738, 0.717], 95% CI [-1.141, 1.120], Satterthwaite df 1.7, TOST p 0.408 → **inconclusive**. Model: bobyqa.
+- Robustness, without editions published before 1950: estimate 0.177 log2 bits (13.0%), 90% CI [-0.012, 0.366], 95% CI [-0.055, 0.409], Satterthwaite df 10.6, TOST p 0.834 → **inconclusive**. Model: default optimizer.
+- Exploratory (not registered), without languages whose Goldfish model may have seen Bible text: estimate -0.093 log2 bits (-6.2%), 90% CI [-1.972, 1.786], 95% CI [-4.346, 4.160], Satterthwaite df 0.9, TOST p 0.532 → **inconclusive**. Model: default optimizer.
+- Sensitivity, writing block: primary block + log2 grapheme inventory: estimate 0.077 log2 bits (5.5%), 90% CI [0.004, 0.150], 95% CI [-0.012, 0.166], Satterthwaite df 14.0, TOST p 0.565 → **inconclusive**. Model: bobyqa; original fit singular: refitted without (1|family); verdict from the refit, both reported. Singular original fit (bobyqa): estimate 0.077, 90% CI [0.004, 0.150], 95% CI [-0.012, 0.166] → inconclusive.
+- Sensitivity, writing block: log byte premium + log2 grapheme inventory + space separation (no script type): estimate 0.245 log2 bits (18.5%), 90% CI [0.109, 0.380], 95% CI [0.080, 0.410], Satterthwaite df 15.8, TOST p 0.980 → **refuted**. Model: default optimizer.
 
 ### H2b: Fusionalizing Turkish changes final surprisal by less than 5%
 
@@ -98,39 +104,39 @@ Not run: no UN English identity and verb-final/S-O-V-X runs
 - Intersection–union test: D_g = writing − g for each grammatical block, one-sided 95% lower bound from a language-level bootstrap (2000 draws, 0 failed, 49 languages); supported if every lower bound is above 0, refuted if a Holm-adjusted D_g is below 0.
 | block | D_g | lower95_one_sided | p_holm | upper_holm |
 |---|---|---|---|---|
-| syntax | 0.046 | -0.378 | 0.967 | 0.274 |
-| morphology | -0.042 | -0.343 | 0.967 | 0.285 |
-| pragmatics | 0.122 | -0.160 | 0.967 | 0.331 |
+| syntax | 0.046 | -0.371 | 0.978 | 0.293 |
+| morphology | -0.042 | -0.343 | 0.978 | 0.278 |
+| pragmatics | 0.122 | -0.152 | 0.978 | 0.331 |
 
 - Verdict: **inconclusive**.
-- Sensitivity, two-stage family bootstrap (500 draws, 13 failed): lower bounds syntax -0.507, morphology -0.372, pragmatics -0.351 → inconclusive.
+- Sensitivity, two-stage family bootstrap (500 draws, 11 failed): lower bounds syntax -0.526, morphology -0.373, pragmatics -0.342 → inconclusive.
 - Blocks: writing = log_bp, script_type, space_separated; syntax = word_order, adposition_order, relclause_order; morphology = morphology, gender, case; pragmatics = pro_drop, politeness_pronouns, evidentiality
 - Terms with VIF > 5 in the all-blocks model: log_bp 8.1, script_type 8.8, space_separated 6.0, word_order 11.9, adposition_order 10.5, relclause_order 13.0, morphology 11.5, case 6.5, politeness_pronouns 10.4, evidentiality 9.5.
-- Secondary, tokenizer B: D_g syntax 0.510, morphology 0.180, pragmatics 0.332; one-sided 95% lower bounds syntax -0.259, morphology -0.106, pragmatics -0.140 → inconclusive.
-- Sensitivity, without languages that have any `not coded` feature (27 languages): D_g syntax 0.431, morphology 0.171, pragmatics 0.356; one-sided 95% lower bounds syntax -0.158, morphology -0.178, pragmatics -0.117 → inconclusive.
-- Sensitivity, without the languages whose byte premium was computed from the Bible (43 languages): D_g syntax 0.309, morphology 0.129, pragmatics 0.294; one-sided 95% lower bounds syntax -0.202, morphology -0.248, pragmatics -0.116 → inconclusive.
-- Sensitivity, exploratory, without languages whose Goldfish model may have seen Bible text (25 languages): D_g syntax -0.303, morphology -0.056, pragmatics 0.077; one-sided 95% lower bounds syntax -0.656, morphology -0.491, pragmatics -0.413 → inconclusive.
-- Sensitivity, writing block: primary block + log2 grapheme inventory: D_g syntax 0.055, morphology -0.033, pragmatics 0.131; one-sided 95% lower bounds syntax -0.367, morphology -0.345, pragmatics -0.144 → inconclusive.
-- Sensitivity, writing block: log byte premium + log2 grapheme inventory + space separation (no script type): D_g syntax 0.063, morphology -0.025, pragmatics 0.139; one-sided 95% lower bounds syntax -0.358, morphology -0.395, pragmatics -0.151 → inconclusive.
+- Secondary, tokenizer B: D_g syntax 0.115, morphology 0.184, pragmatics 0.287; one-sided 95% lower bounds syntax -0.256, morphology -0.151, pragmatics -0.149 → inconclusive.
+- Sensitivity, without languages that have any `not coded` feature (27 languages): D_g syntax 0.431, morphology 0.171, pragmatics 0.356; one-sided 95% lower bounds syntax -0.146, morphology -0.194, pragmatics -0.129 → inconclusive.
+- Sensitivity, without the languages whose byte premium was computed from the Bible (43 languages): D_g syntax 0.309, morphology 0.129, pragmatics 0.294; one-sided 95% lower bounds syntax -0.215, morphology -0.256, pragmatics -0.113 → inconclusive.
+- Sensitivity, exploratory, without languages whose Goldfish model may have seen Bible text (25 languages): D_g syntax -0.303, morphology -0.056, pragmatics 0.077; one-sided 95% lower bounds syntax -0.650, morphology -0.505, pragmatics -0.432 → inconclusive.
+- Sensitivity, writing block: primary block + log2 grapheme inventory: D_g syntax 0.055, morphology -0.033, pragmatics 0.131; one-sided 95% lower bounds syntax -0.368, morphology -0.361, pragmatics -0.157 → inconclusive.
+- Sensitivity, writing block: log byte premium + log2 grapheme inventory + space separation (no script type): D_g syntax 0.063, morphology -0.025, pragmatics 0.139; one-sided 95% lower bounds syntax -0.364, morphology -0.399, pragmatics -0.166 → inconclusive.
 
 ### Exploratory (not registered): naturalness adjustment
 
 Goldfish naturalness gap (bits per byte on Bible text minus web text) added as a control. Mean gap no exposure 0.045, possible Bible exposure -0.104.
 - gap + exposure indicator + interaction (46 languages):
-  - H1 SOV − SVO: estimate 0.021 log2 bits (1.5%), 90% CI [-0.068, 0.111], 95% CI [-0.087, 0.129], Satterthwaite df 23.3, TOST p 0.179 → **inconclusive**. Model: default optimizer, singular fit; singular fit, but not in the family term (family SD > 0); kept as fitted.
-  - H2 agglutinative − fusional: estimate 0.185 log2 bits (13.7%), 90% CI [-0.012, 0.383], 95% CI [-0.057, 0.427], Satterthwaite df 11.1, TOST p 0.842 → **inconclusive**. Model: bobyqa.
-  - H3: D_g syntax 0.249, morphology 0.147, pragmatics 0.240; one-sided 95% lower bounds syntax -0.216, morphology -0.131, pragmatics -0.150 → inconclusive
+  - H1 SOV − SVO: estimate 0.021 log2 bits (1.5%), 90% CI [-0.068, 0.110], 95% CI [-0.087, 0.128], Satterthwaite df 23.8, TOST p 0.178 → **inconclusive**. Model: default optimizer, singular fit; singular fit, but not in the family term (family SD > 0); kept as fitted.
+  - H2 agglutinative − fusional: estimate 0.185 log2 bits (13.7%), 90% CI [-0.012, 0.383], 95% CI [-0.056, 0.427], Satterthwaite df 11.1, TOST p 0.841 → **inconclusive**. Model: default optimizer.
+  - H3: D_g syntax 0.249, morphology 0.147, pragmatics 0.240; one-sided 95% lower bounds syntax -0.180, morphology -0.132, pragmatics -0.123 → inconclusive
 - gap only, without the languages whose Goldfish data may include Bible text (22 languages):
-  - H1 SOV − SVO: estimate -0.097 log2 bits (-6.5%), 90% CI [-0.222, 0.028], 95% CI [-0.251, 0.056], Satterthwaite df 10.0, TOST p 0.649 → **inconclusive**. Model: default optimizer, singular fit; original fit singular: refitted without (1|family); verdict from the refit, both reported. Singular original fit (default optimizer): estimate -0.097, 90% CI [-0.222, 0.028], 95% CI [-0.251, 0.056] → inconclusive.
-  - H2 agglutinative − fusional: estimate -0.096 log2 bits (-6.4%), 90% CI [-2.163, 1.971], 95% CI [-4.845, 4.653], Satterthwaite df 0.8, TOST p 0.534 → **inconclusive**. Model: bobyqa.
-  - H3: D_g syntax 0.363, morphology 0.071, pragmatics 0.535; one-sided 95% lower bounds syntax -0.495, morphology -0.249, pragmatics -0.268 → inconclusive
+  - H1 SOV − SVO: estimate -0.097 log2 bits (-6.5%), 90% CI [-0.222, 0.028], 95% CI [-0.251, 0.056], Satterthwaite df 10.0, TOST p 0.649 → **inconclusive**. Model: default optimizer, singular fit; original fit singular: refitted without (1|family); verdict from the refit, both reported. Singular original fit (bobyqa): estimate -0.097, 90% CI [-0.222, 0.028], 95% CI [-0.251, 0.056] → inconclusive.
+  - H2 agglutinative − fusional: estimate -0.096 log2 bits (-6.4%), 90% CI [-2.165, 1.974], 95% CI [-4.852, 4.661], Satterthwaite df 0.8, TOST p 0.534 → **inconclusive**. Model: default optimizer.
+  - H3: D_g syntax 0.363, morphology 0.071, pragmatics 0.535; one-sided 95% lower bounds syntax -0.517, morphology -0.286, pragmatics -0.337 → inconclusive
 
 ### H4: At least one information-preserving transform converges within 5% but changes learning speed
 
 | base | transform | cls | final_diff | ci90 | converges | auc_diff | speed_sesoi | p_holm | ci_holm | speed_effect |
 |---|---|---|---|---|---|---|---|---|---|---|
 | eng | case | exploratory (not a registered single-feature transform) | 0.014 | [0.011, 0.016] | yes | 0.006 | 0.019 | — | n/a | no |
-| eng | case_pron | confirmatory | 0.019 | [0.015, 0.024] | yes | 0.006 | 0.019 | 0.000 | [0.004, 0.009] | no |
+| eng | case_pron | confirmatory | 0.018 | [0.015, 0.021] | yes | 0.006 | 0.019 | 0.000 | [0.004, 0.008] | no |
 | eng | gender_add | confirmatory | 0.040 | [0.037, 0.043] | yes | 0.008 | 0.019 | 0.000 | [0.006, 0.010] | no |
 | eng | head_final | confirmatory | 0.043 | [0.040, 0.047] | yes | -0.003 | 0.019 | 0.179 | [-0.007, 0.002] | no |
 | eng | parsenoise | exploratory (not a registered single-feature transform) | 0.041 | [0.037, 0.046] | yes | -0.004 | 0.019 | — | n/a | no |
@@ -159,17 +165,17 @@ Both steps use (1|verse) + (1|seed) + (1|variant:seed), so runs, not verses, are
 Outcome = log2 neural bits − log2 n-gram bits per verse. The character 5-gram (`y_ngram_char`) is the registered refit; the byte 5-gram (`y_ngram`) is reported but is not script-neutral.
 
 - y_ngram: H1 SOV − SVO: estimate 0.102 log2 bits (7.3%), 90% CI [0.034, 0.170], 95% CI [0.020, 0.184], Satterthwaite df 35.1, TOST p 0.784 → **refuted**. Model: default optimizer, singular fit; singular fit, but not in the family term (family SD > 0); kept as fitted.
-- y_ngram: H2 agglutinative − fusional: estimate 0.007 log2 bits (0.5%), 90% CI [-0.034, 0.047], 95% CI [-0.043, 0.056], Satterthwaite df 15.0, TOST p 0.008 → **supported**. Model: bobyqa; original fit singular: refitted without (1|family); verdict from the refit, both reported. Singular original fit (default optimizer): estimate 0.007, 90% CI [-0.034, 0.047], 95% CI [-0.043, 0.056] → supported.
-- y_ngram: H3 D_g syntax 0.741, morphology 0.763, pragmatics 0.951; one-sided 95% lower bounds syntax 0.452, morphology 0.499, pragmatics 0.604 → supported.
-- y_ngram_char: H1 SOV − SVO: estimate 0.027 log2 bits (1.9%), 90% CI [-0.046, 0.101], 95% CI [-0.060, 0.115], Satterthwaite df 35.5, TOST p 0.167 → **inconclusive**. Model: default optimizer, singular fit; singular fit, but not in the family term (family SD > 0); kept as fitted.
+- y_ngram: H2 agglutinative − fusional: estimate 0.007 log2 bits (0.5%), 90% CI [-0.034, 0.047], 95% CI [-0.043, 0.056], Satterthwaite df 15.0, TOST p 0.008 → **supported**. Model: default optimizer; original fit singular: refitted without (1|family); verdict from the refit, both reported. Singular original fit (bobyqa): estimate 0.007, 90% CI [-0.034, 0.047], 95% CI [-0.043, 0.056] → supported.
+- y_ngram: H3 D_g syntax 0.741, morphology 0.763, pragmatics 0.951; one-sided 95% lower bounds syntax 0.464, morphology 0.485, pragmatics 0.633 → supported.
+- y_ngram_char: H1 SOV − SVO: estimate 0.026 log2 bits (1.8%), 90% CI [-0.048, 0.099], 95% CI [-0.062, 0.114], Satterthwaite df 35.5, TOST p 0.157 → **inconclusive**. Model: default optimizer, singular fit; singular fit, but not in the family term (family SD > 0); kept as fitted.
 - y_ngram_char: H2 agglutinative − fusional: estimate 0.034 log2 bits (2.4%), 90% CI [-0.047, 0.114], 95% CI [-0.067, 0.135], Satterthwaite df 6.7, TOST p 0.211 → **inconclusive**. Model: default optimizer.
-- y_ngram_char: H3 D_g syntax -0.070, morphology 0.081, pragmatics 0.153; one-sided 95% lower bounds syntax -0.333, morphology -0.153, pragmatics -0.095 → inconclusive.
+- y_ngram_char: H3 D_g syntax -0.070, morphology 0.081, pragmatics 0.153; one-sided 95% lower bounds syntax -0.318, morphology -0.166, pragmatics -0.078 → inconclusive.
 
 ### Secondary: test bits at the dev-best checkpoint
 
-- H1 SOV − SVO: estimate 0.091 log2 bits (6.5%), 90% CI [0.005, 0.176], 95% CI [-0.012, 0.193], Satterthwaite df 38.0, TOST p 0.658 → **inconclusive**. Model: default optimizer, singular fit; singular fit, but not in the family term (family SD > 0); kept as fitted.
-- H2 agglutinative − fusional: estimate 0.169 log2 bits (12.4%), 90% CI [-0.005, 0.343], 95% CI [-0.045, 0.383], Satterthwaite df 9.5, TOST p 0.837 → **inconclusive**. Model: default optimizer.
-- H3 D_g syntax 0.047, morphology -0.038, pragmatics 0.126; one-sided 95% lower bounds syntax -0.381, morphology -0.358, pragmatics -0.175 → inconclusive.
+- H1 SOV − SVO: estimate 0.091 log2 bits (6.5%), 90% CI [0.005, 0.176], 95% CI [-0.012, 0.193], Satterthwaite df 37.9, TOST p 0.658 → **inconclusive**. Model: default optimizer, singular fit; singular fit, but not in the family term (family SD > 0); kept as fitted.
+- H2 agglutinative − fusional: estimate 0.169 log2 bits (12.4%), 90% CI [-0.005, 0.343], 95% CI [-0.045, 0.383], Satterthwaite df 9.5, TOST p 0.837 → **inconclusive**. Model: bobyqa.
+- H3 D_g syntax 0.047, morphology -0.038, pragmatics 0.126; one-sided 95% lower bounds syntax -0.363, morphology -0.361, pragmatics -0.188 → inconclusive.
 
 ### Coding sensitivity (prereg section 7)
 
@@ -181,7 +187,7 @@ Outcome = log2 neural bits − log2 n-gram bits per verse. The character 5-gram 
 | morphology: alternative coding (ben, ory, pes, hau, luo) | ben, ory, pes, hau, luo | inconclusive | inconclusive | inconclusive | none |
 
 
-_R models took 1706 s._
+_R models took 1899 s._
 
 
 ## Coding notes
@@ -210,46 +216,46 @@ _R models took 1706 s._
 | yor | 7 [7–7] | nan [nan–nan] |
 | hau | 8 [8–8] | nan [nan–nan] |
 | zul | 9 [9–9] | nan [nan–nan] |
-| ory | 10 [10–10] | 8 [8–9] |
-| cmn | 11 [11–12] | nan [nan–nan] |
+| ory | 10 [10–10] | 9 [9–10] |
+| cmn | 11 [11–12] | 4 [4–5] |
 | spa | 12 [11–12] | 3 [3–3] |
 | hat | 13 [13–13] | nan [nan–nan] |
 | tur | 14 [14–14] | 2 [2–2] |
 | tgl | 15 [15–15] | nan [nan–nan] |
-| fra | 16 [16–16] | 5 [5–6] |
+| fra | 16 [16–16] | 6 [6–7] |
 | plt | 17 [17–18] | nan [nan–nan] |
 | swh | 18 [17–19] | nan [nan–nan] |
 | vie | 19 [18–19] | nan [nan–nan] |
 | amh | 20 [20–21] | nan [nan–nan] |
 | luo | 21 [21–23] | nan [nan–nan] |
-| ell | 22 [20–23] | 11 [9–14] |
-| azj | 23 [21–23] | 4 [4–4] |
-| rus | 24 [24–24] | 7 [7–7] |
+| ell | 22 [20–23] | 12 [10–15] |
+| azj | 23 [21–23] | 5 [4–5] |
+| rus | 24 [24–24] | 8 [8–8] |
 | ibo | 25 [25–26] | nan [nan–nan] |
-| eng | 26 [25–26] | 9 [8–11] |
-| urd | 27 [27–28] | 15 [15–17] |
-| por | 28 [27–28] | 6 [5–6] |
+| eng | 26 [25–26] | 10 [9–12] |
+| urd | 27 [27–28] | 16 [16–18] |
+| por | 28 [27–28] | 7 [6–7] |
 | som | 29 [29–29] | nan [nan–nan] |
-| hin | 30 [30–30] | 17 [15–18] |
+| hin | 30 [30–30] | 18 [16–19] |
 | quy | 31 [31–32] | nan [nan–nan] |
-| jpn | 32 [31–33] | 10 [8–13] |
-| deu | 33 [32–33] | 13 [12–14] |
-| hun | 34 [34–34] | 12 [10–12] |
-| tel | 35 [35–35] | 16 [15–18] |
-| ben | 36 [36–36] | 19 [19–19] |
+| jpn | 32 [31–33] | 11 [9–14] |
+| deu | 33 [32–33] | 14 [13–15] |
+| hun | 34 [34–34] | 13 [11–13] |
+| tel | 35 [35–35] | 17 [16–19] |
+| ben | 36 [36–36] | 20 [20–20] |
 | jav | 37 [37–38] | nan [nan–nan] |
-| fin | 38 [37–38] | 14 [12–14] |
-| pol | 39 [39–40] | 18 [16–18] |
+| fin | 38 [37–38] | 15 [13–15] |
+| pol | 39 [39–40] | 19 [17–19] |
 | tha | 40 [39–40] | nan [nan–nan] |
-| mal | 41 [41–41] | 20 [20–20] |
-| tam | 42 [42–42] | 21 [21–22] |
+| mal | 41 [41–41] | 21 [21–21] |
+| tam | 42 [42–42] | 22 [22–23] |
 | quc | 43 [43–43] | nan [nan–nan] |
 | ind | 44 [44–44] | nan [nan–nan] |
 | arb | 45 [45–45] | nan [nan–nan] |
-| uig | 46 [46–46] | 22 [21–22] |
+| uig | 46 [46–46] | 23 [22–23] |
 | heb | 47 [47–47] | nan [nan–nan] |
 | ipk | 48 [48–48] | nan [nan–nan] |
-| pes | 49 [49–49] | 23 [23–23] |
+| pes | 49 [49–49] | 24 [24–24] |
 | mya | 50 [50–50] | nan [nan–nan] |
 
 
@@ -258,7 +264,7 @@ _R models took 1706 s._
 | tokenizer | base | variant | cls | control | n_seeds | d_mean_log2_bits | p_mean_log2_bits | d_auc_norm | p_auc_norm |
 |---|---|---|---|---|---|---|---|---|---|
 | bpe | eng | case | exploratory (not a registered single-feature transform) | identity | 5 | 0.014 | 0.000 | 0.006 | 0.000 |
-| bpe | eng | case_pron | confirmatory | identity | 1 | 0.019 | — | 0.006 | — |
+| bpe | eng | case_pron | confirmatory | identity | 3 | 0.018 | 0.001 | 0.006 | 0.000 |
 | bpe | eng | gender_add | confirmatory | identity | 5 | 0.040 | 0.000 | 0.007 | 0.000 |
 | bpe | eng | head_final | confirmatory | identity | 5 | 0.043 | 0.000 | -0.003 | 0.038 |
 | bpe | eng | parsenoise | exploratory (not a registered single-feature transform) | identity | 5 | 0.041 | 0.000 | -0.004 | 0.014 |
@@ -276,7 +282,7 @@ _R models took 1706 s._
 bible, tokenizer bpe, 50 languages x 673 shared test verses. Per-content difficulty S = log2 bits centred within language, minus the within-language fit on content length (cross-language mean of centred log2 bytes). Proper-noun density: from /home/runner/work/same-content-different-grammar/same-content-different-grammar/data/bible/verse_meta.csv (673 verses matched). Definitions and thresholds: `src/scdg/analysis/verses.py`; content types: `data/bible/verse_sections.csv` (provisional).
 
 - Cross-language agreement of S: mean pairwise Spearman rho 0.395 (median 0.395, min 0.152); within family 0.416, between families 0.393. Total difficulty D (length included): 0.865.
-- Split-half reliability of verse means across languages (Spearman-Brown) 0.963; seed noise ceiling within a language 0.970; share of S variance that is shared across languages 0.464. verse means, bpe vs byte rho 0.889.
+- Split-half reliability of verse means across languages (Spearman-Brown) 0.963; seed noise ceiling within a language 0.970; share of S variance that is shared across languages 0.464. verse means, bpe vs byte rho 0.894.
 - **22 verses hard everywhere** (top quintile of S in >= 75% of languages); **125 hard in some** (top quintile in >= 20% and bottom half in >= 25%); 303 verse-language pairs more than 3 robust SDs harder than the verse's cross-language mean.
 
 Hardest verses everywhere:
@@ -377,7 +383,7 @@ Verse-level OLS (HC3 SEs; continuous predictors per 1 SD; content type vs `argum
 ![figures/fig7_verse_difficulty.png](figures/fig7_verse_difficulty.png)
 
 
-_Built in 2007.1 s._
+_Built in 2155.2 s._
 
 
 ## Other cost normalizations — exploratory (not registered)
@@ -393,12 +399,12 @@ Unit counts: covariates.csv (NT means) (49 languages).
 | bible | bpe | per character | 49 | 0.215 | -0.115 | 0.503 | 0.155 | 43.000 | kor 4→47, ind 43→3, cmn 10→49 |
 | bible | bpe | per whitespace word | 45 | 0.424 | 0.112 | 0.686 | 0.319 | 36.000 | quc 39→3, zul 8→41, kor 4→34 |
 | bible | bpe | per UTF-8 byte | 49 | -0.206 | -0.458 | 0.088 | -0.141 | 45.000 | mya 49→4, tam 41→1, cmn 10→49 |
-| bible | byte | per character | 23 | 0.160 | -0.300 | 0.605 | 0.123 | 21.000 | kor 1→22, tam 21→1, rus 7→20 |
-| bible | byte | per whitespace word | 22 | 0.247 | -0.272 | 0.634 | 0.143 | 16.000 | tur 2→18, kor 1→16, hin 16→2 |
-| bible | byte | per UTF-8 byte | 23 | -0.436 | -0.734 | -0.033 | -0.312 | 20.000 | tam 21→1, mal 20→3, spa 3→20 |
+| bible | byte | per character | 24 | 0.051 | -0.379 | 0.505 | 0.051 | 21.000 | kor 1→22, tam 22→1, cmn 4→24 |
+| bible | byte | per whitespace word | 22 | 0.247 | -0.267 | 0.613 | 0.143 | 16.000 | tur 2→18, kor 1→16, hin 16→2 |
+| bible | byte | per UTF-8 byte | 24 | -0.483 | -0.745 | -0.090 | -0.348 | 21.000 | tam 22→1, cmn 4→24, mal 21→3 |
 
 
-Between the alternative normalizations (Spearman rho): bpe: per character vs per whitespace word 0.569; bpe: per character vs per UTF-8 byte 0.261; bpe: per whitespace word vs per UTF-8 byte 0.019; byte: per character vs per whitespace word 0.195; byte: per character vs per UTF-8 byte -0.031; byte: per whitespace word vs per UTF-8 byte -0.274.
+Between the alternative normalizations (Spearman rho): bpe: per character vs per whitespace word 0.569; bpe: per character vs per UTF-8 byte 0.261; bpe: per whitespace word vs per UTF-8 byte 0.019; byte: per character vs per whitespace word 0.195; byte: per character vs per UTF-8 byte 0.093; byte: per whitespace word vs per UTF-8 byte -0.274.
 
 
 **Primary H1–H3 models refit on each normalization** (registered predictors, random effects and SESOI ±0.070 log2; H3 bootstrap 200 draws, fewer than registered)
@@ -406,8 +412,8 @@ Between the alternative normalizations (Spearman rho): bpe: per character vs per
 | normalization | H1 estimate | H1 90% CI | H1 verdict | H2 estimate | H2 90% CI | H2 verdict | H3 min D_g | H3 min lower bound | H3 verdict |
 |---|---|---|---|---|---|---|---|---|---|
 | per verse (registered) | 0.092 | [0.007, 0.176] | inconclusive | 0.167 | [-0.007, 0.341] | inconclusive | -0.042 | -0.376 | inconclusive |
-| per character | 0.209 | [0.005, 0.414] | inconclusive | 0.309 | [0.026, 0.592] | inconclusive | 0.116 | -0.198 | inconclusive |
-| per whitespace word | 0.256 | [-0.049, 0.560] | inconclusive | 0.392 | [-0.088, 0.871] | inconclusive | -0.581 | -0.783 | refuted |
+| per character | 0.209 | [0.004, 0.414] | inconclusive | 0.309 | [0.026, 0.592] | inconclusive | 0.116 | -0.198 | inconclusive |
+| per whitespace word | 0.256 | [-0.049, 0.560] | inconclusive | 0.392 | [-0.087, 0.871] | inconclusive | -0.581 | -0.783 | refuted |
 | per UTF-8 byte | 0.152 | [0.016, 0.288] | inconclusive | -0.008 | [-0.094, 0.078] | inconclusive | 0.647 | 0.298 | supported |
 
 

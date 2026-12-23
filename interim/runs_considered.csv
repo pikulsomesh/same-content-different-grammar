@@ -26,6 +26,9 @@ bible,ben,byte,2,9cb09479e46efd70ea6c65b42ca7d744e97ac1eb,test,post-tag,1
 bible,cmn,bpe,0,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 bible,cmn,bpe,1,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 bible,cmn,bpe,2,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
+bible,cmn,byte,0,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
+bible,cmn,byte,1,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
+bible,cmn,byte,2,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
 bible,deu,bpe,0,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 bible,deu,bpe,1,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 bible,deu,bpe,2,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
@@ -230,6 +233,8 @@ bible-cf,eng-cf-case,bpe,2,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-ta
 bible-cf,eng-cf-case,bpe,3,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
 bible-cf,eng-cf-case,bpe,4,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
 bible-cf,eng-cf-case_pron,bpe,0,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
+bible-cf,eng-cf-case_pron,bpe,1,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
+bible-cf,eng-cf-case_pron,bpe,2,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
 bible-cf,eng-cf-gender_add,bpe,0,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
 bible-cf,eng-cf-gender_add,bpe,1,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
 bible-cf,eng-cf-gender_add,bpe,2,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
@@ -525,6 +530,8 @@ os-5mb,spa,bpe,2,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 os-5mb,tur,bpe,0,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 os-5mb,tur,bpe,1,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 os-5mb,tur,bpe,2,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
+un-50mb-40m,eng-cf-identity,bpe,0,7a40cb582f07c5525d0378b28ab5afab7fab1ecd,test,post-tag,1
+un-50mb-40m,eng-cf-xov,bpe,0,7a40cb582f07c5525d0378b28ab5afab7fab1ecd,test,post-tag,1
 un-5mb,arb,bpe,0,533821243f0b1c12c852def8d1795d224bf64a3a,test,post-tag,1
 un-5mb,arb,bpe,1,533821243f0b1c12c852def8d1795d224bf64a3a,test,post-tag,1
 un-5mb,arb,bpe,2,533821243f0b1c12c852def8d1795d224bf64a3a,test,post-tag,1

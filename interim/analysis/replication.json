@@ -1,0 +1,63 @@
+{
+  "rule": "prereg section 2: supported only if both arms agree in direction; disagreement reported as such",
+  "gate_outcome": "G1a_or_G3_fails",
+  "synthetic_required": true,
+  "synthetic_build": null,
+  "synthetic_langs": null,
+  "hypotheses": [
+    {
+      "hypothesis": "H1",
+      "bible": "inconclusive",
+      "synthetic": "no result",
+      "bible_est": 0.0915071298274315,
+      "synthetic_est": null,
+      "same_sign": null,
+      "status": "provisional (inconclusive, Bible arm only)",
+      "note": "synthetic arm: no build"
+    },
+    {
+      "hypothesis": "H2",
+      "bible": "inconclusive",
+      "synthetic": "no result",
+      "bible_est": 0.166903234910047,
+      "synthetic_est": null,
+      "same_sign": null,
+      "status": "provisional (inconclusive, Bible arm only)",
+      "note": "synthetic arm: no build"
+    },
+    {
+      "hypothesis": "H3",
+      "bible": "inconclusive",
+      "synthetic": "no result",
+      "bible_est": null,
+      "synthetic_est": null,
+      "same_sign": null,
+      "status": "provisional (inconclusive, Bible arm only)",
+      "note": "synthetic arm: no build"
+    },
+    {
+      "hypothesis": "H2b",
+      "bible": "supported",
+      "synthetic": "no result",
+      "bible_est": 0.0150771154065245,
+      "synthetic_est": null,
+      "same_sign": null,
+      "status": "provisional (supported, Bible arm only)",
+      "note": "synthetic arm: no build"
+    },
+    {
+      "hypothesis": "H4",
+      "bible": "inconclusive",
+      "synthetic": "no result",
+      "bible_est": null,
+      "synthetic_est": null,
+      "same_sign": null,
+      "status": "provisional (inconclusive, Bible arm only)",
+      "note": "synthetic arm: no build"
+    }
+  ],
+  "outside": {
+    "H1b": "UN arm only (section 2: the UN scale counterfactual); not part of the synthetic replication"
+  },
+  "ranking_agreement": []
+}
