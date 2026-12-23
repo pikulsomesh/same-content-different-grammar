@@ -103,20 +103,20 @@
       },
       "tokenizer_B": {
         "term": "word_order3SOV",
-        "est": -0.095490956739048,
-        "se": 0.0846668959534091,
-        "df": 4.52868363380617,
-        "p": 0.315568478106479,
-        "ci90": [-0.270100448161804, 0.0791185346837078],
-        "ci95": [-0.320126738643967, 0.129144825165871],
-        "p_tost": 0.611657607414491,
+        "est": -0.107267663310928,
+        "se": 0.0823151937875006,
+        "df": 9.63809781458167,
+        "p": 0.222799870264984,
+        "ci90": [-0.257031235196609, 0.0424959085747538],
+        "ci95": [-0.291615150283395, 0.0770798236615389],
+        "p_tost": 0.669623232303371,
         "bounds": [-0.07, 0.07],
-        "pct_change": -6.40463167466997,
+        "pct_change": -7.16553995097942,
         "verdict": "inconclusive",
-        "model_used": "bobyqa",
+        "model_used": "default optimizer",
         "converged": true,
         "singular": false,
-        "n_obs": 50475
+        "n_obs": 55186
       }
     },
     "robustness": {
@@ -335,35 +335,35 @@
     "data": "Bible arm, tokenizer B (bytes), final checkpoint; adjusted for the writing-system block",
     "primary": {
       "term": "morphologyagglutinative",
-      "est": 0.166970143993534,
-      "se": 0.0952311305519206,
-      "df": 9.23175612422072,
-      "p": 0.112607387034836,
-      "ci90": [-0.0071016444521661, 0.341041932439234],
-      "ci95": [-0.0476360575877962, 0.381576345574864],
-      "p_tost": 0.832751870753558,
+      "est": 0.192967925263147,
+      "se": 0.0961414181674576,
+      "df": 14.9760906052789,
+      "p": 0.0631361357605468,
+      "ci90": [0.0244095066745289, 0.361526343851765],
+      "ci95": [-0.0119811548458749, 0.397917005372169],
+      "p_tost": 0.889825130887025,
       "bounds": [-0.07, 0.07],
-      "pct_change": 12.269818803575,
+      "pct_change": 14.3112920858173,
       "verdict": "inconclusive",
       "model_used": "default optimizer",
       "converged": true,
       "singular": false,
-      "n_obs": 50475
+      "n_obs": 55186
     },
     "verdict": "inconclusive",
     "secondary": {
       "flexivity": {
         "term": "flexivity",
-        "est": 0.207576504995253,
-        "se": 0.136418947709124,
-        "df": 9.60596557999244,
-        "p": 0.160319392834547,
-        "ci95": [-0.0980824304121355, 0.513235440402641],
-        "model_used": "bobyqa",
+        "est": 0.130883452565355,
+        "se": 0.141595328257223,
+        "df": 9.37530781220659,
+        "p": 0.378481925228027,
+        "ci95": [-0.187483437898627, 0.449250343029336],
+        "model_used": "default optimizer",
         "converged": true,
         "singular": false,
-        "n_obs": 40380,
-        "n_langs": 20,
+        "n_obs": 45091,
+        "n_langs": 23,
         "unit": "log2 bits per unit flexivity (0-1)"
       },
       "tokenizer_A": {
@@ -388,191 +388,172 @@
       "interaction": {
         "gap_tokenizer_A": {
           "term": "morphologyagglutinative",
-          "est": 0.0488031009144799,
-          "se": 0.0402796518722798,
-          "df": 38.3271943649846,
-          "p": 0.233080141116335
+          "est": 0.0476572578302178,
+          "se": 0.041591164566251,
+          "df": 38.7805911041192,
+          "p": 0.25887872856453
         },
         "change_under_bytes": {
           "term": "morphologyagglutinative:tokenizerbyte",
-          "est": -0.0208884341419862,
-          "se": 0.026778994301409,
-          "df": 22.561431307933,
-          "p": 0.443479735817244
+          "est": -0.00853386194349874,
+          "se": 0.0272472914980269,
+          "df": 25.5917436028128,
+          "p": 0.756666779766021
         },
-        "one_sided_95_bound": 0.0250447630933809,
+        "one_sided_95_bound": 0.0379669977758482,
         "gap_shrinks": false,
-        "model_used": "default optimizer",
+        "model_used": "bobyqa",
         "converged": true,
         "singular": false,
-        "n_obs": 149406
+        "n_obs": 154117
       }
     },
     "robustness": {
       "bootstrap_lofo": {
         "level": "language means, (1|family)",
-        "estimate": 0.0429054823530024,
+        "estimate": 0.0636512000419887,
         "wild_cluster": {
           "method": "wild cluster bootstrap-t, Rademacher weights at family level, OLS on language means, CR1 SE",
-          "estimate_ols": 0.042905482353004,
-          "se_cr1": 0.0553934348119603,
-          "t": 0.77455897975368,
-          "p_wild": 0.491,
-          "ci95": [-0.0687214734742778, 0.154532438180269],
-          "ci90": [-0.0506948929605722, 0.136505857666557],
+          "estimate_ols": 0.0636512000419875,
+          "se_cr1": 0.0564529114167017,
+          "t": 1.12750960835576,
+          "p_wild": 0.3885,
+          "ci95": [-0.0384764481663126, 0.165778848250127],
+          "ci90": [-0.0226826561150641, 0.149985056198963],
           "n_boot": 2000,
-          "n_families": 7,
+          "n_families": 10,
           "boot_failed": 0
         },
-        "boot_ci95": [-0.0687214734742778, 0.154532438180269],
-        "boot_ci90": [-0.0506948929605722, 0.136505857666557],
+        "boot_ci95": [-0.0384764481663126, 0.165778848250127],
+        "boot_ci90": [-0.0226826561150641, 0.149985056198963],
         "n_boot": 2000,
         "boot_failed": 0,
-        "lofo_range": [0.0243847961487165, 0.179618453584607],
-        "lofo_flagged": ["Koreanic", "Turkic"]
+        "lofo_range": [0.0402493722462915, 0.210764679487947],
+        "lofo_flagged": ["Austroasiatic", "Japonic", "Koreanic", "Sino-Tibetan", "Tai-Kadai", "Turkic", "Uralic"]
       },
       "without_quality_risk": {
         "term": "morphologyagglutinative",
-        "est": 0.0801616727345363,
-        "se": 0.0440747237966675,
-        "df": 12.9993383787708,
-        "p": 0.0920509410090926,
-        "ci90": [0.00210796864834417, 0.158215376820729],
-        "ci95": [-0.0150564717362117, 0.175379817205284],
-        "p_tost": 0.589375581532374,
+        "est": 0.174811567978221,
+        "se": 0.0808557432501348,
+        "df": 5.61321901146176,
+        "p": 0.0770021740961855,
+        "ci90": [0.0157339746791145, 0.333889161277328],
+        "ci95": [-0.0263873797095981, 0.37601051566604],
+        "p_tost": 0.877191322144037,
         "bounds": [-0.07, 0.07],
-        "pct_change": 5.71364998115094,
+        "pct_change": 12.8816959124793,
         "verdict": "inconclusive",
-        "model_used": "default optimizer",
+        "model_used": "bobyqa",
         "converged": true,
         "singular": false,
-        "n_obs": 46437,
-        "singular_rule": "original fit singular: refitted without (1|family); verdict from the refit, both reported",
-        "singular_original_fit": {
-          "term": "morphologyagglutinative",
-          "est": 0.0801616729908745,
-          "se": 0.0440735535622476,
-          "df": 13.0003514962238,
-          "p": 0.092041407134558,
-          "ci90": [0.00211050648597037, 0.158212839495779],
-          "ci95": [-0.015053189011757, 0.175376534993506],
-          "p_tost": 0.589378050187755,
-          "bounds": [-0.07, 0.07],
-          "pct_change": 5.71364999993413,
-          "verdict": "inconclusive",
-          "model_used": "bobyqa",
-          "converged": true,
-          "singular": true,
-          "n_obs": 46437,
-          "family_sd": 3.13836387529236e-06
-        }
+        "n_obs": 51148
       },
       "without_not_coded": {
         "term": "morphologyagglutinative",
-        "est": -0.0108398584208457,
-        "se": 0.218720498076407,
-        "df": 1.68481757570586,
-        "p": 0.965705019011051,
-        "ci90": [-0.738926758899791, 0.717247042058099],
-        "ci95": [-1.14249753730341, 1.12081782046172],
-        "p_tost": 0.408119930078684,
+        "est": 0.0841530675874527,
+        "se": 0.267980321441174,
+        "df": 3.29448031702724,
+        "p": 0.772350229820884,
+        "ci90": [-0.524171176056068, 0.692477311230973],
+        "ci95": [-0.7271349986595, 0.895441133834405],
+        "p_tost": 0.519538870041843,
         "bounds": [-0.07, 0.07],
-        "pct_change": -0.748546064318278,
+        "pct_change": 6.00652486224389,
         "verdict": "inconclusive",
-        "model_used": "bobyqa",
+        "model_used": "Nelder-Mead",
         "converged": true,
         "singular": false,
-        "n_obs": 32304
+        "n_obs": 37015
       },
       "without_pre1950_editions": {
         "term": "morphologyagglutinative",
-        "est": 0.17660215890978,
-        "se": 0.104927575134521,
-        "df": 10.5761331439611,
-        "p": 0.121605047190862,
-        "ci90": [-0.0125291607872084, 0.365733478606769],
-        "ci95": [-0.0554761663556083, 0.408680484175169],
-        "p_tost": 0.833836486351017,
+        "est": 0.19517462168515,
+        "se": 0.102830874632546,
+        "df": 12.9633535663588,
+        "p": 0.0801851096694458,
+        "ci90": [0.0130286158536813, 0.377320627516618],
+        "ci95": [-0.0270418326778924, 0.417391076048191],
+        "p_tost": 0.877404334973709,
         "bounds": [-0.07, 0.07],
-        "pct_change": 13.0218852249817,
-        "verdict": "inconclusive",
-        "model_used": "default optimizer",
-        "converged": true,
-        "singular": false,
-        "n_obs": 40380
-      },
-      "exploratory_without_goldfish_bible": {
-        "term": "morphologyagglutinative",
-        "est": -0.0928167634766642,
-        "se": 0.219952281389986,
-        "df": 0.851706284352695,
-        "p": 0.754999588393027,
-        "ci90": [-1.97187110927191, 1.78623758231858],
-        "ci95": [-4.3458542154902, 4.16022068853687],
-        "p_tost": 0.531834328439845,
-        "bounds": [-0.07, 0.07],
-        "pct_change": -6.23098151883437,
-        "verdict": "inconclusive",
-        "model_used": "default optimizer",
-        "converged": true,
-        "singular": false,
-        "n_obs": 34323
-      },
-      "without_low_confidence_morphology": {
-        "term": "morphologyagglutinative",
-        "est": -0.00788048065742564,
-        "se": 0.121662663890617,
-        "df": 1.21542684896274,
-        "p": 0.957338469162433,
-        "ci90": [-0.581567439657801, 0.56580647834295],
-        "ci95": [-1.03543986810833, 1.01967890679348],
-        "p_tost": 0.343412360531007,
-        "bounds": [-0.07, 0.07],
-        "pct_change": -0.544744153482013,
+        "pct_change": 14.486272471251,
         "verdict": "inconclusive",
         "model_used": "bobyqa",
         "converged": true,
         "singular": false,
-        "n_obs": 42399
+        "n_obs": 45091
+      },
+      "exploratory_without_goldfish_bible": {
+        "term": "morphologyagglutinative",
+        "est": 0.0397103960871501,
+        "se": 0.302159075531424,
+        "df": 1.71510570716727,
+        "p": 0.909200040721551,
+        "ci90": [-0.951131930148033, 1.03055272232233],
+        "ci95": [-1.49092319149032, 1.57034398366462],
+        "p_tost": 0.465305040481019,
+        "bounds": [-0.07, 0.07],
+        "pct_change": 2.79074657161942,
+        "verdict": "inconclusive",
+        "model_used": "default optimizer",
+        "converged": true,
+        "singular": false,
+        "n_obs": 39034
+      },
+      "without_low_confidence_morphology": {
+        "term": "morphologyagglutinative",
+        "est": 0.0439642055863916,
+        "se": 0.171223688294541,
+        "df": 2.23715490556653,
+        "p": 0.819076555678987,
+        "ci90": [-0.421672271140786, 0.509600682313569],
+        "ci95": [-0.622747625701078, 0.710676036873861],
+        "p_tost": 0.445883485356811,
+        "bounds": [-0.07, 0.07],
+        "pct_change": 3.0942739966566,
+        "verdict": "inconclusive",
+        "model_used": "default optimizer",
+        "converged": true,
+        "singular": false,
+        "n_obs": 47110
       },
       "writing_block": {
         "plus_grapheme_inventory": {
           "term": "morphologyagglutinative",
-          "est": 0.0769389430936506,
-          "se": 0.0413562198184243,
-          "df": 14.0007398428033,
-          "p": 0.083963432011829,
-          "ci90": [0.00409808593075786, 0.149779800256543],
-          "ci95": [-0.0117608869015831, 0.165638773088884],
-          "p_tost": 0.565423944452031,
+          "est": 0.169963426521777,
+          "se": 0.0779599004096061,
+          "df": 4.4773822037338,
+          "p": 0.0874607355011849,
+          "ci90": [0.00872785349423341, 0.331198999549321],
+          "ci95": [-0.0376832071163134, 0.377610060159867],
+          "p_tost": 0.868936921286431,
           "bounds": [-0.07, 0.07],
-          "pct_change": 5.47776764317633,
+          "pct_change": 12.5029963913962,
           "verdict": "inconclusive",
           "model_used": "default optimizer",
           "converged": true,
           "singular": false,
-          "n_obs": 50475
+          "n_obs": 55186
         },
         "continuous_block": {
           "term": "morphologyagglutinative",
-          "est": 0.25169351205005,
-          "se": 0.075820304522902,
-          "df": 16.9765625775455,
-          "p": 0.00406086456427355,
-          "ci90": [0.119785523208676, 0.383601500891424],
-          "ci95": [0.0917098275635063, 0.411677196536594],
-          "p_tost": 0.985824395041637,
+          "est": 0.237708487034383,
+          "se": 0.0727111677701538,
+          "df": 19.8673964509578,
+          "p": 0.00386275093738601,
+          "ci90": [0.112261591599141, 0.363155382469625],
+          "ci95": [0.085970724982089, 0.389446249086677],
+          "p_tost": 0.984004822915203,
           "bounds": [-0.07, 0.07],
-          "pct_change": 19.0603889107884,
+          "pct_change": 17.9118313902865,
           "verdict": "refuted",
           "model_used": "default optimizer",
           "converged": true,
           "singular": false,
-          "n_obs": 50475
+          "n_obs": 55186
         }
       }
     },
-    "residual_sd": 0.0869812803476328,
+    "residual_sd": 0.0859736266554577,
     "low_powered": true
   },
   "low_power_rule": {
@@ -586,11 +567,11 @@
       "n_langs": 49
     },
     "H2": {
-      "value": 0.0869812803476328,
-      "residual_sd_language_means": 0.0876190647514741,
-      "seed_noise_var": 0.000111357377009529,
+      "value": 0.0859736266554577,
+      "residual_sd_language_means": 0.0865784507796947,
+      "seed_noise_var": 0.000104363659119996,
       "model": "y ~ morphology + log_bp + script_type + space_separated + translation_style + (1 | family), REML",
-      "n_langs": 25
+      "n_langs": 28
     },
     "realized_sd": 0.118779336792878,
     "low_powered": true
@@ -617,24 +598,24 @@
         "pragmatics": 0.12223095736796
       },
       "lower95_one_sided": {
-        "syntax": -0.371010029255063,
-        "morphology": -0.342969066692812,
-        "pragmatics": -0.151544861472154
+        "syntax": -0.371825567549316,
+        "morphology": -0.354428243322924,
+        "pragmatics": -0.153484367554154
       },
       "p_one_sided_negative": {
-        "syntax": 0.331834082958521,
-        "morphology": 0.32583708145927,
-        "pragmatics": 0.710644677661169
+        "syntax": 0.338330834582709,
+        "morphology": 0.32383808095952,
+        "pragmatics": 0.721639180409795
       },
       "p_holm": {
-        "syntax": 0.977511244377811,
-        "morphology": 0.977511244377811,
-        "pragmatics": 0.977511244377811
+        "syntax": 0.971514242878561,
+        "morphology": 0.971514242878561,
+        "pragmatics": 0.971514242878561
       },
       "upper_holm": {
-        "syntax": 0.292871756753585,
-        "morphology": 0.278401634695799,
-        "pragmatics": 0.330869524800288
+        "syntax": 0.267517445316508,
+        "morphology": 0.301665050427688,
+        "pragmatics": 0.333217752188162
       },
       "n_boot": 2000,
       "boot_failed": 0,
@@ -644,19 +625,19 @@
       "bootstrap": "language-level (languages resampled with replacement)",
       "family_bootstrap_sensitivity": {
         "lower95_one_sided": {
-          "syntax": -0.525659144552174,
-          "morphology": -0.372954957234211,
-          "pragmatics": -0.341841783566677
+          "syntax": -0.517192129612467,
+          "morphology": -0.371770817286263,
+          "pragmatics": -0.335579718465165
         },
         "p_holm": {
-          "syntax": 0.753061224489796,
-          "morphology": 0.753061224489796,
-          "pragmatics": 0.753061224489796
+          "syntax": 0.728571428571429,
+          "morphology": 0.73469387755102,
+          "pragmatics": 0.73469387755102
         },
         "upper_holm": {
-          "syntax": 0.335874177974792,
-          "morphology": 0.295534697225167,
-          "pragmatics": 0.326056084927357
+          "syntax": 0.322948714360054,
+          "morphology": 0.296184665296654,
+          "pragmatics": 0.321532674371637
         },
         "n_boot": 500,
         "boot_failed": 11,
@@ -682,25 +663,25 @@
     "secondary": {
       "tokenizer_B": {
         "delta_adj_r2": {
-          "writing": 0.28981707213232,
-          "syntax": -0.254905880309199,
-          "morphology": 0.137018878981854,
-          "pragmatics": -0.0773790186009246
+          "writing": 0.210475991020039,
+          "syntax": -0.2766198110476,
+          "morphology": 0.0653462792362879,
+          "pragmatics": -0.0619878458323389
         },
         "D": {
-          "syntax": 0.544722952441519,
-          "morphology": 0.152798193150466,
-          "pragmatics": 0.367196090733244
+          "syntax": 0.487095802067639,
+          "morphology": 0.145129711783751,
+          "pragmatics": 0.272463836852378
         },
         "lower95_one_sided": {
-          "syntax": -0.171394631432397,
-          "morphology": -0.0962327928060313,
-          "pragmatics": -0.0873132788118953
+          "syntax": -0.140637946230215,
+          "morphology": -0.155859122117112,
+          "pragmatics": -0.198269208800869
         },
         "p_one_sided_negative": {
-          "syntax": 0.835341365461847,
-          "morphology": 0.821285140562249,
-          "pragmatics": 0.911646586345382
+          "syntax": 0.834,
+          "morphology": 0.738,
+          "pragmatics": 0.772
         },
         "p_holm": {
           "syntax": 1,
@@ -708,13 +689,13 @@
           "pragmatics": 1
         },
         "upper_holm": {
-          "syntax": 0.776055883669644,
-          "morphology": 0.480769863875115,
-          "pragmatics": 0.768440549459672
+          "syntax": 0.577462710265715,
+          "morphology": 0.454748860565928,
+          "pragmatics": 0.675328974700025
         },
         "n_boot": 500,
-        "boot_failed": 3,
-        "n_langs": 25,
+        "boot_failed": 1,
+        "n_langs": 28,
         "verdict": "inconclusive",
         "test": "intersection-union: every D_g = gain(writing) - gain(g) has a one-sided 95% lower bound above 0",
         "bootstrap": "language-level (languages resampled with replacement)"
@@ -734,14 +715,14 @@
           "pragmatics": 0.356239371731061
         },
         "lower95_one_sided": {
-          "syntax": -0.156104628200027,
-          "morphology": -0.192921347156938,
-          "pragmatics": -0.103618566393183
+          "syntax": -0.135460484647471,
+          "morphology": -0.141692801149631,
+          "pragmatics": -0.0977386633454508
         },
         "p_one_sided_negative": {
-          "syntax": 0.864271457085828,
-          "morphology": 0.80439121756487,
-          "pragmatics": 0.890219560878243
+          "syntax": 0.882235528942116,
+          "morphology": 0.806387225548902,
+          "pragmatics": 0.904191616766467
         },
         "p_holm": {
           "syntax": 1,
@@ -749,9 +730,9 @@
           "pragmatics": 1
         },
         "upper_holm": {
-          "syntax": 0.6568987172179,
-          "morphology": 0.62542039078005,
-          "pragmatics": 0.617057611101594
+          "syntax": 0.651037972941719,
+          "morphology": 0.597930135800174,
+          "pragmatics": 0.628350513171266
         },
         "n_boot": 500,
         "boot_failed": 0,
@@ -773,14 +754,14 @@
           "pragmatics": 0.293616469062417
         },
         "lower95_one_sided": {
-          "syntax": -0.132031568057176,
-          "morphology": -0.273362717650724,
-          "pragmatics": -0.104809360099022
+          "syntax": -0.143508415791687,
+          "morphology": -0.271036444597258,
+          "pragmatics": -0.131203118576829
         },
         "p_one_sided_negative": {
-          "syntax": 0.830339321357285,
-          "morphology": 0.62874251497006,
-          "pragmatics": 0.87624750499002
+          "syntax": 0.790419161676647,
+          "morphology": 0.634730538922156,
+          "pragmatics": 0.872255489021956
         },
         "p_holm": {
           "syntax": 1,
@@ -788,9 +769,9 @@
           "pragmatics": 1
         },
         "upper_holm": {
-          "syntax": 0.48452205921746,
-          "morphology": 0.457291136383108,
-          "pragmatics": 0.485550010512925
+          "syntax": 0.498833522288351,
+          "morphology": 0.454391250598654,
+          "pragmatics": 0.500882833932162
         },
         "n_boot": 500,
         "boot_failed": 0,
@@ -812,24 +793,24 @@
           "pragmatics": 0.0767569087442503
         },
         "lower95_one_sided": {
-          "syntax": -0.652868227091611,
-          "morphology": -0.510434147400018,
-          "pragmatics": -0.439331313901412
+          "syntax": -0.64788886085593,
+          "morphology": -0.513209185004934,
+          "pragmatics": -0.458584788749021
         },
         "p_one_sided_negative": {
-          "syntax": 0.179640718562874,
-          "morphology": 0.311377245508982,
-          "pragmatics": 0.508982035928144
+          "syntax": 0.197604790419162,
+          "morphology": 0.283433133732535,
+          "pragmatics": 0.48502994011976
         },
         "p_holm": {
-          "syntax": 0.538922155688623,
-          "morphology": 0.622754491017964,
-          "pragmatics": 0.622754491017964
+          "syntax": 0.592814371257485,
+          "morphology": 0.592814371257485,
+          "pragmatics": 0.592814371257485
         },
         "upper_holm": {
-          "syntax": 0.342042133749303,
-          "morphology": 0.316123304438718,
-          "pragmatics": 0.418991982676211
+          "syntax": 0.315046307518802,
+          "morphology": 0.333003501140226,
+          "pragmatics": 0.4217428091143
         },
         "n_boot": 500,
         "boot_failed": 0,
@@ -852,14 +833,14 @@
             "pragmatics": 0.131204518786975
           },
           "lower95_one_sided": {
-            "syntax": -0.37336338829972,
-            "morphology": -0.338217833692162,
-            "pragmatics": -0.182600619003371
+            "syntax": -0.356350171619951,
+            "morphology": -0.349414803360742,
+            "pragmatics": -0.150471053649624
           },
           "p_one_sided_negative": {
-            "syntax": 0.387225548902196,
-            "morphology": 0.377245508982036,
-            "pragmatics": 0.760479041916168
+            "syntax": 0.429141716566866,
+            "morphology": 0.409181636726547,
+            "pragmatics": 0.750499001996008
           },
           "p_holm": {
             "syntax": 1,
@@ -867,9 +848,9 @@
             "pragmatics": 1
           },
           "upper_holm": {
-            "syntax": 0.339870877113372,
-            "morphology": 0.320597500722243,
-            "pragmatics": 0.364590124519587
+            "syntax": 0.274150793064655,
+            "morphology": 0.296770227368409,
+            "pragmatics": 0.388306094002949
           },
           "n_boot": 500,
           "boot_failed": 0,
@@ -891,14 +872,14 @@
             "pragmatics": 0.139044922058946
           },
           "lower95_one_sided": {
-            "syntax": -0.375872776862255,
-            "morphology": -0.388195948965908,
-            "pragmatics": -0.168547977283333
+            "syntax": -0.3644822211192,
+            "morphology": -0.393086771033831,
+            "pragmatics": -0.162215840712941
           },
           "p_one_sided_negative": {
-            "syntax": 0.305389221556886,
+            "syntax": 0.30938123752495,
             "morphology": 0.267465069860279,
-            "pragmatics": 0.672654690618762
+            "pragmatics": 0.708582834331337
           },
           "p_holm": {
             "syntax": 0.802395209580838,
@@ -906,9 +887,9 @@
             "pragmatics": 0.802395209580838
           },
           "upper_holm": {
-            "syntax": 0.241536694797608,
-            "morphology": 0.242564607737276,
-            "pragmatics": 0.282082500376521
+            "syntax": 0.209546949026524,
+            "morphology": 0.255371306487825,
+            "pragmatics": 0.276639454793125
           },
           "n_boot": 500,
           "boot_failed": 0,
@@ -950,20 +931,20 @@
       },
       "H2": {
         "term": "morphologyagglutinative",
-        "est": 0.185255586883928,
-        "se": 0.110001831147544,
-        "df": 11.1410309973405,
-        "p": 0.119936987784929,
-        "ci90": [-0.0120664408236013, 0.382577614591457],
-        "ci95": [-0.0564834075801785, 0.426994581348034],
-        "p_tost": 0.841526125470287,
+        "est": 0.191419797691597,
+        "se": 0.107215247138176,
+        "df": 13.217480356828,
+        "p": 0.0971536742657449,
+        "ci90": [0.00178735827304044, 0.381052237110154],
+        "ci95": [-0.0398178427304528, 0.422657438113648],
+        "p_tost": 0.861221598456723,
         "bounds": [-0.07, 0.07],
-        "pct_change": 13.7018388807829,
+        "pct_change": 14.1886926858911,
         "verdict": "inconclusive",
         "model_used": "default optimizer",
         "converged": true,
         "singular": false,
-        "n_obs": 50475
+        "n_obs": 55186
       },
       "H3": {
         "delta_adj_r2": {
@@ -978,14 +959,14 @@
           "pragmatics": 0.239871189063257
         },
         "lower95_one_sided": {
-          "syntax": -0.194735639547682,
-          "morphology": -0.143393435799147,
-          "pragmatics": -0.154295625433213
+          "syntax": -0.177241687067424,
+          "morphology": -0.135975806078808,
+          "pragmatics": -0.133450340976962
         },
         "p_one_sided_negative": {
-          "syntax": 0.81437125748503,
-          "morphology": 0.760479041916168,
-          "pragmatics": 0.796407185628742
+          "syntax": 0.798403193612774,
+          "morphology": 0.750499001996008,
+          "pragmatics": 0.818363273453094
         },
         "p_holm": {
           "syntax": 1,
@@ -993,9 +974,9 @@
           "pragmatics": 1
         },
         "upper_holm": {
-          "syntax": 0.453414044498074,
-          "morphology": 0.513458445002549,
-          "pragmatics": 0.476455960825544
+          "syntax": 0.501695537638837,
+          "morphology": 0.488836852676625,
+          "pragmatics": 0.397445614711478
         },
         "n_boot": 500,
         "boot_failed": 0,
@@ -1029,20 +1010,20 @@
       },
       "H2": {
         "term": "morphologyagglutinative",
-        "est": -0.0957089199905891,
-        "se": 0.232866414978104,
-        "df": 0.835860370318539,
-        "p": 0.761787499063564,
-        "ci90": [-2.16549559653957, 1.97407775655839],
-        "ci95": [-4.8520029628767, 4.66058512289552],
-        "p_tost": 0.533724708177471,
+        "est": 0.0177249396041977,
+        "se": 0.281946026162867,
+        "df": 1.62414703196594,
+        "p": 0.956726954210141,
+        "ci90": [-0.951401931961609, 0.986851811170005],
+        "ci95": [-1.50844133325419, 1.54389121246259],
+        "p_tost": 0.43670366895268,
         "bounds": [-0.07, 0.07],
-        "pct_change": -6.4187710521961,
+        "pct_change": 1.23617747486382,
         "verdict": "inconclusive",
         "model_used": "default optimizer",
         "converged": true,
         "singular": false,
-        "n_obs": 34323
+        "n_obs": 39034
       },
       "H3": {
         "delta_adj_r2": {
@@ -1057,14 +1038,14 @@
           "pragmatics": 0.535261641848329
         },
         "lower95_one_sided": {
-          "syntax": -0.500437243861927,
-          "morphology": -0.235445199859984,
-          "pragmatics": -0.366883829265277
+          "syntax": -0.566224556522216,
+          "morphology": -0.278756597688686,
+          "pragmatics": -0.365122055326344
         },
         "p_one_sided_negative": {
-          "syntax": 0.586693548387097,
-          "morphology": 0.719758064516129,
-          "pragmatics": 0.717741935483871
+          "syntax": 0.543086172344689,
+          "morphology": 0.653306613226453,
+          "pragmatics": 0.721442885771543
         },
         "p_holm": {
           "syntax": 1,
@@ -1072,12 +1053,12 @@
           "pragmatics": 1
         },
         "upper_holm": {
-          "syntax": 0.850691668189836,
-          "morphology": 0.415147308512006,
-          "pragmatics": 0.818929655510024
+          "syntax": 0.928466528216429,
+          "morphology": 0.48030857752927,
+          "pragmatics": 0.7691046325843
         },
         "n_boot": 500,
-        "boot_failed": 5,
+        "boot_failed": 2,
         "n_langs": 22,
         "verdict": "inconclusive",
         "test": "intersection-union: every D_g = gain(writing) - gain(g) has a one-sided 95% lower bound above 0",
@@ -1109,39 +1090,20 @@
       },
       "H2": {
         "term": "morphologyagglutinative",
-        "est": 0.00686000053830335,
-        "se": 0.0231772119349527,
-        "df": 14.9957769945638,
-        "p": 0.77130438879271,
-        "ci90": [-0.033771570477762, 0.0474915715543687],
-        "ci95": [-0.0425422690273415, 0.0562622701039482],
-        "p_tost": 0.00784037058547956,
+        "est": 0.0166772966395629,
+        "se": 0.0711473206655936,
+        "df": 16.6359727783678,
+        "p": 0.817531065606005,
+        "ci90": [-0.107247064363285, 0.140601657642411],
+        "ci95": [-0.133681031192239, 0.167035624471365],
+        "p_tost": 0.232020901701922,
         "bounds": [-0.07, 0.07],
-        "pct_change": 0.476631293651852,
-        "verdict": "supported",
+        "pct_change": 1.16268940787385,
+        "verdict": "inconclusive",
         "model_used": "default optimizer",
         "converged": true,
         "singular": false,
-        "n_obs": 50475,
-        "singular_rule": "original fit singular: refitted without (1|family); verdict from the refit, both reported",
-        "singular_original_fit": {
-          "term": "morphologyagglutinative",
-          "est": 0.00686000053657297,
-          "se": 0.0231750211350939,
-          "df": 14.9999210883226,
-          "p": 0.771282322370629,
-          "ci90": [-0.0337669925426078, 0.0474869936157537],
-          "ci95": [-0.0425364103636231, 0.0562564114367691],
-          "p_tost": 0.00783482405120193,
-          "bounds": [-0.07, 0.07],
-          "pct_change": 0.476631293531349,
-          "verdict": "supported",
-          "model_used": "bobyqa",
-          "converged": true,
-          "singular": true,
-          "n_obs": 50475,
-          "family_sd": 0
-        }
+        "n_obs": 55186
       },
       "H3": {
         "delta_adj_r2": {
@@ -1156,9 +1118,9 @@
           "pragmatics": 0.950855769057288
         },
         "lower95_one_sided": {
-          "syntax": 0.448599256315499,
-          "morphology": 0.484938110093054,
-          "pragmatics": 0.650347674824766
+          "syntax": 0.449232321209766,
+          "morphology": 0.506677478972915,
+          "pragmatics": 0.637056537957736
         },
         "p_one_sided_negative": {
           "syntax": 1,
@@ -1171,9 +1133,9 @@
           "pragmatics": 1
         },
         "upper_holm": {
-          "syntax": 0.900239984730993,
-          "morphology": 0.892753134559203,
-          "pragmatics": 0.986255975748022
+          "syntax": 0.895236962681301,
+          "morphology": 0.915491011013363,
+          "pragmatics": 0.990439266549947
         },
         "n_boot": 500,
         "boot_failed": 0,
@@ -1207,20 +1169,20 @@
       },
       "H2": {
         "term": "morphologyagglutinative",
-        "est": 0.0339492554438806,
-        "se": 0.0421701086821474,
-        "df": 6.68353027629043,
-        "p": 0.44847451897355,
-        "ci90": [-0.0465181741070473, 0.114416684994808],
-        "ci95": [-0.066732399910318, 0.134630910798079],
-        "p_tost": 0.211097866514956,
+        "est": 0.0232737100954183,
+        "se": 0.0502467379517738,
+        "df": 16.7289448070586,
+        "p": 0.649198105304446,
+        "ci90": [-0.064217408140793, 0.11076482833163],
+        "ci95": [-0.082868637639147, 0.129416057829984],
+        "p_tost": 0.182814796910116,
         "bounds": [-0.07, 0.07],
-        "pct_change": 2.38108888381043,
+        "pct_change": 1.62629315118261,
         "verdict": "inconclusive",
-        "model_used": "default optimizer",
+        "model_used": "bobyqa",
         "converged": true,
         "singular": false,
-        "n_obs": 50475
+        "n_obs": 55186
       },
       "H3": {
         "delta_adj_r2": {
@@ -1235,14 +1197,14 @@
           "pragmatics": 0.152966099433517
         },
         "lower95_one_sided": {
-          "syntax": -0.335937237001531,
-          "morphology": -0.125416700214818,
-          "pragmatics": -0.0894862572712019
+          "syntax": -0.353331721112723,
+          "morphology": -0.146073306939499,
+          "pragmatics": -0.078737244211227
         },
         "p_one_sided_negative": {
-          "syntax": 0.353293413173653,
-          "morphology": 0.718562874251497,
-          "pragmatics": 0.858283433133733
+          "syntax": 0.387225548902196,
+          "morphology": 0.744510978043912,
+          "pragmatics": 0.86626746506986
         },
         "p_holm": {
           "syntax": 1,
@@ -1250,9 +1212,9 @@
           "pragmatics": 1
         },
         "upper_holm": {
-          "syntax": 0.3495303705566,
-          "morphology": 0.344636516114014,
-          "pragmatics": 0.358815057897485
+          "syntax": 0.342014450155048,
+          "morphology": 0.355302978834121,
+          "pragmatics": 0.353757050238796
         },
         "n_boot": 500,
         "boot_failed": 0,
@@ -1286,20 +1248,20 @@
     },
     "H2": {
       "term": "morphologyagglutinative",
-      "est": 0.168758509481603,
-      "se": 0.0954455074116241,
-      "df": 9.5139479734962,
-      "p": 0.109024482671192,
-      "ci90": [-0.00513391590185835, 0.342650934865065],
-      "ci95": [-0.0453892755805067, 0.382906294543713],
-      "p_tost": 0.836806050948127,
+      "est": 0.194218425044346,
+      "se": 0.096212179001912,
+      "df": 15.1155912785352,
+      "p": 0.0616288963542321,
+      "ci90": [0.025638287782347, 0.362798562306346],
+      "ci95": [-0.0107164779320226, 0.399153328020715],
+      "p_tost": 0.89196505249974,
       "bounds": [-0.07, 0.07],
-      "pct_change": 12.4090748197162,
+      "pct_change": 14.4104178269434,
       "verdict": "inconclusive",
       "model_used": "bobyqa",
       "converged": true,
       "singular": false,
-      "n_obs": 50475
+      "n_obs": 55186
     },
     "H3": {
       "delta_adj_r2": {
@@ -1314,24 +1276,24 @@
         "pragmatics": 0.126444884891875
       },
       "lower95_one_sided": {
-        "syntax": -0.35557179536263,
-        "morphology": -0.373039318267988,
-        "pragmatics": -0.162298650832187
+        "syntax": -0.365840904970997,
+        "morphology": -0.35632968030582,
+        "pragmatics": -0.124188197314681
       },
       "p_one_sided_negative": {
-        "syntax": 0.305389221556886,
-        "morphology": 0.289421157684631,
-        "pragmatics": 0.676646706586826
+        "syntax": 0.37125748502994,
+        "morphology": 0.329341317365269,
+        "pragmatics": 0.730538922155689
       },
       "p_holm": {
-        "syntax": 0.868263473053892,
-        "morphology": 0.868263473053892,
-        "pragmatics": 0.868263473053892
+        "syntax": 0.988023952095808,
+        "morphology": 0.988023952095808,
+        "pragmatics": 0.988023952095808
       },
       "upper_holm": {
-        "syntax": 0.285810604328086,
-        "morphology": 0.26575085874006,
-        "pragmatics": 0.332950165553253
+        "syntax": 0.294115865855042,
+        "morphology": 0.299020295109667,
+        "pragmatics": 0.354114316834684
       },
       "n_boot": 500,
       "boot_failed": 0,
@@ -1672,33 +1634,33 @@
         "class": "2x2 cell for H4 signed prediction 3 (not a Holm member)",
         "step1": {
           "term": "is_v",
-          "est": 0.0613372841419243,
-          "se": 0.00286915388257444,
-          "df": 3364.00001116253,
-          "p": 3.49604847282717e-95,
-          "ci90": [0.0566166459898176, 0.066057922294031],
-          "ci95": [0.0557118218412593, 0.0669627464425893],
-          "p_tost": 0.00127648521965408,
+          "est": 0.0582207248448065,
+          "se": 0.00195605963273289,
+          "df": 5383.00152791902,
+          "p": 2.34438000047693e-180,
+          "ci90": [0.0550027392646341, 0.061438710424979],
+          "ci95": [0.0543860561933685, 0.0620553934962446],
+          "p_tost": 9.18752293570369e-10,
           "bounds": [-0.07, 0.07],
-          "pct_change": 4.34325065482399,
+          "pct_change": 4.11808807636913,
           "verdict": "supported",
           "model_used": "default optimizer",
           "converged": true,
           "singular": true,
-          "n_obs": 4038
+          "n_obs": 6057
         },
         "converges": true,
         "speed_threshold": 0.0192339216245517,
         "step2": {
           "term": "is_v",
-          "est": 0.00106199599145,
-          "se": 0.00106279595348941,
-          "df": 3364.00129526771,
-          "p": 0.317746775580901,
+          "est": 0.00234309793701719,
+          "se": 0.0010291291819544,
+          "df": 6.9989345724427,
+          "p": 0.0569115989179752,
           "model_used": "default optimizer",
           "converged": true,
           "singular": true,
-          "n_obs": 4038,
+          "n_obs": 6057,
           "level": "verse"
         },
         "beyond_speed_sesoi": false,
@@ -1751,33 +1713,33 @@
         "class": "H2b secondary (registered)",
         "step1": {
           "term": "is_v",
-          "est": 0.0544584865378184,
-          "se": 0.00216479258137884,
-          "df": 210.849267669282,
-          "p": 2.05601145198176e-65,
-          "ci90": [0.0508820056658147, 0.0580349674098222],
-          "ci95": [0.0501910768704718, 0.0587258962051651],
-          "p_tost": 5.90238731724502e-12,
+          "est": 0.0537467844592727,
+          "se": 0.00183449500634557,
+          "df": 6051.99988828666,
+          "p": 1.44398297224335e-176,
+          "ci90": [0.0507288467351932, 0.0567647221833522],
+          "ci95": [0.0501505210877545, 0.057343047830791],
+          "p_tost": 5.19259160833768e-19,
           "bounds": [-0.07, 0.07],
-          "pct_change": 3.84692422323016,
+          "pct_change": 3.79570768559092,
           "verdict": "supported",
           "model_used": "default optimizer",
           "converged": true,
           "singular": true,
-          "n_obs": 5384
+          "n_obs": 6730
         },
         "converges": true,
         "speed_threshold": 0.0193090986193458,
         "step2": {
           "term": "is_v",
-          "est": 0.00270148297793946,
-          "se": 0.000980858995407547,
-          "df": 2.57004138661605,
-          "p": 0.0837878313256609,
+          "est": 0.00337448988709751,
+          "se": 0.000826801520554314,
+          "df": 3.99984102464239,
+          "p": 0.0150825714832403,
           "model_used": "default optimizer",
           "converged": true,
           "singular": false,
-          "n_obs": 5384,
+          "n_obs": 6730,
           "level": "verse"
         },
         "beyond_speed_sesoi": false,
@@ -1844,13 +1806,13 @@
       "case_reduces_sov_cost": {
         "claim": "case marking reduces the SOV speed cost (negative interaction)",
         "term": "sov:case",
-        "est": -0.000207463376931429,
-        "se": 0.0013357416059469,
-        "df": 2990.93671819339,
-        "p": 0.876581896037503,
+        "est": 0.0008314210910209,
+        "se": 0.00116603766294279,
+        "df": 10.7791031525144,
+        "p": 0.490974887762504,
         "direction": "less",
         "threshold": 0.0192339216245517,
-        "bound95_one_sided": 0.00199031677022279,
+        "bound95_one_sided": 0.00292942437602399,
         "verdict": "not supported",
         "status": "confirmatory"
       }
@@ -1904,20 +1866,20 @@
         "variant": "flexive",
         "tokenizer_A": {
           "term": "is_v",
-          "est": 0.0544584865378184,
-          "se": 0.00216479258137884,
-          "df": 210.849267669282,
-          "p": 2.05601145198176e-65,
-          "ci90": [0.0508820056658147, 0.0580349674098222],
-          "ci95": [0.0501910768704718, 0.0587258962051651],
-          "p_tost": 5.90238731724502e-12,
+          "est": 0.0537467844592727,
+          "se": 0.00183449500634557,
+          "df": 6051.99988828666,
+          "p": 1.44398297224335e-176,
+          "ci90": [0.0507288467351932, 0.0567647221833522],
+          "ci95": [0.0501505210877545, 0.057343047830791],
+          "p_tost": 5.19259160833768e-19,
           "bounds": [-0.07, 0.07],
-          "pct_change": 3.84692422323016,
+          "pct_change": 3.79570768559092,
           "verdict": "supported",
           "model_used": "default optimizer",
           "converged": true,
           "singular": true,
-          "n_obs": 5384,
+          "n_obs": 6730,
           "n_seeds": 5
         },
         "tokenizer_B": null,
@@ -1980,5 +1942,5 @@
     "verdict": "not run",
     "reason": "no UN English identity and verb-final/S-O-V-X runs"
   },
-  "seconds": 1888.813788414
+  "seconds": 2417.10078954697
 }
