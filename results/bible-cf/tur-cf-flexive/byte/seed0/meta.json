@@ -1,0 +1,76 @@
+{
+ "data_sha256": {
+  "train": "0cd702c6706b22534323c94252cf682a92cd1ff003a23d47caad2b7313df5225",
+  "test": "a931453113b7493688021ae0d5bcf441cf42a59b06894575569ffd6992800656",
+  "dev": "781a8bb8a4a9b5e68797291e848e8841083e6d7c56a74f038fb5831e770af1c5"
+ },
+ "cf_lossless": {
+  "flexive_lossless": true
+ },
+ "language": "tur-cf-flexive",
+ "tokenizer": "byte",
+ "seed": 0,
+ "backend": "torch",
+ "device": "cpu",
+ "train_step": "length-grouped",
+ "eval_split": "test",
+ "untagged_test_override": false,
+ "dev_verses": 259,
+ "dev_bytes": 40382,
+ "params": 1612672,
+ "vocab_size": 257,
+ "train_verses": 5891,
+ "test_verses": 673,
+ "train_tokens": 798710,
+ "train_bytes": 792819,
+ "test_tokens": 96856,
+ "test_bytes": 96183,
+ "block_size": 6144,
+ "allow_truncation": false,
+ "truncated_train": 0,
+ "truncated_test": 0,
+ "truncated_dev": 0,
+ "steps_per_epoch": 184,
+ "total_steps": 7360,
+ "config": {
+  "model": {
+   "arch": "gpt2",
+   "vocab_size": 257,
+   "block_size": 6144,
+   "byte_block_size": 6144,
+   "n_layer": 4,
+   "n_head": 4,
+   "n_embd": 128,
+   "dropout": 0.2,
+   "bias": true,
+   "ffn_hidden": 0,
+   "rope_base": 10000.0,
+   "norm_eps": 1e-05
+  },
+  "train": {
+   "epochs": 40,
+   "batch_size": 32,
+   "lr": 0.002,
+   "min_lr_ratio": 0.1,
+   "warmup_frac": 0.02,
+   "weight_decay": 0.3,
+   "beta1": 0.9,
+   "beta2": 0.95,
+   "grad_clip": 1.0,
+   "eval_every_frac": 0.05,
+   "checkpoint_minutes": 30.0,
+   "length_bucket": 64,
+   "eval_batch_size": 64,
+   "allow_truncation": false
+  },
+  "tokenizer": {
+   "kind": "byte",
+   "vocab_size": 4096
+  },
+  "backend": "torch"
+ },
+ "code_version": "0.1.0",
+ "git_sha": "533821243f0b1c12c852def8d1795d224bf64a3a",
+ "python": "3.12.16",
+ "machine": "x86_64"
+}
