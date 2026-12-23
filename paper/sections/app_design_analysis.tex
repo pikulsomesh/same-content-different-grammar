@@ -141,8 +141,8 @@ Two design choices guard against artifacts. First, every transform is compared w
 \emph{identity} variant that is parsed and relinearized in the original order through the same
 code path. Parser errors add irregularity only to transformed text, and irregularity alone raises
 surprisal \citep{mayermartins2026vocabulary}. The identity control absorbs parser irregularity common to
-all variants, but not transform-specific parser errors; the parse-noise control bounds those, on the UN arm
-only. Second,
+all variants, but not transform-specific parser errors; the registered parse-noise control bounds those on the UN arm,
+and an exploratory parse-noise variant does so in the Bible arm (\cref{app:negative}). Second,
 only information-preserving transforms (those whose output can be mapped back to the input exactly)
 are confirmatory. Pronoun dropping, IPA transcription and removing gender from Hindi remove information,
 so their bits fall for a trivial reason; they are reported as exploratory.

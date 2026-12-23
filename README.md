@@ -17,9 +17,14 @@ or only one feature of its grammar, and measures how many bits a model needs to 
 - **Paper:** arXiv preprint in preparation (LaTeX source in [`paper/`](paper/)); see [Citation](#citation)
 <!-- anon:end -->
 
-> **Status (December 2026):** training is under way. No results are reported here yet. Every result
-> slot on this page and on the project page is a placeholder until the pre-registered analysis has run on
-> the final runs.
+> **Status (23 December 2026):** training is about half done. One registered gate check has failed: translation
+> noise is too large relative to language differences (G3), so the registered synthetic corpus is being generated
+> and every Bible-arm verdict is provisional until it replicates. Result slots on this page are placeholders until
+> the pre-registered analysis has run on the final runs; interim results are on the run progress page.
+
+- **New to the project?** Start with [`HANDOFF.md`](HANDOFF.md). Every negative, null, inconclusive or failed
+  result is listed in [`docs/NEGATIVE_RESULTS.md`](docs/NEGATIVE_RESULTS.md), and every decision in
+  [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## What the study asks
 

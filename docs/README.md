@@ -2,6 +2,8 @@
 
 - `index.html`, `assets/`: the static project page, served by GitHub Pages from this folder
   (Settings > Pages > Deploy from a branch > `main` / `/docs`). No build step, no external requests.
+- `NEGATIVE_RESULTS.md`: every negative, null, inconclusive and failed result, with sources. Start with `../HANDOFF.md`.
+- `DECISIONS.md`: dated decision log.
 - `naturalness.md`, `statistical-review.md`: method notes.
 - `exploratory-rankings.md`: exploratory look at why Odia, Indonesian and Persian rank where they do (`scripts/ranking_probe.py`).
 - `exploratory-cjk-gap.md`: exploratory look at why the BPE models lose to the char 5-gram on Chinese, Japanese and Korean (`scripts/cjk_gap_probe.py`).

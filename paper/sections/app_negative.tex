@@ -1,0 +1,68 @@
+\section{Negative, null and inconclusive results}
+\label{app:negative}
+
+This appendix collects in one place every result that went against a hypothesis, every check that failed, and
+every approach that broke or was abandoned, so that none has to be pieced together from the rest of the paper.
+Numbers come from the interim build of 22 December 2026 (20:47 UTC, 535 runs); a dagger marks a value from an
+arm that was not complete. The repository keeps the same register, with sources for every item, in
+\path{docs/NEGATIVE_RESULTS.md}, and the deviations log (\cref{app:deviations}) records every change to the plan.
+
+\paragraph{Registered tests.}
+\begin{itemize}
+  \item \emph{G3 failed.} Translation noise takes a share of 0.405 of the variance against the registered
+  threshold of 0.20 (eight languages, all 24 runs). The registered consequence is the 50-language synthetic
+  corpus, and every Bible-arm verdict stays provisional until that arm agrees (\cref{sec:results-gate}).
+  \item \emph{H1, H2 and H3 are inconclusive}, and H1 and H2 meet the registered low-power rule (realized
+  residual SD \prov{0.119} against 0.07). The H1 estimate changes sign with the morphology adjustment and with
+  byte input; several H1 secondaries read ``refuted'', which here means only that the interval excludes zero with
+  the point estimate outside $\pm0.070$, not that the effect is at least 5\%. Against the registered character
+  5-gram refit the H1 estimate falls to \prov{0.027} $\lb$ bits, so most of the natural SOV--SVO gap is visible to a
+  5-gram. The registered H2 secondary, that the agglutinative--fusional gap shrinks under byte input, failed.
+  \item \emph{H4 is inconclusive}: none of the five confirmatory edits changes learning speed by the 2\% speed
+  margin. Signed prediction~1 (SOV learns more slowly) is not supported, and its opposite sign is an artefact of
+  dividing the curve area by a higher endpoint.
+  \item \emph{H2b is supported but not zero}: fusionalizing Turkish costs \prov{0.015} $\lb$ bits with BPE and
+  \prov{0.042} with bytes, both inside the margin and both above zero.
+  \item \emph{H1b, G2 and G1a for bytes could not be decided} in this version: no UN 500\,MB run had finished, and
+  the first 500\,MB launch ran out of memory.
+\end{itemize}
+
+\paragraph{Controls that went against the story.}
+\begin{itemize}
+  \item An exploratory Bible parse-noise variant (two sibling constituents swapped in about a fifth of the identity
+  verses, five seeds) costs \prov{0.041} $\lb$ bits, as much as the SOV (\prov{0.039}) and head-final
+  (\prov{0.043}) edits and more than VSO (\prov{0.022}). At Bible scale the reorder costs cannot be told apart
+  from the cost of editing.
+  \item Every English edit, including the harmonic VSO, costs a small amount that is about ten seed standard
+  deviations from zero; we therefore write ``equivalent within 5\%'', never ``no cost''. Dependency length and
+  parse sensitivity explain 2--11\% of the reliable per-verse cost (\cref{app:cf-per-verse}).
+  \item Parser agreement is at or below the registered 70\% bar for several edits (consistent head-final 64.8\%,
+  Hindi SVO 63.6\%, Hindi VSO 67.6\%, which became exploratory; the H1b verb-final variant 70.2\%), and the
+  verb-final rule fronts clausal complements together with their complementizer, which no natural OV language does.
+  \item Checkpoints every 2 of 40 epochs miss most of the learning, so normalized curve areas lie between 1.02 and
+  1.03 and the 2\% speed margin is out of reach of the measurement.
+  \item Byte-level runs were still improving at the final checkpoint, and their seed spread is about the gap between
+  neighbouring languages. UN 5\,MB and Bible BPE runs reach their best development loss before the last epoch.
+  \item A character 5-gram beats the neural models on Japanese, Korean, Mandarin and Amharic (\cref{app:ngram}),
+  and a Llama-style model is better than our GPT-2 recipe in every language tested, with the same ranking.
+\end{itemize}
+
+\paragraph{Exploratory analyses with null or unfavourable findings.}
+Language explains 2.8\% of per-verse variance (\cref{sec:content-share}); a second translation of the same
+language correlates only 0.04--0.23 with the first at the verse level (\cref{app:results-fingerprint}); swapping
+the translation moves a language by up to 0.35 $\lb$ bits; the OpenSubtitles and Bible rankings of six shared
+languages do not agree ($\rho = 0.03$, \cref{sec:results-cross-corpus}); costs per character, word or byte
+reorder the languages almost completely; and adjusting for text naturalness removes most of the H1 estimate
+(\cref{app:naturalness}).
+
+\paragraph{Design flaws found before the results, and failures along the way.}
+A pilot scored the test books before the pre-registration was frozen (disclosed, \cref{app:deviations}). Internal
+review found, before any reported run, that the first G3 formula counted translation variance as language
+variance, that H4 intervals lacked a run-level effect, that the unadjusted H1 model reported a 12\% SOV cost on
+simulated data with no effect, and that H1b's first word-order variant was a rare type; all were fixed and logged.
+Engineering failures that forced rebuilds or reruns were: tokens beyond the context scored as zero bits,
+misaligned UN rows and train--test leakage (all fixed before any result), silent truncation of long verses in the
+byte trainer, an optimizer without bias correction on Apple silicon, words glued to punctuation by the
+relinearizer, and the out-of-memory failure at 500\,MB. Eight planned languages have no openly licensed Bible and
+were replaced, which removed three families from the sample; the Zulu source repeats two chapters, which were
+dropped from every language.
