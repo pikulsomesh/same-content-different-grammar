@@ -118,3 +118,14 @@ def test_one_language_must_use_one_data_build(tmp_path):
     _run(tmp_path, lang="eng-cf-sov", seed=1, data_sha256={"train": "d" * 64, "test": "b" * 64})
     with pytest.raises(SchemaError, match="different data builds"):
         load_results(tmp_path, repo=None)
+
+
+def test_mixed_precision_counts_as_part_of_the_recipe(tmp_path):
+    from scdg.analysis.load import SchemaError, load_results
+
+    _run(tmp_path, lang="eng", config=_cfg())                 # older run: no amp field, was fp32
+    _run(tmp_path, lang="tur", config=_cfg(), amp="fp32")     # CPU or CUDA fp32
+    assert len(load_results(tmp_path, repo=None).runs) == 2
+    _run(tmp_path, lang="cmn", config=_cfg(), amp="fp16")     # CUDA SCDG_AMP=fp16
+    with pytest.raises(SchemaError, match="precision"):
+        load_results(tmp_path, repo=None)

@@ -173,7 +173,7 @@ def _read_dir_run(path: Path, key: RunKey, tag: str | None = None, repo: Path | 
         and np.isfinite([r["dev_bits_total"] for r in recs]).all() else None,
         nonfinite_loss=_loss_nonfinite(meta, recs),
         cf_lossless=meta.get("cf_lossless"),
-        recipe=recipe_mod.recipe_key(meta.get("config")),
+        recipe=recipe_mod.recipe_key(meta.get("config"), meta.get("amp")),
         data_sha=json.dumps(meta["data_sha256"], sort_keys=True) if meta.get("data_sha256") else "",
     )
 

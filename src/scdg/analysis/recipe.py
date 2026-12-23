@@ -38,8 +38,13 @@ def recipe_items(config: dict | None) -> dict[str, object]:
     return flat
 
 
-def recipe_key(config: dict | None) -> str:
-    return json.dumps(recipe_items(config), sort_keys=True, default=str)
+def recipe_key(config: dict | None, amp: str | None = None) -> str:
+    """Canonical recipe string. ``amp`` is meta.json's numeric precision ("fp32", "fp16", "bf16"; CUDA mixed
+    precision is opt-in through SCDG_AMP and lives outside the config): runs from before it was recorded were fp32."""
+    items = recipe_items(config)
+    if items:
+        items["precision"] = amp or "fp32"
+    return json.dumps(items, sort_keys=True, default=str)
 
 
 def check_run_meta(arm: str, meta: dict) -> list[str]:
