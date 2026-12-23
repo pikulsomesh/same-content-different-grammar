@@ -35,8 +35,16 @@ class TorchTrainer:
         torch.manual_seed(seed)
         torch.set_num_threads(int(os.environ.get("SCDG_THREADS", os.cpu_count() or 1)))
         if device is None:
-            device = "mps" if torch.backends.mps.is_available() else "cpu"
+            device = os.environ.get("SCDG_DEVICE") or (
+                "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu")
         self.device = torch.device(device)
+        # Mixed precision is opt-in (SCDG_AMP=fp16|bf16, CUDA only) and recorded in meta.json; an arm must
+        # use one setting throughout. fp16 works on T4, L4 and A100 alike (bf16 needs Ampere or newer).
+        self.amp = os.environ.get("SCDG_AMP", "") if self.device.type == "cuda" else ""
+        if self.device.type == "cuda":
+            torch.backends.cuda.matmul.allow_tf32 = False  # same fp32 math on T4, L4 and A100
+            torch.backends.cudnn.allow_tf32 = False
+        self.scaler = torch.amp.GradScaler("cuda", enabled=self.amp == "fp16")
         self.cfg = cfg
         self.grouped = os.environ.get("SCDG_GROUPED", "1") != "0"
         self.model = build_model(cfg.model).to(self.device)
@@ -53,6 +61,14 @@ class TorchTrainer:
         self.sched = torch.optim.lr_scheduler.LambdaLR(
             self.opt, lambda s: lr_at(s, 1.0, warmup, total_steps, t.min_lr_ratio)
         )
+
+    def _autocast(self):
+        dt = {"fp16": torch.float16, "bf16": torch.bfloat16}.get(self.amp)
+        return torch.autocast("cuda", dtype=dt, enabled=dt is not None)
+
+    def _logits(self, *a):
+        with self._autocast():
+            return self.model(*a).float()
 
     @property
     def step_impl(self) -> str:
@@ -72,12 +88,14 @@ class TorchTrainer:
         if self.grouped:
             loss = self._grouped_backward(batch, x, y, m)
         else:
-            ce = F.cross_entropy(self.model(x).flatten(0, 1), y.flatten(), reduction="none").view_as(m)
+            ce = F.cross_entropy(self._logits(x).flatten(0, 1), y.flatten(), reduction="none").view_as(m)
             loss = (ce * m).sum() / m.sum()
-            loss.backward()
+            self.scaler.scale(loss).backward()
             loss = loss.item()
+        self.scaler.unscale_(self.opt)
         torch.nn.utils.clip_grad_norm_(self.model.parameters(), self.cfg.train.grad_clip)
-        self.opt.step()
+        self.scaler.step(self.opt)
+        self.scaler.update()
         self.sched.step()
         return loss
 
@@ -88,9 +106,9 @@ class TorchTrainer:
         loss_sum = 0.0
         for _, idx, t, xs, ys, ms in self._groups(batch, x, y, m):
             nz = None if noise is None else [z[idx, :t] for z in noise]
-            ce = F.cross_entropy(self.model(xs, nz).flatten(0, 1), ys.flatten(), reduction="none").view_as(ms)
+            ce = F.cross_entropy(self._logits(xs, nz).flatten(0, 1), ys.flatten(), reduction="none").view_as(ms)
             part = (ce * ms).sum() / total
-            part.backward()
+            self.scaler.scale(part).backward()
             loss_sum += part.item()
         return loss_sum
 
@@ -99,11 +117,11 @@ class TorchTrainer:
         self.model.eval()
         x, y, m = self._tensors(batch)
         if not self.grouped:
-            ce = F.cross_entropy(self.model(x).flatten(0, 1), y.flatten(), reduction="none").view_as(m)
+            ce = F.cross_entropy(self._logits(x).flatten(0, 1), y.flatten(), reduction="none").view_as(m)
             return (ce * m).sum(dim=1).cpu().double().numpy()  # MPS has no float64
         out = np.zeros(x.shape[0], dtype=np.float64)
         for rows, _, _, xs, ys, ms in self._groups(batch, x, y, m):
-            ce = F.cross_entropy(self.model(xs).flatten(0, 1), ys.flatten(), reduction="none").view_as(ms)
+            ce = F.cross_entropy(self._logits(xs).flatten(0, 1), ys.flatten(), reduction="none").view_as(ms)
             out[rows] = (ce * ms).sum(dim=1).cpu().double().numpy()
         return out
 
@@ -122,9 +140,11 @@ class TorchTrainer:
         rng = {"cpu": torch.get_rng_state()}
         if self.device.type == "mps":
             rng["mps"] = torch.mps.get_rng_state()
+        if self.device.type == "cuda":
+            rng["cuda"] = torch.cuda.get_rng_state()
         torch.save(
             {"model": self.model.state_dict(), "opt": self.opt.state_dict(), "sched": self.sched.state_dict(),
-             "rng": rng},
+             "rng": rng, "scaler": self.scaler.state_dict()},
             ckpt_dir / "state.pt",
         )
         (ckpt_dir / "meta.json").write_text(json.dumps(meta))
@@ -139,4 +159,8 @@ class TorchTrainer:
             torch.set_rng_state(rng["cpu"].cpu())
             if "mps" in rng and self.device.type == "mps":
                 torch.mps.set_rng_state(rng["mps"].cpu())
+            if "cuda" in rng and self.device.type == "cuda":
+                torch.cuda.set_rng_state(rng["cuda"].cpu())
+        if s.get("scaler") and self.scaler.is_enabled():
+            self.scaler.load_state_dict(s["scaler"])
         return json.loads((ckpt_dir / "meta.json").read_text())

@@ -101,6 +101,9 @@ class _Scorer:
         self._tensors = TorchTrainer._tensors.__get__(self)
         self._groups = TorchTrainer._groups.__get__(self)
         self.doc_nats = TorchTrainer.doc_nats.__get__(self)
+        self.amp = ""
+        self._autocast = TorchTrainer._autocast.__get__(self)
+        self._logits = TorchTrainer._logits.__get__(self)
 
 
 def _model(arch, T, V):
