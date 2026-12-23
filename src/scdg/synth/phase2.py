@@ -167,6 +167,7 @@ class CorpusConfig:
     # texts. Wide on purpose (FLORES premiums are only a guide for generated text). A failing spec is
     # regenerated, then dropped from every language, so the corpus stays content-identical.
     byte_ratio_check: bool = True
+    sentence_check: bool = True             # sentence count within ±50% of the spec's length target
     premium_tolerance: float = 2.0
     split: dict[str, float] = field(default_factory=lambda: {"test": 0.10, "dev": 0.05})
     max_unit_bytes: int = 6000         # trainer byte context is 6,144 incl. 2 separators; keep a margin
@@ -248,7 +249,8 @@ class Corpus(Bakeoff):
                           glotlid_model=self.cfg.glotlid_model,
                           english_bytes=eng_bytes.get(m["spec_id"]) if m["lang"] != "eng" else None,
                           byte_premium=self.cfg.byte_premiums.get(m["lang"]) if self.ccfg.byte_ratio_check else None,
-                          premium_tolerance=self.ccfg.premium_tolerance)
+                          premium_tolerance=self.ccfg.premium_tolerance,
+                          check_sentences=self.ccfg.sentence_check)
 
     def status(self) -> dict[tuple[str, str], dict[str, Any]]:
         """(lang, spec_id) -> {"attempts", "passed": row or None, "problems"}; first passing attempt wins."""

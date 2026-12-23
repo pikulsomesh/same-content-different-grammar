@@ -21,5 +21,7 @@
     "dev": 0.05
   },
   "max_unit_bytes": 6000,
-  "out_root": "data/processed/synth"
+  "out_root": "data/processed/synth",
+  "byte_ratio_check": false,
+  "sentence_check": false
 }

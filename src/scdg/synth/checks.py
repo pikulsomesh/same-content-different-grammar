@@ -135,11 +135,11 @@ def check_text(text: str, lang: Language, expected_sentences: int, *,
                glotlid_model: str | None = None, english_bytes: int | None = None,
                byte_premium: float | None = None, min_script_share: float = 0.95,
                min_langid_prob: float = 0.5, sentence_tolerance: float = 0.5,
-               premium_tolerance: float = 1.6) -> CheckResult:
+               premium_tolerance: float = 1.6, check_sentences: bool = True) -> CheckResult:
     share = script_share(text, lang.script)
     n = count_sentences(text)
     lo, hi = expected_sentences * (1 - sentence_tolerance), expected_sentences * (1 + sentence_tolerance)
-    length_ok = lang.script in NO_SENTENCE_PUNCT or lo <= n <= hi
+    length_ok = not check_sentences or lang.script in NO_SENTENCE_PUNCT or lo <= n <= hi
     r = CheckResult(script_share=share, script_ok=share >= min_script_share, sentences=n,
                     sentences_expected=expected_sentences, length_ok=length_ok,
                     leaks=leakage(text), ascii_word_share=ascii_word_share(text))

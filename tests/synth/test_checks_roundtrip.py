@@ -86,3 +86,11 @@ def test_language_table_matches_typology_config():
     for k, lang in L.LANGUAGES.items():
         assert rows[k]["iso15924"] == lang.script, k
         assert set(L.BAKEOFF_LANGUAGES) <= set(rows)
+
+
+def test_sentence_check_can_be_disabled():
+    eng = L.get("eng")
+    text = "Ana met Ben. They walked home."
+    assert not check_text(text, eng, 12).passed
+    r = check_text(text, eng, 12, check_sentences=False)
+    assert r.passed and r.sentences == 2
