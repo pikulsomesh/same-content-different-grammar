@@ -125,6 +125,9 @@ bible,mri,bpe,2,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 bible,mya,bpe,0,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 bible,mya,bpe,1,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 bible,mya,bpe,2,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
+bible,mya,byte,0,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
+bible,mya,byte,1,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
+bible,mya,byte,2,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
 bible,ory,bpe,0,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 bible,ory,bpe,1,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 bible,ory,bpe,2,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
@@ -235,6 +238,8 @@ bible-cf,eng-cf-case,bpe,4,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-ta
 bible-cf,eng-cf-case_pron,bpe,0,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
 bible-cf,eng-cf-case_pron,bpe,1,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
 bible-cf,eng-cf-case_pron,bpe,2,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
+bible-cf,eng-cf-case_pron,bpe,3,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
+bible-cf,eng-cf-case_pron,bpe,4,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
 bible-cf,eng-cf-gender_add,bpe,0,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
 bible-cf,eng-cf-gender_add,bpe,1,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
 bible-cf,eng-cf-gender_add,bpe,2,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
@@ -270,12 +275,15 @@ bible-cf,eng-cf-sov,bpe,1,c026bebb984e5807fcd020efc92e8797ebe6c151,test,post-tag
 bible-cf,eng-cf-sov,bpe,2,c026bebb984e5807fcd020efc92e8797ebe6c151,test,post-tag,1
 bible-cf,eng-cf-sov,bpe,3,c026bebb984e5807fcd020efc92e8797ebe6c151,test,post-tag,1
 bible-cf,eng-cf-sov,bpe,4,c026bebb984e5807fcd020efc92e8797ebe6c151,test,post-tag,1
+bible-cf,eng-cf-sov_case_pron,bpe,0,3a2a3dafeed087b5385456e1a2656202ca5e1a6d,test,post-tag,1
 bible-cf,eng-cf-vso,bpe,0,c026bebb984e5807fcd020efc92e8797ebe6c151,test,post-tag,1
 bible-cf,eng-cf-vso,bpe,1,c026bebb984e5807fcd020efc92e8797ebe6c151,test,post-tag,1
 bible-cf,eng-cf-vso,bpe,2,c026bebb984e5807fcd020efc92e8797ebe6c151,test,post-tag,1
 bible-cf,eng-cf-vso,bpe,3,c026bebb984e5807fcd020efc92e8797ebe6c151,test,post-tag,1
 bible-cf,eng-cf-vso,bpe,4,c026bebb984e5807fcd020efc92e8797ebe6c151,test,post-tag,1
 bible-cf,tur-cf-flexive,bpe,0,533821243f0b1c12c852def8d1795d224bf64a3a,test,post-tag,1
+bible-cf,tur-cf-flexive,bpe,1,533821243f0b1c12c852def8d1795d224bf64a3a,test,post-tag,1
+bible-cf,tur-cf-flexive,bpe,2,533821243f0b1c12c852def8d1795d224bf64a3a,test,post-tag,1
 bible-cf,tur-cf-fusionalize,bpe,0,533821243f0b1c12c852def8d1795d224bf64a3a,test,post-tag,1
 bible-cf,tur-cf-fusionalize,bpe,1,533821243f0b1c12c852def8d1795d224bf64a3a,test,post-tag,1
 bible-cf,tur-cf-fusionalize,bpe,2,533821243f0b1c12c852def8d1795d224bf64a3a,test,post-tag,1
@@ -520,7 +528,11 @@ os-5mb,eng,bpe,2,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 os-5mb,fra,bpe,0,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 os-5mb,fra,bpe,1,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 os-5mb,fra,bpe,2,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
+os-5mb,hun,bpe,0,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
+os-5mb,hun,bpe,1,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 os-5mb,pes,bpe,0,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
+os-5mb,pes,bpe,1,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
+os-5mb,pes,bpe,2,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 os-5mb,rus,bpe,0,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 os-5mb,rus,bpe,1,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 os-5mb,rus,bpe,2,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
@@ -530,6 +542,8 @@ os-5mb,spa,bpe,2,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 os-5mb,tur,bpe,0,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 os-5mb,tur,bpe,1,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
 os-5mb,tur,bpe,2,13991361c57ce71f9dce22adace1bdd7952c3029,test,post-tag,1
+os-smax,arb,bpe,0,77220fa4499c9141273ee17831efbcc828aa69bf,test,post-tag,1
+os-smax,arb,bpe,1,77220fa4499c9141273ee17831efbcc828aa69bf,test,post-tag,1
 un-50mb-40m,eng-cf-identity,bpe,0,7a40cb582f07c5525d0378b28ab5afab7fab1ecd,test,post-tag,1
 un-50mb-40m,eng-cf-xov,bpe,0,7a40cb582f07c5525d0378b28ab5afab7fab1ecd,test,post-tag,1
 un-5mb,arb,bpe,0,533821243f0b1c12c852def8d1795d224bf64a3a,test,post-tag,1
@@ -541,3 +555,5 @@ un-5mb,cmn,bpe,2,77220fa4499c9141273ee17831efbcc828aa69bf,test,post-tag,1
 un-5mb,eng,bpe,0,77220fa4499c9141273ee17831efbcc828aa69bf,test,post-tag,1
 un-5mb,eng,bpe,1,77220fa4499c9141273ee17831efbcc828aa69bf,test,post-tag,1
 un-5mb,eng,bpe,2,77220fa4499c9141273ee17831efbcc828aa69bf,test,post-tag,1
+un-5mb,fra,bpe,0,77220fa4499c9141273ee17831efbcc828aa69bf,test,post-tag,1
+un-5mb,fra,bpe,2,77220fa4499c9141273ee17831efbcc828aa69bf,test,post-tag,1
