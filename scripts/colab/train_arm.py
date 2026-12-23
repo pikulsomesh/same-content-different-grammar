@@ -79,10 +79,11 @@ def push(a, state: Path, outs: list[str]) -> None:
             if (state / o / f).exists():
                 shutil.copy2(state / o / f, dst / f)
     tok = os.environ["GH_TOKEN"]
+    os.environ.setdefault("GIT_EMAIL", "colab@localhost")
     repo = os.environ.get("REPO", "pikulsomesh/same-content-different-grammar")
     br = f"results/colab-{a.arm}"
     sh(f"git checkout -B {br} && git add results/{a.arm} && "
-       f"git -c user.name='colab' -c user.email='colab@users.noreply.github.com' commit -qm "
+       f"git -c user.name=colab -c user.email=\"$GIT_EMAIL\" commit -qm "
        f"'Results: {len(done)} {a.arm} runs trained on Colab ({gpu_name()})' || true")
     sh(f"git push -f https://x-access-token:{tok}@github.com/{repo}.git {br}")
 
