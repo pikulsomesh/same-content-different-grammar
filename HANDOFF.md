@@ -14,7 +14,8 @@ failed, and the paper is a complete draft with interim results. The hard deadlin
 1. [`README.md`](README.md): the question, the design and how to reproduce.
 2. [`prereg/PREREGISTRATION.md`](prereg/PREREGISTRATION.md) (frozen at tag `prereg-v1`) and
    [`prereg/DEVIATIONS.md`](prereg/DEVIATIONS.md) (every later change, dated, with whether results had been seen).
-3. [`docs/NEGATIVE_RESULTS.md`](docs/NEGATIVE_RESULTS.md): every negative, null, failed or abandoned result.
+3. [`docs/NEGATIVE_RESULTS.md`](docs/NEGATIVE_RESULTS.md): every negative, null, failed or abandoned result, and
+   [`docs/generated/VERDICTS.md`](docs/generated/VERDICTS.md), every registered verdict, generated.
 4. [`docs/DECISIONS.md`](docs/DECISIONS.md): who decided what, when, and why.
 5. The live interim analysis: `interim/INTERIM.md` on the
    [`progress` branch](https://github.com/pikulsomesh/same-content-different-grammar/blob/progress/interim/INTERIM.md),
@@ -122,6 +123,14 @@ stability; text already used in the paper, not merged), and bot `Results:` PRs t
 
 Branches: `main` (protected; PRs need the `test` check and auto-merge); `progress` (bot-written interim pages);
 `results/*` (bot); `claude/*` (working branches). Tag: `prereg-v1` (commit `3c66f094`).
+
+## Rebuilding the package
+
+[`docs/HANDOFF_CHECKLIST.md`](docs/HANDOFF_CHECKLIST.md) lists the steps to refresh everything when results change,
+and once more when every run is in. `python scripts/handoff/verdicts.py` regenerates
+[`docs/generated/VERDICTS.md`](docs/generated/VERDICTS.md) (every registered verdict from the latest analysis build),
+and `python scripts/handoff/build_bundle.py --outside <folder>` checks that the negative-results register matches that
+build, builds the papers and writes the zip.
 
 ## What is outside the repository
 
