@@ -130,7 +130,7 @@ jobs:
     timeout-minutes: ${{ fromJSON(inputs.job_timeout_minutes) }}
     permissions:
       contents: read
-      actions: write   # resume artifacts (read) + dispatch collect-results
+      actions: write   # resume artifacts (read), dispatch collect-results and the next chained hop
     strategy:
       fail-fast: false
       max-parallel: ${{ fromJSON(inputs.max_parallel) }}
@@ -239,6 +239,20 @@ jobs:
           path: ${{ runner.temp }}/work
           retention-days: 7
           if-no-files-found: ignore
+      - name: Chain this run now (resume from its checkpoint in a new dispatch)
+        # Each timed-out job re-dispatches itself right away, so a long run never waits for the rest of
+        # its matrix (or for a free runner for the collect job) before its next hop starts.
+        if: always() && steps.unfinished.outputs.keep == 'true' && fromJSON(inputs.chain_depth) < 8
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUTS: ${{ toJSON(inputs) }}
+        run: |
+          echo "ckpt-${{ env.ART }}" > "$RUNNER_TEMP/artifacts.txt"
+          python3 scripts/launch/chain.py "${{ inputs.arm }}" "$GITHUB_RUN_ID" "$RUNNER_TEMP/artifacts.txt" > "$RUNNER_TEMP/payload.json"
+          cat "$RUNNER_TEMP/payload.json"
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/train-matrix.yml/dispatches" \
+            --input "$RUNNER_TEMP/payload.json" && echo "chained ${{ env.ART }}" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -269,7 +283,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      actions: write   # list this run's artifacts and dispatch the next chained hop
+      actions: read
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -279,19 +293,6 @@ jobs:
           path: ${{ runner.temp }}/runs
       - name: Merge into results/
         run: python scripts/launch/collect.py "$RUNNER_TEMP/runs" | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Chain unfinished runs (resume from their checkpoints, no manual dispatch)
-        if: always() && fromJSON(inputs.chain_depth) < 8
-        env:
-          GH_TOKEN: ${{ github.token }}
-          INPUTS: ${{ toJSON(inputs) }}
-          ARM: ${{ inputs.arm }}
-        run: |
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" \
-            --jq '.artifacts[].name' > "$RUNNER_TEMP/artifacts.txt"
-          python3 scripts/launch/chain.py "$ARM" "$GITHUB_RUN_ID" "$RUNNER_TEMP/artifacts.txt" > "$RUNNER_TEMP/payload.json" || exit 0
-          cat "$RUNNER_TEMP/payload.json"
-          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/train-matrix.yml/dispatches" \
-            --input "$RUNNER_TEMP/payload.json" && echo "chained unfinished runs" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: results-${{ inputs.arm }}-${{ github.run_id }}

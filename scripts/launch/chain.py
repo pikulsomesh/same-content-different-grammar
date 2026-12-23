@@ -2,9 +2,9 @@
 
 Usage: chain.py <arm> <run_id> <artifact-names-file>   (reads INPUTS, the dispatch inputs as JSON)
 
-A job that hits the training time limit uploads ``ckpt-<arm>-<lang>-<tokenizer>-seed<k>``. The collect
-job calls this script and, if any such artifact exists, re-dispatches train-matrix with the same inputs
-plus ``resume_from_run`` = this run, ``runs`` = just those runs and ``chain_depth`` + 1. Exit 1 = nothing
+A job that hits the training time limit uploads ``ckpt-<arm>-<lang>-<tokenizer>-seed<k>`` and
+calls this script for itself right away, re-dispatching train-matrix with the same inputs
+plus ``resume_from_run`` = this run, ``runs`` = just that run and ``chain_depth`` + 1. Exit 1 = nothing
 to chain.
 """
 from __future__ import annotations
