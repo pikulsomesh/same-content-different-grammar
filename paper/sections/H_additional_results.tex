@@ -67,12 +67,12 @@ agreement (reported, not a gate), is \ResGOneB; G2 is \ResGTwo; G3, the translat
 dropping the seven highest-risk texts (Greek, Korean, Javanese, Malagasy, M\=aori, Zulu,
 Guarani); secondary evaluation on FLORES-200 and Crossmodal-3600}.
 
-\paragraph{Llama-style architecture (exploratory).} We retrained 10 of the 12 planned robustness
-languages with a Llama-style decoder (\cref{sec:models}) under the same data,
-tokenizer and recipe, which was tuned on GPT-2 only (Swahili and Tagalog are not yet finished). The
-ranking is identical to GPT-2's (\cref{tab:llama}; Spearman $\rho = 1.00$, none of 45 pairs reversed).
-The Llama-style model needs fewer bits in every language, by 0.028--0.052 $\lb$ bits per verse, although
-it has 131{,}200 fewer parameters in total (it has no learned position table). Because the shift is close
+\paragraph{Llama-style architecture (exploratory).} We retrained the 12 robustness languages with a
+Llama-style decoder (\cref{sec:models}) under the same data, tokenizer and recipe, which was tuned on
+GPT-2 only. The ranking is almost identical to GPT-2's (\cref{tab:llama}; Spearman $\rho = 0.99$): one
+of 66 pairs reverses, Turkish and Tagalog, which GPT-2 separates by only 0.005 $\lb$ bits. The
+Llama-style model needs fewer bits in every language, by 0.028--0.052 $\lb$ bits per verse, although it
+has 131{,}200 fewer parameters in total (it has no learned position table). Because the shift is close
 to uniform, no gap between two languages changes by more than 0.024, about a third of the smallest
 effect of interest (0.07). This comparison uses one Llama seed, BPE and one model size.
 
@@ -84,19 +84,21 @@ effect of interest (0.07). This comparison uses one Llama seed, BPE and one mode
     Language & $\lb$ bits & rank & $\lb$ bits & rank & difference \\
     \midrule
     Mandarin & 7.647 & 1 & 7.617 & 1 & $-0.030$ \\
-    Turkish & 7.669 & 2 & 7.631 & 2 & $-0.038$ \\
-    Russian & 7.710 & 3 & 7.674 & 3 & $-0.036$ \\
-    English & 7.723 & 4 & 7.683 & 4 & $-0.040$ \\
-    Hindi & 7.753 & 5 & 7.713 & 5 & $-0.040$ \\
-    Japanese & 7.777 & 6 & 7.738 & 6 & $-0.039$ \\
-    Finnish & 7.815 & 7 & 7.787 & 7 & $-0.028$ \\
-    Thai & 7.844 & 8 & 7.806 & 8 & $-0.039$ \\
-    Tamil & 7.892 & 9 & 7.849 & 9 & $-0.042$ \\
-    Arabic & 7.945 & 10 & 7.893 & 10 & $-0.052$ \\
+    Turkish & 7.669 & 2 & 7.631 & 3 & $-0.038$ \\
+    Tagalog & 7.674 & 3 & 7.622 & 2 & $-0.052$ \\
+    Swahili & 7.687 & 4 & 7.638 & 4 & $-0.049$ \\
+    Russian & 7.710 & 5 & 7.674 & 5 & $-0.036$ \\
+    English & 7.723 & 6 & 7.683 & 6 & $-0.040$ \\
+    Hindi & 7.753 & 7 & 7.713 & 7 & $-0.040$ \\
+    Japanese & 7.777 & 8 & 7.738 & 8 & $-0.039$ \\
+    Finnish & 7.815 & 9 & 7.787 & 9 & $-0.028$ \\
+    Thai & 7.844 & 10 & 7.806 & 10 & $-0.039$ \\
+    Tamil & 7.892 & 11 & 7.849 & 11 & $-0.042$ \\
+    Arabic & 7.945 & 12 & 7.893 & 12 & $-0.052$ \\
     \bottomrule
   \end{tabular}
   \caption{GPT-2 and Llama-style models on the same held-out verses: mean $\lb$ bits per verse and
-  rank among the 10 languages (1 = fewest bits). GPT-2: mean of three seeds; Llama-style: one seed.
+  rank among the 12 languages (1 = fewest bits). GPT-2: mean of three seeds; Llama-style: one seed.
   BPE tokenizer. Exploratory.}
   \label{tab:llama}
 \end{table}
