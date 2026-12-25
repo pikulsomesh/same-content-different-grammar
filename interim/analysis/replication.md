@@ -10,5 +10,5 @@ Rule: prereg section 2: supported only if both arms agree in direction; disagree
 | H2 | inconclusive | no result | +0.041 |  |  | **provisional (inconclusive, Bible arm only)** | synthetic arm: no build |
 | H3 | inconclusive | no result |  |  |  | **provisional (inconclusive, Bible arm only)** | synthetic arm: no build |
 | H2b | supported | no result | +0.015 |  |  | **provisional (supported, Bible arm only)** | synthetic arm: no build |
-| H4 | inconclusive | no result |  |  |  | **provisional (inconclusive, Bible arm only)** | synthetic arm: no build |
+| H4 | refuted | no result |  |  |  | **provisional (refuted, Bible arm only)** | synthetic arm: no build |
 | H1b | | | | | | outside the replication | UN arm only (section 2: the UN scale counterfactual); not part of the synthetic replication |
