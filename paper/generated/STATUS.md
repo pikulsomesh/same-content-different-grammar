@@ -1,6 +1,6 @@
 # Paper results status (generated)
 
-Source: interim build 2026-12-25 11:02 UTC from main d762c4a398, 753 runs.
+Source: interim build 2026-12-25 18:05 UTC from main 205488e845, 779 runs.
 
 ## Arm completeness
 
@@ -8,7 +8,7 @@ Source: interim build 2026-12-25 11:02 UTC from main d762c4a398, 753 runs.
 - Bible extras (script controls): 12/12 (complete)
 - Bible extra translations (G3): 24/24 (complete)
 - Bible counterfactual, English (H4): 75/75 (complete)
-- Bible counterfactual, Hindi: 21/50 (partial, provisional)
+- Bible counterfactual, Hindi: 39/50 (partial, provisional)
 - Bible counterfactual, Turkish fusion (H2b): 30/30 (complete)
 - Synthetic, 50 languages (G3 failed; confirmatory replication of H1-H3): 0/300 (not started)
 - Synthetic counterfactual, English (H4 replication): 0/75 (not started)
@@ -20,9 +20,9 @@ Source: interim build 2026-12-25 11:02 UTC from main d762c4a398, 753 runs.
 - UN 5 MB (G2): 18/18 (complete)
 - UN 50 MB: 0/18 (not started)
 - UN 500 MB (G2), seed 0: 0/6 (not started)
-- UN H1b + positive control, 5/50 MB: 24/48 (partial, provisional)
+- UN H1b + positive control, 5/50 MB: 30/48 (partial, provisional)
 - UN H1b + positive control, 500 MB seed 0: 0/6 (not started)
-- OpenSubtitles 5 MB / S_max (G2 secondary): 54/60 (partial, provisional)
+- OpenSubtitles 5 MB / S_max (G2 secondary): 56/60 (partial, provisional)
 - UN 500 MB seeds 1-2 (later): 0/22 (not started)
 - Capacity arm, ~40M at UN 50 MB (secondary, Mac Mini): 2/2 (complete)
 
