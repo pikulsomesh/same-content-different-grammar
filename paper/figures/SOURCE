@@ -1,10 +1,10 @@
 fig_content_share: REAL, exploratory: scripts/content_share_probe.py on main e65ccfd (BPE 50 langs x 3 seeds, byte 12 langs, n-grams)
 fig_translation_fingerprint: REAL, exploratory: scripts/translation_fingerprint_probe.py on main 3a2a3da (BPE 50 langs x 3 seeds + script controls + G3 second translations; char 5-gram)
-fig0_h1b_scale: REAL, provisional: interim build 2026-12-25 18:05 UTC from main 205488e845, 779 runs
-fig1_learning_curves: REAL: interim build 2026-12-25 18:05 UTC from main 205488e845, 779 runs
-fig2_rankings: REAL: interim build 2026-12-25 18:05 UTC from main 205488e845, 779 runs
-fig3_tokenizer_agreement: REAL: interim build 2026-12-25 18:05 UTC from main 205488e845, 779 runs
-fig4a_scale_un: SIMULATED (analyze.py --fake), not a result
-fig4b_scale_opensubtitles: REAL, provisional: interim build 2026-12-25 18:05 UTC from main 205488e845, 779 runs
-fig5_counterfactual: REAL, provisional: interim build 2026-12-25 18:05 UTC from main 205488e845, 779 runs
-fig6_ngram_baseline: REAL: interim build 2026-12-25 18:05 UTC from main 205488e845, 779 runs
+fig0_h1b_scale: REAL, provisional: interim build 2026-12-25 22:57 UTC from main be0aafc10f, 799 runs
+fig1_learning_curves: REAL: interim build 2026-12-25 22:57 UTC from main be0aafc10f, 799 runs
+fig2_rankings: REAL: interim build 2026-12-25 22:57 UTC from main be0aafc10f, 799 runs
+fig3_tokenizer_agreement: REAL: interim build 2026-12-25 22:57 UTC from main be0aafc10f, 799 runs
+fig4a_scale_un: REAL, provisional: interim build 2026-12-25 22:57 UTC from main be0aafc10f, 799 runs
+fig4b_scale_opensubtitles: REAL, provisional: interim build 2026-12-25 22:57 UTC from main be0aafc10f, 799 runs
+fig5_counterfactual: REAL: interim build 2026-12-25 22:57 UTC from main be0aafc10f, 799 runs
+fig6_ngram_baseline: REAL: interim build 2026-12-25 22:57 UTC from main be0aafc10f, 799 runs

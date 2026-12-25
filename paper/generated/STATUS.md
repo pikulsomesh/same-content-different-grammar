@@ -1,6 +1,6 @@
 # Paper results status (generated)
 
-Source: interim build 2026-12-25 18:05 UTC from main 205488e845, 779 runs.
+Source: interim build 2026-12-25 22:57 UTC from main be0aafc10f, 799 runs.
 
 ## Arm completeness
 
@@ -8,7 +8,7 @@ Source: interim build 2026-12-25 18:05 UTC from main 205488e845, 779 runs.
 - Bible extras (script controls): 12/12 (complete)
 - Bible extra translations (G3): 24/24 (complete)
 - Bible counterfactual, English (H4): 75/75 (complete)
-- Bible counterfactual, Hindi: 39/50 (partial, provisional)
+- Bible counterfactual, Hindi: 50/50 (complete)
 - Bible counterfactual, Turkish fusion (H2b): 30/30 (complete)
 - Synthetic, 50 languages (G3 failed; confirmatory replication of H1-H3): 0/300 (not started)
 - Synthetic counterfactual, English (H4 replication): 0/75 (not started)
@@ -18,11 +18,11 @@ Source: interim build 2026-12-25 18:05 UTC from main 205488e845, 779 runs.
 - N-gram baseline, char 5-gram (registered refit): 50/50 (complete)
 - Llama-style robustness (12 languages): 12/12 (complete)
 - UN 5 MB (G2): 18/18 (complete)
-- UN 50 MB: 0/18 (not started)
+- UN 50 MB: 2/18 (partial, provisional)
 - UN 500 MB (G2), seed 0: 0/6 (not started)
-- UN H1b + positive control, 5/50 MB: 30/48 (partial, provisional)
+- UN H1b + positive control, 5/50 MB: 35/48 (partial, provisional)
 - UN H1b + positive control, 500 MB seed 0: 0/6 (not started)
-- OpenSubtitles 5 MB / S_max (G2 secondary): 56/60 (partial, provisional)
+- OpenSubtitles 5 MB / S_max (G2 secondary): 58/60 (partial, provisional)
 - UN 500 MB seeds 1-2 (later): 0/22 (not started)
 - Capacity arm, ~40M at UN 50 MB (secondary, Mac Mini): 2/2 (complete)
 
@@ -33,7 +33,7 @@ Source: interim build 2026-12-25 18:05 UTC from main 205488e845, 779 runs.
 - H2: **inconclusive**; scenario `h2.md` ## Inconclusive; 3 placeholder(s) left for a person
 - H2b: **supported**; scenario `h2b.md` ## Supported; 6 placeholder(s) left for a person
 - H3: **inconclusive**; scenario `h3.md` ## Inconclusive; 9 placeholder(s) left for a person
-- H4: **inconclusive** (interim state text, no scenario)
+- H4: **refuted**; scenario `h4.md` ## Refuted; 9 placeholder(s) left for a person
 - G1a: **pass**; scenario `gates.md` ## G1a / ### Pass; 0 placeholder(s) left for a person
 - G2: pending (no verdict yet; 18/46 runs)
 - G3: **fail**; scenario `gates.md` ## G3 / ### Fail; 2 placeholder(s) left for a person
@@ -44,7 +44,7 @@ Source: interim build 2026-12-25 18:05 UTC from main 205488e845, 779 runs.
 - fig1_learning_curves: final
 - fig2_rankings: final
 - fig3_tokenizer_agreement: final
-- fig4a_scale_un: sim
+- fig4a_scale_un: prov
 - fig4b_scale_opensubtitles: prov
-- fig5_counterfactual: prov
+- fig5_counterfactual: final
 - fig6_ngram_baseline: final
