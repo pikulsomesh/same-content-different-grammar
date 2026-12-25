@@ -1,10 +1,10 @@
 # Run progress
 
-Generated 2026-12-25 18:02 UTC by `scripts/progress.py` from `configs/expected_runs.yaml` and `results/` on main. Running and failed states come from Train matrix jobs of the last 14 days.
+Generated 2026-12-25 23:16 UTC by `scripts/progress.py` from `configs/expected_runs.yaml` and `results/` on main. Running and failed states come from Train matrix jobs of the last 14 days.
 
 Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not committed yet · 🔄 running or queued · ❌ last job failed · ⚠️ partial results committed (job died) · `·` not started
 
-**Required runs: 708 of 761 done (93%)**, 1 finished awaiting commit, 32 running, 3 failed, 17 not started.
+**Required runs: 722 of 761 done (95%)**, 0 finished awaiting commit, 34 running, 2 failed, 3 not started.
 
 | Group | Arm | Tokenizers | Seeds | Expected | Done | Awaiting commit | Running | Failed | Missing | Done % |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -12,7 +12,7 @@ Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not c
 | [Bible extras (script controls)](#bible-extras-script-controls) | bible | bpe, byte | 0,1,2 | 12 | 12 | 0 | 0 | 0 | 0 | 100% |
 | [Bible extra translations (G3)](#bible-extra-translations-g3) | bible-xt | bpe | 0,1,2 | 24 | 24 | 0 | 0 | 0 | 0 | 100% |
 | [Bible counterfactual, English (H4)](#bible-counterfactual-english-h4) | bible-cf | bpe | 0,1,2,3,4 | 75 | 75 | 0 | 0 | 0 | 0 | 100% |
-| [Bible counterfactual, Hindi](#bible-counterfactual-hindi) | bible-cf | bpe | 0,1,2,3,4 | 50 | 43 | 0 | 0 | 0 | 7 | 86% |
+| [Bible counterfactual, Hindi](#bible-counterfactual-hindi) | bible-cf | bpe | 0,1,2,3,4 | 50 | 50 | 0 | 0 | 0 | 0 | 100% |
 | [Bible counterfactual, Turkish fusion (H2b)](#bible-counterfactual-turkish-fusion-h2b) | bible-cf | bpe, byte | 0,1,2,3,4 | 30 | 30 | 0 | 0 | 0 | 0 | 100% |
 | [Synthetic, 50 languages (G3 failed; confirmatory replication of H1-H3)](#synthetic-50-languages-g3-failed-confirmatory-replication-of-h1-h3) *(later)* | synth | bpe, byte | 0,1,2 | 300 | 0 | 0 | 0 | 0 | 300 | 0% |
 | [Synthetic counterfactual, English (H4 replication)](#synthetic-counterfactual-english-h4-replication) *(later)* | synth-cf | bpe | 0,1,2,3,4 | 75 | 0 | 0 | 0 | 0 | 75 | 0% |
@@ -22,11 +22,11 @@ Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not c
 | [N-gram baseline, char 5-gram (registered refit)](#n-gram-baseline-char-5-gram-registered-refit) | bible-ngram-char | byte | 0 | 50 | 50 | 0 | 0 | 0 | 0 | 100% |
 | [Llama-style robustness (12 languages)](#llama-style-robustness-12-languages) | bible-llama | bpe | 0 | 12 | 12 | 0 | 0 | 0 | 0 | 100% |
 | [UN 5 MB (G2)](#un-5-mb-g2) | un-5mb | bpe | 0,1,2 | 18 | 18 | 0 | 0 | 0 | 0 | 100% |
-| [UN 50 MB](#un-50-mb) | un-50mb | bpe | 0,1,2 | 18 | 1 | 1 | 16 | 0 | 0 | 6% |
-| [UN 500 MB (G2), seed 0](#un-500-mb-g2-seed-0) | un-500mb | bpe | 0 | 6 | 0 | 0 | 2 | 3 | 1 | 0% |
-| [UN H1b + positive control, 5/50 MB](#un-h1b--positive-control-550-mb) | un-5mb, un-50mb | bpe | 0,1,2 | 48 | 33 | 0 | 8 | 0 | 7 | 69% |
+| [UN 50 MB](#un-50-mb) | un-50mb | bpe | 0,1,2 | 18 | 2 | 0 | 14 | 2 | 0 | 11% |
+| [UN 500 MB (G2), seed 0](#un-500-mb-g2-seed-0) | un-500mb | bpe | 0 | 6 | 0 | 0 | 5 | 0 | 1 | 0% |
+| [UN H1b + positive control, 5/50 MB](#un-h1b--positive-control-550-mb) | un-5mb, un-50mb | bpe | 0,1,2 | 48 | 37 | 0 | 9 | 0 | 2 | 77% |
 | [UN H1b + positive control, 500 MB seed 0](#un-h1b--positive-control-500-mb-seed-0) | un-500mb | bpe | 0 | 6 | 0 | 0 | 6 | 0 | 0 | 0% |
-| [OpenSubtitles 5 MB / S_max (G2 secondary)](#opensubtitles-5-mb--s_max-g2-secondary) | os-5mb, os-smax | bpe | 0,1,2 | 60 | 58 | 0 | 0 | 0 | 2 | 97% |
+| [OpenSubtitles 5 MB / S_max (G2 secondary)](#opensubtitles-5-mb--s_max-g2-secondary) | os-5mb, os-smax | bpe | 0,1,2 | 60 | 60 | 0 | 0 | 0 | 0 | 100% |
 | [UN 500 MB seeds 1-2 (later)](#un-500-mb-seeds-1-2-later) *(later)* | un-500mb | bpe | 1,2 | 22 | 0 | 0 | 0 | 0 | 22 | 0% |
 | [Capacity arm, ~40M at UN 50 MB (secondary, Mac Mini)](#capacity-arm-40m-at-un-50-mb-secondary-mac-mini) | un-50mb-40m | bpe | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 100% |
 
@@ -34,9 +34,8 @@ Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not c
 
 Re-dispatch the Train matrix workflow for these (it skips finished runs).
 
-- `un-500mb/arb/bpe/seed0`
-- `un-500mb/eng/bpe/seed0`
-- `un-500mb/fra/bpe/seed0`
+- `un-50mb/arb/bpe/seed1`
+- `un-50mb/cmn/bpe/seed2`
 
 ## Bible, 50 languages
 
@@ -145,8 +144,8 @@ Re-dispatch the Train matrix workflow for these (it skips finished runs).
 | hin-cf-head_initial | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
 | hin-cf-gender_remove | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
 | hin-cf-prodrop | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
-| hin-cf-romanize | ✅ | ✅ | ✅ | · | · | 3/5 |
-| hin-cf-ipa | · | · | · | · | · | 0/5 |
+| hin-cf-romanize | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
+| hin-cf-ipa | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 |
 
 ## Bible counterfactual, Turkish fusion (H2b)
 
@@ -396,8 +395,8 @@ Re-dispatch the Train matrix workflow for these (it skips finished runs).
 
 | Language | bpe s0 | bpe s1 | bpe s2 | Done |
 | --- | :-: | :-: | :-: | ---: |
-| arb | ✅ | 🔄 | 🔄 | 1/3 |
-| cmn | 📦 | 🔄 | 🔄 | 0/3 |
+| arb | ✅ | ❌ | 🔄 | 1/3 |
+| cmn | ✅ | 🔄 | ❌ | 1/3 |
 | eng | 🔄 | 🔄 | 🔄 | 0/3 |
 | fra | 🔄 | 🔄 | 🔄 | 0/3 |
 | rus | 🔄 | 🔄 | 🔄 | 0/3 |
@@ -407,10 +406,10 @@ Re-dispatch the Train matrix workflow for these (it skips finished runs).
 
 | Language | bpe s0 | Done |
 | --- | :-: | ---: |
-| arb | ❌ | 0/1 |
+| arb | 🔄 | 0/1 |
 | cmn | · | 0/1 |
-| eng | ❌ | 0/1 |
-| fra | ❌ | 0/1 |
+| eng | 🔄 | 0/1 |
+| fra | 🔄 | 0/1 |
 | rus | 🔄 | 0/1 |
 | spa | 🔄 | 0/1 |
 
@@ -423,9 +422,9 @@ Re-dispatch the Train matrix workflow for these (it skips finished runs).
 | eng-cf-sov | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
 | eng-cf-consistent_head_final | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
 | eng-cf-localshuffle | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
-| eng-cf-localshuffle_p25 | ✅ | ✅ | · | 🔄 | 🔄 | 🔄 | 2/6 |
-| eng-cf-localshuffle_p10 | ✅ | · | · | 🔄 | 🔄 | 🔄 | 1/6 |
-| eng-cf-parsenoise | · | · | · | · | 🔄 | 🔄 | 0/6 |
+| eng-cf-localshuffle_p25 | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| eng-cf-localshuffle_p10 | ✅ | ✅ | ✅ | 🔄 | 🔄 | 🔄 | 3/6 |
+| eng-cf-parsenoise | ✅ | · | · | 🔄 | 🔄 | 🔄 | 1/6 |
 
 ## UN H1b + positive control, 500 MB seed 0
 
@@ -451,7 +450,7 @@ Re-dispatch the Train matrix workflow for these (it skips finished runs).
 | tur | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
 | pes | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
 | hun | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
-| fin | ✅ | ✅ | ✅ | ✅ | · | · | 4/6 |
+| fin | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
 
 ## UN 500 MB seeds 1-2 (later)
 
