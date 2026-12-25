@@ -229,10 +229,11 @@ os-smax,bpe,eng,mean_log2_bits,5.4515170479414765,1.0,1.0,1.0
 os-smax,bpe,fra,mean_log2_bits,5.487881696537784,2.0,2.0,2.0
 os-smax,bpe,spa,mean_log2_bits,5.535833256627279,3.0,3.0,3.0
 os-smax,bpe,tur,mean_log2_bits,5.5747225508957845,4.0,4.0,4.0
-os-smax,bpe,rus,mean_log2_bits,5.664736119644195,5.0,5.0,5.0
-os-smax,bpe,pes,mean_log2_bits,5.711066188101213,6.0,6.0,6.0
-os-smax,bpe,cmn,mean_log2_bits,5.751343054521065,7.0,7.0,7.0
-os-smax,bpe,arb,mean_log2_bits,5.782543404708317,8.0,8.0,8.0
+os-smax,bpe,hun,mean_log2_bits,5.607261662818356,5.0,5.0,5.0
+os-smax,bpe,rus,mean_log2_bits,5.664736119644195,6.0,6.0,6.0
+os-smax,bpe,pes,mean_log2_bits,5.711066188101213,7.0,7.0,7.0
+os-smax,bpe,cmn,mean_log2_bits,5.751343054521065,8.0,8.0,8.0
+os-smax,bpe,arb,mean_log2_bits,5.782543404708317,9.0,9.0,9.0
 un-5mb,bpe,cmn,mean_log2_bits,7.559663438913532,1.0,1.0,1.0
 un-5mb,bpe,eng,mean_log2_bits,7.600517967192356,2.0,2.0,2.0
 un-5mb,bpe,fra,mean_log2_bits,7.60911902138075,3.0,3.0,3.0
