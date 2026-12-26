@@ -227,7 +227,7 @@ os-5mb,bpe,cmn,mean_log2_bits,5.803520044370598,9.0,9.0,9.0
 os-5mb,bpe,arb,mean_log2_bits,5.82934905029402,10.0,10.0,10.0
 os-smax,bpe,eng,mean_log2_bits,5.4515170479414765,1.0,1.0,1.0
 os-smax,bpe,fra,mean_log2_bits,5.487881696537784,2.0,2.0,2.0
-os-smax,bpe,fin,mean_log2_bits,5.5349289704315305,3.0,3.0,4.0
+os-smax,bpe,fin,mean_log2_bits,5.535143253898916,3.0,3.0,4.0
 os-smax,bpe,spa,mean_log2_bits,5.535833256627279,4.0,3.0,4.0
 os-smax,bpe,tur,mean_log2_bits,5.5747225508957845,5.0,5.0,5.0
 os-smax,bpe,hun,mean_log2_bits,5.606476219262093,6.0,6.0,6.0
