@@ -1,6 +1,6 @@
 # Paper results status (generated)
 
-Source: interim build 2026-12-25 22:57 UTC from main be0aafc10f, 799 runs.
+Source: interim build 2026-12-26 03:59 UTC from main 3642727e15, 804 runs.
 
 ## Arm completeness
 
@@ -20,9 +20,9 @@ Source: interim build 2026-12-25 22:57 UTC from main be0aafc10f, 799 runs.
 - UN 5 MB (G2): 18/18 (complete)
 - UN 50 MB: 2/18 (partial, provisional)
 - UN 500 MB (G2), seed 0: 0/6 (not started)
-- UN H1b + positive control, 5/50 MB: 35/48 (partial, provisional)
+- UN H1b + positive control, 5/50 MB: 38/48 (partial, provisional)
 - UN H1b + positive control, 500 MB seed 0: 0/6 (not started)
-- OpenSubtitles 5 MB / S_max (G2 secondary): 58/60 (partial, provisional)
+- OpenSubtitles 5 MB / S_max (G2 secondary): 60/60 (complete)
 - UN 500 MB seeds 1-2 (later): 0/22 (not started)
 - Capacity arm, ~40M at UN 50 MB (secondary, Mac Mini): 2/2 (complete)
 
@@ -45,6 +45,6 @@ Source: interim build 2026-12-25 22:57 UTC from main be0aafc10f, 799 runs.
 - fig2_rankings: final
 - fig3_tokenizer_agreement: final
 - fig4a_scale_un: prov
-- fig4b_scale_opensubtitles: prov
+- fig4b_scale_opensubtitles: final
 - fig5_counterfactual: final
 - fig6_ngram_baseline: final
