@@ -743,8 +743,10 @@ os-smax,spa,bpe,2,77220fa4499c9141273ee17831efbcc828aa69bf,test,post-tag,1
 os-smax,tur,bpe,0,77220fa4499c9141273ee17831efbcc828aa69bf,test,post-tag,1
 os-smax,tur,bpe,1,77220fa4499c9141273ee17831efbcc828aa69bf,test,post-tag,1
 os-smax,tur,bpe,2,77220fa4499c9141273ee17831efbcc828aa69bf,test,post-tag,1
+un-500mb,eng-cf-identity,bpe,0,8a0224915ee39073f8ebd8cd7029f46d0255b877,test,post-tag,1
 un-50mb,arb,bpe,0,124550e00c790778819b3ed588a2c68fe681aec9,test,post-tag,1
 un-50mb,cmn,bpe,0,124550e00c790778819b3ed588a2c68fe681aec9,test,post-tag,1
+un-50mb,eng,bpe,0,8a0224915ee39073f8ebd8cd7029f46d0255b877,test,post-tag,1
 un-50mb,eng-cf-consistent_head_final,bpe,0,21c6f97f4b979e6101c107efd80cec1521034dc7,test,post-tag,1
 un-50mb,eng-cf-consistent_head_final,bpe,1,55c5090d1bec566ca1d7e91b27e55c8dbd725ee8,test,post-tag,1
 un-50mb,eng-cf-consistent_head_final,bpe,2,fd8f655e86e870e71f5653f100b12f161698df3f,test,post-tag,1
@@ -760,6 +762,7 @@ un-50mb,eng-cf-sov,bpe,2,55c5090d1bec566ca1d7e91b27e55c8dbd725ee8,test,post-tag,
 un-50mb,eng-cf-xov,bpe,0,b57c03f2c3a9d9a4556b326d2ede1a0220cce5f7,test,post-tag,1
 un-50mb,eng-cf-xov,bpe,1,9da0eae018c669e596276966338fdba74d926181,test,post-tag,1
 un-50mb,eng-cf-xov,bpe,2,9da0eae018c669e596276966338fdba74d926181,test,post-tag,1
+un-50mb,spa,bpe,0,13fd51494a0bccdaf07085e5583546961ef61a04,test,post-tag,1
 un-50mb-40m,eng-cf-identity,bpe,0,7a40cb582f07c5525d0378b28ab5afab7fab1ecd,test,post-tag,1
 un-50mb-40m,eng-cf-xov,bpe,0,7a40cb582f07c5525d0378b28ab5afab7fab1ecd,test,post-tag,1
 un-5mb,arb,bpe,0,533821243f0b1c12c852def8d1795d224bf64a3a,test,post-tag,1
@@ -788,6 +791,7 @@ un-5mb,eng-cf-localshuffle_p25,bpe,1,77220fa4499c9141273ee17831efbcc828aa69bf,te
 un-5mb,eng-cf-localshuffle_p25,bpe,2,77220fa4499c9141273ee17831efbcc828aa69bf,test,post-tag,1
 un-5mb,eng-cf-parsenoise,bpe,0,77220fa4499c9141273ee17831efbcc828aa69bf,test,post-tag,1
 un-5mb,eng-cf-parsenoise,bpe,1,77220fa4499c9141273ee17831efbcc828aa69bf,test,post-tag,1
+un-5mb,eng-cf-parsenoise,bpe,2,77220fa4499c9141273ee17831efbcc828aa69bf,test,post-tag,1
 un-5mb,eng-cf-sov,bpe,0,77220fa4499c9141273ee17831efbcc828aa69bf,test,post-tag,1
 un-5mb,eng-cf-sov,bpe,1,77220fa4499c9141273ee17831efbcc828aa69bf,test,post-tag,1
 un-5mb,eng-cf-sov,bpe,2,77220fa4499c9141273ee17831efbcc828aa69bf,test,post-tag,1
