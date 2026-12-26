@@ -1,6 +1,6 @@
 # Paper results status (generated)
 
-Source: interim build 2026-12-26 10:02 UTC from main 22e1946716, 808 runs.
+Source: interim build 2026-12-26 17:10 UTC from main 8ee36b2a8a, 812 runs.
 
 ## Arm completeness
 
@@ -18,10 +18,10 @@ Source: interim build 2026-12-26 10:02 UTC from main 22e1946716, 808 runs.
 - N-gram baseline, char 5-gram (registered refit): 50/50 (complete)
 - Llama-style robustness (12 languages): 12/12 (complete)
 - UN 5 MB (G2): 18/18 (complete)
-- UN 50 MB: 4/18 (partial, provisional)
+- UN 50 MB: 6/18 (partial, provisional)
 - UN 500 MB (G2), seed 0: 0/6 (not started)
-- UN H1b + positive control, 5/50 MB: 39/48 (partial, provisional)
-- UN H1b + positive control, 500 MB seed 0: 1/6 (partial, provisional)
+- UN H1b + positive control, 5/50 MB: 40/48 (partial, provisional)
+- UN H1b + positive control, 500 MB seed 0: 2/6 (partial, provisional)
 - OpenSubtitles 5 MB / S_max (G2 secondary): 60/60 (complete)
 - UN 500 MB seeds 1-2 (later): 0/22 (not started)
 - Capacity arm, ~40M at UN 50 MB (secondary, Mac Mini): 2/2 (complete)
