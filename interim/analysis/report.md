@@ -1,6 +1,6 @@
 # Analysis report
 
-Results `build/interim/results_included` · language table `built from typology/data/features_coded.csv + data/bible/selection.csv` · 817 runs · arms: bible (50 languages), bible-cf (29 counterfactual variants), bible-llama (12 languages), bible-ngram (52 languages, 28 counterfactual variants, 8 extra translations), bible-ngram-char (52 languages, 28 counterfactual variants, 8 extra translations), bible-xt (8 extra translations), os-5mb (10 languages), os-smax (10 languages), un-500mb (1 languages, 2 counterfactual variants), un-50mb (6 languages, 8 counterfactual variants), un-50mb-40m (2 counterfactual variants), un-5mb (6 languages, 8 counterfactual variants)
+Results `build/interim/results_included` · language table `built from typology/data/features_coded.csv + data/bible/selection.csv` · 818 runs · arms: bible (50 languages), bible-cf (29 counterfactual variants), bible-llama (12 languages), bible-ngram (52 languages, 28 counterfactual variants, 8 extra translations), bible-ngram-char (52 languages, 28 counterfactual variants, 8 extra translations), bible-xt (8 extra translations), os-5mb (10 languages), os-smax (10 languages), un-500mb (1 languages, 2 counterfactual variants), un-50mb (6 languages, 8 counterfactual variants), un-50mb-40m (2 counterfactual variants), un-5mb (6 languages, 8 counterfactual variants)
 
 Primary outcome: log2 of the total bits needed to encode each held-out verse at the final checkpoint (prereg section 4). A ranking orders languages by mean log2 bits per verse. Learning speed is the area under the mean-surprisal curve over the 20 checkpoints divided by the final surprisal.
 
@@ -102,7 +102,7 @@ R version 4.3.3 (2024-02-29), lme4 1.1.35.1, lmerTest 3.1.3. SESOI ±0.07 log2 b
 - Sensitivity shown: 5 MB yes (measured); 50 MB yes (measured); 500 MB yes (measured).
 - Control slope per doubling (localshuffle): -0.0776, 95% CI [-0.1315, -0.0237]; the control's cost shrinks with size, so a verb-final slope is not read as growth.
 - Parse-noise control (parsenoise) − identity, 5 MB: estimate 0.038 log2 bits (2.7%), 90% CI [0.032, 0.044], 95% CI [0.030, 0.046], Satterthwaite df 4.0, TOST p 0.000 → **supported**. Model: default optimizer, singular fit.
-- Parse-noise control (parsenoise) − identity, 50 MB: estimate 0.058 log2 bits (4.1%), 90% CI [0.050, 0.065], 95% CI [0.043, 0.072], Satterthwaite df 1.1, TOST p 0.029 → **supported**. Model: bobyqa.
+- Parse-noise control (parsenoise) − identity, 50 MB: estimate 0.058 log2 bits (4.1%), 90% CI [0.055, 0.061], 95% CI [0.054, 0.062], Satterthwaite df 2.0, TOST p 0.003 → **supported**. Model: default optimizer.
 - Secondary, consistent head-final − identity, 5 MB: estimate 0.075 log2 bits (5.3%), 90% CI [0.073, 0.077], 95% CI [0.072, 0.077], Satterthwaite df 4.0, TOST p 0.997 → **refuted**. Model: default optimizer, singular fit.
 - Secondary, consistent head-final − identity, 50 MB: estimate 0.083 log2 bits (5.9%), 90% CI [0.082, 0.084], 95% CI [0.082, 0.084], Satterthwaite df 52657.0, TOST p 1 → **refuted**. Model: default optimizer, singular fit.
 - Verdict: **inconclusive**.
@@ -236,7 +236,7 @@ Outcome = log2 neural bits − log2 n-gram bits per verse. The character 5-gram 
 | morphology: alternative coding (ben, ory, pes, hau, luo) | ben, ory, pes, hau, luo | inconclusive | inconclusive | inconclusive | none |
 
 
-_R models took 2307 s._
+_R models took 2269 s._
 
 
 ## Coding notes
@@ -452,7 +452,7 @@ Verse-level OLS (HC3 SEs; continuous predictors per 1 SD; content type vs `argum
 ![figures/fig7_verse_difficulty.png](figures/fig7_verse_difficulty.png)
 
 
-_Built in 2674.7 s._
+_Built in 2633.5 s._
 
 
 ## Other cost normalizations — exploratory (not registered)

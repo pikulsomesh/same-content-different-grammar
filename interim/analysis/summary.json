@@ -2,7 +2,7 @@
   "results": "build/interim/results_included",
   "languages": "built from typology/data/features_coded.csv + data/bible/selection.csv",
   "fake": false,
-  "n_runs": 817,
+  "n_runs": 818,
   "arms": [
     "bible",
     "bible-cf",
@@ -4144,30 +4144,30 @@
             "n_seeds": 3,
             "provisional": false,
             "term": "is_v",
-            "est": 0.0575789238514938,
-            "se": 0.00145948987025823,
-            "df": 1.12748604518084,
-            "p": 0.010404178049766,
+            "est": 0.0577555523810203,
+            "se": 0.000945846511231557,
+            "df": 2.00010717835442,
+            "p": 0.000267989745593973,
             "ci90": [
-              0.0499454453320189,
-              0.0652124023709688
+              0.0549937951336123,
+              0.0605173096284282
             ],
             "ci95": [
-              0.0433241961316525,
-              0.0718336515713351
+              0.0536861122821704,
+              0.0618249924798701
             ],
-            "p_tost": 0.0291572548266184,
+            "p_tost": 0.00295649808798403,
             "bounds": [
               -0.07,
               0.07
             ],
-            "pct_change": 4.0717801394081,
+            "pct_change": 4.08452238241102,
             "verdict": "supported",
-            "model_used": "bobyqa",
+            "model_used": "default optimizer",
             "converged": true,
             "singular": false,
-            "n_obs": 52660,
-            "run_sd": 0.00120280371278895
+            "n_obs": 63192,
+            "run_sd": 0.000775516969374744
           }
         ]
       },
@@ -4234,7 +4234,7 @@
         }
       ]
     },
-    "seconds": 2307.13982248306,
+    "seconds": 2268.86873531342,
     "status": "ok"
   },
   "model_spec": {
@@ -5105,7 +5105,7 @@
     "figures/fig7_verse_difficulty.png",
     "figures/fig7_verse_difficulty.pdf"
   ],
-  "seconds": 2674.7,
+  "seconds": 2633.5,
   "normalization": {
     "status": "ok",
     "label": "exploratory (not registered in prereg/)",
