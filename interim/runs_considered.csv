@@ -743,10 +743,13 @@ os-smax,spa,bpe,2,77220fa4499c9141273ee17831efbcc828aa69bf,test,post-tag,1
 os-smax,tur,bpe,0,77220fa4499c9141273ee17831efbcc828aa69bf,test,post-tag,1
 os-smax,tur,bpe,1,77220fa4499c9141273ee17831efbcc828aa69bf,test,post-tag,1
 os-smax,tur,bpe,2,77220fa4499c9141273ee17831efbcc828aa69bf,test,post-tag,1
+un-500mb,eng,bpe,0,7e4a766e010c59021ae4350215bef8e535415aed,test,post-tag,1
 un-500mb,eng-cf-identity,bpe,0,8a0224915ee39073f8ebd8cd7029f46d0255b877,test,post-tag,1
 un-500mb,eng-cf-localshuffle_p25,bpe,0,22e1946716cfac49c925bf31adcaa968b315a875,test,post-tag,1
 un-50mb,arb,bpe,0,124550e00c790778819b3ed588a2c68fe681aec9,test,post-tag,1
 un-50mb,cmn,bpe,0,124550e00c790778819b3ed588a2c68fe681aec9,test,post-tag,1
+un-50mb,cmn,bpe,1,8ee36b2a8a5a2026b5e14c4ad26e60db23ab0b2b,test,post-tag,1
+un-50mb,cmn,bpe,2,8ee36b2a8a5a2026b5e14c4ad26e60db23ab0b2b,test,post-tag,1
 un-50mb,eng,bpe,0,8a0224915ee39073f8ebd8cd7029f46d0255b877,test,post-tag,1
 un-50mb,eng-cf-consistent_head_final,bpe,0,21c6f97f4b979e6101c107efd80cec1521034dc7,test,post-tag,1
 un-50mb,eng-cf-consistent_head_final,bpe,1,55c5090d1bec566ca1d7e91b27e55c8dbd725ee8,test,post-tag,1
@@ -757,7 +760,9 @@ un-50mb,eng-cf-identity,bpe,2,8cac010ccf02f833dd84e89725a90473db5f0feb,test,post
 un-50mb,eng-cf-localshuffle,bpe,0,69794ebcffedb73e9200afefe8d4f7fcc3e58682,test,post-tag,1
 un-50mb,eng-cf-localshuffle,bpe,1,69794ebcffedb73e9200afefe8d4f7fcc3e58682,test,post-tag,1
 un-50mb,eng-cf-localshuffle,bpe,2,69794ebcffedb73e9200afefe8d4f7fcc3e58682,test,post-tag,1
+un-50mb,eng-cf-localshuffle_p10,bpe,0,2882a9b0045a4ae61f6ab3abbd93f659686f6c04,test,post-tag,1
 un-50mb,eng-cf-localshuffle_p25,bpe,0,59ce6b587b7e3e4f7972c67b327336c1bd26e975,test,post-tag,1
+un-50mb,eng-cf-parsenoise,bpe,0,22e1946716cfac49c925bf31adcaa968b315a875,test,post-tag,1
 un-50mb,eng-cf-sov,bpe,0,d63fb76909bdf342729ab369f05f1342c9e51976,test,post-tag,1
 un-50mb,eng-cf-sov,bpe,1,21c6f97f4b979e6101c107efd80cec1521034dc7,test,post-tag,1
 un-50mb,eng-cf-sov,bpe,2,55c5090d1bec566ca1d7e91b27e55c8dbd725ee8,test,post-tag,1
