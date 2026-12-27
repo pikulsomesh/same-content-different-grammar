@@ -1,6 +1,6 @@
 # Paper results status (generated)
 
-Source: interim build 2026-12-26 17:10 UTC from main 8ee36b2a8a, 812 runs.
+Source: interim build 2026-12-27 01:03 UTC from main 1722d07de1, 817 runs.
 
 ## Arm completeness
 
@@ -18,9 +18,9 @@ Source: interim build 2026-12-26 17:10 UTC from main 8ee36b2a8a, 812 runs.
 - N-gram baseline, char 5-gram (registered refit): 50/50 (complete)
 - Llama-style robustness (12 languages): 12/12 (complete)
 - UN 5 MB (G2): 18/18 (complete)
-- UN 50 MB: 6/18 (partial, provisional)
-- UN 500 MB (G2), seed 0: 0/6 (not started)
-- UN H1b + positive control, 5/50 MB: 40/48 (partial, provisional)
+- UN 50 MB: 8/18 (partial, provisional)
+- UN 500 MB (G2), seed 0: 1/6 (partial, provisional)
+- UN H1b + positive control, 5/50 MB: 42/48 (partial, provisional)
 - UN H1b + positive control, 500 MB seed 0: 2/6 (partial, provisional)
 - OpenSubtitles 5 MB / S_max (G2 secondary): 60/60 (complete)
 - UN 500 MB seeds 1-2 (later): 0/22 (not started)
@@ -35,7 +35,7 @@ Source: interim build 2026-12-26 17:10 UTC from main 8ee36b2a8a, 812 runs.
 - H3: **inconclusive**; scenario `h3.md` ## Inconclusive; 9 placeholder(s) left for a person
 - H4: **refuted**; scenario `h4.md` ## Refuted; 9 placeholder(s) left for a person
 - G1a: **pass**; scenario `gates.md` ## G1a / ### Pass; 0 placeholder(s) left for a person
-- G2: pending (no verdict yet; 18/46 runs)
+- G2: pending (no verdict yet; 19/46 runs)
 - G3: **fail**; scenario `gates.md` ## G3 / ### Fail; 2 placeholder(s) left for a person
 
 ## Figures
