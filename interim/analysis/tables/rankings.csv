@@ -239,8 +239,8 @@ un-500mb,bpe,eng,mean_log2_bits,7.120099072065517,1.0,1.0,1.0
 un-50mb,bpe,fra,mean_log2_bits,7.162916071275203,1.0,1.0,2.0
 un-50mb,bpe,eng,mean_log2_bits,7.165737824806023,2.0,1.0,2.0
 un-50mb,bpe,cmn,mean_log2_bits,7.183098184518083,3.0,3.0,3.0
-un-50mb,bpe,spa,mean_log2_bits,7.200964822382016,4.0,4.0,4.0
-un-50mb,bpe,rus,mean_log2_bits,7.233716226629806,5.0,5.0,5.0
+un-50mb,bpe,spa,mean_log2_bits,7.199745895646944,4.0,4.0,4.0
+un-50mb,bpe,rus,mean_log2_bits,7.233369769486406,5.0,5.0,5.0
 un-50mb,bpe,arb,mean_log2_bits,7.299673045034054,6.0,6.0,6.0
 un-5mb,bpe,cmn,mean_log2_bits,7.559663438913532,1.0,1.0,1.0
 un-5mb,bpe,eng,mean_log2_bits,7.600517967192356,2.0,2.0,2.0

@@ -783,7 +783,9 @@ un-50mb,fra,bpe,1,b3eb7829f0bcd818e6bd008f4bf4e71f24bf8955,test,post-tag,1
 un-50mb,fra,bpe,2,cfa005d3b0ac44ff357167736cf52988119355f9,test,post-tag,1
 un-50mb,rus,bpe,0,3642727e152c95c3647be0b8169be9a2a38db898,test,post-tag,1
 un-50mb,rus,bpe,1,cfa005d3b0ac44ff357167736cf52988119355f9,test,post-tag,1
+un-50mb,rus,bpe,2,19e7a5d85f0844945a88d12bed4db5018bb3c764,test,post-tag,1
 un-50mb,spa,bpe,0,13fd51494a0bccdaf07085e5583546961ef61a04,test,post-tag,1
+un-50mb,spa,bpe,1,19e7a5d85f0844945a88d12bed4db5018bb3c764,test,post-tag,1
 un-50mb,spa,bpe,2,822aa4e79ae2c0a46f6c946378ec3a29b4821a07,test,post-tag,1
 un-50mb-40m,eng-cf-identity,bpe,0,7a40cb582f07c5525d0378b28ab5afab7fab1ecd,test,post-tag,1
 un-50mb-40m,eng-cf-xov,bpe,0,7a40cb582f07c5525d0378b28ab5afab7fab1ecd,test,post-tag,1
