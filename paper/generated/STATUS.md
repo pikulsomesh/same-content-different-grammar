@@ -1,6 +1,6 @@
 # Paper results status (generated)
 
-Source: interim build 2026-12-27 19:55 UTC from main 2a6057025e, 830 runs.
+Source: interim build 2026-12-28 00:20 UTC from main d0c8584d7a, 832 runs.
 
 ## Arm completeness
 
@@ -18,7 +18,7 @@ Source: interim build 2026-12-27 19:55 UTC from main 2a6057025e, 830 runs.
 - N-gram baseline, char 5-gram (registered refit): 50/50 (complete)
 - Llama-style robustness (12 languages): 12/12 (complete)
 - UN 5 MB (G2): 18/18 (complete)
-- UN 50 MB: 16/18 (partial, provisional)
+- UN 50 MB: 18/18 (complete)
 - UN 500 MB (G2), seed 0: 1/6 (partial, provisional)
 - UN H1b + positive control, 5/50 MB: 47/48 (partial, provisional)
 - UN H1b + positive control, 500 MB seed 0: 2/6 (partial, provisional)
