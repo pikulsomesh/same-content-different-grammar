@@ -53,3 +53,17 @@ is authoritative for those. Negative results are in [`NEGATIVE_RESULTS.md`](NEGA
 | Hard deadline for all runs and the paper: 3 January 2027; leftover Colab units may be used for training | Author | PR 210 adds a Colab arm runner |
 | Mac Mini available to the project through about 1 January; clean up data and checkpoints after each arm and push results | Author | |
 | Keep every negative result in the paper and the repository, and keep everything needed to continue the work in the repository or the handoff bundle | Author | This log, `NEGATIVE_RESULTS.md`, `HANDOFF.md`, paper appendix "Negative, null and inconclusive results" |
+
+## 23–31 December 2026: closing the runs and the paper
+
+| Decision | By | Notes |
+|---|---|---|
+| UN 50 MB: H1b core keeps seeds 0–2; every other 50 MB run trains seed 0 first, seeds 1–2 only if capacity allows | Default | DEVIATIONS 2026-12-23; hosted capacity measured at about 6 concurrent jobs, not 15 |
+| Synthetic corpus: "Use as much as is. Don't worry about the registration." Length checks dropped to maximize the corpus | Author (23 Dec) | Logged as a deviation |
+| Colab units exhausted; stop the synthetic corpus at what is on Drive (42,076 documents, no Esperanto); no `synth-corpus-v1` release and no synthetic training | Author (23 Dec) | Finishing it later would cost about $15 on Bedrock; every Bible verdict stays provisional |
+| Freed hosted time goes to UN 50 MB seeds 1–2; Mac Mini runs OpenSubtitles 5/15 MB, then the 40M capacity arm | Default | All complete by 28 Dec |
+| Use renewed Colab units for the synthetic corpus when they appear | Author (31 Dec) | None had appeared on 31 Dec; that work is paused |
+| UN 500 MB runs stalled after the chained-restart limit of 8 was hit on 26 Dec; restarted from their checkpoints on 31 Dec | Default | Training thread; limit to be raised |
+| Finalize the paper from every finished result (`\draftfalse`, fixed date 31 Dec 2026); H1b and G2 carry state text until the 500 MB runs land, then regenerate automatically | Author asked "wrap up the paper"; details default | PR 325 |
+| H1b slope model restricted to sizes where both variant and identity exist (bug fix, not a test change) | Default | PR 325; the old model gave −0.041 per doubling from an identity-only 500 MB tier |
+| Report the UN parse-noise control beside H1b in the main text, because it costs as much as verb-final order | Default | Exploratory comparison; the control itself is registered |

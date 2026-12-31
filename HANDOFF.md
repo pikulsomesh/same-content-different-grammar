@@ -5,9 +5,10 @@ this repository and the handoff bundle (a zip of the papers, outside documents a
 [What is outside the repository](#what-is-outside-the-repository)), you should be able to see everything that was
 decided, everything that worked and did not, what is still running, and how to carry on.
 
-**State as of 23 December 2026.** Training is about half done, the pre-registration is frozen, one gate check has
-failed, and the paper is a complete draft with interim results. The hard deadline for all runs and the paper is
-**3 January 2027**.
+**State as of 31 December 2026.** Every arm is complete except the UN 500 MB tier, which is still training. The
+pre-registration is frozen, the translation-noise gate (G3) failed, the synthetic corpus it calls for was stopped
+unfinished and never trained on, and the paper is final for every finished result (`\draftfalse`, PR 325). The hard
+deadline for all runs and the paper is **3 January 2027**.
 
 ## Read in this order
 
@@ -25,40 +26,37 @@ failed, and the paper is a complete draft with interim results. The hard deadlin
 
 ## Where the study stands
 
-| Test | What it asks | Verdict at the last interim (22 Dec, 20:47 UTC) |
+| Test | What it asks | Verdict (build of 28 Dec, 00:20 UTC, 832 runs) |
 |---|---|---|
-| G1a | Bible rankings stable across seeds | incomplete (bytes) |
-| G2 | UN rankings at 5 MB match 500 MB | not testable yet (no 500 MB run finished) |
-| **G3** | Translation noise small relative to language | **failed** (0.405 vs 0.20; final) |
+| G1a | Bible rankings stable across seeds | passed (0.990) |
+| G2 | UN rankings at 5 MB match 500 MB | not evaluable yet (1 of 6 languages at 500 MB); OpenSubtitles secondary ρ 0.988 |
+| **G3** | Translation noise small relative to language | **failed** (0.405 vs 0.20) |
 | H1 | SOV vs SVO within 5% | inconclusive, low-powered |
-| H1b | Verb-final English within 5% at 5/50/500 MB (the headline) | not run yet |
+| H1b | Verb-final English within 5% at 5/50/500 MB (the headline) | inconclusive: +3.1% / +4.1% at 5 / 50 MB, 500 MB pending; **the parse-noise control costs as much** |
 | H2 | Agglutinative vs fusional within 5% (bytes) | inconclusive, low-powered |
-| H2b | Fusionalized Turkish within 5% | supported (cost small but nonzero) |
+| H2b | Fusionalized Turkish within 5% | supported (+1.1% BPE, +2.9% bytes); flexive secondary refuted under bytes |
 | H3 | Writing system beats each grammar block | inconclusive |
-| H4 | A single edit changes speed but not endpoint | inconclusive (0 of 5) |
+| H4 | A single edit changes speed but not endpoint | refuted (0 of 7; every edit costs 0.6–3.1%, none changes speed) |
 
-Because G3 failed, the registered plan requires the 50-language **synthetic corpus**, and every Bible-arm verdict
-stays provisional until the synthetic arm agrees in direction (prereg §2; `python -m scdg.analysis replicate`).
-The paper was reframed around this: confirmatory verdicts first, then the exploratory finding that content and
-translation, not language, dominate the Bible numbers (`docs/exploratory-content-share.md`,
-`docs/exploratory-translation-fingerprint.md`).
+Because G3 failed, the registered plan requires the 50-language **synthetic corpus**. Generation stopped at 42,076
+documents when Colab units ran out (23 Dec), and no synthetic model was trained, so every Bible-arm verdict stays
+provisional (prereg §2). The paper leads with the causal edits, reports that their costs match parse-noise
+controls, and treats the 50-language arm as a descriptive backdrop dominated by content and translation.
 
-Run completeness (interim): Bible 219/300; English edits 41/75; Hindi edits 0/50; Turkish H2b 21/30; G3 extra
-translations 24/24; n-gram baselines and Llama robustness complete; UN 5 MB 9/18; UN 50 MB and 500 MB 0; H1b and
-positive control 0/54; OpenSubtitles 22/60; synthetic 0/455 (corpus being generated). `configs/expected_runs.yaml`
-lists every registered run; `python scripts/interim.py` reports what is in.
+Run completeness: all Bible, counterfactual, n-gram, Llama, UN 5 MB, UN 50 MB, OpenSubtitles and capacity runs are
+in. UN 500 MB seed 0: 3 of 12 (English, identity, 25% shuffle); the other 9 were restarted from checkpoints on 31
+Dec after a chained-restart limit stalled them. UN 500 MB seeds 1–2 and the synthetic arms (455 runs) were not run.
+`configs/expected_runs.yaml` lists every registered run; `results/PROGRESS.md` on the `progress` branch shows them.
 
 ## What is running and what comes next
 
 | Work | Where | State and next step |
 |---|---|---|
-| Bible arm (BPE done, bytes finishing), English/Hindi/Turkish edits | GitHub-hosted runners via `train-matrix.yml` | Results arrive through `collect-results.yml`, which opens auto-merging `Results:` PRs |
-| UN 500 MB identity + verb-final (H1b), seed 0 | Hosted runners, chained ~6 h hops (about 34 h per run) | Restarted after an out-of-memory failure (PR 152); chains automatically |
-| UN 5/50 MB six languages, H1b core, positive control, parse noise | Hosted runners | To re-dispatch once the Bible byte arm is done (`train-matrix.yml` with arm `un-5mb`/`un-50mb`, `configs/scale.yaml`; see the example below) |
-| OpenSubtitles 5 MB / 15 MB, then the 40M capacity arm | Mac Mini self-hosted runners (`mac-queue.yml`, `configs/mac_queue.toml`) | Queued; the Mac Mini is available to the project through about 1 January |
-| Synthetic corpus | Google Colab (`notebooks/synth_corpus_colab.ipynb`, Gemma 4 26B-A4B on vLLM) | Generating to the owner's Google Drive; then uploaded as release `synth-corpus-v1` (`docs/synthetic-handoff.md`) |
-| Synthetic arm training (300 runs + 155 edit runs) | Hosted runners (arms `synth`, `synth-cf`) | Starts once the release asset exists; open PR 210 would let a whole arm train on a Colab GPU instead |
-| Paper results | `paper-results.yml` after each Analysis build | Regenerates `paper/generated/` (verdict paragraphs, macros); never type numbers into section files |
+| UN 500 MB seed 0 (verb-final, S-O-V-X, five UN languages, positive/parse-noise controls) | Hosted runners, chained ~6 h hops (about 34 h per run) | Restarted 31 Dec; results merge through `Results:` PRs, then Analysis and `paper-results.yml` regenerate the H1b and G2 text, figures and abstract sentence |
+| Paper | `paper/` | Final for the finished arms (PR 325). After the 500 MB build, check the regenerated H1b/G2 paragraphs, the abstract/intro sentences that say the 500 MB run had not finished, and `app_negative.tex`; rebuild with `make arxiv` |
+| Synthetic corpus | Owner's Google Drive (`MyDrive/scdg-synth/phase2-full`, 42,076 docs) | Paused; finish when Colab units renew (or about $15 on Bedrock), then release `synth-corpus-v1` and train arms `synth`/`synth-cf` (`docs/synthetic-handoff.md`) |
+| Weights | GitHub Actions artifacts | Fetch before they expire (first 21 March 2027): `scripts/release/fetch_weights.py --download` |
+| Mac Mini | Self-hosted runners | Idle; OpenSubtitles and capacity arms done. Clean up `~/scdg/data` and checkpoints |
 
 Example dispatch (restarting the UN 500 MB chain by hand if automatic chaining fails):
 
@@ -71,8 +69,8 @@ gh api -X POST repos/pikulsomesh/same-content-different-grammar/actions/workflow
   -f inputs[resume_from_run]=<last run id>
 ```
 
-Open pull requests at handoff: **#210** (train on CUDA, Colab arm runner), **#166** (exploratory ranking
-stability; text already used in the paper, not merged), and bot `Results:` PRs that merge themselves.
+Open pull requests at handoff: **#325** (final paper text, this package; #210, CUDA training, merged), **#166** (exploratory ranking stability; text already in the paper, not merged), bot `Results:` PRs that merge
+themselves, and a stale bot PR **#287** (opened 25 Dec, not merged; check whether its runs are already on `main`).
 
 ## Rules the code and paper depend on
 
