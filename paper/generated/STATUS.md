@@ -1,6 +1,6 @@
 # Paper results status (generated)
 
-Source: interim build 2026-12-28 00:20 UTC from main d0c8584d7a, 832 runs.
+Source: interim build 2026-12-31 23:02 UTC from main 9ec363d0c4, 832 runs.
 
 ## Arm completeness
 
