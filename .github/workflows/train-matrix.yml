@@ -55,7 +55,7 @@ on:
         description: "Only these runs, 'lang|tokenizer|seed' comma list (set by automatic chaining)"
         default: ""
       chain_depth:
-        description: "Automatic chaining hop number (the collect job re-dispatches unfinished runs up to 8 hops)"
+        description: "Automatic chaining hop number (a timed-out run re-dispatches itself up to 20 hops; UN 500 MB needs ~9)"
         default: "0"
       extra_args:
         description: "Extra scdg.train flags, e.g. '--eval-split dev --max-steps 100' for pilots (pilot arms only)"
@@ -184,6 +184,13 @@ jobs:
             mkdir -p "${{ matrix.out }}" && mv "$RUNNER_TEMP/work/curve.jsonl" "${{ matrix.out }}/"
             echo "resuming from $(cat "$RUNNER_TEMP/work/checkpoint/meta.json" 2>/dev/null)"
           fi
+      - name: Add swap (a 500 MB tokenizer can exceed the runner's 16 GB while training BPE)
+        if: inputs.runs_on == 'ubuntu-latest' && contains(inputs.arm, '500mb')
+        run: |
+          sudo swapoff -a || true
+          sudo fallocate -l 48G /mnt/scdg.swap && sudo chmod 600 /mnt/scdg.swap
+          sudo mkswap /mnt/scdg.swap >/dev/null && sudo swapon /mnt/scdg.swap
+          free -g
       - name: Train
         # stop before the job limit so the checkpoint (saved every 30 min) can be uploaded for chaining
         timeout-minutes: ${{ fromJSON(inputs.train_timeout_minutes) }}
@@ -242,7 +249,7 @@ jobs:
       - name: Chain this run now (resume from its checkpoint in a new dispatch)
         # Each timed-out job re-dispatches itself right away, so a long run never waits for the rest of
         # its matrix (or for a free runner for the collect job) before its next hop starts.
-        if: always() && steps.unfinished.outputs.keep == 'true' && fromJSON(inputs.chain_depth) < 8
+        if: always() && steps.unfinished.outputs.keep == 'true' && fromJSON(inputs.chain_depth) < 20
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
