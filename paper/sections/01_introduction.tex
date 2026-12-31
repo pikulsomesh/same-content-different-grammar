@@ -30,9 +30,8 @@ grammar, not the SOV type. A consistently head-final variant is shown beside it 
 10\%, 25\% or all sentences, shows how large a cost the comparison can detect. If the SOV penalty
 across natural languages is a property of word order, it should appear here. Because the model is fixed at about 10M parameters, H1b tests a
 data account of that gap; it cannot test an account in which the gap comes from model size, which
-only the secondary 40M capacity arm touches. For this version, 5 and 50\,MB have three seeds and the
-500\,MB tier at most one; the first 500\,MB attempt failed and is being rerun, so any 500\,MB result is
-provisional and the scale results may be incomplete.
+only the secondary 40M capacity arm touches. In this version 5 and 50\,MB have three seeds each, and at 500\,MB the
+verb-final run had not finished, so the scale question stops at 50\,MB.
 
 Comparisons across real languages cannot separate one feature from the features it travels with:
 verb-final languages usually also have postpositions and case \citep{dryer2013wals}. Following
@@ -58,8 +57,7 @@ we measure grammar by editing one feature of one text.
 All hypotheses, tests and equivalence margins were registered before any reported run was trained.
 One pipeline pilot, run before the trainer had a guard against it, scored the test books once under
 a provisional configuration; \cref{app:prereg} lists what was seen. The whole study runs on
-GitHub-hosted CPU runners and one Mac Mini (on its built-in Apple GPU), with no rented or discrete GPU \tbd{total runs and compute hours from
-\cref{app:repro}}.
+GitHub-hosted CPU runners and one Mac Mini (on its built-in Apple GPU), with no rented or discrete GPU (\ResNRuns{} runs; \cref{app:repro}).
 
 \paragraph{Contributions.}
 \begin{enumerate}[leftmargin=*]
@@ -68,10 +66,12 @@ GitHub-hosted CPU runners and one Mac Mini (on its built-in Apple GPU), with no 
         with the natural-language gap at the same size and calibrated at 5 and 50\,MB by a graded
         positive control (H1b). At a fixed model size this tests a data account of the SOV gap, not a
         model-size account.
-        \result{estimate at each size}.
+        It costs less than 5\% at 5 and 50\,MB, but no more than a parse-noise control that keeps English
+        order, so no part of it can be attributed to verb-finality.
   \item Effect sizes of single-feature edits to the English, Hindi and Turkish New Testament,
         on final quality and on the learning curve, with three signed predictions registered in
-        advance (H2b, H4). \result{largest effects}.
+        advance (H2b, H4). Every information-preserving edit costs less than 5\% but more than zero, none
+        detectably changes learning speed, and the signed predictions about speed were not supported.
   \item Learning curves for 50 languages on content-parallel text under one recipe, compared with a
         5-gram baseline, and registered tests that can only bound the cross-language effects of
         word order, morphology and script (H1--H3). The ranking is set early in training and is stable

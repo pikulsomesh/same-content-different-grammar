@@ -312,7 +312,9 @@ H1B_VARIANTS = (  # (variant, label, role); role decides the marker fill
     ("xov", "verb-final (X-O-V), H1b primary", "confirmatory"),
     ("sov", "S-O-V-X (core S/O/V order), secondary", "secondary"),
     ("consistent_head_final", "consistently head-final, secondary", "secondary"),
-    ("localshuffle", "local shuffle, positive control", "control"),
+    ("localshuffle", "local shuffle (all sentences), positive control", "control"),
+    ("localshuffle_p25", "local shuffle (25% of sentences), positive control", "control"),
+    ("parsenoise", "parse noise (sibling swaps, order kept), control", "control"),
 )
 
 

@@ -1,0 +1,157 @@
+{
+ "workflow_runs": 335,
+ "groups": {
+  "train-matrix.yml|hosted|bible-cf-pilot|failure": {
+   "jobs": 1,
+   "hours": 0.02
+  },
+  "train-matrix.yml|hosted|bible-cf|cancelled": {
+   "jobs": 100,
+   "hours": 748.6
+  },
+  "train-matrix.yml|hosted|bible-cf|success": {
+   "jobs": 160,
+   "hours": 66.38
+  },
+  "train-matrix.yml|hosted|bible-llama|success": {
+   "jobs": 12,
+   "hours": 3.95
+  },
+  "train-matrix.yml|hosted|bible-pilot|cancelled": {
+   "jobs": 1,
+   "hours": 1.5
+  },
+  "train-matrix.yml|hosted|bible-pilot|failure": {
+   "jobs": 2,
+   "hours": 0.31
+  },
+  "train-matrix.yml|hosted|bible-pilot|success": {
+   "jobs": 2,
+   "hours": 1.42
+  },
+  "train-matrix.yml|hosted|bible-xt|success": {
+   "jobs": 24,
+   "hours": 8.36
+  },
+  "train-matrix.yml|hosted|bible|cancelled": {
+   "jobs": 119,
+   "hours": 1354.38
+  },
+  "train-matrix.yml|hosted|bible|success": {
+   "jobs": 312,
+   "hours": 253.94
+  },
+  "train-matrix.yml|hosted|plan/collect|cancelled": {
+   "jobs": 8,
+   "hours": 5.93
+  },
+  "train-matrix.yml|hosted|plan/collect|success": {
+   "jobs": 581,
+   "hours": 7.16
+  },
+  "train-matrix.yml|hosted|un-500mb|cancelled": {
+   "jobs": 2,
+   "hours": 41.04
+  },
+  "train-matrix.yml|hosted|un-500mb|failure": {
+   "jobs": 99,
+   "hours": 519.54
+  },
+  "train-matrix.yml|hosted|un-500mb|success": {
+   "jobs": 3,
+   "hours": 10.24
+  },
+  "train-matrix.yml|hosted|un-50mb|cancelled": {
+   "jobs": 30,
+   "hours": 504.67
+  },
+  "train-matrix.yml|hosted|un-50mb|failure": {
+   "jobs": 168,
+   "hours": 909.93
+  },
+  "train-matrix.yml|hosted|un-50mb|success": {
+   "jobs": 41,
+   "hours": 124.77
+  },
+  "train-matrix.yml|hosted|un-5mb|cancelled": {
+   "jobs": 39,
+   "hours": 198.41
+  },
+  "train-matrix.yml|hosted|un-5mb|success": {
+   "jobs": 42,
+   "hours": 131.46
+  },
+  "train-matrix.yml|hosted|un-recipe-pilot-lr1e-3-b256|failure": {
+   "jobs": 1,
+   "hours": 0.01
+  },
+  "train-matrix.yml|hosted|un-recipe-pilot-lr1e-3-b256|success": {
+   "jobs": 1,
+   "hours": 1.69
+  },
+  "train-matrix.yml|hosted|un-recipe-pilot-lr1e-3-b32|failure": {
+   "jobs": 1,
+   "hours": 0.01
+  },
+  "train-matrix.yml|hosted|un-recipe-pilot-lr1e-3-b32|success": {
+   "jobs": 1,
+   "hours": 2.48
+  },
+  "train-matrix.yml|hosted|un-recipe-pilot-lr2e-3-b256|failure": {
+   "jobs": 1,
+   "hours": 0.02
+  },
+  "train-matrix.yml|hosted|un-recipe-pilot-lr2e-3-b256|success": {
+   "jobs": 1,
+   "hours": 2.87
+  },
+  "train-matrix.yml|hosted|un-recipe-pilot-lr2e-3-b32|failure": {
+   "jobs": 1,
+   "hours": 0.02
+  },
+  "train-matrix.yml|hosted|un-recipe-pilot-lr2e-3-b32|success": {
+   "jobs": 1,
+   "hours": 1.7
+  },
+  "train-matrix.yml|hosted|un-recipe-pilot-lr5e-4-b256|failure": {
+   "jobs": 1,
+   "hours": 0.01
+  },
+  "train-matrix.yml|hosted|un-recipe-pilot-lr5e-4-b256|success": {
+   "jobs": 1,
+   "hours": 2.96
+  },
+  "train-matrix.yml|hosted|un-recipe-pilot-lr5e-4-b32|failure": {
+   "jobs": 1,
+   "hours": 0.01
+  },
+  "train-matrix.yml|hosted|un-recipe-pilot-lr5e-4-b32|success": {
+   "jobs": 1,
+   "hours": 3.0
+  },
+  "train-matrix.yml|mac-mini|os-5mb|success": {
+   "jobs": 30,
+   "hours": 43.61
+  },
+  "train-matrix.yml|mac-mini|os-smax|success": {
+   "jobs": 30,
+   "hours": 129.16
+  },
+  "train-matrix.yml|mac-mini|un-50mb-40m|success": {
+   "jobs": 2,
+   "hours": 31.19
+  },
+  "train-matrix.yml|mac-mini|un-pilot|failure": {
+   "jobs": 2,
+   "hours": 0.08
+  },
+  "train-matrix.yml|mac-mini|un-pilot|success": {
+   "jobs": 1,
+   "hours": 0.06
+  }
+ },
+ "hours_by_runner_kind": {
+  "hosted": 4906.8,
+  "mac-mini": 204.1
+ }
+}
