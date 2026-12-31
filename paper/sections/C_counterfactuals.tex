@@ -230,4 +230,14 @@ EWT sentences average 12.6 words against about 29.5 in UN text, so for UN text t
 adposition + relative clause order, 64.8\% for consistently head-final English, 63.6\% and 67.6\% for
 Hindi SVO and VSO (hence exploratory), 80.1\% for Hindi adposition + relative clause order, and 82--97\%
 for case, gender and pro-drop (\path{results/counterfactual/ud_parser_check.md}).
-\tbd{H1b hand-check accuracy per size; share of UN sentences changed per size}.
+On the UN text, the verb-final rule changes 89.8\%, 88.3\% and 87.9\% of training sentences at 5, 50
+and 500\,MB and 82.5\% of test sentences; S-O-V-X changes 75.8\%, 73.6\% and 72.6\% (69.4\% of test); the
+consistently head-final stack 95--96\%; and the parse-noise control 26\% at every size
+(\path{results/counterfactual/un_h1b_changed_share.md}). The registered 100-sentence hand check per size was
+prepared but not carried out, so we have no hand-check accuracy for the UN variants; the EWT agreement above
+is the only measure of parse quality, and it is an upper bound for UN text. On the UN arm the parse-noise
+control, one swap of two sibling constituents in about 26\% of sentences, costs about as much as the verb-final
+edit that changes 88\% of them (descriptive seed means against the identity control: $+0.038$ against $+0.044$
+$\lb$ bits per sentence at 5\,MB, $+0.058$ against $+0.057$ at 50\,MB). The verb-final cost is therefore no larger
+than the cost of the disorder that parser errors at the measured rate could add, and the two cannot be told
+apart (exploratory comparison; the parse-noise control is not part of the registered H1b test).

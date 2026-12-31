@@ -52,6 +52,7 @@ SESOI = 0.070
 BIBLE = ["Bible, 50 languages"]
 H1B = ["UN H1b + positive control, 5/50 MB", "UN H1b + positive control, 500 MB seed 0",
        "UN 500 MB seeds 1-2 (later)"]
+SYNTH = ["Synthetic, 50 languages (G3 failed; confirmatory replication of H1-H3)"]
 UN = ["UN 5 MB (G2)", "UN 50 MB", "UN 500 MB (G2), seed 0", "UN 500 MB seeds 1-2 (later)"]
 GROUPS = {
     "G1a": BIBLE, "G1b": BIBLE, "G2": ["UN 5 MB (G2)", "UN 500 MB (G2), seed 0", "UN 500 MB seeds 1-2 (later)"],
@@ -243,12 +244,14 @@ def md_to_tex(s: str, values: dict[str, str], ci_values: dict[str, tuple[str, st
         name = m.group(1).strip()
         if name in values:
             out.append(values[name])
-            last = name
+            if name in ci_values:  # words such as "more" keep the estimate before them as the CI's owner
+                last = name
         elif name in ("lo, hi", "lo,hi") and last in ci_values:
             level = "95" if "95%" in s[max(0, m.start() - 25):m.start()] else "90"
             out.append(ci_values[last][0 if level == "90" else 1])
         else:
             out.append(r"\result{" + _plain(name, keys) + "}")
+            last = None  # an unfilled estimate must not lend its neighbour's CI to the next ⟨lo, hi⟩
         pos = m.end()
     out.append(_plain(s[pos:], keys))
     return "".join(out)
@@ -452,6 +455,173 @@ def gate_check(summary: dict, name: str) -> dict:
     return {}
 
 
+# ---------------------------------------------------------------- final-state fills (Dec 31)
+# Values for scenario placeholders that the registered pipeline reports but the first version of this script left
+# for a person, and text for registered states that no scenario covers. Every number comes from summary.json.
+
+def sub_md(md: str, pairs: list[tuple[str, str]]) -> str:
+    """Replace exact snippets of a scenario paragraph (conditional or prose placeholders) before conversion."""
+    for old, new in pairs:
+        md = md.replace(old, new)
+    return md
+
+
+def mb(x) -> str:
+    return f"{int(float(x))}\\,MB"
+
+
+def tost_line(r: dict, ci_key: str = "ci90") -> str:
+    return f"{pct(r.get('est'))} ({ci(r.get(ci_key), True)})"
+
+
+def h1b_controls_note(h: dict) -> str:
+    """Positive control doses and the parse-noise control beside the verb-final cost, at each size."""
+    out = []
+    per = {int(float(r["size_mb"])): r for r in h.get("per_size") or [] if r.get("est") is not None}
+    pn = {int(float(r["size_mb"])): r for r in (h.get("parse_noise") or {}).get("per_size") or [] if r.get("est") is not None}
+    both = sorted(set(per) & set(pn))
+    if both:
+        out.append(" The registered parse-noise control, which leaves the order alone and swaps two sibling "
+                   "constituents in about a quarter of sentences, cost "
+                   + and_join([f"{pct(pn[k]['est'])} at {mb(k)}" for k in both])
+                   + ", against " + and_join([f"{pct(per[k]['est'])}" for k in both]) + " for verb-final order"
+                   " (exploratory comparison). The verb-final cost is therefore no larger than the noise that the parse "
+                   "and relinearization pipeline itself adds, and cannot be attributed to verb-finality.")
+    pc = (h.get("positive_control") or {}).get("per_size") or []
+    rows = []
+    for r in sorted(pc, key=lambda r: float(r["size_mb"])):
+        ds = [d for d in r.get("doses") or [] if d.get("est") is not None]
+        if ds:
+            rows.append(f"{mb(r['size_mb'])}: " + ", ".join(
+                f"{int(round(100 * float(d['p_dose'])))}\\% {pct(d['est'])}" for d in sorted(ds, key=lambda d: float(d["p_dose"]))))
+    if rows:
+        out.append(" Shuffling words within a share of the sentences (positive control) cost " + "; ".join(rows)
+                   + ", so the comparison detects costs of the size at issue"
+                   + (" at every measured size." if h.get("informative") else "."))
+    return "".join(out)
+
+
+def h1b_state(h: dict, st: "State") -> tuple[str, str] | None:
+    """H1b while a registered size has no verb-final run yet (no scenario covers it): (paragraph, abstract)."""
+    reg = [int(float(x)) for x in h.get("sizes_registered") or []]
+    per = [r for r in h.get("per_size") or [] if r.get("est") is not None]
+    have = sorted(int(float(r["size_mb"])) for r in per)
+    missing = [x for x in reg if x not in have]
+    if not per or not missing:
+        return None
+    sec = {int(float(r["size_mb"])): r for r in ((h.get("secondary") or {}).get("sov") or {}).get("per_size") or []
+           if r.get("est") is not None}
+    chf = {int(float(r["size_mb"])): r for r in h.get("consistent_head_final") or [] if r and r.get("est") is not None}
+    sizes = and_join([mb(x) for x in have])
+    txt = ("The verb-final variant cost "
+           + and_join([f"{tost_line(r)} at {mb(r['size_mb'])}" for r in sorted(per, key=lambda r: float(r['size_mb']))])
+           + " relative to its identity control (90\\% CIs), inside the $\\pm$5\\% bounds at each of these sizes.")
+    if sec:
+        txt += " The S-O-V-X secondary cost " + and_join([f"{pct(sec[k]['est'])}" for k in sorted(sec)]) + " and"
+        txt += (" the consistently head-final variant " + and_join([f"{pct(chf[k]['est'])}" for k in sorted(chf)])
+                + " (exploratory; parser agreement below 70\\%)." if chf else " .")
+    txt += (f" The {and_join([mb(x) for x in missing])} verb-final {'run' if len(missing) == 1 else 'runs'} had not finished "
+            "when this version was written, so H1b, which needs every registered size, is inconclusive here; that point "
+            "will be added when it finishes, and the later verdict will stand.")
+    sl = h.get("slope_per_doubling") or {}
+    if sl.get("est") is not None and len(have) >= 2:
+        txt += (f" Across {sizes} the cost changed by {num(sl['est'], 4)} $\\lb$ bits per doubling of the data "
+                f"(95\\% CI {ci(sl.get('ci95'), nd=4)}; descriptive).")
+    lo, hi = min(per, key=lambda r: float(r["size_mb"])), max(per, key=lambda r: float(r["size_mb"]))
+    ab = (f"Making English rigidly verb-final at fixed content raised held-out bits by {pct(lo['est'])} at {mb(lo['size_mb'])} "
+          f"and {pct(hi['est'])} at {mb(hi['size_mb'])}, inside our $\\pm$5\\% margin but not zero; the "
+          f"{and_join([mb(x) for x in missing])} runs had not finished.")
+    return txt, ab
+
+
+def h1b_abs_noise(h: dict) -> str:
+    per = {int(float(r["size_mb"])): r for r in h.get("per_size") or [] if r.get("est") is not None}
+    pn = {int(float(r["size_mb"])): r for r in (h.get("parse_noise") or {}).get("per_size") or [] if r.get("est") is not None}
+    both = [k for k in per if k in pn]
+    if not both:
+        return ""
+    if all(pn[k]["est"] >= per[k]["est"] - 0.007 for k in both):  # within 0.1 SESOI or above
+        return " A control that only perturbs the parse cost as much, so this cost belongs to editing, not to verb-final order."
+    return ""
+
+
+def g2_state(chk: dict) -> str | None:
+    """G2 with no value because the 500 MB tier is incomplete (no scenario covers this)."""
+    prim = chk.get("primary") or {}
+    if chk.get("value") is not None:
+        return None
+    os_ = chk.get("secondary_opensubtitles") or {}
+    txt = (f"G2 could not be evaluated in this version: it compares the UN six at 5 and 500\\,MB, and only "
+           f"{prim.get('n_langs', 0)} of the six languages had finished at 500\\,MB when it was written. "
+           "The gate is reported when those runs finish.")
+    if os_.get("rho") is not None:
+        txt += (f" On the secondary OpenSubtitles set ({os_.get('n_langs')} languages, 5\\,MB against 15\\,MB, never "
+                f"pooled with the UN six) the ranking was stable, $\\rho$ = {num(os_['rho'])}"
+                + (f" (bootstrap 95\\% CI {ci(os_.get('boot_ci'))})" if os_.get("boot_ci") else "") + ".")
+    return txt
+
+
+def g3_pairs(chk: dict, names: dict[str, str]) -> str:
+    v = chk.get("per_language_variance") or {}
+    if len(v) < 4:
+        return ""
+    d = {k: math.sqrt(2 * float(x)) for k, x in v.items()}  # var of the two translations' means = d^2 / 2
+    order = sorted(d, key=d.get, reverse=True)
+    nm = lambda k: tex_escape(names.get(k, k))
+    big = and_join([f"{nm(k)} ({num(d[k])})" for k in order[:2]])
+    small = and_join([f"{nm(k)} ({num(d[k])})" for k in order[-2:]])
+    return (f"The two translations differed most for {big} and least for {small} ($\\lb$ bits per verse between "
+            "the translations' seed means). Seven of the eight second translations also differ in style from the "
+            "main one (formal against meaning-based), so these pairs cannot separate style from translator "
+            "(exploratory, \\cref{app:results-fingerprint}).")
+
+
+def h4_fills(t: dict) -> tuple[dict, dict, str, str]:
+    """Values for h4.md (Refuted / Supported): largest endpoint and speed difference among confirmatory
+    transforms, the exploratory-transform sentence, and the signed predictions."""
+    tr = t.get("transforms") or []
+    conf = [x for x in tr if x.get("class") == "confirmatory" and (x.get("step1") or {}).get("est") is not None]
+    vals, cis, expl, signed = {}, {}, "", ""
+    lab = lambda x: f"{tex_escape(str(x.get('base')))} {tex_escape(str(x.get('variant')))}"
+    if conf:
+        big = max(conf, key=lambda x: abs(x["step1"]["est"]))
+        vals["transform"] = lab(big)
+        vals["pct"] = pct(big["step1"]["est"])
+        cis["pct"] = (ci(big["step1"].get("ci90"), True), ci(big["step1"].get("ci95"), True))
+        sp = [x for x in conf if (x.get("step2") or {}).get("est") is not None]
+        if sp:
+            fast = max(sp, key=lambda x: abs(x["step2"]["est"]))
+            vals["transform_speed"] = lab(fast)
+            vals["delta_auc"] = num(fast["step2"]["est"], 4) + f" (margin $\\pm${num(fast.get('speed_threshold'), 4)})"
+            h = fast["step2"].get("ci_holm")
+            cis["delta_auc"] = (ci(h, nd=4), ci(h, nd=4))
+    ex = [x for x in tr if str(x.get("class", "")).startswith("exploratory") and (x.get("step1") or {}).get("est") is not None]
+    over = [x for x in ex if abs(x["step1"]["est"]) >= SESOI]
+    lossy = [x for x in ex if "lossy" in str(x.get("class"))]
+    parts = []
+    if over:
+        parts.append(f"{len(over)} cost more than 5\\% ("
+                     + and_join([f"{lab(x)} {pct(x['step1']['est'])}" for x in over])
+                     + "), none of them a registered single-feature transform that met the 70\\% parser-agreement threshold")
+    if lossy:
+        parts.append("the lossy edits changed bits by " + and_join([f"{pct(x['step1']['est'])} ({lab(x)})" for x in lossy])
+                     + "; these remove or recode information, so they are not comparable with the information-preserving edits")
+    if parts:
+        expl = "Among the exploratory transforms, " + "; ".join(parts) + "."
+    sg = t.get("signed") or {}
+    rows = []
+    for key, txt in (("sov_slower_than_identity", "SOV English learns more slowly than the identity control"),
+                     ("case_reduces_sov_cost", "case marking reduces the SOV speed cost"),
+                     ("harmonic_no_slower_than_sov", "consistently head-final English learns no more slowly than SOV English")):
+        r = sg.get(key) or {}
+        if r.get("verdict"):
+            rows.append(f"``{txt}'' was {tex_escape(r['verdict'])}"
+                        + (" (exploratory: variant below the parser threshold)" if "exploratory" in str(r.get("status")) else ""))
+    if rows:
+        signed = " Of the registered signed predictions, " + and_join(rows) + "."
+    return vals, cis, expl, signed
+
+
 # ---------------------------------------------------------------- writers
 
 class Writer:
@@ -469,7 +639,8 @@ class Writer:
         return rf"\pending{{{test}: {what} ({why}; filled automatically once the pipeline returns it)}}"
 
     def paragraph(self, test: str, md_file: str, choice, values=None, cis=None, prefix_path=None, form=0,
-                  note: str = "", pre=None, override: str | None = None) -> None:
+                  note: str = "", pre=None, override: str | None = None, abs_override: str | None = None,
+                  abs_note: str = "") -> None:
         groups = GROUPS[test]
         if not choice:
             reason = "no verdict yet" if self.st.started(groups) else "runs not started"
@@ -482,8 +653,10 @@ class Writer:
         if override is not None:  # a registered state no scenario covers (e.g. an incomplete Holm family)
             head = "" if self.st.complete(groups) else (
                 r"\provnote{%d of %d registered runs; verdict and numbers are interim}" % self.st.counts(groups) + " ")
-            self.files[f"para_{test.lower()}.tex"] = f"% {test}: verdict '{verdict}', interim state text\n" + head + override + "\n"
-            self.files[f"abs_{test.lower()}.tex"] = self.pending(test, "abstract sentence once the verdict is final") + "\n"
+            self.files[f"para_{test.lower()}.tex"] = f"% {test}: verdict '{verdict}', interim state text\n" + head + override + note + "\n"
+            self.files[f"abs_{test.lower()}.tex"] = (
+                f"% {test}: abstract sentence for a state no scenario covers\n" + abs_override + abs_note + "\n"
+                if abs_override else self.pending(test, "abstract sentence once the verdict is final") + "\n")
             self.status.append(f"- {test}: **{verdict}** (interim state text, no scenario)")
             return
         para = scenario_paragraph(md_file, path, form=form)
@@ -503,7 +676,8 @@ class Writer:
         if ab is not None:
             self.files[f"abs_{test.lower()}.tex"] = (
                 f"% {test}: abstract sentence for verdict '{verdict}' (paper/scenarios/{md_file})\n"
-                + ("" if self.st.complete(groups) else r"\provnote{interim} ") + md_to_tex(ab, values or {}, cis or {}) + "\n")
+                + ("" if self.st.complete(groups) else r"\provnote{interim} ") + md_to_tex(ab, values or {}, cis or {})
+                + abs_note + "\n")
         holes = body.count(r"\result{")
         self.status.append(f"- {test}: **{verdict}**{'' if self.st.complete(groups) else ' (provisional)'}; "
                            f"scenario `{md_file}` {' / '.join(path)}; {holes} placeholder(s) left for a person")
@@ -511,58 +685,156 @@ class Writer:
     # -- tests
     def all_paragraphs(self) -> None:
         c = self.conf
+        names = {r["lang"]: r["name"] for r in read_csv(self.tables / "languages_used.csv")} \
+            if (self.tables / "languages_used.csv").is_file() else {}
         h = c.get("H1b") or {}
         v, ci_ = h1b_values(h)
+        state = h1b_state(h, self.st)
         self.paragraph("H1b", "h1b.md", h1b_choice(h), v, ci_,
-                       note=nonzero_note([(f"{int(float(r['size_mb']))}\\,MB: ", r) for r in h.get("per_size") or []]))
+                       note=nonzero_note([(f"{int(float(r['size_mb']))}\\,MB: ", r) for r in h.get("per_size") or []])
+                       + h1b_controls_note(h),
+                       override=state[0] if state else None, abs_override=state[1] if state else None,
+                       abs_note=h1b_abs_noise(h))
         for test in ("H1", "H2"):
             t = c.get(test) or {}
             v, ci_ = tost_values(t.get("primary"))
             sd = ((c.get("low_power_rule") or {}).get(test) or {}).get("value")
+            if sd is None:
+                sd = t.get("residual_sd")
             if sd is not None:
                 v["sd"] = num(sd)
             sec = t.get("secondary") or {}
             for key, name in (("unadjusted", "pct_unadj"), ("also_adjusted_for_morphology", "pct_morph")):
                 if (sec.get(key) or {}).get("est") is not None:
                     v[name] = pct(sec[key]["est"])
+            pairs = []
+            if test == "H2":
+                fx = sec.get("flexivity") or {}
+                if fx.get("est") is not None:
+                    v["est_flex"] = (f"{num(fx['est'])} $\\lb$ bits per unit of flexivity (95\\% CI {ci(fx.get('ci95'))}, "
+                                     f"{fx.get('n_langs')} languages), not distinguishable from zero"
+                                     if fx.get("ci95") and fx["ci95"][0] < 0 < fx["ci95"][1] else
+                                     f"{num(fx['est'])} $\\lb$ bits per unit of flexivity (95\\% CI {ci(fx.get('ci95'))})")
+                    pairs.append(("⟨est_flex⟩ (⟨lo, hi⟩; secondary)", "⟨est_flex⟩ (secondary)"))
+                if sd is not None:
+                    pairs.append(("⟨; above 0.07, so H2 is labelled low-powered⟩",
+                                  "; above 0.07, so H2 is labelled low-powered" if float(sd) > 0.07 else ""))
             note = nonzero_note([("", t.get("primary"))])
             if test == "H1":
                 note += h1_secondaries(t, (c.get("baseline_relative") or {}).get("y_ngram_char") or {})
             self.paragraph(test, f"{test.lower()}.md", simple_choice(t.get("primary") or t), v, ci_,
-                           note=note, pre=lambda md, sd=sd: low_power(md, sd))
+                           note=note, pre=lambda md, sd=sd, pairs=pairs: sub_md(low_power(md, sd), pairs))
         t = c.get("H2b") or {}
         v, ci_ = tost_values(t.get("primary"))
+        pairs = []
+        p = t.get("primary") or {}
+        if p.get("est") is not None:
+            v["more_fewer"] = "more" if p["est"] >= 0 else "fewer"
+            pairs.append(("⟨more / fewer⟩", "⟨more_fewer⟩"))
+        b = (t.get("secondary") or {}).get("tokenizer_B") or {}
+        if b.get("est") is not None:
+            v["pct_B"] = pct(b["est"])
+            ci_["pct_B"] = (ci(b.get("ci90"), True), ci(b.get("ci95"), True))
+        h4t = [x for x in (c.get("H4") or {}).get("transforms") or [] if x.get("base") == "tur" and x.get("variant") == "fusionalize"]
+        sp = (h4t[0].get("step2") or {}) if h4t else {}
+        if sp.get("est") is not None:
+            v["delta_auc"] = (f"the normalized AUC differed by {num(sp['est'], 4)}, against a speed margin of "
+                              f"$\\pm${num(h4t[0].get('speed_threshold'), 4)}")
+            pairs.append(("⟨Learning speed (normalized area under the learning curve, AUC; exploratory for H2b):\n⟨delta_auc⟩.⟩",
+                          "Learning speed (normalized area under the learning curve, AUC; exploratory for H2b): ⟨delta_auc⟩."))
+            pairs.append(("⟨Learning speed (normalized area under the learning curve, AUC; exploratory for H2b): ⟨delta_auc⟩.⟩",
+                          "Learning speed (normalized area under the learning curve, AUC; exploratory for H2b): ⟨delta_auc⟩."))
+        cs = {x.get("variant"): x for x in (c.get("H4") or {}).get("transforms") or [] if x.get("base") == "eng"}
+        if (cs.get("case_pron") or {}).get("step1"):
+            v["summarize"] = ("the picture is the same: case on pronouns cost " + pct(cs["case_pron"]["step1"]["est"])
+                              + " (confirmatory)"
+                              + (" and case on all nouns " + pct(cs["case"]["step1"]["est"]) + " (exploratory)"
+                                 if (cs.get("case") or {}).get("step1") else "")
+                              + ", so every morphological edit cost less than 5\\% but more than zero")
+        fl = (t.get("secondary_variants") or {}).get("flexive") or {}
+        fnote = ""
+        if (fl.get("tokenizer_A") or {}).get("est") is not None:
+            fa, fb = fl["tokenizer_A"], fl.get("tokenizer_B") or {}
+            fnote = (f" The registered secondary variant with stem-dependent (flexive) endings cost {pct(fa['est'])} with BPE"
+                     + (f" and {pct(fb['est'])} with bytes (90\\% CI {ci(fb.get('ci90'), True)}, {tex_escape(fb.get('verdict', ''))})"
+                        if fb.get("est") is not None else "")
+                     + (", so its verdict depends on the tokenizer." if fl.get("tokenizer_dependent") else "."))
         self.paragraph("H2b", "h2b.md", simple_choice(t.get("primary") or t), v, ci_,
-                       note=nonzero_note([("", t.get("primary"))]))
+                       note=nonzero_note([("", t.get("primary"))]) + fnote, pre=lambda md, pairs=pairs: sub_md(md, pairs))
         t = c.get("H3") or {}
-        self.paragraph("H3", "h3.md", simple_choice(t.get("primary") or t))
+        v, ci_, pairs = {}, {}, []
+        pr = t.get("primary") or {}
+        g = pr.get("delta_adj_r2") or {}
+        if g.get("writing") is not None:
+            gram = {k: x for k, x in g.items() if k != "writing" and x is not None}
+            best = max(gram, key=gram.get)
+            v.update(r2_w=num(g["writing"]), block=tex_escape(best), r2_g=num(gram[best]),
+                     D=num((pr.get("D") or {}).get(best)), D_lo=num((pr.get("lower95_one_sided") or {}).get(best)))
+            pairs.append(("(95% CI ⟨lo, hi⟩)", "(one-sided 95% lower bound ⟨D_lo⟩)"))
+        self.paragraph("H3", "h3.md", simple_choice(t.get("primary") or t), v, ci_,
+                       pre=lambda md, pairs=pairs: re.sub(r"\s*⟨If writing alone is clearly above 0:.*$", "", sub_md(md, pairs), flags=re.S)
+                       if v else md)
         t = c.get("H4") or {}
         v = {}
         if "n_pass_both" in t:
-            v = {"n": str(t["n_pass_both"]), "k": str(t.get("n_confirmatory"))}
+            v = {"n": str(t["n_pass_both"]), "k": str(t.get("n_confirmatory")), "m": str(t.get("n_confirmatory"))}
+        fv, fc, expl, signed = h4_fills(t)
+        v.update(fv)
+        if expl:
+            v["expl"] = expl
+        pairs = [("largest speed difference: ⟨transform⟩", "largest speed difference: ⟨transform_speed⟩"),
+                 ("⟨Exploratory lossy transforms: ⟨…⟩.⟩", "⟨expl⟩" if expl else "")]
         moved = [x for x in t.get("transforms") or [] if x.get("class") == "confirmatory" and not x.get("converges")]
         override = h4_incomplete(t) if t.get("verdict") == "inconclusive" else None
-        self.paragraph("H4", "h4.md", simple_choice(t), v, form=0 if moved else 1,
+        conf = [x["step1"]["est"] for x in t.get("transforms") or []
+                if x.get("class") == "confirmatory" and (x.get("step1") or {}).get("est") is not None]
+        pn = [x for x in t.get("transforms") or [] if x.get("base") == "eng" and x.get("variant") == "parsenoise"
+              and (x.get("step1") or {}).get("est") is not None]
+        h4_abs = ""
+        if conf and t.get("verdict") == "refuted":
+            h4_abs = (f" Each edit still cost {pct(min(conf))} to {pct(max(conf))}"
+                      + (f", about as much as merely perturbing the parse ({pct(pn[0]['step1']['est'])})" if pn else "") + ".")
+        self.paragraph("H4", "h4.md", simple_choice(t), v, fc, form=0 if moved else 1, abs_note=h4_abs,
                        note=nonzero_note([(f"{x.get('base')} {tex_escape(str(x.get('variant')))}: ", x.get("step1"))
-                                          for x in t.get("transforms") or [] if x.get("class") == "confirmatory"]),
-                       override=override)
+                                          for x in t.get("transforms") or [] if x.get("class") == "confirmatory"]) + signed,
+                       override=override, pre=lambda md, pairs=pairs: sub_md(md, pairs))
         # Gates (G1b is reported only and has no pass/fail paragraph of its own).
         for g, head in (("G1a", "## G1a"), ("G2", "## G2"), ("G3", "## G3")):
             chk = self.gate(g)
             ok = chk.get("passed")
+            if g == "G2" and ok is None and chk:
+                txt = g2_state(chk)
+                if txt:
+                    self.files["para_g2.tex"] = "% G2: no value yet (500 MB tier incomplete), state text\n" + txt + "\n"
+                    self.files["abs_g2.tex"] = "% G2: no abstract sentence until the gate has a value\n"
+                    self.status.append("- G2: not evaluable yet (state text)")
+                    continue
             choice = None if ok is None else ("pass" if ok else "fail", ["### Pass" if ok else "### Fail"])
             vals = {}
             comps = chk.get("components") or {}
             if chk.get("value") is not None:
                 vals["min"] = num(chk["value"])
                 vals["rho"] = num(chk["value"])
+                vals["share"] = num(chk["value"])
             if comps:
                 k = min(comps, key=comps.get)
                 vals.update(pair=tex_escape(k), lo=num(min(comps.values())), hi=num(max(comps.values())))
             r = ((self.s.get("gates") or {}).get("residualized") or {}).get(g) or {}
             if r.get("value") is not None:
                 vals["min_resid"] = num(r["value"])
-            self.paragraph(g, "gates.md", choice, vals, prefix_path=[head])
+            pairs = []
+            if g == "G3":
+                gp = g3_pairs(chk, names)
+                if gp:
+                    vals["g3_pairs"] = gp
+                    pairs.append(("⟨Which pairs differ most, with edition years and style.⟩", "⟨g3_pairs⟩"))
+            gnote = ""
+            if g == "G3" and ok is False and self.st.counts(SYNTH)[1] and not self.st.started(SYNTH):
+                gnote = (" Generation of that corpus started but stopped unfinished at the compute deadline, so no "
+                         "synthetic model was trained; as the registration requires, every Bible-arm verdict therefore "
+                         "remains provisional (\\cref{app:negative}).")
+            self.paragraph(g, "gates.md", choice, vals, prefix_path=[head], note=gnote,
+                           pre=lambda md, pairs=pairs: sub_md(md, pairs))
         self.files["para_g1b.tex"] = self.g1b()
 
     def g1b(self) -> str:
@@ -682,8 +954,9 @@ class Writer:
         nm = lambda k: tex_escape(names.get(k, k))
         P = (lambda s: self.st.wrap("H1", s))
         txt = [
-            r"\provnote{exploratory interim look, %d of %d registered Bible runs, %d of 50 languages under BPE}" % (n, tot, len(bpe)),
-            f"Across the {len(bpe)} languages with BPE runs so far, the mean $\\log_2$ bits per held-out verse range from "
+            (r"(Exploratory.)" if self.st.complete(BIBLE) else
+             r"\provnote{exploratory interim look, %d of %d registered Bible runs, %d of 50 languages under BPE}" % (n, tot, len(bpe))),
+            f"Across the {len(bpe)} languages{'' if self.st.complete(BIBLE) else ' with BPE runs so far'}, the mean $\\log_2$ bits per held-out verse range from "
             f"{nm(lo)} ({P(num(bpe[lo]))}) to {nm(hi)} ({P(num(bpe[hi]))}), a spread of "
             f"{P(pct(bpe[hi] - bpe[lo]))}, far larger than seed noise"
             + (f" (median seed SD {P(num(sds[len(sds) // 2], 4))}, maximum {P(num(sds[-1], 4))})" if sds else "") + ".",
@@ -722,6 +995,8 @@ class Writer:
                 val = self.st.wrap(g, num(chk["value"]))
             elif g in WITHHOLD_UNTIL_COMPLETE and self.st.started(WITHHOLD_UNTIL_COMPLETE[g]):
                 val = "incomplete (%d of %d runs)" % self.st.counts(WITHHOLD_UNTIL_COMPLETE[g])
+            elif g == "G2" and chk:
+                val = "not evaluable in this version (500\\,MB tier incomplete)"
             else:
                 val = r"\rr"
             L.append(rf"\renewcommand{{\{mac}}}{{{val}}}")

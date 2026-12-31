@@ -28,15 +28,15 @@ Source: interim build 2026-12-28 00:20 UTC from main d0c8584d7a, 832 runs.
 
 ## Tests
 
-- H1b: **inconclusive** (provisional); scenario `h1b.md` ## Scenario 6; 2 placeholder(s) left for a person
+- H1b: **inconclusive** (interim state text, no scenario)
 - H1: **inconclusive**; scenario `h1.md` ## Inconclusive; 0 placeholder(s) left for a person
-- H2: **inconclusive**; scenario `h2.md` ## Inconclusive; 3 placeholder(s) left for a person
-- H2b: **supported**; scenario `h2b.md` ## Supported; 6 placeholder(s) left for a person
-- H3: **inconclusive**; scenario `h3.md` ## Inconclusive; 9 placeholder(s) left for a person
-- H4: **refuted**; scenario `h4.md` ## Refuted; 9 placeholder(s) left for a person
+- H2: **inconclusive**; scenario `h2.md` ## Inconclusive; 0 placeholder(s) left for a person
+- H2b: **supported**; scenario `h2b.md` ## Supported; 0 placeholder(s) left for a person
+- H3: **inconclusive**; scenario `h3.md` ## Inconclusive; 0 placeholder(s) left for a person
+- H4: **refuted**; scenario `h4.md` ## Refuted; 0 placeholder(s) left for a person
 - G1a: **pass**; scenario `gates.md` ## G1a / ### Pass; 0 placeholder(s) left for a person
-- G2: pending (no verdict yet; 19/46 runs)
-- G3: **fail**; scenario `gates.md` ## G3 / ### Fail; 2 placeholder(s) left for a person
+- G2: not evaluable yet (state text)
+- G3: **fail**; scenario `gates.md` ## G3 / ### Fail; 0 placeholder(s) left for a person
 
 ## Figures
 

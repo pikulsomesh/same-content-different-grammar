@@ -879,6 +879,10 @@ h1b_size <- function(dv, sz) {
     tost(coef_row(m$fit, "is_v")), model_info(m))
 }
 h1b_slope <- function(dv) {
+  # Only sizes where both the variant and the identity control exist: an identity-only size (e.g. UN 500 MB
+  # before its variant run finishes) would set the l2size main effect alone and bias the interaction.
+  both <- tapply(dv$is_v, dv$size_mb, function(x) all(c(0, 1) %in% x))
+  dv <- droplevels(dv[dv$size_mb %in% as.numeric(names(both)[both]), ])
   if (length(unique(dv$size_mb)) < 2) return(NULL)
   ms <- tryCatch(fit_lmm("y ~ is_v * l2size", c(document = "(1|document)", seed = "(1|seed_size)", run = "(1|run)"), dv),
                  error = function(e) NULL)

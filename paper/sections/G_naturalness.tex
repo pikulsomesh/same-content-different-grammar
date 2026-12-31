@@ -23,17 +23,28 @@ in a language equally. Goldfish training sources for about 25 languages may incl
 covariate is repeated without them. On real models, natural sentences cost 1.04 (English), 1.08
 (German) and 1.31 (Turkish) bits per byte against 2.24, 2.44 and 1.98 for the same words shuffled.
 
-\paragraph{Translationese classifier (synthetic contingency).} If the synthetic arm runs, a
-classifier tests whether realizations generated from a content specification can be told apart from
+\paragraph{Translationese classifier (synthetic contingency, not run).} Had the synthetic arm run, a
+classifier would have tested whether realizations generated from a content specification can be told apart from
 translations of the English realization: character 1--4-gram term frequency--inverse document frequency (TF-IDF) features and logistic
 regression, with Goldfish bits per byte and log length as optional features, grouped five-fold cross
 validation by item, a permutation test that swaps labels within items, and an item bootstrap CI for the area under the receiver operating
 characteristic curve (ROC AUC). A
 language is flagged as translationese, and regenerated or swapped, if $p < 0.05$ and the lower bound
-of the ROC AUC interval exceeds 0.60. This flag rule was not in the registration and is exploratory.
+of the ROC AUC interval exceeds 0.60. This flag rule was not in the registration and is exploratory. The synthetic corpus was not completed
+(\cref{sec:data-synthetic}), so the classifier was never applied.
 
 The naturalness gap (Goldfish bits per byte on Bible text minus web text) ranges from $-0.37$
 (Tagalog) to $+0.33$ (Greek) over the 47 languages with a Goldfish model
 (\path{results/naturalness/bible/naturalness.csv}).
-\result{correlation of the gap with final surprisal; sensitivity without the possible-Bible-exposure
-languages}.
+Across the 46 natural languages with a Goldfish model, the gap is unrelated to final surprisal in
+the Bible arm (Spearman $\rho = 0.03$ under BPE, 95\% language-bootstrap interval [$-0.27$, 0.30]; 0.04 under
+bytes). In the 22 languages whose Goldfish training data should contain no religious text, the correlation
+is negative ($\rho = -0.53$ under BPE, [$-0.76$, $-0.19$]; $-0.57$ under bytes): the texts that look least
+like native web text are, if anything, the cheaper ones to model, which fits translation style (formal,
+repetitive translations are both less web-like and more predictable) better than a naturalness penalty. The
+gap averages $+0.045$ bits per byte in those 22 languages and $-0.104$ in the possibly exposed ones, as
+expected if Goldfish saw Bible text. As controls in the registered models (exploratory), the gap and its
+interaction with exposure shrink the H1 estimate to $+0.021$ (90\% CI [$-0.068$, 0.110]) and leave H2 at
+$+0.075$ ([$-0.019$, 0.169]), both inconclusive; dropping the possibly exposed languages leaves 22
+languages, for which H1 is $-0.097$ ([$-0.222$, 0.028]) and H2 is not estimable in practice (90\% CI
+[$-0.94$, 0.98], 1.7 residual degrees of freedom). Computed by \path{scripts/naturalness/gap_vs_surprisal.py}.

@@ -1,13 +1,31 @@
 \section{Discussion}
 \label{sec:discussion}
 
-\authornote{Write after results, one paragraph each, following the matching story in
-\path{paper/scenarios/stories.md} (story C is the likely one for this version):
-(1) what the causal arms say about word order and morphology at fixed content, estimate first, and
-whether the 5 and 50\,MB results could have told the data account of \citet{arzt2026left} apart
-from a word-order account (they could not on their own; only 500\,MB and the slope can);
-(2) why the cross-language arm follows surface statistics, as \citet{mielke2019what} found, and why
-that is the reason to intervene on one corpus;
-(3) what the 500\,MB seeds and the capacity arm will decide, without leaning toward either outcome.}
+\paragraph{What the edits say about grammar.} At fixed content, no grammatical change we could make
+reliably cost a small model 5\% or more. Rigidly verb-final English, every confirmatory single-feature
+edit of the New Testament and fusional Turkish all fall inside the margin, and the only edits beyond it
+are exploratory reorderings that the parser handles poorly and, under byte input, the secondary Turkish
+variant with stem-dependent endings. The costs are not zero, but on both corpora
+a parse-noise control that changes no grammar costs as much (\cref{sec:results-h1b,sec:results-rq3}).
+The simplest reading is that rewriting a parsed text has a price of its own, from parser errors and from
+the irregular output they produce, and that the order a rule produces adds little or nothing to it. At
+5 and 50\,MB this is the data account of \citet{arzt2026left} in its strongest form, but these sizes
+cannot separate it from a word-order account: their gap is near zero up to 10\,MB and about 6\% at
+100\,MB, so a growing cost could still appear at 500\,MB, the tier that is missing here.
 
-\result{Discussion text}.
+\paragraph{Why the 50-language arm follows surface statistics.} Across languages the neural ranking
+tracks a character 5-gram ($\rho = \ResNgramRho$), script and byte length dominate, and the
+registered tests of word order and morphology were inconclusive, as the registration predicted. As in
+\citet{mielke2019what}, simple properties of the text predict difficulty better than typology. With
+content held as fixed as translation allows, the verse explains most of the per-verse cost, the language
+little, and much of the rest follows the translator; the registered translation-noise check failed (G3,
+\ResGThree{} against 0.20). Differences between translations are as large as the effects we look for,
+which is why we read grammar from edits of one text rather than from comparisons between texts.
+
+\paragraph{What remains open.} Three registered pieces are missing from this version: the 500\,MB
+verb-final runs and the extra 500\,MB seeds, which decide whether the cost grows with data; the
+synthetic corpus that the G3 failure calls for, without which every Bible-arm verdict stays provisional;
+and a hand check of the UN parses. The 40M capacity arm (one seed, \cref{sec:results-capacity}) shows
+about the same verb-final cost as the 10M model at 50\,MB, but it cannot reach the model sizes at which
+the natural-language gap appears. A cost that exceeds the parse-noise control at 500\,MB would be the
+first evidence here that word order itself matters; a cost that tracks it would extend the null.

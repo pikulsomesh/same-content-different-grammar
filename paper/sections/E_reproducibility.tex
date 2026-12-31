@@ -83,14 +83,22 @@ use an Apple M2 Mac Mini with 16\,GB of memory (PyTorch on MPS). Measured on the
 a step takes a median 0.16\,s with BPE and 0.51\,s with bytes on a runner; a BPE run takes about 21
 minutes, and a byte run 40--70 minutes for Latin, Cyrillic and Greek scripts and 1.5--2.4 hours for
 Hindi. The first 156 BPE runs used 54 runner-hours and the first 30 byte runs 32.5. A UN run takes
-about 16.5 hours at 50\,MB and about 34 hours, chained across jobs, at 500\,MB. \tbd{measured totals per arm after the runs: runner-hours, Mac Mini hours and
-estimated FLOPs ($6 \times$ parameters $\times$ tokens)}.
+about 16.5 hours at 50\,MB and about 34 hours, chained across jobs, at 500\,MB. Measured from the GitHub Actions job records
+(\path{scripts/handoff/compute_totals.py}), the training jobs that ran to completion or to the 6-hour job
+limit, including pilots and every chained hop of the UN runs, used about 2{,}050 hosted-runner hours
+(about 330 for the Bible and counterfactual arms, 1{,}700 for the UN arms and 24 for pilots and job
+planning) and 204 Mac Mini hours (173 for OpenSubtitles and 31 for the capacity arm). About 290 further training jobs
+were cancelled and re-dispatched when the run order changed; their records include queueing time, so they
+are not counted, and the totals are lower bounds. The UN 500\,MB runs still training at the time of writing
+are not included. The 832 committed runs (656 neural models and 176 n-gram baselines) processed about
+$1.8 \times 10^{10}$ training tokens, about $7.0 \times 10^{17}$ FLOPs by the usual
+$6 \times \text{parameters} \times \text{tokens}$ estimate (\path{scripts/handoff/flops_totals.py}).
 
-\paragraph{Software.} Python 3.12 on the runners; PyTorch for every reported run (CPU on runners, MPS on
-the Mac Mini) (MLX was
-about four times slower on Linux CPU in the week-1 benchmark); \texttt{tokenizers} $<1.0$; Stanza
-1.15.1 for every parse; R with lme4 and lmerTest for the registered models. \tbd{exact PyTorch, R,
-lme4 and lmerTest versions from the frozen environment}.
+\paragraph{Software.} Python 3.12.16; PyTorch 2.16.0 for every reported run (the CPU wheel on runners,
+MPS on the Mac Mini; MLX was about four times slower on Linux CPU in the week-1 benchmark); \texttt{tokenizers}
+0.23.3 and NumPy 2.5.5 on the runners (versions from the job logs; the install is not pinned, so a later
+rebuild may resolve newer ones); Stanza 1.15.1 for every parse, which loads its checkpoints under PyTorch
+2.9.1 in the parse jobs; R 4.3.3 with lme4 1.1.35.1 and lmerTest 3.1.3 for the registered models.
 
 \paragraph{Reproduction.} Every arm launches through one workflow
 (\path{.github/workflows/train-matrix.yml}), which rebuilds the data from the pinned sources,

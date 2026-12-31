@@ -10,8 +10,7 @@ positive control, given in graded doses, shows how large a cost the comparison c
 New Testament in English, Hindi and Turkish we apply single-feature edits (word order, adposition
 and relative-clause order, artificial gender, case marking, cumulative exponence, script) and
 estimate their effects on final quality and on the learning curve, which our checkpoint grid can only
-coarsely resolve. The scale runs are not finished in this version: the first 500\,MB attempt failed and
-is being rerun, so any 500\,MB value is provisional. As a descriptive
+coarsely resolve. In this version the 500\,MB verb-final run had not finished. As a descriptive
 backdrop we train models of about 1.5M parameters on content-parallel New Testament text in 50
 languages, scored by the bits needed to encode the same held-out verses and compared with a
 character 5-gram. All tests and equivalence margins were registered before any reported run was
@@ -21,6 +20,8 @@ trained; one pipeline pilot scored the test books once before a guard existed, w
 \input{generated/abs_h1b}
 \input{generated/abs_h4}
 \input{generated/abs_bible}
+A registered check on translation noise failed, and the synthetic corpus it calls for could not be
+finished, so the Bible-arm verdicts remain provisional.
 In analyses we did not register, content dominates: across languages the same verses vary 4.9-fold
 in bytes but only 1.48-fold in bits, the verse explains 86\% of per-verse cost and the language 3\%,
 and most of the remainder follows the translator rather than the language.

@@ -223,7 +223,13 @@ specifications by one openly licensed model (protocol in \cref{app:prereg}), and
 Claude models used for coding and evaluation help enters any training corpus. Because G1a and G2
 are dominated by differences in text length between scripts, we expect both to pass, so the
 synthetic arm is a registered contingency rather than part of the main design.
-\result{gate outcome}.
+\emph{Outcome.} G1a passed (minimum $\rho = 0.990$) and G3 failed (translation share 0.405 against the 0.20
+threshold), so the registered rule called for the full 50-language synthetic corpus. Generation started but
+was not completed: the openly licensed generator (Gemma 4 26B-A4B on Google Colab GPUs) produced 42,076 documents,
+without Esperanto, before the compute budget ran out, and no synthetic model was trained. The registered
+contingency was therefore triggered but not executed, and under the registration every Bible-arm verdict
+stays provisional until a synthetic arm replicates it. G2 had no value at the time of writing because the
+UN 500\,MB runs had not finished (\cref{sec:results-gate}).
 
 \paragraph{Exploratory analyses.}
 Learning-curve plots coloured by word order and by morphological type; mediation through tokens

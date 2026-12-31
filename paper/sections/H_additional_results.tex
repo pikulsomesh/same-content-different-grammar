@@ -4,12 +4,40 @@
 This appendix reports the registered results that the main text summarizes in one line, and the
 exploratory analyses.
 
+\subsection{H2 and H3: morphology and writing system across languages}
+\label{app:results-h2h3}
+
+\input{generated/para_h2}
+
+\input{generated/para_h3}
+
 \subsection{Language rankings across scale}
 \label{sec:results-scale}
 
 \Cref{fig:scale} (\cref{app:figures}) shows the rankings at each size.
-\result{UN and OpenSubtitles arm: rankings at 5, 50 and 500\,MB; whether the gap between languages
-grows or shrinks with data; comparison with the trend in \citet{arzt2026left}}.
+All numbers in this subsection are descriptive and exploratory except G2, which the registered pipeline
+computes (\cref{sec:results-gate}); means are of $\lb$ bits per held-out item, averaged over three seeds
+(\path{docs/exploratory-scale-rankings-final.md}, \path{scripts/scale_ranking_probe.py}).
+
+\paragraph{UN six.} At 5\,MB the order is Mandarin, English, French, Spanish, Russian, Arabic; at 50\,MB
+French and English swap at the top (their intervals overlap) and Mandarin falls to third, so the two
+rankings agree at Spearman $\rho = 0.77$ (exact permutation $p = 0.10$ with six languages; 9 of 15 pairs
+keep their order, none reverses, 6 are unresolved in a document-cluster bootstrap). The gap between the
+easiest and hardest language narrows from 0.173 to 0.137 $\lb$ bits, and each language's distance from
+English moves by less than one SESOI (Arabic $+0.132 \to +0.134$, Spanish $+0.021 \to +0.034$, French $+0.009
+\to -0.003$, Russian $+0.093 \to +0.068$, Mandarin $-0.041 \to +0.017$). The UN six contain no SOV language, so this arm cannot show the
+SOV gap of \citet{arzt2026left}; that is the job of H1b. Of the 500\,MB tier, only English (one seed) had
+finished at the time of writing: it needs 0.046 $\lb$ bits per sentence fewer than at 50\,MB. The other five
+500\,MB languages were not finished at the time of writing, so G2 has no value in this version.
+
+\paragraph{OpenSubtitles.} The ten-language ranking barely moves from 5\,MB to $S_{\max} = 15$\,MB
+($\rho = 0.99$; 41 of 45 pairs keep their order, none reverses), and the spread is unchanged (0.337 and
+0.331 $\lb$ bits). The two SOV languages, Turkish and Persian, need on average 0.070 $\lb$ bits per line
+more than the six SVO languages at 5\,MB and 0.072 at 15\,MB (about 5\%), so over this threefold range the
+SOV gap does not grow. Two SOV languages cannot separate word order from script and translation (Persian is
+written in Arabic script and is third hardest), and 15\,MB is far below the 1\,GB at which
+\citet{arzt2026left} report a 10\% gap, so this is no test of their trend; it shows only that at 5--15\,MB of
+subtitle text the gap is already about 5\% and flat.
 
 \subsection{Do the scale-arm rankings match the Bible arm? (exploratory, partial)}
 \label{sec:results-cross-corpus}
@@ -34,8 +62,15 @@ fifth to first, as it is on OpenSubtitles, and $\rho$ rises to 0.60. Mandarin do
 translation: it is first in the Bible arm with either Chinese translation and under the character
 5-gram, and fifth on OpenSubtitles, so that reversal comes from the corpus. We read this as one more sign
 that, among languages this close, a ranking describes a corpus and its translations more than the
-languages (\cref{sec:results-gate,app:results-fingerprint}), and we will repeat the comparison on all ten OpenSubtitles languages
-and the UN six once their runs are complete.
+languages (\cref{sec:results-gate,app:results-fingerprint}).
+
+With every scale run finished except UN 500\,MB, the comparison on all ten OpenSubtitles languages gives
+$\rho = 0.25$ with the Bible BPE ranking (95\% bootstrap interval [0.09, 0.44]; 22 of 45 pairs agree, 13
+reverse, 10 unresolved) and $\rho = 0.02$ with the Bible character 5-gram. The UN six agree better with the
+Bible BPE ranking ($\rho = 0.60$ at 5\,MB, exact $p = 0.24$; 0.37 at 50\,MB), and no pair that both arms
+resolve reverses at 5\,MB. The OpenSubtitles and UN rankings of their six shared languages agree at
+$\rho = 0.43$ at 5\,MB and 0.77 at 50\,MB. Rankings of these closely spaced languages therefore depend on the
+corpus at least as much as on the language (\path{docs/exploratory-scale-rankings-final.md}).
 
 \subsection{Decision gate}
 \label{sec:results-gate}
@@ -57,15 +92,40 @@ agreement (reported, not a gate), is \ResGOneB; G2 is \ResGTwo; G3, the translat
 \subsection{RQ4: Is a machine-friendly language worth designing? (Exploratory)}
 \label{sec:results-rq4}
 
-\result{engineered English variant versus the best natural language; content specifications as a
-51st ``language'', compared on task outputs rather than raw bits}.
+Neither RQ4 arm was run in this version. The engineered English variant needs the registered selection on
+the development books (\path{counterfactual/RQ4.md}) and one more counterfactual build and five training
+runs; with the compute that remained after the registered arms it was left out. The content-specification
+``51st language'' depends on the synthetic corpus, which was not completed (\cref{sec:data-synthetic}), so it
+could not be built. Two descriptive observations bear on the question. Every information-preserving edit of the
+English New Testament that we trained raised final test bits relative to its identity control (by 0.014 to
+0.090 $\lb$ bits; \cref{sec:results-rq3}); only pronoun dropping, which deletes words and is exploratory,
+lowered them ($-0.018$). No single edit is therefore a candidate improvement on its own. Esperanto,
+the one constructed language in the sample, ranks 6th of 50 under BPE (7.605 $\lb$ bits per verse) and 4th
+under bytes, behind Guarani, Tok Pisin, M\=aori, Korean and Assyrian Neo-Aramaic under BPE; its text is one translation like every other,
+so this says nothing about design as such.
 
 \subsection{Robustness}
 \label{sec:results-robust}
 
-\result{byte-level control; 30M scale check;
-dropping the seven highest-risk texts (Greek, Korean, Javanese, Malagasy, M\=aori, Zulu,
-Guarani); secondary evaluation on FLORES-200 and Crossmodal-3600}.
+\paragraph{Byte-level control.} The registered byte-level secondaries agree in direction with the
+primaries and are as uncertain: H1 under bytes $+0.065$ $\lb$ bits ($+4.6\%$, 90\% CI [$-0.032$, 0.162],
+inconclusive), and H2 under BPE $+0.044$ ($+3.1\%$, [$-0.024$, 0.112], inconclusive). For H3, the writing-system
+block gains more explained variance under bytes (adjusted $R^2$ 0.216) than under BPE (0.118), but the
+intersection--union test is again inconclusive (smallest one-sided lower bound $-0.249$).
+
+\paragraph{Dropping the seven highest-risk texts.} Without Greek, Korean, Javanese, Malagasy, M\=aori, Zulu
+and Guarani, H1 is $+0.116$ ($+8.3\%$, 90\% CI [0.030, 0.201]); the registered rule labels this refuted, but
+its 95\% interval ([0.013, 0.218]) still reaches inside the $\pm0.070$ bounds, so it establishes a nonzero
+difference, not one of at least 5\%. H2 is $+0.081$ ($+5.8\%$, [$-0.027$, 0.189], inconclusive). Dropping the
+pre-1950 editions moves H1 to $+0.113$ (refuted in the same weak sense) and H2 to $+0.045$ (inconclusive).
+Every verdict in this paragraph is a registered robustness check, and none changes a primary verdict.
+
+\paragraph{Not run.} Two registered robustness checks were not run in this version. The 30M-parameter
+scale check on the Bible arm was dropped for compute; the only model-size check is the exploratory 40M
+capacity arm on UN 50\,MB (\cref{sec:results-capacity}). The secondary evaluation on FLORES-200 and
+Crossmodal-3600 (and the other human-written sets in \cref{sec:data-eval}) was not run: the evaluation
+code and cleaned data exist, but it needs the trained weights, which are kept only as workflow artifacts,
+and no evaluation pass was scheduled before the deadline.
 
 \paragraph{Llama-style architecture (exploratory).} We retrained the 12 robustness languages with a
 Llama-style decoder (\cref{sec:models}) under the same data, tokenizer and recipe, which was tuned on
@@ -103,13 +163,59 @@ effect of interest (0.07). This comparison uses one Llama seed, BPE and one mode
   \label{tab:llama}
 \end{table}
 
+\subsection{Capacity arm: a 3.6$\times$ larger model at UN 50\,MB (secondary)}
+\label{sec:results-capacity}
+
+Compute allowed the capacity arm only at 50\,MB, not 500\,MB, and with one seed. A 45M-parameter GPT-2
+(\path{results/un-50mb-40m}) trained on the identity and verb-final English UN text needs 0.039 $\lb$ bits per
+sentence fewer than the 12.6M model on the identity text, so the larger model is not saturated. Its verb-final
+cost is $+0.060$ $\lb$ bits, against $+0.057$ (95\% CI over seeds [0.049, 0.065]) for the 12.6M model at the
+same size: the cost of verb-final order does not shrink with a 3.6-fold larger model, within the precision
+of one seed. A model-size account of the natural-language SOV gap would predict a change here; with one size
+pair and one seed this is weak evidence against it, not a test.
+
 \subsection{Script contrasts and near-matched pairs (exploratory)}
 \label{app:results-pairs}
 
-\result{Script contrasts: Uyghur in Arabic versus Latin script (same translation; primary) and
-Arabic versus romanized Arabic (secondary). Near-matched pairs: Hindi--Urdu, Turkish--Uyghur,
-Turkish--Azerbaijani and the other pairs in \cref{sec:data-languages}; the three registered coding sensitivity
-refits and two exploratory alignment recodings; H3 refit without sparsely coded features}.
+\paragraph{Script contrasts.} The same Uyghur translation in Latin script costs 1.2\% more than in
+Arabic-based script under BPE ($\lb$ ratio of mean bits per verse $+0.017$) and 3.8\% less under bytes
+($-0.056$), where Latin letters take fewer UTF-8 bytes. The deterministic romanization of the Arabic text
+behaves the same way: $+0.023$ under BPE and $-0.089$ under bytes. With content and grammar fixed, script
+alone thus moves a language by less than the SESOI under BPE, and by more than it under bytes, in the
+direction of byte length (\path{results/bible/uig-latn}, \path{results/bible/arb-latn}; three seeds each).
+
+\paragraph{Near-matched pairs.} \Cref{tab:pairs} gives the difference in mean $\lb$ bits per verse
+between the two languages of each pair; every pair also differs in translation. Hindi and Urdu, one
+grammar in two scripts, differ by less than the SESOI under both tokenizers, while Turkish and Uyghur,
+close in grammar, differ by four times the SESOI; with one translation per language these gaps mix script,
+grammar and translator and are not attributed to any one of them.
+
+\begin{table}[!htbp]
+  \centering
+  \begin{tabular}{lrr}
+    \toprule
+    Pair (second minus first) & BPE & bytes \\
+    \midrule
+    Hindi $\to$ Urdu & $-0.022$ & $-0.007$ \\
+    Turkish $\to$ Azerbaijani & $+0.035$ & $+0.074$ \\
+    Turkish $\to$ Uyghur & $+0.281$ & $+0.417$ \\
+    Spanish $\to$ Portuguese & $+0.084$ & $+0.083$ \\
+    Japanese $\to$ Korean & $-0.213$ & $-0.254$ \\
+    Tagalog $\to$ Malagasy & $+0.010$ & $-0.056$ \\
+    Hindi $\to$ Bengali & $+0.050$ & $+0.047$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Near-matched language pairs: difference in seed-mean $\lb$ bits per held-out verse, second
+  language minus first (SESOI 0.070). Bible arm, three seeds per language. Exploratory.}
+  \label{tab:pairs}
+\end{table}
+
+\paragraph{Coding sensitivity.} The four alternative codings refitted by the pipeline (family for Haitian
+Creole and Tok Pisin, script type for Assyrian Neo-Aramaic, case for Burmese, morphological type for
+Bengali, Odia, Persian, Hausa and Luo) leave every H1, H2 and H3 verdict unchanged (all inconclusive). The two exploratory alignment recodings were not run. Refitting H3 on the 27
+languages with no uncoded feature raises the writing block's gain to 0.437 (against 0.007, 0.266 and
+0.081 for syntax, morphology and pragmatics), but the test stays inconclusive (smallest one-sided lower
+bound $-0.158$).
 
 \subsection{Why some languages rank where they do (exploratory)}
 \label{app:results-surprises}
@@ -138,11 +244,11 @@ which does not track script ($r = 0.43$). Writing the same text in another scrip
 (seed SD 0.002), below the margin and about 4\% of the BPE range across languages. A lossless
 re-encoding of a fully vowelled text thus costs BPE about 0.02; this does not test orthographic depth or
 logography. Byte rankings are script-loaded or under-trained: the byte models were still improving at
-the end of training (0.02--0.03 lower over the last fifth of epochs),. Swapping translations moves the
-character 5-gram by 0.01--0.35, at or above the margin in 4 of 8 languages, and the two neural
-second-translation runs available so far match the 5-gram shift within 0.01. A rough variance-share
-proxy, which is not the registered G3 statistic, is above the 0.20 threshold; G3 itself waits for its
-runs. A second translation moves verse-level profiles almost as much as changing language
+the end of training (0.02--0.03 lower over the last fifth of epochs). Swapping translations moves the
+character 5-gram by 0.01--0.35, at or above the margin in 4 of 8 languages, and the neural BPE models
+(three seeds each) move in the same direction in 7 of 8 languages, by 0.02--0.21 (Indonesian $-0.206$
+against $-0.354$; Swahili $+0.037$ against $-0.011$). The registered G3 statistic, computed on all 24
+second-translation runs, is 0.405, above the 0.20 threshold (\cref{sec:results-gate}). A second translation moves verse-level profiles almost as much as changing language
 (\cref{app:results-fingerprint}).
 
 \subsection{Where the counterfactual cost sits}
@@ -198,7 +304,7 @@ seen as many bytes as the smallest corpus sees in 40 epochs gives $\rho$ = 0.997
 \emph{Recipe.} Across the 20 best of 55 recipes in the hyperparameter sweep (English, Turkish, Mandarin; development book
 Mark), the English--Mandarin gap has SD 0.028 $\lb$ bits and the Turkish--English gap 0.006, against a seed SD of
 0.004--0.008 and a margin of 0.070; Mandarin is easiest under all 55 recipes. Byte-level models are the exception: their
-ranking (12 languages so far) settles late ($\rho$ = 0.63 at epoch 2, 0.98 at epoch 20) and depends more on the
+ranking (12 languages with byte runs when this analysis was made) settles late ($\rho$ = 0.63 at epoch 2, 0.98 at epoch 20) and depends more on the
 equal-bytes choice ($\rho$ = 0.84), consistent with byte models still improving at the end of training.
 
 \begin{figure}[!htbp]
@@ -317,7 +423,7 @@ and exploratory; the registered tests are in \cref{tab:hypotheses}.
 \begin{figure}[!htbp]
   \centering
   \simfig[0.8\linewidth]{fig2_rankings}
-  \caption{\result{which languages are easiest and hardest, and how wide the seed intervals are}. Final
+  \caption{Guarani, Tok Pisin and M\=aori need the fewest bits and Iñupiaq, Persian and Burmese the most under BPE, a range of 0.56 $\lb$ bits (1.48-fold); seed intervals are narrow (median seed SD 0.005 $\lb$ bits). Final
   mean $\lb$ bits per held-out verse for each language, under BPE (filled circles) and bytes (open
   diamonds), sorted by the BPE value; 95\% CIs over seeds only, which understate the uncertainty from test-verse sampling (\cref{fig:rank-stability}). Bible arm.}
   \label{fig:rankings}
@@ -326,7 +432,7 @@ and exploratory; the registered tests are in \cref{tab:hypotheses}.
 \begin{figure}[!htbp]
   \centering
   \simfig[0.45\linewidth]{fig3_tokenizer_agreement}
-  \caption{\result{G1b: Spearman $\rho$ between BPE and byte rankings}. Rank of each language
+  \caption{BPE and byte rankings agree closely (G1b, Spearman $\rho = 0.93$). Rank of each language
   under BPE against its rank under bytes (1 = fewest bits), ranked among the languages run under both;
   up to six of the languages that move most are labelled. Reported, not a gate.}
   \label{fig:tokenizers}
@@ -340,9 +446,9 @@ and exploratory; the registered tests are in \cref{tab:hypotheses}.
   \begin{minipage}[t]{0.48\linewidth}\centering
     \simfig{fig4b_scale_opensubtitles}
   \end{minipage}
-  \caption{\result{G2: whether rankings hold as data grows}. Rank of each language by mean $\lb$
+  \caption{Rankings change little as data grows: UN 5 versus 50\,MB $\rho = 0.77$ (six languages), OpenSubtitles 5 versus 15\,MB $\rho = 0.99$ (exploratory; the registered G2, 5 versus 500\,MB, awaits the 500\,MB runs). Rank of each language by mean $\lb$
   bits per held-out item at each training size. Left: the UN six at 5, 50 and 500\,MB (G2 compares
-  5 with 500\,MB; provisional while 500\,MB has one seed). Right: the ten OpenSubtitles languages at
+  5 with 500\,MB; at 500\,MB only English, one seed, had finished at the time of writing). Right: the ten OpenSubtitles languages at
   5\,MB and $S_{\max} = 15$\,MB (secondary, never pooled with the UN). BPE tokenizer.}
   \label{fig:scale}
 \end{figure}
