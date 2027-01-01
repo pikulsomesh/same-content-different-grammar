@@ -38,6 +38,7 @@ EXCLUDE = (
     "release/ANONYMOUS_MIRROR.md",  # internal notes about the named repository and preprint
     "release/CHECKLIST.md",
     "logs/",  # machine and runner names; gzip files cannot be scanned
+    "handoff/",  # named handoff and collaborator zips (the scan cannot read archives)
 )
 REMOVE = re.compile(r"^[ \t]*<!-- anon:remove -->.*?<!-- anon:end -->[ \t]*\n?", re.DOTALL | re.MULTILINE)
 HEX = re.compile(r"(?<![0-9A-Za-z])[0-9a-f]{7,40}(?![0-9A-Za-z])")

@@ -9,6 +9,24 @@ it is, so grammar and data are tangled together. This study holds the content fi
 or only one feature of its grammar, and measures how many bits a model needs to encode the same held-out text.
 
 <!-- anon:remove -->
+## Everything in one place
+
+| What | Where |
+| --- | --- |
+| Paper, ACL ARR submission (PDF) | [`paper/pdf/scdg-acl-arr.pdf`](paper/pdf/scdg-acl-arr.pdf) |
+| Paper, arXiv version (PDF) | [`paper/pdf/scdg-arxiv.pdf`](paper/pdf/scdg-arxiv.pdf) |
+| Paper, NeurIPS layout (PDF) | [`paper/pdf/scdg-neurips-layout.pdf`](paper/pdf/scdg-neurips-layout.pdf) |
+| Start-here guide | [`HANDOFF.md`](HANDOFF.md) |
+| Handoff bundle (papers, arXiv source, outside notes) | [`handoff/scdg-handoff-2027-01-01.zip`](handoff/scdg-handoff-2027-01-01.zip) |
+| Collaborator package (run manifest, open-licence Bible text, handoff) | [`handoff/scdg-collaborator-2027-01-01.zip`](handoff/scdg-collaborator-2027-01-01.zip) |
+| Trained weights, one zip per arm and language (490 models) | release [`weights-v1`](https://github.com/pikulsomesh/same-content-different-grammar/releases/tag/weights-v1) |
+| UN training text (the one redistributed training text) | release [`data-un-v1`](https://github.com/pikulsomesh/same-content-different-grammar/releases/tag/data-un-v1) |
+| Every GitHub Actions run and job log | release [`run-logs-v1`](https://github.com/pikulsomesh/same-content-different-grammar/releases/tag/run-logs-v1) |
+| Per-run results (metrics, curves, per-verse bits) | [`results/`](results/) |
+
+<!-- anon:end -->
+
+<!-- anon:remove -->
 - **Project page:** <https://pikulsomesh.github.io/same-content-different-grammar/> (built from [`docs/`](docs/))
 <!-- anon:end -->
 - **Pre-registration:** [`prereg/PREREGISTRATION.md`](prereg/PREREGISTRATION.md), with every later change dated in [`prereg/DEVIATIONS.md`](prereg/DEVIATIONS.md)
