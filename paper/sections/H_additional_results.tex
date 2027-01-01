@@ -1,15 +1,11 @@
 \section{Additional results}
 \label{app:results}
+This section continues \cref{sec:results-rq1,sec:results-rq3}.
+
 
 This appendix reports the registered results that the main text summarizes in one line, and the
 exploratory analyses.
 
-\subsection{H2 and H3: morphology and writing system across languages}
-\label{app:results-h2h3}
-
-\input{generated/para_h2}
-
-\input{generated/para_h3}
 
 \subsection{Language rankings across scale}
 \label{sec:results-scale}
@@ -138,7 +134,7 @@ has 131{,}200 fewer parameters in total (it has no learned position table). Beca
 to uniform, no gap between two languages changes by more than 0.024, about a third of the smallest
 effect of interest (0.07). This comparison uses one Llama seed, BPE and one model size.
 
-\begin{table}[!htbp]
+\begin{wtable}[!htbp]
   \centering
   \begin{tabular}{lrrrrr}
     \toprule
@@ -163,7 +159,7 @@ effect of interest (0.07). This comparison uses one Llama seed, BPE and one mode
   rank among the 12 languages (1 = fewest bits). GPT-2: mean of three seeds; Llama-style: one seed.
   BPE tokenizer. Exploratory.}
   \label{tab:llama}
-\end{table}
+\end{wtable}
 
 \subsection{Capacity arm: a 3.6$\times$ larger model at UN 50\,MB (secondary)}
 \label{sec:results-capacity}
@@ -278,15 +274,16 @@ length did not change still costs $+0.018$ to $+0.031$. VSO adds almost no depen
 word) yet costs $+0.024$. Most of the cost is therefore a cost of relinearizing English as such, beyond what
 dependency length or detectable parse errors capture. This analysis does not identify its source.
 
-\begin{figure}[!htbp]
+\begin{figure*}[!tp]
   \centering
-  \includegraphics[width=\linewidth]{fig_cf_per_verse}
-  \caption{Per-verse cost of English word-order transforms (Bible, BPE, final checkpoint). Left:
-registered secondary decomposition, cost on test verses the transform changed versus left unchanged, 95\%
-intervals over seeds. Right (exploratory): per-verse cost against the change in dependency length per word,
-changed verses only.}
+  \includegraphics[width=\textwidth]{fig_cf_per_verse}
+  \caption{Within the verses a transform changed, the per-verse cost barely tracks the change in dependency
+  length (exploratory). Each point is one changed English test verse (Bible, BPE, seed mean, final checkpoint):
+  its cost relative to the identity control against the change in dependency length per word; crosses mark
+  parse-sensitive verses, whose parse differs under a second parser; the line is a least-squares fit. The
+  registered changed-versus-unchanged split is \cref{fig:edits}B.}
   \label{fig:cf-per-verse}
-\end{figure}
+\end{figure*}
 
 \subsection{How certain and how stable is the ranking? (exploratory)}
 \label{app:results-rank-stability}
@@ -309,33 +306,49 @@ Mark), the English--Mandarin gap has SD 0.028 $\lb$ bits and the Turkish--Englis
 ranking (12 languages with byte runs when this analysis was made) settles late ($\rho$ = 0.63 at epoch 2, 0.98 at epoch 20) and depends more on the
 equal-bytes choice ($\rho$ = 0.84), consistent with byte models still improving at the end of training.
 
-\begin{figure}[!htbp]
+\begin{figure*}[!tp]
   \centering
-  \includegraphics[width=\linewidth]{fig7_ranking_stability}
-  \caption{Ranking uncertainty and stability (exploratory, BPE Bible arm, 50 languages). Left: rank of each language
-  (1 = fewest bits) with 90\% (dark) and 95\% (light) intervals from a bootstrap over held-out verses and seeds.
-  Right: Spearman $\rho$ between the final ranking and the ranking at each checkpoint (equal content seen) or at equal
-  bytes seen (share of the bytes the smallest corpus sees in 40 epochs).}
+  \includegraphics[width=\textwidth]{fig_rankings}
+  \caption{Languages differ reliably, but neighbours in the ranking often do not (exploratory). Bible arm, 50
+  languages, BPE, final checkpoint. A: mean $\lb$ bits per held-out verse (seed mean; marker and colour give the
+  dominant word order) with the character 5-gram for the same language (grey tick). B: rank (1 = fewest bits) with
+  its 90\% interval from a bootstrap over held-out verses and seeds. Seed-only intervals are far narrower; the
+  uncertainty is which verses are tested.}
+  \label{fig:rankings}
   \label{fig:rank-stability}
-\end{figure}
+\end{figure*}
+
+\begin{figure*}[!tp]
+  \centering
+  \includegraphics[width=\textwidth]{fig_dynamics}
+  \caption{The ranking is set early in training and agrees across tokenizers (exploratory except C, the registered
+  G1b, which is reported and not a gate). A: held-out bits per verse against the share of training completed, one
+  line per language (BPE, seed mean; the untrained checkpoint is not drawn). B: Spearman $\rho$ between the final
+  ranking and the ranking at each checkpoint (red) or at the point where each language has seen as many bytes as
+  the smallest corpus sees in training (blue). C: mean $\lb$ bits per verse under BPE against bytes, one point per
+  language.}
+  \label{fig:dynamics}
+  \label{fig:curves-app}
+  \label{fig:tokenizers}
+\end{figure*}
 
 \subsection{Content, not language, sets most of the cost (exploratory)}
 \label{sec:content-share}
 The test sets differ 4.9-fold in UTF-8 bytes across the 50 languages (coefficient of variation 0.48), but the
 BPE models' total code length differs only 1.48-fold (CV 0.10): the log--log elasticity of bits on bytes is
 0.12 (90\% bootstrap CI over languages 0.08--0.16), where a cost proportional to text length would give 1
-(\cref{fig:content-share}, left). A two-way decomposition of $\lb$ bits per verse (50 languages $\times$ 673
+(\cref{fig:languages}B). A two-way decomposition of $\lb$ bits per verse (50 languages $\times$ 673
 verses, seed means) assigns 86.0\% of the variance to the verse (90\% verse-bootstrap CI 84.7--87.1; the
 bootstrap resamples verses only and ignores clustering by language), 2.8\% to
 the language (2.6--3.1) and 11.2\% to their interaction (10.3--12.2); seed noise accounts for 1.4\% of the
-interaction. The same split of $\lb$ bytes gives the language 39\% (\cref{fig:content-share}, right): most of the
+interaction. The same split of $\lb$ bytes gives the language 39\% (\cref{fig:languages}C): most of the
 cross-language variation in length is compressed away. Language-centred verse difficulty correlates across
 language pairs at median $r = 0.89$ (minimum 0.76). Much of the verse term is the amount said (English word
 count explains 78\% of it), but after removing word count per language the residual difficulty still
 correlates at median $r = 0.63$. The interaction is mostly translational: how much longer a translation made a
 verse than usual explains 38\% of it, proper-noun density 1\%, and it is larger in meaning-based than in formal
 translations (RMS 0.28 vs 0.23 $\lb$ bits) but not in non-Latin scripts. The character 5-gram gives the same picture
-(85 / 5 / 9\%, elasticity 0.13), as do neural byte models on 12 languages; only the byte 5-gram, which pays per
+(85 / 5 / 9\%, elasticity 0.13), as do neural byte models on all 50 languages (85.5 / 4.7 / 9.8\%); only the byte 5-gram, which pays per
 byte, keeps a large language share (22\%). Language differences are real and reliable, but on content-parallel
 text they are small next to content; any effect of grammar acts inside them.
 
@@ -348,41 +361,31 @@ cost is not. Bits from models of 1--10M parameters are an upper bound on the inf
 translators add and drop material, which inflates the language and interaction terms, so the content share is
 if anything a lower bound.
 
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=\linewidth]{fig_content_share}
-  \caption{Content dominates per-verse cost (exploratory). Left: total test-set size in each language
-  against the BPE model's total code length (log--log; solid: fitted slope 0.12, dashed: slope 1). Right: share of
-  language $\times$ verse variance due to the verse, the language and their interaction, for $\lb$ bytes and
-  for $\lb$ bits under neural BPE (50 languages), neural byte (12) and the character 5-gram (50).}
-  \label{fig:content-share}
-\end{figure}
 
 \subsection{The verse-level pattern belongs to the translation (exploratory)}
 \label{app:results-fingerprint}
 Beyond shared content and a per-language level, each text has its own pattern of which verses are harder or easier
 than their content predicts (the language $\times$ verse interaction, 11\% of per-verse variance;
 \cref{sec:content-share}). We call a text's row of this interaction its \emph{fingerprint} and ask whether it belongs
-to the language or to the translation (\cref{fig:translation-fingerprint,tab:fingerprint};
+to the language or to the translation (\cref{fig:languages}D, \cref{tab:fingerprint};
 \path{scripts/translation_fingerprint_probe.py}). The fingerprint is reliable: three seeds reproduce it with
 reliability 0.98, and the same translation in another script keeps it almost intact ($r = 0.95$ for Uyghur and $0.92$
 for Arabic against their lossless Latin transliterations). A second translation of the same language does not: the
-five G3 second translations with neural runs correlate only $0.04$--$0.23$ with the main translation (BPE), and
-$0.06$--$0.29$ for all eight under the character 5-gram baseline, against a median of $0.02$ for pairs of different
-languages. In four of five cases, between 6 and 16 other languages are closer to the main translation than its own
+eight G3 second translations correlate only $0.04$--$0.23$ with the main translation (BPE), and
+$0.06$--$0.29$ under the character 5-gram baseline, against a median of $0.02$ for pairs of different
+languages. In seven of eight cases, between 6 and 19 other languages are closer to the main translation than its own
 language's second translation is. The main shared axis of the interaction (its first singular component, 11\%)
 separates formal from meaning-based translations ($|r| = 0.59$). So within the part of per-verse cost that is neither
 content nor language level, the language explains little and the translator most. This is direct evidence for the
 translation noise that G3 measures, and it is the component a content-identical synthetic corpus holds fixed by
 construction. Seven of the eight second translations also differ in style from the main one, so these pairs cannot
-separate style from translator; Indonesian, the one same-style pair, is still low ($0.07$).
+separate style from translator; Indonesian, the one same-style pair, is still low ($0.04$ under BPE, $0.07$ under the 5-gram).
 
-\begin{table}[!htbp]
+\begin{wtable}[!htbp]
   \centering
   \small
   \caption{Fingerprint correlation with the main translation (exploratory). BPE: 90\% verse-bootstrap interval;
-  ``closer'': main languages whose fingerprint is closer to the main translation than this pair's. Vietnamese has one
-  seed; Swahili, Mandarin and Indonesian have no neural run of the second translation yet.}
+  ``closer'': main languages whose fingerprint is closer to the main translation than this pair's.}
   \label{tab:fingerprint}
   \begin{tabular}{@{}lccc@{}}
     \toprule
@@ -394,63 +397,30 @@ separate style from translator; Indonesian, the one same-style pair, is still lo
     Hindi IRV vs main & 0.15 [0.08, 0.21] & 0.21 & 1 \\
     Tamil IRV vs main & 0.10 [0.02, 0.19] & 0.15 & 7 \\
     English WEB vs main & 0.08 [0.00, 0.16] & 0.07 & 10 \\
-    Vietnamese 1934 vs main & 0.04 [$-$0.03, 0.10] & 0.06 & 16 \\
-    Swahili ULB vs main & -- & 0.18 & -- \\
-    Mandarin FEB vs main & -- & 0.20 & -- \\
-    Indonesian AGS vs main & -- & 0.07 & -- \\
+    Swahili ULB vs main & 0.06 [$-$0.00, 0.14] & 0.18 & 18 \\
+    Vietnamese 1934 vs main & 0.04 [$-$0.02, 0.10] & 0.06 & 14 \\
+    Mandarin FEB vs main & 0.04 [$-$0.03, 0.11] & 0.20 & 19 \\
+    Indonesian AGS vs main & 0.04 [$-$0.03, 0.10] & 0.07 & 14 \\
     Other-language pairs (median) & 0.02 & 0.02 & \\
     \bottomrule
   \end{tabular}
-\end{table}
+\end{wtable}
 
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=\linewidth]{fig_translation_fingerprint}
-  \caption{Verse-level fingerprint correlation (exploratory; language $\times$ verse interaction of $\lb$ bits per
-  verse, BPE models, 673 test verses) between the same translation in another script (top), a second translation of
-  the same language (middle; Vietnamese has one seed), and all pairs of the 50 main languages (bottom). Bars are 90\%
-  verse-bootstrap intervals; the dotted line is the seed-noise ceiling.}
-  \label{fig:translation-fingerprint}
-\end{figure}
 
-\subsection{Additional figures}
+\subsection{Rankings across data size}
 \label{app:figures}
+This section continues \cref{sec:results-rq1}. \Cref{fig:scale} shows the scale-arm rankings described in
+\cref{sec:results-scale}. Rankings are descriptive and exploratory except G2; the registered tests are in
+\cref{tab:hypotheses}.
 
-Every figure in this draft is generated by \path{scripts/analyze.py} and copied into the paper by
-\path{paper/scripts/integrate_results.py}. A figure whose arm has not started still shows the analysis
-pipeline's simulated results (\texttt{--fake}), which have known effects, and is marked as a placeholder; a
-figure drawn from an arm that is not complete is marked provisional ($^\dagger$). Rankings and per-language intervals are descriptive
-and exploratory; the registered tests are in \cref{tab:hypotheses}.
-
-\begin{figure}[!htbp]
+\begin{figure*}[!tp]
   \centering
-  \simfig[0.8\linewidth]{fig2_rankings}
-  \caption{Guarani, Tok Pisin and M\=aori need the fewest bits and Iñupiaq, Persian and Burmese the most under BPE, a range of 0.56 $\lb$ bits (1.48-fold); seed intervals are narrow (median seed SD 0.005 $\lb$ bits). Final
-  mean $\lb$ bits per held-out verse for each language, under BPE (filled circles) and bytes (open
-  diamonds), sorted by the BPE value; 95\% CIs over seeds only, which understate the uncertainty from test-verse sampling (\cref{fig:rank-stability}). Bible arm.}
-  \label{fig:rankings}
-\end{figure}
-
-\begin{figure}[!htbp]
-  \centering
-  \simfig[0.45\linewidth]{fig3_tokenizer_agreement}
-  \caption{BPE and byte rankings agree closely (G1b, Spearman $\rho = 0.93$). Rank of each language
-  under BPE against its rank under bytes (1 = fewest bits), ranked among the languages run under both;
-  up to six of the languages that move most are labelled. Reported, not a gate.}
-  \label{fig:tokenizers}
-\end{figure}
-
-\begin{figure}[!htbp]
-  \centering
-  \begin{minipage}[t]{0.48\linewidth}\centering
-    \simfig{fig4a_scale_un}
-  \end{minipage}\hfill
-  \begin{minipage}[t]{0.48\linewidth}\centering
-    \simfig{fig4b_scale_opensubtitles}
-  \end{minipage}
-  \caption{Rankings change little as data grows: UN 5 versus 50\,MB $\rho = 0.77$ (six languages), OpenSubtitles 5 versus 15\,MB $\rho = 0.99$ and 50 versus 500\,MB $\rho = 1.00$ (exploratory; the registered G2, 5 versus 500\,MB, is $\rho = 0.77$ on one seed). Rank of each language by mean $\lb$
-  bits per held-out item at each training size. Left: the UN six at 5, 50 and 500\,MB (G2 compares
-  5 with 500\,MB; 500\,MB has one seed). Right: the ten OpenSubtitles languages at
-  5\,MB and $S_{\max} = 15$\,MB (secondary, never pooled with the UN). BPE tokenizer.}
+  \includegraphics[width=\textwidth]{fig_scale}
+  \caption{Rankings change little as data grows, but they do not carry over between corpora (exploratory; the
+  registered G2 compares UN 5 with 500\,MB). A: the UN six at 5, 50 and 500\,MB (500\,MB one seed); B: the ten
+  OpenSubtitles languages at 5 and 15\,MB. Mean $\lb$ bits per held-out item centred at each size, so only the order
+  and spacing show; lower is fewer bits. C: OpenSubtitles 5\,MB against the Bible arm for the languages in both.
+  BPE tokenizer throughout; the UN and OpenSubtitles arms are never pooled.}
   \label{fig:scale}
-\end{figure}
+\end{figure*}
+\FloatBarrier

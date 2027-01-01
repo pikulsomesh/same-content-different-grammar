@@ -35,6 +35,8 @@ jobs:
         run: make check
       - name: NeurIPS-length build (main text within 9 pages, same log checks)
         run: make check-neurips
+      - name: ACL Rolling Review build (official acl.sty, main text within 8 pages, same log checks)
+        run: make check-acl
       - name: arXiv bundle (final if the paper is ready, otherwise a draft test bundle)
         run: |
           set +e
@@ -56,6 +58,7 @@ jobs:
             paper/main.pdf
             paper/main.log
             paper/neurips.pdf
+            paper/acl.pdf
             paper/arxiv*.tar.gz
           if-no-files-found: warn
           retention-days: 30

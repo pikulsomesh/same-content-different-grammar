@@ -51,6 +51,7 @@
 \usepackage{xurl}  % break long paths in the narrower text block
 \setlist{itemsep=1pt,topsep=3pt}
 
+\newif\ifacl \aclfalse
 \newif\ifdraft \draftfalse
 % Double-blind: the anonymous code mirror (release/ANONYMOUS_MIRROR.md), and no commit hash in the results stamp.
 \newcommand{\coderepo}{\url{https://anonymous.4open.science/r/scdg}}
@@ -68,33 +69,38 @@ What Grammar Costs Small Language Models When Content Is Held Fixed}
 \input{sections/00_abstract}
 \input{sections/01_introduction}
 \input{sections/02_related_work}
-\input{sections/03_design}
-\input{sections/07_results}
-\input{sections/08_discussion}
-\input{sections/09_limitations}
+\input{sections/03_setup}
+\input{sections/04_word_order_scale}
+\input{sections/05_edits}
+\input{sections/06_languages}
+\input{sections/07_conclusion}
 \label{maintext:end}
+\input{sections/08_limitations}
+\input{sections/09_ethics}
 
 \bibliographystyle{plainnat}
 \bibliography{references}
 
 \clearpage
 \appendix
-\FloatBarrier
-\input{sections/10_statements}
-\input{sections/app_design}
-\input{sections/H_additional_results}
+\input{sections/app_overview}
+\input{sections/app_verdicts}
 \input{sections/app_negative}
+\FloatBarrier
+\input{sections/H_additional_results}
+\FloatBarrier
+\input{sections/app_design}
+\input{sections/C_data}
+\input{sections/B_languages}
+\input{sections/C_counterfactuals}
+\input{sections/F_baselines}
+\input{sections/G_naturalness}
+\input{sections/E_reproducibility}
+\input{sections/D_gate_and_prereg}
 \FloatBarrier
 \input{sections/app_related}
 \input{sections/app_limitations}
 \input{sections/A_abbreviations}
-\input{sections/B_languages}
-\input{sections/C_data}
-\input{sections/E_reproducibility}
-\input{sections/C_counterfactuals}
-\input{sections/F_baselines}
-\input{sections/G_naturalness}
-\input{sections/D_gate_and_prereg}
 
 \clearpage
 \input{sections/F_neurips_checklist}

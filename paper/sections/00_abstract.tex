@@ -1,29 +1,17 @@
+% Abstract. Every number is a generated key (\AV{...}, paper/make_numbers.py).
 \begin{abstract}
-Recent work finds that subject--object--verb (SOV) languages become about 10\% harder for language
-models (LMs) than subject--verb--object (SVO) ones as training data grows from 5\,MB to 1\,GB. Those
-languages differ in the amount, content and quality of their training text, so the effect of grammar
-cannot be separated from the effect of data. We estimate effects of grammar with content held fixed.
-On the English side of the United Nations (UN) corpus at 5, 50 and 500\,MB, we train about
-10M-parameter GPT-2 models on a parse-and-relinearize identity copy and on a rigidly verb-final copy
-of an otherwise head-initial English; a word-shuffled
-positive control, given in graded doses, shows how large a cost the comparison can detect. On the
-New Testament in English, Hindi and Turkish we apply single-feature edits (word order, adposition
-and relative-clause order, artificial gender, case marking, cumulative exponence, script) and
-estimate their effects on final quality and on the learning curve, which our checkpoint grid can only
-coarsely resolve. In this version the 500\,MB tier has one seed. As a descriptive
-backdrop we train models of about 1.5M parameters on content-parallel New Testament text in 50
-languages, scored by the bits needed to encode the same held-out verses and compared with a
-character 5-gram. All tests and equivalence margins were registered before any reported run was
-trained; one pipeline pilot scored the test books once before a guard existed, which we disclose.
-% The three result sentences are generated (paper/scripts/integrate_results.py): the pre-written abstract
-% sentence for each verdict (paper/scenarios/), or [PENDING] until the pipeline returns one.
-\input{generated/abs_h1b}%
-\input{generated/abs_h4}%
-\input{generated/abs_bible}%
-A registered check on translation noise failed, and the synthetic corpus it calls for could not be
-finished, so the Bible-arm verdicts remain provisional.
-In analyses we did not register, content dominates: across languages the same verses vary 4.9-fold
-in bytes but only 1.48-fold in bits, the verse explains 86\% of per-verse cost and the language 3\%,
-and most of the remainder follows the translator rather than the language.
-We release code, models, per-checkpoint metrics and the pre-registration.
+Languages that place the verb last are reported to become harder for language models than
+verb-medial ones as training data grows, but such comparisons train each language on different text,
+so grammar and data are confounded. We hold the content fixed and change only the grammar. On the
+English side of the UN corpus at 5, 50 and 500\,MB, a 10M-parameter model trained on a rigidly
+verb-final rewrite costs \AV{h1b.xov.5}\% to \AV{h1b.xov.50}\% in bits on held-out text against an
+identity rewrite. The cost changes by \AV{h1b.slope.range} points over the 100-fold range, and a
+parse-noise control that keeps English order costs as much (\AV{h1b.pn.5}\% and \AV{h1b.pn.50}\%). Seven single-feature edits of the English and
+Hindi New Testament (word order, head direction, gender, case, script) each cost \AV{h4.conf.min}\% to
+\AV{h4.conf.max}\%, inside our pre-registered 5\% margin, and none changes learning speed beyond a 2\% margin; fusing
+Turkish suffix chains costs \AV{h2b.bpe}\%. Across 50 languages trained on the same verses, an exploratory analysis finds that the verse
+explains \AV{cs.verse}\% of the variance in per-verse cost and the language \AV{cs.language}\%, and most
+of the rest follows the translation rather than the language. Within these settings, grammar costs a
+small model a few percent at most, no more than rewriting the text costs, and cross-language
+rankings on parallel text mostly describe the translations. All confirmatory tests and margins were pre-registered.
 \end{abstract}

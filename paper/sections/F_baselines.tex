@@ -1,5 +1,7 @@
 \section{Compression baseline}
 \label{app:ngram}
+This section continues \cref{sec:results-rq1}.
+
 
 A language could need more bits simply because its text is longer or more repetitive in ways any
 compressor would see, with nothing learned that is specific to neural models. The registered
@@ -27,7 +29,7 @@ in the neural-minus-baseline refit, and the byte 5-gram is reported but describe
 script-neutral.
 
 \paragraph{Analyses.} (i) The Spearman correlation between the baseline's ranking and the neural
-ranking under each tokenizer (\cref{fig:ngram}); (ii) H1--H3 refitted with $\lb$ neural bits minus
+ranking under each tokenizer (\cref{fig:languages}A, \cref{fig:rankings}A); (ii) H1--H3 refitted with $\lb$ neural bits minus
 $\lb$ baseline bits per verse as the outcome, which asks whether a grammatical feature predicts what
 the neural model learns beyond what a 5-gram compressor captures. Both are secondary; the primary
 verdicts use neural bits alone. The baseline script (\path{scripts/ngram_baseline.py}) refuses to score the test books unless the
@@ -49,11 +51,3 @@ tracks the neural minus 5-gram gap with Spearman 0.95. The character 5-gram is s
 context length but not in strength, so neural minus 5-gram differences across scripts are read with
 this in mind.
 
-\begin{figure}[!htbp]
-  \centering
-  \simfig[0.5\linewidth]{fig6_ngram_baseline}
-  \caption{Neural and character 5-gram rankings agree with Spearman $\rho$ = \ResNgramRho. Final neural surprisal (BPE,
-  seed mean) against the character KN 5-gram, mean $\lb$ bits per held-out verse, one point per
-  language; the six languages furthest from the linear fit are labelled.}
-  \label{fig:ngram}
-\end{figure}

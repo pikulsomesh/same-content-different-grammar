@@ -55,3 +55,29 @@
 % Notation used throughout.
 \newcommand{\bits}{b}
 \newcommand{\lb}{\log_2}
+
+% Generated numbers (paper/make_numbers.py -> generated/numbers.tex). The text reads \AV{key}; an unknown key
+% prints a red [key] in a draft and stops a \draftfalse build, so no number is typed into a section.
+\newcommand{\NumSet}[2]{\expandafter\def\csname scdgv@#1\endcsname{#2}}
+\newcommand{\AV}[1]{\ifcsname scdgv@#1\endcsname\csname scdgv@#1\endcsname\else
+  \ifdraft\textcolor{red}{\textbf{[\detokenize{#1}]}}\else\errmessage{Unknown number key: \detokenize{#1}}\fi\fi}
+\InputIfFileExists{generated/numbers}{}{}
+% Evidence labels for results: confirmatory (registered primary), secondary (registered), exploratory.
+\newcommand{\lev}[1]{\textsc{#1}}
+
+% Long appendix tables. \begin{apptable}{colspec}{header row}{caption}{label} rows \end{apptable}: a longtable in
+% the one-column builds (arXiv, NeurIPS layout); a full-width float in the two-column ACL build, where
+% longtable cannot run. Each main file sets \ifacl before this file.
+\usepackage{environ}
+\ifacl
+  \NewEnviron{apptable}[4]{\begin{table*}[!tp]\centering\scriptsize\setlength{\tabcolsep}{3pt}
+    \caption{#3}\label{#4}\begin{tabular}{#1}\toprule #2\\\midrule\BODY\bottomrule\end{tabular}\end{table*}}
+\else
+  \NewEnviron{apptable}[4]{{\footnotesize\setlength{\tabcolsep}{3pt}\begin{longtable}{#1}\caption{#3}\label{#4}\\
+    \toprule #2\\\midrule\endfirsthead\toprule #2\\\midrule\endhead\bottomrule\endfoot\BODY\end{longtable}}}
+\fi
+% wtable: a table that needs the full text width. A two-column float in the ACL build, a normal table otherwise.
+\makeatletter
+\newenvironment{wtable}[1][!htbp]{\ifacl\def\wt@env{table*}\def\wt@pos{!tp}\else\def\wt@env{table}\def\wt@pos{#1}\fi
+  \edef\wt@begin{\noexpand\begin{\wt@env}[\wt@pos]}\wt@begin}{\expandafter\end\expandafter{\wt@env}}
+\makeatother

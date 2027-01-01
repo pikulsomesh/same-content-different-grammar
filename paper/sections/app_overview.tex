@@ -1,0 +1,39 @@
+% Appendix overview. In the two-column ACL build it spans both columns at the top of the first appendix page.
+\newcommand{\appoverviewtable}{%
+\noindent\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{0.34\textwidth} >{\raggedright\arraybackslash}p{0.5\textwidth} r@{}}
+\toprule
+ & \textbf{Section} & \textbf{What it covers} & \textbf{Page}\\
+\midrule
+\textbf{A} & \hyperref[app:verdicts]{Registered tests and verdicts} & Every pre-registered test, its estimate and verdict; the verdict paragraphs. & \pageref{app:verdicts}\\
+\textbf{B} & \hyperref[app:negative]{Negative, null and inconclusive results} & Every result against a hypothesis, failed check and abandoned approach. & \pageref{app:negative}\\
+\textbf{C} & \hyperref[app:results]{Additional results} & Scale rankings, robustness, capacity arm, per-verse cost, ranking stability, content share, translation fingerprint. & \pageref{app:results}\\
+\textbf{D} & \hyperref[app:design]{Full study design} & Research questions, hypotheses, data, models and analysis as registered. & \pageref{app:design}\\
+\textbf{E} & \hyperref[app:data]{Data details} & Bible, UN and OpenSubtitles pipelines; second translations; evaluation sets. & \pageref{app:data}\\
+\textbf{F} & \hyperref[app:languages]{Language sample and sources} & The 50 languages, their coding and text sources. & \pageref{app:languages}\\
+\textbf{G} & \hyperref[app:counterfactuals]{Counterfactual transforms} & Every edit, its rules, examples, coverage and parser accuracy. & \pageref{app:counterfactuals}\\
+\textbf{H} & \hyperref[app:ngram]{Compression baseline} & The character and byte 5-gram baselines. & \pageref{app:ngram}\\
+\textbf{I} & \hyperref[app:naturalness]{Naturalness checks} & Translationese and naturalness covariates. & \pageref{app:naturalness}\\
+\textbf{J} & \hyperref[app:repro]{Training and reproducibility} & Recipe, compute, code and how to regenerate every number. & \pageref{app:repro}\\
+\textbf{K} & \hyperref[app:prereg]{Pre-registration and deviations} & Decision gate, registration and the log of every change. & \pageref{app:prereg}\\
+\textbf{L} & \hyperref[app:related]{Extended related work} & Prior work in full. & \pageref{app:related}\\
+\textbf{M} & \hyperref[app:limitations]{Extended limitations} & Each limitation and its consequence in full. & \pageref{app:limitations}\\
+\textbf{N} & \hyperref[app:abbrev]{Abbreviations and terms} & Every abbreviation and term. & \pageref{app:abbrev}\\
+\bottomrule
+\end{tabular}}
+\newcommand{\appoverviewhead}{%
+\begin{center}{\Large\bfseries Appendix}\end{center}
+\vspace{2pt}
+\noindent The appendix supports the main text and adds no confirmatory claims; everything exploratory is
+labelled as such. Each section opens by naming the main-text section it continues.
+
+\vspace{4pt}
+\noindent{\large\bfseries Overview}
+\vspace{2pt}
+
+\appoverviewtable
+\vspace{8pt}}
+\ifacl
+  \twocolumn[{\appoverviewhead}]
+\else
+  \appoverviewhead
+\fi

@@ -1181,6 +1181,17 @@ def main(argv=None) -> int:
         (FIGS / "SOURCE").write_text(
             "".join(other) + "".join(f"{k}: {'SIMULATED (analyze.py --fake), not a result' if v == 'sim' else ('REAL, provisional: ' if v == 'prov' else 'REAL: ') + stamp}\n"
                     for k, v in figs.items()))
+    if not a.check:
+        # The rewritten paper reads numbers from generated/numbers.tex (\AV{key}) and draws its figures with
+        # paper/figures.py; refresh both from the same analysis build. A failure here is reported, not fatal.
+        paper = Path(__file__).resolve().parents[1]
+        jobs = [[sys.executable, str(paper / "make_numbers.py"), "--analysis", str(analysis)]]
+        if not a.no_figures:
+            jobs.append([sys.executable, str(paper / "figures.py"), "--analysis", str(analysis)])
+        for cmd in jobs:
+            r = subprocess.run(cmd, cwd=paper)
+            if r.returncode:
+                print(f"warning: {' '.join(cmd[1:2])} failed (exit {r.returncode})", file=sys.stderr)
     print("\n".join(status))
     print(("would change: " if a.check else "changed: ") + (", ".join(changed) or "nothing"), file=sys.stderr)
     if tmp:

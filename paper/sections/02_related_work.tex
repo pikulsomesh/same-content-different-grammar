@@ -1,39 +1,32 @@
-\section{Related work}
+\section{Related Work}
 \label{sec:related}
 
-\Cref{app:related} gives the full comparison; here we place the study against its closest
-neighbours.
-
-\paragraph{Cross-lingual difficulty on parallel text.} \citet{mielke2019what} scored each Bible verse
-by its total bits, so that languages could be compared on identical content, and found that
-vocabulary size and text length, not morphological type or word order, predicted difficulty.
-\citet{park2021morphology} repeated the design on 92 languages and found morphology effects for
-subword models. Language-model and compression studies across many languages
-\citep{gerz2018relation,koplenig2023large} establish that difficulty varies, but do not separate grammar from writing system and translation.
-Token counts for the same text differ up to 15-fold across languages \citep{petrov2023tokenizers},
-and token premiums persist under matched conditions \citep{arnett2025explaining}. Per-character and
-per-token measures track orthography and tokenizer properties, while the total bits of a parallel
-sentence do not \citep{yang2026apples}. We use it, together with a 5-gram baseline that shows what surface
+\paragraph{Difficulty on parallel text.} \citet{mielke2019what} scored each Bible verse by its total bits
+so that languages could be compared on the same content, and found that vocabulary size and text length,
+not morphological type or word order, predicted difficulty; \citet{park2021morphology} found morphology
+effects for subword models on 92 languages. Token counts for the same text differ up to 15-fold across
+languages \citep{petrov2023tokenizers}, and per-character or per-token measures track orthography and
+tokenizer, while the total bits of a parallel sentence do not \citep{yang2026apples}. Studies of many
+languages \citep{gerz2018relation,koplenig2023large} show that difficulty varies but do not separate
+grammar from script and translation. We add a character 5-gram baseline to show what surface
 statistics alone explain.
 
-\paragraph{Word order and scale.} \citet{arzt2026left} report the growing SOV gap that motivates H1b,
-on data matched in size but not in content, and find in artificial grammars that models prefer
-left-branching structures. Efficiency accounts predict costs for orders that lengthen dependencies
-\citep{futrell2015large,hahn2020universals}, which makes the harmonic and inharmonic variants of
-H1b and H4 rival predictions. \citet{mayermartins2026vocabulary} find that more irregular orders
-raise surprisal, which is why every transform has its own parse-and-relinearize control.
+\paragraph{Word order and scale.} \citet{arzt2026left} report the growing SOV gap that motivates RQ1, on
+data matched in size but not content. Efficiency accounts predict costs for orders that lengthen
+dependencies \citep{futrell2015large,hahn2020universals}, and \citet{mayermartins2026vocabulary} find that
+less regular orders raise surprisal, which is why every edit here has its own parse-and-relinearize
+control.
 
 \paragraph{Edited and impossible languages.} \citet{ravfogel2019studying} reordered parsed English to
-study agreement; \citet{kallini2024mission} showed that GPT-2 learns rule-violating ``impossible''
-English less efficiently; \citet{yang2025anything} moved such edits across languages, and
-\citet{someya2025information} relate the cost to local entropy. The closest precedent for H1b is
-\citet{xu2026typologically}: in English with a verb--object swap at 100M words, final perplexity differed
-from the unswapped baseline ($p=0.03$). We extend that single-size comparison to three sizes, a registered
-5\% margin, a matched identity control and a graded shuffle control. \citet{white2021examining} vary one
-feature at a time in fully synthetic languages, and \citet{deng2026parallels} cross several features in
-96 of them. Our edits stay within attested variation, apply to natural text whose content
-is shared with 50 trained languages, and are run across a 100-fold range of unique data (20-fold in tokens seen).
+study agreement, \citet{kallini2024mission} showed that GPT-2 learns rule-violating English less
+efficiently, and \citet{yang2025anything} and \citet{someya2025information} extend such edits across
+languages and relate their cost to local entropy. The closest precedent for RQ1 is
+\citet{xu2026typologically}, who swapped verb and object in English at 100M words and found a small
+difference in final perplexity. We extend that single-size comparison to three sizes, a registered
+margin, a matched identity control, a parse-noise control and a graded shuffle control.
+\citet{white2021examining} and \citet{deng2026parallels} vary features in fully synthetic languages; our
+edits stay within attested variation and apply to natural text.
 
-\paragraph{Monolingual small models.} Goldfish \citep{chang2026goldfish} and BabyBabelLM
-\citep{jumelet2026babybabellm} equalize the quantity of training text across languages, not its
-content, which is the confound this study removes.
+\paragraph{Small monolingual models.} Goldfish \citep{chang2026goldfish} and BabyBabelLM
+\citep{jumelet2026babybabellm} equalize the amount of training text across languages, not its content,
+which is the confound this study removes. Appendix~\ref{app:related} gives the full comparison.

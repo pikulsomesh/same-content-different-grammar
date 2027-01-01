@@ -1,0 +1,14 @@
+\section{Conclusion}
+\label{sec:discussion}
+
+With content held fixed, no grammatical change we made cost a small model 5\% or more. Rigidly verb-final
+English costs \AV{h1b.xov.5}\% to \AV{h1b.xov.50}\% from 5 to 500\,MB and grows by about a point over that
+range, single-feature edits of the New Testament cost \AV{h4.conf.min}\% to \AV{h4.conf.max}\%, and fusing
+Turkish suffixes costs \AV{h2b.bpe}\%. None of these costs is zero, but on both corpora a parse-noise
+control that changes no grammar costs as much, so the simplest reading is that rewriting a parsed text has
+a price of its own and the order a rule produces adds little to it. Across 50 languages, the verse and the
+translation explain far more of the cost than the language does. At fixed content and model size,
+verb-final order does not reproduce the growing SOV gap seen across natural languages, which supports a
+data account of that gap at this model size. Whether the gap instead appears with model size is the
+question this design leaves open. Comparisons of languages on different or merely parallel text should
+report how much of a difference content and translation alone produce.

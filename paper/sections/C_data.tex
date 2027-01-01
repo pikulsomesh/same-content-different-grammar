@@ -1,5 +1,7 @@
 \section{Data details}
 \label{app:data}
+This section continues \cref{sec:design}.
+
 
 \subsection{Bible arm pipeline}
 \label{app:data-bible}
@@ -54,7 +56,7 @@ intersection does not change. Each extra translation is trained with the BPE tok
 translations are older and more formal than the main pick. Reserves, used only if a pick fails to
 build: German 1912, Haitian Creole, Burmese (Judson), Bengali IRV, Portuguese BRBSL and Hausa ULB.
 
-\begin{table}[!htbp]
+\begin{wtable}[!htbp]
   \centering
   \caption{G3 second translations (\texttt{data/bible/extra\_translations.csv}). Main: the
   translation in the 50-language sample; extra: the second translation, with year and style. Two
@@ -70,7 +72,7 @@ build: German 1912, Haitian Creole, Burmese (Judson), Bengali IRV, Portuguese BR
     \inputtable{tables/g3_translations.tex}
     \bottomrule
   \end{tabular}
-\end{table}
+\end{wtable}
 
 \subsection{UN arm}
 \label{app:data-un}

@@ -1,5 +1,7 @@
 \section{Naturalness and translationese checks}
 \label{app:naturalness}
+This section continues \cref{sec:design-languages}.
+
 
 Every text in the Bible and UN arms is a translation, and some languages' texts may read less like
 natural writing than others. Two checks measure this; both are exploratory unless stated.
@@ -10,8 +12,9 @@ natural web text in one language (the largest available of 1\,GB, 100\,MB, 10\,M
 revision pinned in \path{configs/goldfish_models.csv}). Raw bits per byte also reflects how good
 each language's Goldfish model is, so the covariate is the gap
 \[
-  \text{gap} = \text{bits per byte on the Bible text} - \text{bits per byte on native web text},
+  \text{gap} = \mathrm{BPB}_{\text{Bible}} - \mathrm{BPB}_{\text{web}},
 \]
+the bits per byte on the Bible text minus the bits per byte on native web text,
 where the native reference is length-matched text from FineWeb-2 \citep{penedo2025fineweb2} (English
 from FineWeb), matched on the target's byte-length quantiles because bits per byte falls with length.
 Texts longer than the 512-token context are scored with a strided window. Goldfish models exist for 47
