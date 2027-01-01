@@ -5,48 +5,53 @@
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{fig_h1b}
-\caption{\textbf{At fixed content, verb-final English costs less than 5\% at every size, barely more with data,
-and no more than a parse-noise control that keeps English order.} \textbf{A}: extra bits per held-out UN
+\caption{\textbf{At fixed content, verb-final English costs less than 5\% at every size and grows far less
+than the natural SOV gap; a parse-noise control that keeps English order costs about as much.} \textbf{A}: extra bits per held-out UN
 sentence against the identity rewrite, for a 10M-parameter model at 5, 50 and 500\,MB; verb-final and
 S-O-V-X from the registered mixed model (90\% CI), the head-final variant and the parse-noise control
-descriptive (95\% CI over seeds). Gray dashes: the median SOV/SVO ratio across 68 natural languages on
-different text \citep[Table~1]{arzt2026left}. Gray band: the $\pm5\%$ margin. \textbf{B}: the positive
+descriptive (95\% CI over seeds). Gray dashes: the median SOV/SVO bits ratio across 68 natural languages on
+different text and models \citep[Table~1]{arzt2026left}, a reference for scale only. Gray band: the $\pm5\%$ margin. \textbf{B}: the positive
 control, words shuffled within windows of three in a share of sentences (95\% CI). \textbf{C}: verb-final
 against parse noise at the sizes where both were trained, and a 45M-parameter model at 50\,MB (one seed).
-The 500\,MB tier has one seed.}
+500\,MB: one seed.}
 \label{fig:h1b}
 \end{figure*}
 
 \paragraph{The cost is small at every size.} Relative to the identity rewrite, verb-final English needs
 \AV{h1b.xov.5}\% \AV{h1b.xov.5.ci}, \AV{h1b.xov.50}\% \AV{h1b.xov.50.ci} and \AV{h1b.xov.500}\%
-\AV{h1b.xov.500.ci} more bits per held-out sentence at 5, 50 and 500\,MB (Figure~\ref{fig:h1b}A). All
-three intervals lie inside the $\pm5\%$ margin, so H1b is supported (\lev{confirmatory}); the 500\,MB
-estimate rests on one seed and borrows run-level variance from the smaller tiers, so it is provisional.
-All three intervals also exclude zero: the cost is small, not absent. The S-O-V-X variant, which moves
-only the object, costs less (\AV{h1b.sov.5}\% to \AV{h1b.sov.50}\%), and the consistently head-final
+\AV{h1b.xov.500.ci} more bits per held-out sentence at 5, 50 and 500\,MB (Figure~\ref{fig:h1b}A; 500\,MB:
+one seed, provisional). All three intervals lie inside the $\pm5\%$ margin, so H1b is supported
+(\lev{confirmatory}), and all three exclude zero: the cost is small, not absent. The S-O-V-X variant, which
+moves only the object, costs less (\AV{h1b.sov.5}\% to \AV{h1b.sov.50}\%), and the consistently head-final
 variant, closer to a natural SOV language but below the parser threshold, costs \AV{h1b.chf.5}\% to
-\AV{h1b.chf.500}\% (\lev{secondary}).
+\AV{h1b.chf.500}\% (\lev{secondary}), just over the margin: the more of a natural head-final grammar an edit
+builds, the more it costs here.
+
+\paragraph{The cost does not grow like the natural gap.} Across natural languages the SOV/SVO ratio of
+\citet{arzt2026left} rises from 1.00 at 5\,MB to 1.06 at 100\,MB and 1.10 at 1\,GB (gray dashes in
+Figure~\ref{fig:h1b}A; their languages and text differ, so the line is a reference, not a control). At fixed
+content the verb-final cost rises by \AV{h1b.slope} $\lb$ bits per doubling of the data (95\% CI
+\AV{h1b.slope.ci}), \AV{h1b.slope.range} points over the 100-fold range: it grows, but by a fraction of
+the natural gap's rise over the same sizes. At 5\,MB it is already larger than the natural gap there, which
+fits a cost of rewriting more than a cost of verb-finality (below). Because the registered margin is close to
+the natural gap at 100\,MB, the equivalence verdict alone cannot say whether verb-finality explains that gap;
+the slope does. A 45M-parameter model at 50\,MB shows about the same cost as the 10M model
+(\AV{cap.40m}\% against \AV{cap.10m}\%, one seed; Figure~\ref{fig:h1b}C).
 
 \paragraph{The comparison could detect a larger cost.} Shuffling words in 10\% of sentences costs
 \AV{h1b.shuf.5.p10}\% and \AV{h1b.shuf.50.p10}\% at 5 and 50\,MB, in 25\% of sentences
 \AV{h1b.shuf.5.p25}\%, \AV{h1b.shuf.50.p25}\% and \AV{h1b.shuf.500.p25}\%, and in every sentence up to
 \AV{h1b.shuf.5.p100}\% (Figure~\ref{fig:h1b}B). At every size some dose lands between one and two
-margins with an interval excluding zero, which is the registered condition for reading a supported H1b
-as the absence of a 5\% cost.
+margins with an interval excluding zero, the registered condition for reading a supported H1b as the
+absence of a 5\% cost.
 
-\paragraph{The cost barely grows with data.} The slope over $\lb$ size is \AV{h1b.slope} $\lb$ bits per
-doubling (95\% CI \AV{h1b.slope.ci}), about \AV{h1b.slope.range} points over the 100-fold range. Across
-natural languages the SOV/SVO ratio of \citet{arzt2026left} rises from 1.00 at 5\,MB to 1.06 at 100\,MB
-and 1.10 at 1\,GB (gray dashes). At fixed content and model size, verb-final order does not reproduce
-that growth. A 45M-parameter model at 50\,MB shows about the same cost as the 10M model
-(\AV{cap.40m}\% against \AV{cap.10m}\%, one seed; Figure~\ref{fig:h1b}C), so model capacity up to this
-size does not change it either. Our design holds model size fixed, so it tests a data account of the
-natural-language gap; an account in which the gap appears with larger models, as the timing in
-\citet{arzt2026left} allows, remains open.
-
-\paragraph{Rewriting costs as much as reordering.} The parse-noise control keeps English order and costs
-\AV{h1b.pn.5}\% \AV{h1b.pn.5.ci} at 5\,MB and \AV{h1b.pn.50}\% \AV{h1b.pn.50.ci} at 50\,MB, the same as
-verb-final order (Figure~\ref{fig:h1b}C; \lev{exploratory} comparison). The gold-tree check points to the
-same source: \AV{h1b.gold.disagree}\% of the sentences the verb-final rule changes come out differently from predicted
-and from gold parses. The verb-final cost is therefore no larger than the noise the parse-and-rewrite
-pipeline adds on its own, and we cannot attribute any part of it to verb-finality.
+\paragraph{Rewriting costs about as much as reordering.} The parse-noise control keeps English order,
+touches only \AV{h1b.changed.pn}\% of sentences, and costs \AV{h1b.pn.5}\% \AV{h1b.pn.5.ci} at 5\,MB and
+\AV{h1b.pn.50}\% \AV{h1b.pn.50.ci} at 50\,MB, the same as verb-final order, which changes
+\AV{h1b.changed.xov}\% (Figure~\ref{fig:h1b}C; \lev{exploratory} comparison). The two are not matched: one
+adds random swaps to a few sentences, the other applies one rule to most, partly to wrong parses
+(\AV{h1b.gold.disagree}\% of the sentences it changes come out differently from predicted and gold parses).
+What the control shows is that the disorder a parse-and-rewrite pipeline introduces can by itself cost as
+much as the verb-final edit, so this design bounds the cost of verb-finality from above but cannot
+separate it from the cost of rewriting. The Bible edits, where parse quality can be checked verse by verse,
+help separate the two (\S\ref{sec:results-rq3}).

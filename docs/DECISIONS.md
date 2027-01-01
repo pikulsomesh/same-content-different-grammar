@@ -42,7 +42,8 @@ is authoritative for those. Negative results are in [`NEGATIVE_RESULTS.md`](NEGA
 
 | Decision | By | Notes |
 |---|---|---|
-| Paper title: "Same Content, Different Grammar: What Grammar Costs Small Language Models When Content Is Held Fixed" | Author | |
+| Paper title: "Same Content, Different Grammar: What Grammar Costs Small Language Models When Content Is Held Fixed" | Author | Replaced Jan 1 2027 |
+| Paper title (Jan 1 2027): "Content Outweighs Grammar in 50-Language Small-Model Training"; project and repository keep the name "Same Content, Different Grammar" | Author | ACL ARR submission |
 | Reframe: confirmatory verdicts first; exploratory content-share and translation-fingerprint findings labelled as such in abstract and introduction | Default, from review | PR 171 |
 | Prioritise the Bible arm over UN 5/50 MB on hosted runners for a first draft; UN 500 MB keeps running | Default | |
 | G3 failed (0.405), so the registered synthetic corpus is required | Registered rule | |

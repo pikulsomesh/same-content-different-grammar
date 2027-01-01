@@ -5,7 +5,7 @@
 \centering
 \includegraphics[width=\textwidth]{fig_edits}
 \caption{\textbf{Every confirmatory edit of the New Testament costs less than 5\% but more than zero,
-about as much as parse noise, and none changes learning speed beyond the margin.} \textbf{A}: extra bits
+about as much as parse noise, and the cost sits in the verses an edit changed.} \textbf{A}: extra bits
 per held-out verse against each text's identity rewrite (registered mixed model, 90\% CI, five seeds per
 edit); dotted blue line: the English parse-noise control; gray band: the $\pm5\%$ margin. Exploratory
 edits include the components of the head-direction flip and edits below the parser threshold; lossy
@@ -22,36 +22,41 @@ Hindi New Testament cost between \AV{h4.conf.min}\% (romanized Hindi) and \AV{h4
 (head-final English) more bits than their identity copies, all inside the margin
 (Figure~\ref{fig:edits}A): S-O-V order \AV{h4.eng.sov}\%, V-S-O order \AV{h4.eng.vso}\%, grammatical
 gender \AV{h4.eng.genderadd}\%, case on pronouns \AV{h4.eng.casepron}\% and head-initial Hindi
-\AV{h4.hin.headinitial}\%. Every interval also excludes zero. The parse-noise edit of English, which
-changes no grammar, costs \AV{h4.eng.parsenoise}\% \AV{h4.eng.parsenoise.ci}, as much as the word-order
-edits. Even V-S-O order, which keeps verbs before their objects, costs something. Only three
-exploratory edits cost more than 5\%: rigidly verb-final English (\AV{h4.eng.xov}\%), consistently
+\AV{h4.hin.headinitial}\%. Every interval also excludes zero. The parse-noise edit of English, which keeps
+English order, costs \AV{h4.eng.parsenoise}\% \AV{h4.eng.parsenoise.ci}, as much as the word-order edits,
+and even V-S-O order, which keeps verbs before their objects, costs something. Three \lev{exploratory}
+word-order edits cost more than 5\%: rigidly verb-final English (\AV{h4.eng.xov}\%), consistently
 head-final English (\AV{h4.eng.consistentheadfinal}\%) and V-S-O Hindi (\AV{h4.hin.vso}\%), the last two
-below the parser threshold. Lossy edits that delete words lower the bits, as expected (pronoun
-dropping \AV{h4.eng.prodrop}\% in English and \AV{h4.hin.prodrop}\% in Hindi).
+below the parser threshold. As on UN text, the edits that rebuild more of a grammar cost more. Verb-final
+English costs more here than on UN text, with a model a seventh the size and a test set of verses.
 
-\paragraph{The cost sits in the changed verses.} Verses that an English word-order edit changed carry
-the cost: \AV{pv.sov.changed} $\lb$ bits per verse for S-O-V order and \AV{pv.vso.changed} for V-S-O,
-while verses it left unchanged cost nothing detectable (\AV{pv.sov.unchanged} and \AV{pv.vso.unchanged};
-Figure~\ref{fig:edits}B). Prenominal relative clauses change only \AV{pv.relclpre.coverage}\% of verses,
-so their small overall cost is a dose effect: on the verses they change they cost as much as the
-others. Postpositions are the exception; unchanged verses also cost \AV{pv.postpositions.unchanged}
-$\lb$ bits. In an \lev{exploratory} regression, the added dependency length and a parse-sensitivity flag
-both raise the per-verse cost but explain little of it (Appendix~\ref{app:cf-per-verse}).
+\paragraph{The cost sits in the changed verses, not only in parse errors.} Verses that an English
+word-order edit changed carry the cost: \AV{pv.sov.changed} $\lb$ bits per verse for S-O-V order and
+\AV{pv.vso.changed} for V-S-O, while verses it left unchanged cost nothing detectable
+(\AV{pv.sov.unchanged} and \AV{pv.vso.unchanged}; Figure~\ref{fig:edits}B). Prenominal relative clauses
+change only \AV{pv.relclpre.coverage}\% of verses, so their small overall cost is a dose effect: on the
+verses they change they cost as much as the others. Postpositions are the exception; unchanged verses also
+cost \AV{pv.postpositions.unchanged} $\lb$ bits. Within the changed verses (\lev{exploratory}), verses whose
+parse is stable under a second parser still cost \AV{pv.sov.stable} for S-O-V order (against
+\AV{pv.sov.sensitive} for parse-sensitive verses) and \AV{pv.vso.stable} for V-S-O, and a verse whose
+dependency length did not change is predicted to cost \AV{pv.sov.zerodl}. Dependency length and parse
+sensitivity together explain \AV{pv.vso.r2rel}--\AV{pv.relclpre.r2rel}\% of the reliable per-verse variance
+(Appendix~\ref{app:cf-per-verse}). Most of the cost is therefore neither parse error nor longer
+dependencies but a cost of relinearizing the text as such, which these analyses do not explain further.
 
-\paragraph{No edit changes learning speed.} H4 asked whether an edit could leave the endpoint within 5\%
-but change how fast a model gets there. None does: the largest difference in normalized learning-curve
-area is \AV{h4.speed.max} (in units of $10^{-2}$) against a margin of \AV{h4.speed.margin}
-(Figure~\ref{fig:edits}C), so H4 is refuted (\lev{confirmatory}). Two of the three registered signed
-predictions, that S-O-V English learns more slowly and that case marking reduces that cost, were not
-supported. Most learning happens before the first checkpoint (2 of 40 epochs), so this grid resolves
-speed only coarsely (Appendix~\ref{app:limitations}).
+\paragraph{No edit changes learning speed detectably.} H4 predicted that some edit leaving the endpoint
+within 5\% would still change how fast a model gets there. The largest difference in normalized
+learning-curve area is \AV{h4.speed.max}\% against the registered 2\% margin (\AV{h4.speed.margin}\% of the
+mean area; Figure~\ref{fig:edits}C), so the registered verdict is refuted (\lev{confirmatory}), and neither
+signed prediction about S-O-V order and case was supported. Because most learning precedes the first
+checkpoint, this test is weak (Limitations).
 
-\paragraph{Morphology: fusing Turkish suffixes.} Replacing each Turkish agglutinative suffix chain with
-one invented portmanteau ending costs \AV{h2b.bpe}\% \AV{h2b.bpe.ci} with BPE and \AV{h2b.byte}\%
-\AV{h2b.byte.ci} with bytes, both inside the margin, so H2b is supported (\lev{confirmatory}). Case
-marking added to English, the opposite direction, costs \AV{h4.eng.casepron}\% on pronouns and
-\AV{h4.eng.case}\% on all nouns. The \lev{secondary} variant with stem-dependent endings, the property that
-makes fusional systems irregular, costs \AV{h2b.flex.bpe}\% with BPE and \AV{h2b.flex.byte}\% with bytes,
-outside the margin (refuted under bytes). When the grammatical meanings are unchanged, how they are
-bundled into affixes matters little to a small model; irregular allomorphy costs more.
+\paragraph{Morphology: how meanings are bundled matters less than irregularity.} Replacing each Turkish
+agglutinative suffix chain with one invented portmanteau ending costs \AV{h2b.bpe}\% \AV{h2b.bpe.ci} with
+BPE and \AV{h2b.byte}\% \AV{h2b.byte.ci} with bytes, both inside the margin, so H2b is supported
+(\lev{confirmatory}); adding case to English, the opposite direction, costs \AV{h4.eng.casepron}\% on
+pronouns and \AV{h4.eng.case}\% on all nouns. The \lev{secondary} variant with stem-dependent endings, the
+property that makes fusional systems irregular, costs \AV{h2b.flex.bpe}\% with BPE and \AV{h2b.flex.byte}\%
+\AV{h2b.flex.byte.ci} with bytes, outside the margin under bytes. This is the one clear grammatical cost
+in the study, and it sides with the view that morphological difficulty comes from irregularity rather
+than from rich inflection as such \citep{cotterell2018are,mielke2019what}.

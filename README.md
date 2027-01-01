@@ -1,5 +1,7 @@
 # Same Content, Different Grammar
 
+Paper: **Content Outweighs Grammar in 50-Language Small-Model Training** (ACL Rolling Review submission; build `paper/acl.tex`).
+
 **Which human languages do small language models learn fastest when the content is held fixed?**
 
 Language models are often said to find some languages harder than others. Recent work reports, for example,
@@ -243,7 +245,7 @@ The preprint is not on arXiv yet. Until it is, please cite the repository:
 
 ```bibtex
 @misc{mohapatra2026scdg,
-  title        = {Same Content, Different Grammar: What Grammar Costs Small Language Models When Content Is Held Fixed},
+  title        = {Content Outweighs Grammar in 50-Language Small-Model Training},
   author       = {Mohapatra, Somesh},
   year         = {2026},
   howpublished = {\url{https://github.com/pikulsomesh/same-content-different-grammar}},

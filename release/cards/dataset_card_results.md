@@ -59,7 +59,7 @@ Training-data attribution for each run is in `runs.csv` and in the repository's 
 
 ```bibtex
 @misc{mohapatra2026scdg,
-  title  = {Same Content, Different Grammar: What Grammar Costs Small Language Models When Content Is Held Fixed},
+  title  = {Content Outweighs Grammar in 50-Language Small-Model Training},
   author = {Mohapatra, Somesh},
   year   = {2026},
   note   = {arXiv preprint, identifier to be added}

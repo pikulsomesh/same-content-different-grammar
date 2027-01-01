@@ -8,7 +8,7 @@
 few percent, and the content sets most of the cost.} Top: what is held fixed; bottom: what changes. Middle:
 the headline estimate for each research question. RQ1 and RQ2 are extra bits per held-out unit against
 an identity rewrite of the same text (RQ1: range over 5, 50 and 500\,MB; RQ2: range over the
-\AV{h4.nconf} confirmatory edits); each is set beside a parse-noise control that changes no grammar. RQ3
+\AV{h4.nconf} confirmatory edits); each is set beside a parse-noise control that keeps the original order. RQ3
 is the share of variance in per-verse bits due to the verse and to the language
 (\lev{exploratory}).}
 \label{fig:schematic}
@@ -35,33 +35,33 @@ speed? (\S\ref{sec:results-rq3})
 \item What do comparisons between 50 languages on content-parallel text measure? (\S\ref{sec:results-rq1})
 \end{enumerate}
 RQ1 and RQ2 edit natural text with parsed, deterministic rules, following \citet{ravfogel2019studying}
-and \citet{kallini2024mission}; RQ3 is the descriptive backdrop. All hypotheses, tests and
+and \citet{kallini2024mission}. RQ3 measures what comparisons of languages on parallel text capture, and
+shows why grammar has to be isolated by editing a single text. Across all three, content, translation and
+the act of rewriting account for more of the cost than grammar does. All hypotheses, tests and
 equivalence margins were registered before any reported model was trained, and every result is
 labeled \lev{confirmatory} (a registered primary test), \lev{secondary} (registered, not primary) or
 \lev{exploratory}.
 
 \paragraph{Contributions.}
 \begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
-\item \textbf{Verb-final order costs little, and no more than rewriting does (RQ1).} At fixed content
-and model size, rigidly verb-final English costs \AV{h1b.xov.5}\%, \AV{h1b.xov.50}\% and
-\AV{h1b.xov.500}\% in bits against an identity rewrite at 5, 50 and 500\,MB, all inside the registered
-$\pm5\%$ margin, while a graded shuffle control shows that costs of this size are detectable. The cost
-grows by \AV{h1b.slope.range} points over the 100-fold range, while the gap across natural languages grows
-from 0 to about 10\% between 5\,MB and 1\,GB \citep{arzt2026left}, and a parse-noise control that keeps English order costs as much (\AV{h1b.pn.5}\% and
-\AV{h1b.pn.50}\% at 5 and 50\,MB).
-\item \textbf{Single grammatical edits cost a few percent and do not change learning speed (RQ2).} Seven
-confirmatory edits of the English and Hindi New Testament cost \AV{h4.conf.min}\% to
-\AV{h4.conf.max}\% each, about as much as parse noise (\AV{h4.eng.parsenoise}\%), and none moves the
-learning curve beyond the 2\% margin. Fusing Turkish suffix chains into single endings costs
-\AV{h2b.bpe}\%. The cost sits in the verses an edit changed.
+\item \textbf{At fixed content, the verb-final cost does not grow like the natural-language gap (RQ1).}
+Rigidly verb-final English costs \AV{h1b.xov.5}\%, \AV{h1b.xov.50}\% and \AV{h1b.xov.500}\% in bits against
+an identity rewrite at 5, 50 and 500\,MB, rising \AV{h1b.slope.range} points over the 100-fold range,
+whereas the SOV/SVO gap across natural languages grows from 0 to about 10\% between 5\,MB and
+1\,GB \citep{arzt2026left}. Every estimate lies inside the registered $\pm5\%$ margin, and a graded shuffle
+control shows that costs of this size are detectable.
+\item \textbf{Rewriting a parsed text has a price of its own.} On both corpora a parse-noise control that
+keeps the original order costs about as much as the word-order edits (\AV{h1b.pn.50}\% on UN text,
+\AV{h4.eng.parsenoise}\% on the Bible), so studies of edited languages need such a control.
+\item \textbf{Single-feature edits cost a few percent, in the verses they change (RQ2).} Seven
+confirmatory edits of the English and Hindi New Testament cost \AV{h4.conf.min}\% to \AV{h4.conf.max}\%
+each, and the cost sits in the verses an edit changed, parse-stable ones included. Fusing Turkish suffix
+chains costs \AV{h2b.bpe}\%; irregular, stem-dependent endings cost more.
 \item \textbf{On parallel text, content and translation outweigh language (RQ3).} Across 50 languages the
-same test verses vary \AV{cs.bytesratio}-fold in bytes but only \AV{cs.bitsratio}-fold in bits; the verse
-explains \AV{cs.verse}\% of the variance in per-verse cost and the language \AV{cs.language}\%. A
+verse explains \AV{cs.verse}\% of the variance in per-verse cost and the language \AV{cs.language}\%, and a
 second translation of the same language shares little of a text's verse-level pattern
-($r=\AV{fp.tr.min}$--$\AV{fp.tr.max}$), and the registered tests of word order and morphology across
-languages are inconclusive, as registered.
-\item \textbf{A pre-registered, fully released study.} \AV{nruns} training runs on CPU runners and one
-desktop computer, with the registration, its deviations log, every negative result
-(Appendix~\ref{app:negative}), per-checkpoint metrics and the code that regenerates every number
-and figure in this paper.
+($r=\AV{fp.tr.min}$--$\AV{fp.tr.max}$); registered typology tests are inconclusive and low-powered.
+\item \textbf{A pre-registered, fully released study} of \AV{nruns} training runs on commodity CPUs, with
+the registration, its deviations log, every negative result (Appendix~\ref{app:negative}),
+per-checkpoint metrics and the code that regenerates every number and figure.
 \end{enumerate}

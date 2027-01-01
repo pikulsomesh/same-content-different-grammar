@@ -6,7 +6,9 @@ so that languages could be compared on the same content, and found that vocabula
 not morphological type or word order, predicted difficulty; \citet{park2021morphology} found morphology
 effects for subword models on 92 languages. Token counts for the same text differ up to 15-fold across
 languages \citep{petrov2023tokenizers}, and per-character or per-token measures track orthography and
-tokenizer, while the total bits of a parallel sentence do not \citep{yang2026apples}. Studies of many
+tokenizer, while the total bits of a parallel sentence do not \citep{yang2026apples}; tokenizer quality
+alone moves monolingual performance \citep{rust2021good}, which is why every variant here gets its own
+tokenizer and is scored in bits. Studies of many
 languages \citep{gerz2018relation,koplenig2023large} show that difficulty varies but do not separate
 grammar from script and translation. We add a character 5-gram baseline to show what surface
 statistics alone explain.
@@ -20,7 +22,11 @@ control.
 \paragraph{Edited and impossible languages.} \citet{ravfogel2019studying} reordered parsed English to
 study agreement, \citet{kallini2024mission} showed that GPT-2 learns rule-violating English less
 efficiently, and \citet{yang2025anything} and \citet{someya2025information} extend such edits across
-languages and relate their cost to local entropy. The closest precedent for RQ1 is
+languages and relate their cost to local entropy. \citet{sinha2021masked} found that masked language models
+pre-trained on word-shuffled sentences still do well after fine-tuning on many tasks, and
+\citet{bisazza2021difficulty} built synthetic word-order and case variants of one language and found that
+free order costs translation quality little once case marking disambiguates the arguments, although
+fixed-order variants stay ahead with less data. The closest precedent for RQ1 is
 \citet{xu2026typologically}, who swapped verb and object in English at 100M words and found a small
 difference in final perplexity. We extend that single-size comparison to three sizes, a registered
 margin, a matched identity control, a parse-noise control and a graded shuffle control.

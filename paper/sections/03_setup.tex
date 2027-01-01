@@ -6,8 +6,9 @@
 For a held-out unit $v$ (a Bible verse or a UN sentence), the outcome is the total number of bits a model
 needs to encode it, $\bits(v)=-\sum_i \lb p_\theta(t_i\mid t_{<i})$, summed over its tokens and an
 end-of-sequence token. Because $v$ has the same content in every language or variant, $\bits(v)$ is
-comparable across scripts and tokenizers, unlike per-token perplexity. Effects are differences in mean
-$\lb\bits$ per unit, reported as percent changes in bits. Learning speed is the area under the learning
+comparable across scripts and tokenizers, unlike per-token perplexity. Effects are differences in the mean of
+$\lb\bits(v)$ over units (the logarithm of each unit's total bits, not bits per token), reported as percent
+changes in bits: a difference $d$ is a factor $2^{d}$ between geometric means, so $d=0.070$ is 5\%. Learning speed is the area under the learning
 curve over 20 checkpoints divided by its final value, so it measures the shape of the curve, not its end.
 
 \paragraph{Tests.} The smallest effect of interest is 5\% ($\pm0.070$ in $\lb$ bits). Each registered
@@ -36,13 +37,16 @@ dependents precede the verb while prepositions and noun-phrase order stay Englis
 verb-finality inside an otherwise head-initial grammar, not the SOV type: natural OV languages usually
 place complement clauses after the verb. On gold dependency trees the transform gives the same output
 from predicted and gold parses for \AV{h1b.gold.agree}\% of the sentences it changes, just above the
-registered 70\% threshold. Two \lev{secondary} variants move only the object (S-O-V-X) or make the grammar
+registered 70\% threshold and within sampling error of it. H1b joined the registration in an amendment
+before the tag (Appendix~\ref{app:deviations}). Two \lev{secondary} variants move only the object (S-O-V-X) or make the grammar
 consistently head-final, with case marking, postpositions and prenominal relative clauses. Models train
-for 10 epochs at 5 and 50\,MB and 2 epochs at 500\,MB, so data size and repetition change together.
+for 10 epochs at 5 and 50\,MB and 2 epochs at 500\,MB.
 Two controls calibrate the comparison. A \emph{positive control} shuffles words within windows of three
 in 10\%, 25\% or 100\% of sentences; H1b counts as evidence of no 5\% cost only at sizes where some dose
 costs between one and two margins. A \emph{parse-noise control} keeps English order but swaps two
-sibling constituents in about a quarter of sentences, bounding the cost of rewriting itself.
+sibling constituents in \AV{h1b.changed.pn}\% of sentences (the verb-final rule changes
+\AV{h1b.changed.xov}\% of test sentences); it shows what the disorder of a rewrite costs without a new
+word order.
 
 \paragraph{RQ2: single-feature edits (H4, H2b).}
 \label{sec:design-edits}
@@ -65,8 +69,9 @@ every language. H1 and H2 test whether SOV and SVO, or agglutinative and fusiona
 5\% or more after adjusting for the writing system; H3 asks whether writing system explains more of the
 spread than grammar. With 49 natural languages in 17 families, a registered rule labels H1 and H2
 low-powered if the residual between-language SD exceeds 0.07 $\lb$ bits. A registered gate checks seed
-stability, stability across data size and translation noise (G1--G3, Appendix~\ref{sec:gate}).
+stability, stability across data size and translation noise (G1--G3, Appendix~\ref{sec:gate}); if the
+translation-noise check (G3) fails, every Bible-arm verdict is provisional.
 
 \paragraph{Pre-registration.} Hypotheses, tests, margins, transforms and the analysis code were
-registered and tagged before any reported model was trained. One pipeline pilot scored the test books
-once before a guard existed; Appendix~\ref{app:prereg} lists what it saw and every later deviation.
+registered and tagged before any reported model was trained. Deviations, including one early pipeline
+pilot that scored the test books, are listed in Appendix~\ref{app:prereg}.

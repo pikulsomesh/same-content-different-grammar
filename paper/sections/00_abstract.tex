@@ -2,16 +2,17 @@
 \begin{abstract}
 Languages that place the verb last are reported to become harder for language models than
 verb-medial ones as training data grows, but such comparisons train each language on different text,
-so grammar and data are confounded. We hold the content fixed and change only the grammar. On the
-English side of the UN corpus at 5, 50 and 500\,MB, a 10M-parameter model trained on a rigidly
-verb-final rewrite costs \AV{h1b.xov.5}\% to \AV{h1b.xov.50}\% in bits on held-out text against an
-identity rewrite. The cost changes by \AV{h1b.slope.range} points over the 100-fold range, and a
-parse-noise control that keeps English order costs as much (\AV{h1b.pn.5}\% and \AV{h1b.pn.50}\%). Seven single-feature edits of the English and
-Hindi New Testament (word order, head direction, gender, case, script) each cost \AV{h4.conf.min}\% to
-\AV{h4.conf.max}\%, inside our pre-registered 5\% margin, and none changes learning speed beyond a 2\% margin; fusing
-Turkish suffix chains costs \AV{h2b.bpe}\%. Across 50 languages trained on the same verses, an exploratory analysis finds that the verse
-explains \AV{cs.verse}\% of the variance in per-verse cost and the language \AV{cs.language}\%, and most
-of the rest follows the translation rather than the language. Within these settings, grammar costs a
-small model a few percent at most, no more than rewriting the text costs, and cross-language
-rankings on parallel text mostly describe the translations. All confirmatory tests and margins were pre-registered.
+so grammar and data are confounded. We hold the content fixed and change only the grammar, with
+pre-registered equivalence tests at a 5\% margin. On English UN text at 5, 50 and 500\,MB, a
+10M-parameter model trained on a rigidly verb-final rewrite needs \AV{h1b.xov.5}\% to
+\AV{h1b.xov.50}\% more bits on held-out text than on an identity rewrite, and the cost changes by only
+\AV{h1b.slope.range} points over the 100-fold range, over which the gap between natural SOV and SVO
+languages grows. A parse-noise control that keeps English order costs about as much, so the design bounds
+the cost of verb-finality rather than isolating it. Seven single-feature edits of the English and Hindi
+New Testament (word order, head direction, gender, case, script) cost \AV{h4.conf.min}\% to
+\AV{h4.conf.max}\% each; three exploratory word-order edits cost \AV{h4.eng.xov}\% to \AV{h4.hin.vso}\%.
+Across 50 Bible translations, a second translation of the same language shares almost none of a text's
+verse-level difficulty pattern, so rankings on parallel text partly describe the translations
+(exploratory). For small models, a rigid word order costs a few percent, about as much as rewriting the
+text at all, and the cost does not grow with data the way the natural-language gap does.
 \end{abstract}
