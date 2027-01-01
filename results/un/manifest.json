@@ -1,0 +1,264 @@
+{
+  "source": "United Nations Parallel Corpus v1.0, six-way subcorpus (Ziemski, Junczys-Dowmunt & Pouliquen, LREC 2016)",
+  "acknowledgement": "Source: United Nations.",
+  "anchor_language": "en",
+  "source_files": {
+    "ar": "data/raw/un/UNv1.0.6way.ar.gz",
+    "en": "data/raw/un/UNv1.0.6way.en.gz",
+    "es": "data/raw/un/UNv1.0.6way.es.gz",
+    "fr": "data/raw/un/UNv1.0.6way.fr.gz",
+    "ru": "data/raw/un/UNv1.0.6way.ru.gz",
+    "zh": "data/raw/un/UNv1.0.6way.zh.gz"
+  },
+  "ids_file": "data/raw/un/UNv1.0.6way.ids.gz",
+  "settings": {
+    "sizes_bytes_en": [
+      5000000,
+      50000000,
+      500000000
+    ],
+    "test_size_bytes_en": 2000000,
+    "valid_size_bytes_en": 1000000,
+    "seed": 20261220,
+    "dedup_on_english": true,
+    "heldout_overlap_removed": "training rows whose case-folded, punctuation-free text matches a test/valid line in any language are excluded from every slice",
+    "max_chars": 2000,
+    "max_ratio": 0.0,
+    "normalization": "NFC, whitespace runs collapsed to one space, stripped",
+    "size_unit": "UTF-8 bytes of the en side, one newline per line included; 1MB = 10^6 bytes",
+    "max_rows": null
+  },
+  "filter_counts": {
+    "rows": 11365709,
+    "empty": 0,
+    "too_long": 1374,
+    "ratio": 0,
+    "duplicate": 2191351,
+    "kept": 9172984,
+    "heldout_overlap": 4250
+  },
+  "documents": 86307,
+  "splits": {
+    "test": {
+      "ar": {
+        "lines": 10532,
+        "bytes": 2987999,
+        "chars": 1664962,
+        "sha256": "7fac946c9bd675e1282e117d76dfec8f2130d71e2bc2ffecb50b0d3be858392c",
+        "bytes_vs_en": 1.4935
+      },
+      "en": {
+        "lines": 10532,
+        "bytes": 2000619,
+        "chars": 2000373,
+        "sha256": "e82cf7e1f4b8194cdbfad700d9a9cf21d8fd0682b74e9fff5cbb4f59af90bdf5",
+        "bytes_vs_en": 1.0
+      },
+      "es": {
+        "lines": 10532,
+        "bytes": 2297204,
+        "chars": 2254328,
+        "sha256": "e2dcf85463c0c93fa3abdf655e7ae1db658996a600110a30b4b83f88dd8bed41",
+        "bytes_vs_en": 1.1482
+      },
+      "fr": {
+        "lines": 10532,
+        "bytes": 2319992,
+        "chars": 2242043,
+        "sha256": "614e2c0679aae652929e9af983f7b9f7e2eaf790d584a08332a32e16a3e28f7e",
+        "bytes_vs_en": 1.1596
+      },
+      "ru": {
+        "lines": 10532,
+        "bytes": 3983817,
+        "chars": 2184793,
+        "sha256": "c5b4f6a9afc387824ff6a2dc69714116088672cccf2c072ac9213bf9d7cb6aed",
+        "bytes_vs_en": 1.9913
+      },
+      "zh": {
+        "lines": 10532,
+        "bytes": 1555918,
+        "chars": 574749,
+        "sha256": "3f6074368a5ed32175f3d9ce54b89169842a05ad50ac43be1a51e468e4cc507e",
+        "bytes_vs_en": 0.7777
+      }
+    },
+    "valid": {
+      "ar": {
+        "lines": 4791,
+        "bytes": 1501156,
+        "chars": 833514,
+        "sha256": "67a41da8fc3e1c787aaaa669976321c3fafa2573011267132580ae119c5f1b5d",
+        "bytes_vs_en": 1.4973
+      },
+      "en": {
+        "lines": 4791,
+        "bytes": 1002555,
+        "chars": 1002342,
+        "sha256": "04bd41df3b888a621853f75f45fa53a0c6ae79275b1b56e8de7d1ecb1494d8f0",
+        "bytes_vs_en": 1.0
+      },
+      "es": {
+        "lines": 4791,
+        "bytes": 1149046,
+        "chars": 1128024,
+        "sha256": "df4a221511a15df432ed5b53ae360843ddd291087ff6ab398c4b1c35f80cf8a8",
+        "bytes_vs_en": 1.1461
+      },
+      "fr": {
+        "lines": 4791,
+        "bytes": 1179670,
+        "chars": 1143044,
+        "sha256": "f194bed9761fd211c15e91b762bd5890e94ecc963e84a6cb2361d8ba7c296e38",
+        "bytes_vs_en": 1.1767
+      },
+      "ru": {
+        "lines": 4791,
+        "bytes": 2009851,
+        "chars": 1097651,
+        "sha256": "495df493d79265195ceea3c8fb0b461d7102ce7a9d33fe7166b76ebbb2d6b55c",
+        "bytes_vs_en": 2.0047
+      },
+      "zh": {
+        "lines": 4791,
+        "bytes": 783881,
+        "chars": 286595,
+        "sha256": "4ea61ac280593c2209753fc69aaee4f65bf52d82644c4b2022e9061f085b98d2",
+        "bytes_vs_en": 0.7819
+      }
+    },
+    "train_5MB": {
+      "ar": {
+        "lines": 26369,
+        "bytes": 7575680,
+        "chars": 4182380,
+        "sha256": "1b5da6d08b3fc2698101a15d1cb509a8ef3697c46fe49fa1b5751058f7e690b5",
+        "bytes_vs_en": 1.5152
+      },
+      "en": {
+        "lines": 26369,
+        "bytes": 4999907,
+        "chars": 4998571,
+        "sha256": "d59691e481e96751391cb5f4d2260174d64cc80330f89ca108a10230b51e4ccb",
+        "bytes_vs_en": 1.0
+      },
+      "es": {
+        "lines": 26369,
+        "bytes": 5799433,
+        "chars": 5696879,
+        "sha256": "0ff306ec7e167881b0f672af4f0eb0bc94796f8dc068431402bfa12810fca639",
+        "bytes_vs_en": 1.1599
+      },
+      "fr": {
+        "lines": 26369,
+        "bytes": 5849798,
+        "chars": 5667579,
+        "sha256": "654d2db0b07b1aa33f4a874d42fcfd8ca1dd75694d16c244e120f0a3975f7c8b",
+        "bytes_vs_en": 1.17
+      },
+      "ru": {
+        "lines": 26369,
+        "bytes": 10196082,
+        "chars": 5546107,
+        "sha256": "6ddd574fb6594da74bd9818b206095f8f2cdb5817fd867842c3e9e51a4c368f7",
+        "bytes_vs_en": 2.0393
+      },
+      "zh": {
+        "lines": 26369,
+        "bytes": 3843395,
+        "chars": 1380735,
+        "sha256": "e0c88c94af5d538f79255934ac631b3b95d633a320bf0520675b31427309c471",
+        "bytes_vs_en": 0.7687
+      }
+    },
+    "train_50MB": {
+      "ar": {
+        "lines": 266198,
+        "bytes": 76395597,
+        "chars": 42282976,
+        "sha256": "e7dd4bef1f7655d839e3c40993b599bf9453e9d677d0bb3de60fc9d2d7b59ba7",
+        "bytes_vs_en": 1.5279
+      },
+      "en": {
+        "lines": 266198,
+        "bytes": 49999926,
+        "chars": 49986608,
+        "sha256": "777157a9046aff6578cde89bb271d1678d1b7ff08d047c4778f6844b2232c9fb",
+        "bytes_vs_en": 1.0
+      },
+      "es": {
+        "lines": 266198,
+        "bytes": 58223964,
+        "chars": 57191576,
+        "sha256": "b19e4ca8874105a13948feee649359ba0871a8709df00cccda5a9ff1d1fd36eb",
+        "bytes_vs_en": 1.1645
+      },
+      "fr": {
+        "lines": 266198,
+        "bytes": 58876853,
+        "chars": 57022918,
+        "sha256": "8b1e79ad1115a782492c7d7e82418c265fab6e2e0a07bec3c796745c0f74bd09",
+        "bytes_vs_en": 1.1775
+      },
+      "ru": {
+        "lines": 266198,
+        "bytes": 102407889,
+        "chars": 55824374,
+        "sha256": "4407ba83d413807d19ee7d0c539f2397e7d339a220afeace7e76349480340886",
+        "bytes_vs_en": 2.0482
+      },
+      "zh": {
+        "lines": 266198,
+        "bytes": 38734772,
+        "chars": 14068126,
+        "sha256": "83a838b9b74647d5c3cc8da34234cab3253d86e5c1cfe73f4be175cfc8bd06c7",
+        "bytes_vs_en": 0.7747
+      }
+    },
+    "train_500MB": {
+      "ar": {
+        "lines": 2661266,
+        "bytes": 762708391,
+        "chars": 422085352,
+        "sha256": "ac89e33d8f6db87c1f819078c61b76d196d053610ca7025cd4eb14bad1ab4366",
+        "bytes_vs_en": 1.5254
+      },
+      "en": {
+        "lines": 2661266,
+        "bytes": 499999974,
+        "chars": 499852751,
+        "sha256": "5179530b3775f727e46b8ec88ad62193510e464662fdec8f8d910ac1952205e4",
+        "bytes_vs_en": 1.0
+      },
+      "es": {
+        "lines": 2661266,
+        "bytes": 580796667,
+        "chars": 570424378,
+        "sha256": "e7be88878bcac7ee648a9f97b02360b31a8b3db96e1b453adf6f6124f20f5ac3",
+        "bytes_vs_en": 1.1616
+      },
+      "fr": {
+        "lines": 2661266,
+        "bytes": 588216718,
+        "chars": 569532804,
+        "sha256": "982a1eae9a4b952b52b7ddbc2b6cd60fc4cd86c015e175a3c068ca1b5861fa0b",
+        "bytes_vs_en": 1.1764
+      },
+      "ru": {
+        "lines": 2661266,
+        "bytes": 1021576869,
+        "chars": 557054026,
+        "sha256": "7a45000276f82a345acbb6d024cf0a7241f36d3a1bd04f2e75b6e7713d7bdaad",
+        "bytes_vs_en": 2.0432
+      },
+      "zh": {
+        "lines": 2661266,
+        "bytes": 386624090,
+        "chars": 140659650,
+        "sha256": "5897e2b8bef68e6b3694ac9450ff9eb5195f546162e6fc69091b6897c90b14c3",
+        "bytes_vs_en": 0.7732
+      }
+    }
+  },
+  "seconds": 1177.9
+}

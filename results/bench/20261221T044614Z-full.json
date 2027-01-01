@@ -1,0 +1,108 @@
+{
+  "meta": {
+    "date": "2026-12-21T04:46:14Z",
+    "machine": {
+      "platform": "macOS-26.6.2-arm64-arm-64bit",
+      "machine": "arm64",
+      "python": "3.12.16",
+      "chip": "Apple M2",
+      "model": "Mac14,3",
+      "mem_bytes": "17179869184"
+    },
+    "versions": {
+      "scdg-mlx": "0.33.0"
+    },
+    "seconds": 30.0,
+    "warmup": 5,
+    "argv": [
+      "--sizes",
+      "main",
+      "--batch",
+      "32",
+      "--repo-only",
+      "--frameworks",
+      "mlx",
+      "--lengths",
+      "sentences",
+      "--parallel",
+      "2"
+    ]
+  },
+  "results": [
+    {
+      "ok": true,
+      "framework": "scdg-mlx",
+      "framework_version": "0.33.0",
+      "device": "Device(gpu, 0)",
+      "size": "main",
+      "model": {
+        "name": "main",
+        "n_layer": 8,
+        "d_model": 320,
+        "n_head": 5,
+        "vocab": 8192,
+        "ctx": 512,
+        "batch": 32,
+        "params_per_seed": 12649600
+      },
+      "seeds": 1,
+      "compile": true,
+      "lengths": "sentences",
+      "env": {
+        "SCDG_MLX_COMPILE": "0"
+      },
+      "optimizer": "scdg trainer",
+      "steps_timed": 157,
+      "step_s_median": 0.18212512508034706,
+      "step_s_p10": 0.17686387500725687,
+      "step_s_p90": 0.20945129194296896,
+      "first_step_s": 0.6132634591776878,
+      "setup_s": 0.11372845782898366,
+      "tokens_per_step": 1418.75,
+      "tokens_per_s": 7789.97405972459,
+      "tokens_per_s_per_seed": 7789.97405972459,
+      "tflops": 0.706108176690428,
+      "peak_mem_gb": 1.507111064,
+      "loss_first": 9.06611156463623,
+      "loss_last": 8.056255340576172
+    },
+    {
+      "ok": true,
+      "framework": "scdg-mlx",
+      "framework_version": "0.33.0",
+      "device": "Device(gpu, 0)",
+      "size": "main",
+      "model": {
+        "name": "main",
+        "n_layer": 8,
+        "d_model": 320,
+        "n_head": 5,
+        "vocab": 8192,
+        "ctx": 512,
+        "batch": 32,
+        "params_per_seed": 12649600
+      },
+      "seeds": 2,
+      "compile": true,
+      "lengths": "sentences",
+      "env": {
+        "SCDG_MLX_COMPILE": "0"
+      },
+      "optimizer": "scdg trainer",
+      "steps_timed": 28,
+      "step_s_median": 0.20111460401676595,
+      "step_s_p10": 0.17777008283883333,
+      "step_s_p90": 7.496187249897048,
+      "first_step_s": 0.2806909999344498,
+      "setup_s": 0.13190183392725885,
+      "tokens_per_step": 1418.75,
+      "tokens_per_s": 14338.899768757648,
+      "tokens_per_s_per_seed": 7169.449884378824,
+      "tflops": 1.2997237595194533,
+      "peak_mem_gb": 2.819527012,
+      "loss_first": 9.06611156463623,
+      "loss_last": 9.027832984924316,
+      "mode": "2 processes"
+    }
+  ]
+}
