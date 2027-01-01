@@ -1,6 +1,6 @@
 # Run progress
 
-Generated 2027-01-01 17:35 UTC by `scripts/progress.py` from `configs/expected_runs.yaml` and `results/` on main. Running and failed states come from Train matrix jobs of the last 14 days.
+Generated 2027-01-01 23:50 UTC by `scripts/progress.py` from `configs/expected_runs.yaml` and `results/` on main. Running and failed states come from Train matrix jobs of the last 14 days.
 
 Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not committed yet · 🔄 running or queued · ❌ last job failed · ⚠️ partial results committed (job died) · `·` not started
 
@@ -557,6 +557,6 @@ Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not c
 | bible-pilot-zulw | zul | bpe | 1 | 📦 |
 | bible-pilot-zulw | zul | bpe | 2 | 📦 |
 | bible-pilot-zulw | zul | byte | 0 | 📦 |
-| bible-pilot-zulw | zul | byte | 1 | 🔄 |
-| bible-pilot-zulw | zul | byte | 2 | 🔄 |
+| bible-pilot-zulw | zul | byte | 1 | 📦 |
+| bible-pilot-zulw | zul | byte | 2 | 📦 |
 
