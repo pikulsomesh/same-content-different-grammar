@@ -46,7 +46,7 @@ jobs:
           if [ -z "$(git status --porcelain paper)" ]; then echo "paper unchanged"; exit 0; fi
           docker run --rm -v "$PWD:/repo" -w /repo/paper \
             texlive/texlive:TL2025-historic@sha256:3d914d7a71f700f1f77a6f4a4b357f05254218befd0e2c3fed14e872475f63c5 \
-            sh -c 'make && make check && make check-neurips && python3 scripts/make_arxiv.py --draft'
+            sh -c 'make && make check && make check-neurips && make check-acl && python3 scripts/make_arxiv.py --draft'
       - name: Push a branch if the paper changed
         id: push
         run: |

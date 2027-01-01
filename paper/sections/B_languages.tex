@@ -1,5 +1,7 @@
 \section{Language sample, typological coding and text sources}
 \label{app:languages}
+This section continues \cref{sec:design-languages}.
+
 
 \Cref{tab:languages} lists the 50 languages with the coded features that enter H1--H3 and two
 corpus statistics; \cref{tab:sources} lists the translation used for each language, its license and
@@ -25,51 +27,23 @@ case), the source value was kept and registered sensitivity refits use the alter
 coding was done by one linguist and checked against a language model's answers; it is not independent
 double coding.
 
-{\scriptsize\setlength{\tabcolsep}{3pt}
-\begin{longtable}{@{}llllllllrrr@{}}
-\caption{The 50 languages of the Bible arm (18 families counting ``constructed'' for Esperanto, 17 without it; Indo-European capped at 15).
+\begin{apptable}{@{}llllllllrrr@{}}{Code & Language & Family & Order & Morph. & Case & Gender & Script & BP & Bytes & Tok.}{The 50 languages of the Bible arm (18 families counting ``constructed'' for Esperanto, 17 without it; Indo-European capped at 15).
 Order: dominant word order (WALS 81A; ``none dom.''\ = no dominant order). Morph.: registered
 morphological type. Case, Gender: present in the coded grammar. BP: byte premium relative to English
 \citep{arnett2024bit}. Bytes and BPE tokens are means per training verse on the processed text
 (Tok.: BPE tokens, vocabulary 4,096). Esperanto is excluded from H1--H3. $^\dagger$~high-risk edition (dropped in
-robustness check 4); $^\ast$~replacement for a planned language with no usable open text.}
-\label{tab:languages}\\
-\toprule
-Code & Language & Family & Order & Morph. & Case & Gender & Script & BP & Bytes & Tok. \\
-\midrule
-\endfirsthead
-\toprule
-Code & Language & Family & Order & Morph. & Case & Gender & Script & BP & Bytes & Tok. \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
+robustness check 4); $^\ast$~replacement for a planned language with no usable open text.}{tab:languages}
 \inputtable{tables/languages.tex}
-\end{longtable}
-}
+\end{apptable}
 
-{\footnotesize\setlength{\tabcolsep}{4pt}
-\begin{longtable}{@{}lllllp{4.2cm}l@{}}
-\caption{Text sources. eBible: the BibleNLP eBible corpus \citep{akerman2023ebible}, pinned at
+\begin{apptable}{@{}lllllp{4.2cm}l@{}}{Code & Source & Translation & Year & Style & License & Release}{Text sources. eBible: the BibleNLP eBible corpus \citep{akerman2023ebible}, pinned at
 commit \texttt{2bde52b}; C\&S: the corpus of \citet{christodoulopoulos2015massively}. Style is the
 translation-style covariate. License as checked on December 20, 2026 (``verify'' rows, Zulu, Finnish and Korean, are being
 confirmed). Release: W+M, model weights and metrics are published; M, metrics only (NoDerivatives or
 NonCommercial terms, where whether trained weights are adapted material is unsettled); W pend.,
-weights wait for license confirmation. No training text is redistributed.}
-\label{tab:sources}\\
-\toprule
-Code & Source & Translation & Year & Style & License & Release \\
-\midrule
-\endfirsthead
-\toprule
-Code & Source & Translation & Year & Style & License & Release \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
+weights wait for license confirmation. No training text is redistributed.}{tab:sources}
 \inputtable{tables/data_sources.tex}
-\end{longtable}
-}
+\end{apptable}
 
 \paragraph{Text risks.} Several translations carry risks recorded in the selection metadata:
 Greek is the 1850 Vamvas text (unaccented, archaic register), Korean the 1961 Revised Version,

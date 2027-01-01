@@ -3,15 +3,29 @@
 arXiv preprint draft (named author), plus a NeurIPS-length build of the same sections. Both share
 `preamble.tex` (draft markers, figure macros, notation) and every file in `sections/`.
 
-## Structure
+## Structure (January 2027: ACL Rolling Review)
 
-The main body is written to fit the NeurIPS limit of nine content pages: abstract, introduction,
-short related work, one study-design section (`03_design.tex`), results, discussion and a short
-limitations section. Everything else is in appendices: the full design (`app_design*.tex`, which
-keeps the old section labels such as `sec:lmm`, `sec:h1b`, `sec:gate`), additional results
-(`H_additional_results.tex`), extended related work and limitations (`app_related.tex`,
-`app_limitations.tex`), then the existing appendices. Add detail to the appendix files, not to the
-main body: the main text must stay within nine pages once the results are filled in.
+The primary build is `acl.tex`: an ARR long paper in the official ACL style (`acl_style/`, vendored unmodified
+from acl-org/acl-style-files, see `acl_style/SOURCE.txt`), anonymous review mode, 8 content pages. Layout and
+conventions follow the authors' earlier ARR paper (Figure 1 a schematic, research questions with section
+pointers, bold-lead contributions, `Limitations` and `Ethical Considerations` after the conclusion, an appendix
+that opens with an overview table and sections that each name the main-text section they continue).
+`main.tex` (arXiv, named authors) and `neurips.tex` (NeurIPS-length check) build the same sections.
+
+Main text: `00_abstract`, `01_introduction`, `02_related_work`, `03_setup`, `04_word_order_scale` (RQ1, H1b),
+`05_edits` (RQ2, H4/H2b), `06_languages` (RQ3, H1-H3 and the exploratory variance analyses), `07_conclusion`;
+then `08_limitations` and `09_ethics` (outside the page limit). The appendix starts with `app_overview` and
+`app_verdicts` (the registered-test table and the verbatim verdict paragraphs), then negative results,
+additional results and the design, data and reproducibility appendices.
+
+Numbers: every number in the main text is `\AV{key}`, read from `generated/numbers.tex`, which
+`make_numbers.py` writes from the analysis build (`make numbers`; `integrate_results.py` calls it). An unknown
+key stops a `\draftfalse` build. Figures: `figures.py` draws all eight paper figures in one style
+(`style.py`, Atlas palette, 6.3 in wide, 8/9 pt text, bold panel letters) from the same build (`make
+paper-figures`; also called by `integrate_results.py`). The exploratory inputs in `figdata/` come from
+`scripts/content_share_probe.py --json`, `scripts/translation_fingerprint_probe.py --json` and
+`scripts/ranking_stability.py`; rerun them if `results/` changes. Long appendix tables use the `apptable`
+environment (longtable in one-column builds, a full-width float in ACL) and wide ones `wtable`.
 
 ## Build
 
@@ -21,6 +35,8 @@ make check                # fail on undefined references/citations or overfull b
 make arxiv                # final arXiv bundle, arxiv.tar.gz (refuses drafts and placeholder figures)
 make arxiv-draft          # same bundle from the draft, arxiv-draft.tar.gz, for checking only
 make neurips              # neurips.pdf: same sections in a NeurIPS layout, statements and checklist after the appendices
+make acl                  # acl.pdf, the ARR submission build (needs TEXINPUTS/BSTINPUTS set by the Makefile)
+make check-acl            # log checks plus: main text ends by page 8
 make check-neurips        # log checks plus: main text (up to \label{maintext:end}) ends by page 9 (MAX_PAGES=...)
 ```
 

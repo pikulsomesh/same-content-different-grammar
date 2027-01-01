@@ -1,0 +1,52 @@
+\section{Registered tests and verdicts}
+\label{app:verdicts}
+This section continues \cref{sec:results-h1b,sec:results-rq3,sec:results-rq1}.
+
+\Cref{tab:hypotheses} lists every pre-registered test with the estimate, interval and verdict that the
+registered pipeline returned. The paragraphs below are the pre-written verdict paragraphs
+(\path{paper/scenarios/}) for the verdict each test received, copied unchanged by
+\path{paper/scripts/integrate_results.py}; the main text summarizes them.
+
+\begin{table*}[!tp]
+  \centering
+  \caption{Pre-registered tests. Estimates are differences in $\lb$ bits per held-out unit
+  ($\pm0.070 \approx \pm5\%$) at the final checkpoint; the dev-best column repeats the estimate at
+  each run's best development checkpoint (registered secondary). Interval levels follow the test:
+  90\% for equivalence (TOST), 95\% two-sided for the positive control, one-sided 95\% for the H3
+  intersection--union test. Verdict rules are in \cref{app:prereg}. Rows in grey are secondary. $^\dagger$Provisional: the arm is
+  not complete (\ResStamp).}
+  \label{tab:hypotheses}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{2.8cm}c>{\raggedright\arraybackslash}p{2.6cm}@{}}
+    \toprule
+    Test & Contrast or statistic & Estimate & Interval & Dev-best & Verdict \\
+    \midrule
+    \inputtable{generated/hyp_rows.tex}
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+\subsection{H1b: word order across scale}
+\label{app:verdict-h1b}
+\input{generated/para_h1b}
+
+\subsection{H4 and H2b: single-feature edits}
+\label{app:verdict-h4}
+\input{generated/para_h4}
+
+\input{generated/para_h2b}
+
+\subsection{H1: word order across 50 languages}
+\label{app:verdict-h1}
+\input{generated/interim_bible}
+
+\input{generated/para_h1}
+
+\subsection{H2 and H3: morphology and writing system}
+\label{app:results-h2h3}
+\input{generated/para_h2}
+
+\input{generated/para_h3}
+
+\FloatBarrier

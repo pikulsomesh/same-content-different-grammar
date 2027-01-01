@@ -1,0 +1,24 @@
+\section*{Limitations}
+\label{sec:limitations}
+
+\paragraph{Edits, not languages.} Every transform depends on an automatic parser; \AV{gold.disagree.min}--\AV{gold.disagree.max}\% of the
+sentences the confirmatory word-order edits change come out differently from gold parses. The edits are
+narrow: verb-final English keeps its prepositions, English gender is artificial, and no edit turns English
+into an SOV language. Effects are effects of these interventions on these corpora, and because a
+parse-noise control costs as much as the word-order edits, part of any edit's cost may be a cost of editing.
+
+\paragraph{Model size and data.} RQ1 uses one language, one corpus and a fixed 10M-parameter model (one
+45M check), so it says nothing about models of billions of parameters. Along its size axis data and
+repetition change together, and the 500\,MB tier has one seed. The Bible arm uses about 1.5M parameters
+and a few megabytes per language, where a character 5-gram is a strong baseline, and its byte-level
+models were still improving at the end of training.
+
+\paragraph{Translated text.} Bible texts are separate translations, and UN texts are official
+translations of one source, so content is parallel, not identical. The registered translation-noise check
+failed, and the synthetic corpus it calls for was not finished, so every Bible-arm verdict is
+provisional.
+
+\paragraph{Power and measurement.} With 49 natural languages in 17 families and features entangled with
+script and family, the cross-language tests have low power, as registered. Checkpoints every 2 of 40
+epochs resolve learning speed only coarsely. Categorical typological codes hide gradient variation.
+Appendix~\ref{app:limitations} discusses each point in full.

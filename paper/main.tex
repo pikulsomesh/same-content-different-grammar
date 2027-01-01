@@ -27,6 +27,7 @@
 % ---------------------------------------------------------------------------
 % Draft markers. Set \drafttrue to \draftfalse only when every marker is gone;
 % the build then fails on any leftover marker, so none can reach arXiv.
+\newif\ifacl \aclfalse
 \newif\ifdraft \draftfalse
 \newcommand{\coderepo}{\url{https://github.com/pikulsomesh/same-content-different-grammar}}
 \newcommand{\preregcommit}{\texttt{3c66f094}}
@@ -44,32 +45,37 @@ What Grammar Costs Small Language Models When Content Is Held Fixed}
 \input{sections/00_abstract}
 \input{sections/01_introduction}
 \input{sections/02_related_work}
-\input{sections/03_design}
-\input{sections/07_results}
-\input{sections/08_discussion}
-\input{sections/09_limitations}
+\input{sections/03_setup}
+\input{sections/04_word_order_scale}
+\input{sections/05_edits}
+\input{sections/06_languages}
+\input{sections/07_conclusion}
 \label{maintext:end}
-\FloatBarrier
-\input{sections/10_statements}
+\input{sections/08_limitations}
+\input{sections/09_ethics}
 
 \bibliographystyle{plainnat}
 \bibliography{references}
 
 \clearpage
 \appendix
-\input{sections/app_design}
-\input{sections/H_additional_results}
+\input{sections/app_overview}
+\input{sections/app_verdicts}
 \input{sections/app_negative}
+\FloatBarrier
+\input{sections/H_additional_results}
+\FloatBarrier
+\input{sections/app_design}
+\input{sections/C_data}
+\input{sections/B_languages}
+\input{sections/C_counterfactuals}
+\input{sections/F_baselines}
+\input{sections/G_naturalness}
+\input{sections/E_reproducibility}
+\input{sections/D_gate_and_prereg}
 \FloatBarrier
 \input{sections/app_related}
 \input{sections/app_limitations}
 \input{sections/A_abbreviations}
-\input{sections/B_languages}
-\input{sections/C_data}
-\input{sections/E_reproducibility}
-\input{sections/C_counterfactuals}
-\input{sections/F_baselines}
-\input{sections/G_naturalness}
-\input{sections/D_gate_and_prereg}
 
 \end{document}

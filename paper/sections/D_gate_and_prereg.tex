@@ -1,5 +1,7 @@
 \section{Pre-registration and decision gate}
 \label{app:prereg}
+This section continues \cref{sec:design}.
+
 
 The pre-registration (\path{prereg/PREREGISTRATION.md} in the repository) was frozen at the git
 tag \texttt{prereg-v1}, created on December 21, 2026 at 14:22 UTC on commit \preregcommit{}, where
@@ -63,20 +65,8 @@ before any registered result existed, except where the last column says otherwis
 from simulations used synthetic data only.
 
 {\footnotesize
-\begin{longtable}{@{}p{0.075\linewidth}>{\raggedright\arraybackslash}p{0.56\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}@{}}
-\caption{Changes to the pre-registration before the freeze. ``Seen'': whether any result affected
-by the change had been seen when it was made.}
-\label{tab:deviations}\\
-\toprule
-Date & Change & Reason; seen \\
-\midrule
-\endfirsthead
-\toprule
-Date & Change & Reason; seen \\
-\midrule
-\endhead
-\bottomrule
-\endfoot
+\begin{apptable}{@{}p{0.075\linewidth}>{\raggedright\arraybackslash}p{0.56\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}@{}}{Date & Change & Reason; seen}{Changes to the pre-registration before the freeze. ``Seen'': whether any result affected
+by the change had been seen when it was made.}{tab:deviations}
 Dec 20 & Hindi gender removal moved from confirmatory to exploratory; adding gender to English stays confirmatory. & Removal deletes information; no. \\
 Dec 20 & G2 computed on the six UN languages only (5 vs 500\,MB); OpenSubtitles reported separately, never pooled. & Corpora not the same content; no. \\
 Dec 20 & RQ4 selection rule registered as exploratory but fixed; selection on development books only. & Avoids double dipping; no. \\
@@ -112,7 +102,7 @@ Dec 21 & Statistical-review clarifications: G3 variances are method-of-moments c
 Dec 21 & Evaluation text cleaned like training text; Goldfish scoring uses development books until the tag. & Invisible marks inflated surprisal; no. \\
 Dec 21 & Scale-arm budget: 10 epochs at 5 and 50\,MB, 2 at 500\,MB; scale learning rate and batch from a variant-blind check on raw UN English after the tag; scale dropout and weight decay pinned at 0.1. & 10 epochs at 500\,MB is about 1.1B tokens and 40 hours per run, and the Bible recipe was tuned on 1\,MB; no. \\
 Dec 21 & Bible recipe frozen from the pooled pilot sweep: width 128, 40 epochs, learning rate $2\times10^{-3}$, weight decay 0.3, dropout 0.2, batch 32 (\cref{tab:hparams}). & Registered selection rule on development-book scores only; no. \\
-\end{longtable}
+\end{apptable}
 }
 
 \paragraph{Deviations after the freeze.} Four changes followed the freeze commit

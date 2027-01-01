@@ -1,0 +1,14 @@
+\section*{Ethical Considerations}
+
+We train only small models on public translations and the UN corpus; the models are research artifacts,
+not suitable for deployment. Results about ``harder'' languages describe models trained on particular
+texts, not the languages or their speakers. If grammar contributes little, the quality gap between
+high- and low-resource languages is mainly a data problem, which argues for collecting and releasing
+text in under-served languages; if scripts matter, tokenizers that charge some scripts more bytes per unit
+of meaning are a fairness issue. Training texts are not redistributed where their licenses forbid it;
+scripts rebuild them from the original sources, and weights are released only where the license of the
+training text permits (Appendix~\ref{app:repro}).
+
+AI assistants were used to write code, check literature and draft text. No AI output was used as
+training data for any model in this study. A linguist on the author team reviewed the typological coding
+and every transform. The authors reviewed all materials and take responsibility for them.

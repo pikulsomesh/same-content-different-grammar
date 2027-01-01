@@ -1,0 +1,89 @@
+%% Same Content, Different Grammar: ACL Rolling Review long paper (anonymous review build).
+%% Formatting comes only from the official ACL style (acl_style/, vendored unmodified; see acl_style/SOURCE.txt).
+%% Build: make acl   (TEXINPUTS=./acl_style//: BSTINPUTS=./acl_style//: latexmk -pdf acl.tex)
+%% Check the 8-page limit: make check-acl (the main text ends at \label{maintext:end}, before Limitations).
+%% Numbers: every number in the text is \AV{key} from generated/numbers.tex (make_numbers.py); figures from
+%% figures.py. main.tex (arXiv) and neurips.tex build the same sections.
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage[table]{xcolor}
+\usepackage{etoolbox}
+\usepackage{placeins}
+\usepackage{xurl}
+\usepackage[capitalise,noabbrev]{cleveref}
+\setlist{itemsep=1pt,topsep=3pt}
+%% Palette (same hex values as paper/style.py)
+\definecolor{atlasred}{HTML}{A31F34}\definecolor{atlasredlight}{HTML}{D88A96}
+\definecolor{atlasgray}{HTML}{EDEDED}\definecolor{atlasblue}{HTML}{1F5A96}\definecolor{atlasbluelight}{HTML}{8FB3D9}
+\definecolor{atlasrow}{HTML}{F6EEF0}
+
+\newif\ifacl \acltrue
+\newif\ifdraft \draftfalse
+%% Double-blind: anonymous code mirror (release/ANONYMOUS_MIRROR.md); no commit hash.
+\newcommand{\coderepo}{\url{https://anonymous.4open.science/r/scdg}}
+\newcommand{\preregcommit}{(hash withheld for review)}
+\input{preamble}
+\renewcommand{\ResStamp}{interim build}
+
+\title{Same Content, Different Grammar: What Grammar Costs Small Language Models When Content Is Held Fixed}
+\author{Anonymous ACL submission}
+
+\begin{document}
+\maketitle
+\input{sections/00_abstract}
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_setup}
+\input{sections/04_word_order_scale}
+\input{sections/05_edits}
+\input{sections/06_languages}
+\input{sections/07_conclusion}
+\label{maintext:end}
+\input{sections/08_limitations}
+\input{sections/09_ethics}
+
+\bibliography{references}
+
+\clearpage
+\appendix
+%% Appendix tables: zebra rows and palette-coloured rules, as in the template paper.
+\AtBeginEnvironment{tabular}{\rowcolors{2}{atlasrow}{white}\arrayrulecolor{atlasred}}
+\AtBeginEnvironment{tabularx}{\rowcolors{2}{atlasrow}{white}\arrayrulecolor{atlasred}}
+\setcounter{topnumber}{5}\setcounter{bottomnumber}{4}\setcounter{totalnumber}{9}\setcounter{dbltopnumber}{5}%
+\renewcommand{\topfraction}{.95}\renewcommand{\bottomfraction}{.95}\renewcommand{\textfraction}{.04}%
+\renewcommand{\floatpagefraction}{.9}\renewcommand{\dbltopfraction}{.88}\renewcommand{\dblfloatpagefraction}{.8}%
+\input{sections/app_overview}
+\input{sections/app_verdicts}
+\input{sections/app_negative}
+\FloatBarrier
+\input{sections/H_additional_results}
+\FloatBarrier
+\input{sections/app_design}
+\input{sections/C_data}
+\input{sections/B_languages}
+\FloatBarrier
+\input{sections/C_counterfactuals}
+\FloatBarrier
+\input{sections/F_baselines}
+\input{sections/G_naturalness}
+\input{sections/E_reproducibility}
+\FloatBarrier
+\input{sections/D_gate_and_prereg}
+\FloatBarrier
+\input{sections/app_related}
+\input{sections/app_limitations}
+\input{sections/A_abbreviations}
+\end{document}

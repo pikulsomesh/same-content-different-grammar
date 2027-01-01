@@ -5,6 +5,9 @@
 # Regenerate inputs: make tables (from the repo's CSVs), make figures (simulated placeholders),
 # make figures-real (from results/, once the registered runs are in).
 # NeurIPS-length build (same sections, NeurIPS layout, checklist): make neurips; page limit: make check-neurips
+# ACL Rolling Review build (primary submission; official acl.sty in acl_style/): make acl; 8-page limit: make check-acl
+# Paper figures and numbers from the results (Atlas style): make paper-figures, make numbers (both need the
+# analysis; default: the interim build on the progress branch)
 OVERFULL_PT ?= 5
 MAX_PAGES ?= 9
 PYTHON ?= python3
@@ -18,6 +21,22 @@ neurips: neurips.pdf
 
 neurips.pdf: neurips.tex preamble.tex references.bib sections/*.tex tables/*.tex generated/*.tex $(wildcard figures/*.pdf figures/*.png) figures/source.tex
 	latexmk -pdf -interaction=nonstopmode -halt-on-error neurips.tex
+
+ACL_ENV = TEXINPUTS=./acl_style//: BSTINPUTS=./acl_style//:
+acl: acl.pdf
+
+acl.pdf: acl.tex preamble.tex references.bib sections/*.tex generated/*.tex $(wildcard figures/*.pdf) acl_style/acl.sty
+	$(ACL_ENV) latexmk -pdf -interaction=nonstopmode -halt-on-error acl.tex
+
+check-acl: acl.pdf
+	$(PYTHON) scripts/check_log.py acl.log --overfull-pt $(OVERFULL_PT)
+	$(PYTHON) scripts/check_pages.py acl.aux --max-pages 8
+
+numbers:
+	$(PYTHON) make_numbers.py
+
+paper-figures:
+	$(PYTHON) figures.py
 
 # Main text within MAX_PAGES pages, plus the same log checks as the arXiv build.
 check-neurips: neurips.pdf
@@ -51,6 +70,7 @@ arxiv-draft: main.pdf
 clean:
 	latexmk -C
 	latexmk -C neurips.tex
+	$(ACL_ENV) latexmk -C acl.tex
 	rm -f main.bbl arxiv.tar.gz arxiv-draft.tar.gz
 
-.PHONY: results all neurips check-neurips check arxiv arxiv-draft clean tables figures figures-real
+.PHONY: results all acl check-acl numbers paper-figures neurips check-neurips check arxiv arxiv-draft clean tables figures figures-real

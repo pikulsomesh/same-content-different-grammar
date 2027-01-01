@@ -1,5 +1,7 @@
 \section{Training recipe, compute and reproducibility}
 \label{app:repro}
+This section continues \cref{sec:design} and the Ethical Considerations.
+
 
 \Cref{tab:hparams} gives every training setting. The Bible-arm values are frozen in
 \path{configs/bible.yaml} from the pooled pilot sweep on English, Turkish and Mandarin (233 runs on
@@ -15,7 +17,7 @@ rate and batch size are set after the registration tag by a variant-blind check 
 at 50\,MB (1 epoch; learning rate $5\times10^{-4}$, $10^{-3}$ or $2\times10^{-3}$ crossed with batch 32 or
 256 sentences; UN development documents only; ties within 0.002 go to the larger batch).
 
-\begin{table}[!htbp]
+\begin{wtable}[!htbp]
   \centering
   \caption{Training configuration. Bible-arm values are frozen; scale-arm learning rate and batch
   size are fixed by the variant-blind check before any scale run is scored.}
@@ -41,7 +43,7 @@ at 50\,MB (1 epoch; learning rate $5\times10^{-4}$, $10^{-3}$ or $2\times10^{-3}
     Checkpoints & 21 evaluations: step 0 and every 5\% & same \\
     \bottomrule
   \end{tabularx}
-\end{table}
+\end{wtable}
 
 In the pilot, width 128 beat width 192 at every matched setting, dropout was needed to avoid
 overfitting after 8 to 13 epochs, and development bits had plateaued by epochs 38 to 40: the final
