@@ -12,7 +12,7 @@ and `release/license_overrides.csv` (findings that replace a selection-file lice
 | Metrics: learning curves, per-verse / per-item bits, run records | Hugging Face dataset `scdg-results` | CC BY 4.0 (numbers and standard verse references only, no source text) |
 | N-gram baselines | counts only, no model file | metrics only |
 | Model weights + tokenizer | Hugging Face model repo `scdg-<arm>-<lang>`, one per arm × language | Follows the training text, see the rule below |
-| Training text | **Not redistributed.** Scripts rebuild it from each source at a pinned version | The source's own license |
+| Training text | **Not redistributed**, except the UN slices (release `data-un-v1`). Scripts rebuild every text from its source at a pinned version | The source's own license |
 | Synthetic corpus (Phase 2, only if the gate calls for it) | Hugging Face dataset | Compatible with the generator's license (Apache 2.0 expected) |
 
 **Weights rule.** A BPE (byte-pair encoding) tokenizer's vocabulary and a model's weights are learned from
@@ -59,7 +59,8 @@ eBible.org and BibleNLP. Most CC BY-SA texts are © Biblica, Inc.
 
 United Nations Parallel Corpus v1.0. Terms: free to use; acknowledge the United Nations as the source and
 cite Ziemski, Junczys-Dowmunt & Pouliquen (LREC 2016). No registration. Weights: CC BY 4.0 with that
-acknowledgement in the card. Text is not redistributed.
+acknowledgement in the card. Text: the slices the models were trained on are published as GitHub release
+`data-un-v1` with the same acknowledgement (owner's decision, 1 Jan 2027).
 
 ## OpenSubtitles via OPUS (extra scale-arm languages)
 

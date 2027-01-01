@@ -83,7 +83,7 @@ themselves, and a stale bot PR **#287** (opened 25 Dec, not merged; check whethe
   to fit another.
 - **Anonymity.** Use `\coderepo` and `\preregcommit` in paper text, never the repository URL or a commit hash;
   `scripts/release/anonymize.py` builds the NeurIPS mirror.
-- **Weights and data licences.** Training text is never redistributed. Weights only where the source licence
+- **Weights and data licences.** Training text is never redistributed, except the UN slices (release `data-un-v1`, with the UN acknowledgement; owner's decision, 1 Jan 2027). Weights (release `weights-v1`) only where the source licence
   allows (`release/bible_licenses.csv`, `scripts/launch/weights_allowed.py`); OpenSubtitles and n-gram arms are
   metrics only. Claude output never enters training data or the released corpus (`CONTRIBUTING.md`).
 - **Words.** Say "content-parallel", not "content-identical"; "equivalent within 5%", never "no cost"; H1b is
