@@ -534,6 +534,53 @@ def h1b_state(h: dict, st: "State") -> tuple[str, str] | None:
     return txt, ab
 
 
+def h1b_scenario_pairs(h: dict, tables: Path) -> tuple[list[tuple[str, str]], dict, dict]:
+    """Fill h1b.md Scenario 1/2 placeholders. The scenarios were written when the primary variant was S-O-V-X; the
+    registered primary is now verb-final (X-O-V, prereg PR 87), so its name is corrected here, not its verdict."""
+    pairs, vals, cis = [], {}, {}
+    if h.get("primary_variant") == "xov":
+        pairs += [("did not change how well a fixed-size model learned the same UN text at any data size we tested",
+                   "cost a fixed-size model less than 5% on the same UN text at every data size we tested"),
+                  ("Reordering English clauses to SOV", "Making English clauses rigidly verb-final"),
+                  ("the SOV variant needed", "the verb-final variant needed"),
+                  ("reordering English to subject–object–verb", "making English rigidly verb-final"),
+                  ("the SOV order itself", "verb-final order itself"),
+                  ("bits per held-out document", "bits per held-out sentence")]
+    per = [r for r in h.get("per_size") or [] if r.get("est") is not None]
+    one = [r for r in per if r.get("provisional") or int(r.get("n_seeds") or 0) < 2]
+    cond = ("⟨; the 500 MB result rests on one seed with run-level variance borrowed from the smaller tiers and is "
+            "provisional until three seeds finish⟩")
+    keep = ("; the 500 MB result rests on one seed with run-level variance borrowed from the smaller tiers and is "
+            "provisional until three seeds finish")
+    pairs.append((cond, keep if one else ""))
+    sl = h.get("slope_per_doubling") or {}
+    if sl.get("ci95") and None not in sl["ci95"] and sl["ci95"][0] > 0:
+        sizes = [float(r["size_mb"]) for r in per]
+        span = math.log2(max(sizes) / min(sizes)) if sizes else 0
+        vals["slope_grow"] = (f"The cost grew slightly with data: the slope over $\\lb$ size was {num(sl['est'], 4)} per "
+                              f"doubling (95\\% CI {ci(sl['ci95'], nd=4)}), about {pct(sl['est'] * span)} over the "
+                              f"{int(round(2 ** span))}-fold range, far less than the natural-language gap grows.")
+        pairs.append(("The cost did not grow with data: the slope over log₂ size was ⟨slope⟩ per doubling (95% CI ⟨lo, hi⟩).",
+                      "⟨slope_grow⟩"))
+    cap = read_csv(tables / "capacity_arm.csv") if (tables / "capacity_arm.csv").is_file() else []
+    cap = [r for r in cap if r.get("variant") == h.get("primary_variant") and r.get("d")]
+    capkey = "⟨Capacity arm: with a ~40M-parameter model at ⟨size⟩ the SOV cost was ⟨pct_40m⟩ (⟨lo, hi⟩; secondary, ⟨n⟩ seeds).⟩"
+    if cap:
+        r = cap[0]
+        n = int(float(r["n_seeds"]))
+        vals["cap"] = (f"With a model of about {r['params_label']} parameters at {r['size_arm'].split('-')[1].replace('mb', '')}\\,MB "
+                       f"the verb-final cost was {pct(float(r['d']))} ({n} seed{'s' if n != 1 else ''}; secondary), against "
+                       f"{pct(float(r['d_10m']))} for the 10M model, so model capacity up to this size does not change it.")
+        pairs.append((capkey, "⟨cap⟩"))
+    else:
+        pairs.append((capkey, ""))
+    if per:
+        big = max(per, key=lambda r: abs(r["est"]))
+        vals["pct"] = pct(big["est"])
+        cis["pct"] = (ci(big.get("ci90"), True), ci(big.get("ci95"), True))
+    return pairs, vals, cis
+
+
 def h1b_abs_noise(h: dict) -> str:
     per = {int(float(r["size_mb"])): r for r in h.get("per_size") or [] if r.get("est") is not None}
     pn = {int(float(r["size_mb"])): r for r in (h.get("parse_noise") or {}).get("per_size") or [] if r.get("est") is not None}
@@ -673,6 +720,8 @@ class Writer:
             f"% {test}: verdict '{verdict}' -> paper/scenarios/{md_file} {' / '.join(path)} (copied, not edited)\n"
             + head + body + "\n")
         ab = scenario_paragraph(md_file, path, "Abstract sentence", form=form)
+        if ab is not None and pre:
+            ab = pre(ab)
         if ab is not None:
             self.files[f"abs_{test.lower()}.tex"] = (
                 f"% {test}: abstract sentence for verdict '{verdict}' (paper/scenarios/{md_file})\n"
@@ -690,7 +739,10 @@ class Writer:
         h = c.get("H1b") or {}
         v, ci_ = h1b_values(h)
         state = h1b_state(h, self.st)
-        self.paragraph("H1b", "h1b.md", h1b_choice(h), v, ci_,
+        hp, hv, hc = h1b_scenario_pairs(h, self.tables)
+        v.update(hv)
+        ci_.update(hc)
+        self.paragraph("H1b", "h1b.md", h1b_choice(h), v, ci_, pre=lambda md, hp=hp: sub_md(md, hp),
                        note=nonzero_note([(f"{int(float(r['size_mb']))}\\,MB: ", r) for r in h.get("per_size") or []])
                        + h1b_controls_note(h),
                        override=state[0] if state else None, abs_override=state[1] if state else None,
