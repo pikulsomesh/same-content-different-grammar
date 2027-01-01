@@ -12,7 +12,7 @@ Steps (each one prints what it did; the checklist is docs/HANDOFF_CHECKLIST.md):
 2. Check that ``docs/NEGATIVE_RESULTS.md`` is stamped with the same analysis build ("**As of:**" line), and that
    every repository path named in ``HANDOFF.md``, ``docs/NEGATIVE_RESULTS.md`` and ``docs/DECISIONS.md`` exists.
    A stale stamp or a missing path is an error unless ``--allow-stale``.
-3. Build the papers in ``paper/`` (``make``, ``make neurips``, ``make check``, ``make check-neurips`` and
+3. Build the papers in ``paper/`` (``make acl``, ``make check-acl`` (8 pages), ``make``, ``make neurips``, ``make check``, ``make check-neurips`` and
    ``make arxiv-draft``, or ``make arxiv`` with ``--final``). Needs latexmk and TeX Live (see README.md).
 4. Assemble ``<out>/scdg-handoff-<date>/``: the three handoff documents, the generated verdicts, the PDFs and
    arXiv source, a snapshot of ``interim/`` and ``results/PROGRESS.md``, and every ``--outside`` directory
@@ -77,11 +77,11 @@ def stamp_of(doc: Path) -> str | None:
 
 def build_papers(final: bool) -> list[Path]:
     paper = ROOT / "paper"
-    targets = ["all", "neurips", "check", "check-neurips", "arxiv" if final else "arxiv-draft"]
+    targets = ["acl", "check-acl", "all", "neurips", "check", "check-neurips", "arxiv" if final else "arxiv-draft"]
     for t in targets:
         sh(["make", t], cwd=paper)
     src = next((p for p in [paper / "arxiv.tar.gz", paper / "arxiv-draft.tar.gz"] if p.exists()), None)
-    return [paper / "main.pdf", paper / "neurips.pdf"] + ([src] if src else [])
+    return [paper / "acl.pdf", paper / "main.pdf", paper / "neurips.pdf"] + ([src] if src else [])
 
 
 def main(argv=None) -> int:
@@ -139,7 +139,7 @@ def main(argv=None) -> int:
             kind = "final" if args.final else "draft"
             (dest / "papers").mkdir()
             for p in build_papers(args.final):
-                stem = {"main.pdf": f"scdg-arxiv-{kind}-{date}.pdf", "neurips.pdf": f"scdg-neurips-layout-{kind}-{date}.pdf"}
+                stem = {"acl.pdf": f"scdg-acl-arr-{kind}-{date}.pdf", "main.pdf": f"scdg-arxiv-{kind}-{date}.pdf", "neurips.pdf": f"scdg-neurips-layout-{kind}-{date}.pdf"}
                 target = dest / "papers" / stem.get(p.name, f"scdg-arxiv-source-{kind}-{date}.tar.gz")
                 shutil.copy2(p, target)
                 papers.append(target.name)
