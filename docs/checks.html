@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checks and negative results · Same Content, Different Grammar</title>
+<meta name="description" content="Gate checks, every negative or null result, and registered work that was not run.">
+<meta name="referrer" content="no-referrer">
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="checks">
+<header class="top">
+  <a href="index.html" class="brand">Same Content, Different Grammar</a>
+  <nav aria-label="Site"><a href="index.html">Overview</a> <a href="grammar.html">Grammar edits</a> <a href="languages.html">50 languages</a> <a href="scale.html">Data size</a> <a href="checks.html">Checks &amp; negative results</a> <a href="methods.html">Methods</a></nav>
+</header>
+<noscript><p class="status">The results are drawn from <a href="data/results.json">data/results.json</a> by JavaScript. With scripts off, the numbers are in the repository's <code>docs/generated/VERDICTS.md</code>.</p></noscript>
+
+<main>
+  <h1>Checks and negative results</h1>
+  <p class="lede">Positive results are the easy half. This page lists the checks that decide how far the verdicts can be trusted, every result that went against a hypothesis or a design assumption, and the registered work that never ran.
+    The full register, with sources, is <a data-repo="docs/NEGATIVE_RESULTS.md">NEGATIVE_RESULTS.md</a>; every registered verdict is in <a data-repo="docs/generated/VERDICTS.md">VERDICTS.md</a>.</p>
+  <ul class="toc"><li><a href="#gates">Gate checks</a></li><li><a href="#negative">Negative and null results</a></li><li><a href="#notrun">Not run</a></li><li><a href="#arms">Which runs finished</a></li></ul>
+  <p class="loading muted">Loading results…</p>
+  <section id="gates">
+    <h2>Gate checks</h2>
+    <p>Registered before training. If seeds disagree (G1a), rankings move with data size (G2) or translations disagree as much as languages (G3), the registration calls for a synthetic, content-identical corpus and makes the natural-text verdicts provisional until it replicates them.</p>
+    <div id="gate-table"></div>
+    <h3>G3: how much two translations of one language differ</h3>
+    <div id="g3-bars"></div>
+    <p>G3 failed, so the registration called for the synthetic corpus. Generation stopped when compute ran out, at 42,076 documents and without Esperanto, and no synthetic model was trained. Every Bible-arm verdict therefore rests on the Bible arm alone.</p>
+  </section>
+  <section id="negative">
+    <h2>Negative, null and unfavourable results</h2>
+    <ol id="neg-list"></ol>
+  </section>
+  <section id="notrun">
+    <h2>Registered or planned work that was not run</h2>
+    <ul id="notrun-list"></ul>
+  </section>
+  <section id="arms">
+    <h2>Which runs finished</h2>
+    <div id="arms-table"></div>
+  </section>
+</main>
+<footer></footer>
+<script src="assets/config.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

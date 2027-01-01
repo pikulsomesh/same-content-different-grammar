@@ -25,7 +25,13 @@ EXCLUDE = (
     "tests/test_paper_arxiv.py",  # these three need paper/
     "tests/test_paper_integrate.py",
     "tests/test_paper_tables.py",
-    "docs/index.html",  # the public project page
+    "docs/index.html",  # the public results website (names the authors and repo)
+    "docs/grammar.html",
+    "docs/languages.html",
+    "docs/scale.html",
+    "docs/checks.html",
+    "docs/methods.html",
+    "docs/data/",
     "docs/assets/",
     "docs/.nojekyll",
     "docs/README.md",
