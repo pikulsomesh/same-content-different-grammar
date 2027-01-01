@@ -26,13 +26,13 @@ deadline for all runs and the paper is **3 January 2027**.
 
 ## Where the study stands
 
-| Test | What it asks | Verdict (build of 28 Dec, 00:20 UTC, 832 runs) |
+| Test | What it asks | Verdict (final build, 1 Jan 2027 16:03 UTC, 842 runs) |
 |---|---|---|
 | G1a | Bible rankings stable across seeds | passed (0.990) |
-| G2 | UN rankings at 5 MB match 500 MB | not evaluable yet (1 of 6 languages at 500 MB); OpenSubtitles secondary ρ 0.988 |
+| G2 | UN rankings at 5 MB match 500 MB | **failed, provisional** (ρ 0.771, one seed at 500 MB; French and Mandarin swap, 0.017 bits apart); 50 vs 500 MB identical; OpenSubtitles secondary ρ 0.988 |
 | **G3** | Translation noise small relative to language | **failed** (0.405 vs 0.20) |
 | H1 | SOV vs SVO within 5% | inconclusive, low-powered |
-| H1b | Verb-final English within 5% at 5/50/500 MB (the headline) | inconclusive: +3.1% / +4.1% at 5 / 50 MB, 500 MB pending; **the parse-noise control costs as much** |
+| H1b | Verb-final English within 5% at 5/50/500 MB (the headline) | supported: +3.1% / +4.1% / +4.0% (500 MB one seed), above zero, slope slightly positive; **the parse-noise control costs as much** (5/50 MB) |
 | H2 | Agglutinative vs fusional within 5% (bytes) | inconclusive, low-powered |
 | H2b | Fusionalized Turkish within 5% | supported (+1.1% BPE, +2.9% bytes); flexive secondary refuted under bytes |
 | H3 | Writing system beats each grammar block | inconclusive |
@@ -43,20 +43,18 @@ documents when Colab units ran out (23 Dec), and no synthetic model was trained,
 provisional (prereg §2). The paper leads with the causal edits, reports that their costs match parse-noise
 controls, and treats the 50-language arm as a descriptive backdrop dominated by content and translation.
 
-Run completeness: all Bible, counterfactual, n-gram, Llama, UN 5 MB, UN 50 MB, OpenSubtitles and capacity runs are
-in. UN 500 MB seed 0: 3 of 12 (English, identity, 25% shuffle); the other 9 were restarted from checkpoints on 31
-Dec after a chained-restart limit stalled them. UN 500 MB seeds 1–2 and the synthetic arms (455 runs) were not run.
+Run completeness: every arm that was run is complete, including UN 500 MB seed 0 (12 of 12, finished 1 Jan 2027).
+UN 500 MB seeds 1–2 and the synthetic arms (455 runs) were not run.
 `configs/expected_runs.yaml` lists every registered run; `results/PROGRESS.md` on the `progress` branch shows them.
 
 ## What is running and what comes next
 
 | Work | Where | State and next step |
 |---|---|---|
-| UN 500 MB seed 0 (verb-final, S-O-V-X, five UN languages, positive/parse-noise controls) | Hosted runners, chained ~6 h hops (about 34 h per run) | Restarted 31 Dec; results merge through `Results:` PRs, then Analysis and `paper-results.yml` regenerate the H1b and G2 text, figures and abstract sentence |
-| Paper | `paper/` | Final for the finished arms (PR 325). After the 500 MB build, check the regenerated H1b/G2 paragraphs, the abstract/intro sentences that say the 500 MB run had not finished, and `app_negative.tex`; rebuild with `make arxiv` |
+| Paper | `paper/` | Final (PRs 325 and 337), generated from the 1 Jan build. Rebuild with `make arxiv` |
 | Synthetic corpus | Owner's Google Drive (`MyDrive/scdg-synth/phase2-full`, 42,076 docs) | Paused; finish when Colab units renew (or about $15 on Bedrock), then release `synth-corpus-v1` and train arms `synth`/`synth-cf` (`docs/synthetic-handoff.md`) |
 | Weights | GitHub Actions artifacts | Fetch before they expire (first 21 March 2027): `scripts/release/fetch_weights.py --download` |
-| Mac Mini | Self-hosted runners | Idle; OpenSubtitles and capacity arms done. Clean up `~/scdg/data` and checkpoints |
+| Mac Mini | Self-hosted runners | Idle; all arms done. `~/Downloads/scdg-collaborator-mac.zip` holds the fetched weights (484 models) and UN text for the collaborator package |
 
 Example dispatch (restarting the UN 500 MB chain by hand if automatic chaining fails):
 

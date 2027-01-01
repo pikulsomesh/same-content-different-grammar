@@ -67,3 +67,11 @@ is authoritative for those. Negative results are in [`NEGATIVE_RESULTS.md`](NEGA
 | Finalize the paper from every finished result (`\draftfalse`, fixed date 31 Dec 2026); H1b and G2 carry state text until the 500 MB runs land, then regenerate automatically | Author asked "wrap up the paper"; details default | PR 325 |
 | H1b slope model restricted to sizes where both variant and identity exist (bug fix, not a test change) | Default | PR 325; the old model gave −0.041 per doubling from an identity-only 500 MB tier |
 | Report the UN parse-noise control beside H1b in the main text, because it costs as much as verb-final order | Default | Exploratory comparison; the control itself is registered |
+
+## 1 January 2027: last runs and the collaborator package
+
+| Decision | By | Notes |
+|---|---|---|
+| Chained-restart limit raised to 20 and 48 GB swap added for 500 MB arms; every UN 500 MB seed-0 run finished on 1 Jan | Default | PR 324; results PRs through 335 |
+| H1b and G2 read from the final build (1 Jan 16:03 UTC): H1b supported at all three sizes; G2 fails provisionally on one seed (ρ 0.771) | Registered rules | The G2 paragraph says the failure is one near-tie swap and that 50 vs 500 MB agree exactly |
+| Collaborator zip: open-licence Bible text plus rebuild scripts; no ND/NC Bibles and no OpenSubtitles text | Author (1 Jan, decision card) | `scripts/handoff/build_collaborator_package.py`; weights and UN text in a second zip built on the Mac Mini |

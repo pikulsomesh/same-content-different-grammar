@@ -228,8 +228,9 @@ threshold), so the registered rule called for the full 50-language synthetic cor
 was not completed: the openly licensed generator (Gemma 4 26B-A4B on Google Colab GPUs) produced 42,076 documents,
 without Esperanto, before the compute budget ran out, and no synthetic model was trained. The registered
 contingency was therefore triggered but not executed, and under the registration every Bible-arm verdict
-stays provisional until a synthetic arm replicates it. G2 had no value at the time of writing because the
-UN 500\,MB runs had not finished (\cref{sec:results-gate}).
+stays provisional until a synthetic arm replicates it. G2 failed provisionally ($\rho = 0.771$ on one 500\,MB seed,
+one near-tie swap; the registered 3-seed recomputation was not run), which also calls for synthetic data
+(\cref{sec:results-gate}).
 
 \paragraph{Exploratory analyses.}
 Learning-curve plots coloured by word order and by morphological type; mediation through tokens

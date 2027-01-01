@@ -462,7 +462,10 @@ def gate_check(summary: dict, name: str) -> dict:
 def sub_md(md: str, pairs: list[tuple[str, str]]) -> str:
     """Replace exact snippets of a scenario paragraph (conditional or prose placeholders) before conversion."""
     for old, new in pairs:
-        md = md.replace(old, new)
+        if old.startswith("RE:"):  # a conditional that may wrap across lines in the scenario file
+            md = re.sub(old[3:], lambda _m, new=new: new, md, flags=re.S)
+        else:
+            md = md.replace(old, new)
     return md
 
 
@@ -606,6 +609,44 @@ def g2_state(chk: dict) -> str | None:
                 f"pooled with the UN six) the ranking was stable, $\\rho$ = {num(os_['rho'])}"
                 + (f" (bootstrap 95\\% CI {ci(os_.get('boot_ci'))})" if os_.get("boot_ci") else "") + ".")
     return txt
+
+
+def g2_fail_pairs(chk: dict, tables, names: dict[str, str]) -> tuple[list, str]:
+    """Fills for the gates.md G2 Fail paragraph: which languages moved, the OpenSubtitles conditional,
+    and the provisional clause. Returns (pairs, abstract override or '')."""
+    ranks = {}
+    for r in read_csv(tables / "rankings.csv") if (tables / "rankings.csv").is_file() else []:
+        if r["arm"] in ("un-5mb", "un-500mb") and r["tokenizer"] == "bpe" and r["metric"] == "mean_log2_bits":
+            ranks.setdefault(r["arm"], {})[r["lang"]] = (int(float(r["rank"])), float(r["mean"]))
+    a, b = ranks.get("un-5mb", {}), ranks.get("un-500mb", {})
+    nm = lambda k: tex_escape(names.get(k, k))
+    moved = sorted((k for k in a if k in b and a[k][0] != b[k][0]), key=lambda k: a[k][0])
+    pairs = []
+    if moved:
+        parts = [f"{nm(k)} from {a[k][0]} to {b[k][0]}" for k in moved]
+        gap = max(b[k][1] for k in moved) - min(b[k][1] for k in moved)
+        pairs.append(("⟨Languages that moved and by how many ranks.⟩",
+                      f"Only {and_join(parts)} changed rank (1 = fewest bits); at 500 MB the languages that moved "
+                      f"were {num(gap)} log2 bits apart, far inside the 0.07 SESOI, and every other language kept its rank."))
+    os_ = chk.get("secondary_opensubtitles") or {}
+    if os_.get("rho") is not None:
+        pairs.append(("⟨rho_os⟩", num(os_["rho"])))
+        drops = float(os_["rho"]) < 0.80
+        keep = ("the same reordering appears on a second corpus, so scale changes which languages are easier" if drops
+                else "the second corpus does not show it, so the UN failure may reflect the coarseness of n = 6")
+        pairs.append(("RE:⟨if\\s+OpenSubtitles also drops:.*?⟩", keep))
+    prov = chk.get("provisional") or "seed 0" in str(chk.get("note", ""))
+    pairs.append(("⟨, provisional on one seed at 500 MB⟩",
+                  ", provisional: the 500 MB tier has one seed, and the registered 3-seed recomputation was not run"
+                  if prov else ""))
+    if prov and os_.get("rho") is not None:
+        pairs.append(("\"Language rankings on UN text changed between 5 MB and 500 MB (ρ = ⟨rho⟩), so conclusions from "
+                      "small corpora may not transfer to larger ones.\"",
+                      "A provisional single-seed comparison suggests the UN ranking of six languages shifts between 5 MB "
+                      f"and 500 MB (ρ = ⟨rho⟩, below the registered 0.80; a near-tie swapped), while ten OpenSubtitles "
+                      f"languages kept their order (ρ = {num(os_['rho'])})."))
+    abs_ = ""
+    return pairs, abs_
 
 
 def g3_pairs(chk: dict, names: dict[str, str]) -> str:
@@ -875,12 +916,19 @@ class Writer:
             if r.get("value") is not None:
                 vals["min_resid"] = num(r["value"])
             pairs = []
+            g2_abs = ""
+            if g == "G2" and ok is False:
+                gp2, g2_abs = g2_fail_pairs(chk, self.tables, names)
+                pairs.extend(gp2)
             if g == "G3":
                 gp = g3_pairs(chk, names)
                 if gp:
                     vals["g3_pairs"] = gp
                     pairs.append(("⟨Which pairs differ most, with edition years and style.⟩", "⟨g3_pairs⟩"))
             gnote = ""
+            if g == "G2" and ok is False:
+                gnote = (" That synthetic corpus was not finished, so no synthetic model was trained "
+                         "(\\cref{app:negative}).")
             if g == "G3" and ok is False and self.st.counts(SYNTH)[1] and not self.st.started(SYNTH):
                 gnote = (" Generation of that corpus started but stopped unfinished at the compute deadline, so no "
                          "synthetic model was trained; as the registration requires, every Bible-arm verdict therefore "
