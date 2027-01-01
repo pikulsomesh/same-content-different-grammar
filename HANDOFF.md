@@ -26,7 +26,7 @@ deadline for all runs and the paper is **3 January 2027**.
 
 ## Where the study stands
 
-| Test | What it asks | Verdict (final build, 1 Jan 2027 16:03 UTC, 842 runs) |
+| Test | What it asks | Verdict (final build, 1 Jan 2027 17:03 UTC, 842 runs) |
 |---|---|---|
 | G1a | Bible rankings stable across seeds | passed (0.990) |
 | G2 | UN rankings at 5 MB match 500 MB | **failed, provisional** (ρ 0.771, one seed at 500 MB; French and Mandarin swap, 0.017 bits apart); 50 vs 500 MB identical; OpenSubtitles secondary ρ 0.988 |
@@ -51,7 +51,7 @@ UN 500 MB seeds 1–2 and the synthetic arms (455 runs) were not run.
 
 | Work | Where | State and next step |
 |---|---|---|
-| Paper | `paper/` | Final (PRs 325 and 337), generated from the 1 Jan build. Rebuild with `make arxiv` |
+| Paper | `paper/` | Final, generated from the 1 Jan build. Primary: ACL ARR submission `acl.tex` (`make acl`, `make check-acl`, 8 pages; PR 342); the arXiv version `main.tex` (`make arxiv`) and the NeurIPS layout still build |
 | Synthetic corpus | Owner's Google Drive (`MyDrive/scdg-synth/phase2-full`, 42,076 docs) | Paused; finish when Colab units renew (or about $15 on Bedrock), then release `synth-corpus-v1` and train arms `synth`/`synth-cf` (`docs/synthetic-handoff.md`) |
 | Weights | GitHub Actions artifacts | Fetch before they expire (first 21 March 2027): `scripts/release/fetch_weights.py --download` |
 | Mac Mini | Self-hosted runners | Idle; all arms done. `~/Downloads/scdg-collaborator-mac.zip` holds the fetched weights (484 models) and UN text for the collaborator package |

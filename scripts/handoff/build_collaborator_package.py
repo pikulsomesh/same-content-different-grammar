@@ -134,9 +134,9 @@ Built {dt.datetime.now(dt.timezone.utc):%Y-%m-%d %H:%M} UTC from commit `{commit
   trained on (checked against every run's `data_sha256`): `python data/bible/prepare_bible.py all`.
 - Counterfactual Bible and UN variants: rebuilt from the texts by `scripts/launch/build_cf.sh` and the
   `un-counterfactual.yml` workflow (Stanza parses).
-- UN Parallel Corpus and OpenSubtitles: {"copied from the Mac Mini into this package, see data/" if a.mac else "not included; rebuild with data/un/ and data/nway/ (see data/README.md)"}.
+- UN Parallel Corpus and OpenSubtitles: {"copied from the Mac Mini into this package, see data/" if a.mac else "UN slices: GitHub release `data-un-v1` of the repository (UN acknowledgement required); OpenSubtitles: not redistributed, rebuild with data/nway/ (see data/README.md)"}.
 - Synthetic corpus: unfinished (42,076 documents, never trained on); it stays on the owner's Google Drive.
-- Weights: {"in weights/ (only runs whose source licence allows it)" if a.mac else "not in this zip: the GitHub release `weights-v1` of the repository has every licence-allowed model (one zip per arm and language, with SHA256SUMS.txt and weights_index.csv); the owner also keeps them in scdg-collaborator-mac.zip"}.
+- Weights: {"in weights/ (only runs whose source licence allows it)" if a.mac else "not in this zip: the GitHub release `weights-v1` of the repository has every licence-allowed model (one zip per arm and language, with SHA256SUMS.txt and weights_index.csv); OpenSubtitles models were never kept (metrics only)"}.
 
 See LICENSES.md before passing any text or weights on.
 """
