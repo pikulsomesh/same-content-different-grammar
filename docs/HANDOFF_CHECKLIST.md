@@ -26,6 +26,8 @@ A first package was built on 23 December 2026 from the interim build of 22 Decem
       update §3. `scripts/scale_ranking_probe.py` needs the complete OpenSubtitles and UN 5 MB arms.
 - [ ] Change the "**As of:**" line of `docs/NEGATIVE_RESULTS.md` to the new analysis stamp (the bundle script checks
       that it matches).
+- [ ] `python scripts/site/build_site_data.py` refreshes the results website's data (`docs/data/`) from the same
+      build; open `docs/index.html` through `python3 -m http.server` in `docs/` to check it.
 - [ ] Add new decisions to `docs/DECISIONS.md`; update "Where the study stands" and "What is running" in `HANDOFF.md`.
 
 ## 3. The paper

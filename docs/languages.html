@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>50 languages on the same text · Same Content, Different Grammar</title>
+<meta name="description" content="Bits per verse for small models trained on the New Testament in 50 languages, with learning curves and a searchable table.">
+<meta name="referrer" content="no-referrer">
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="languages">
+<header class="top">
+  <a href="index.html" class="brand">Same Content, Different Grammar</a>
+  <nav aria-label="Site"><a href="index.html">Overview</a> <a href="grammar.html">Grammar edits</a> <a href="languages.html">50 languages</a> <a href="scale.html">Data size</a> <a href="checks.html">Checks &amp; negative results</a> <a href="methods.html">Methods</a></nav>
+</header>
+<noscript><p class="status">The results are drawn from <a href="data/results.json">data/results.json</a> by JavaScript. With scripts off, the numbers are in the repository's <code>docs/generated/VERDICTS.md</code>.</p></noscript>
+
+<main>
+  <!-- AUTHOR-REWRITE: section intros are a draft. -->
+  <h1>50 languages on the same text</h1>
+  <p class="lede">One model per language, about 1.5M parameters, trained on the New Testament under the same recipe and scored on the same <span data-v="cs.n">673</span> held-out verses.
+    Because every language encodes the same verses, total bits per verse compare across scripts and tokenizers. This arm is descriptive: languages differ in too many ways at once to test one feature.</p>
+  <ul class="toc"><li><a href="#ranking">Ranking</a></li><li><a href="#table">All languages</a></li><li><a href="#curves">Learning curves</a></li><li><a href="#content">Content versus language</a></li><li><a href="#tests">Registered tests (H1–H3)</a></li></ul>
+  <p class="loading muted">Loading results…</p>
+
+  <section class="tiles" aria-label="Headline numbers">
+    <div class="tile"><div class="n"><span data-v="lang.range"></span></div><div class="l">bits per verse, from <span data-v="lang.best"></span> to <span data-v="lang.worst"></span> (BPE models)</div></div>
+    <div class="tile"><div class="n"><span data-v="cs.bytes"></span> vs <span data-v="cs.bits"></span></div><div class="l">longest against shortest translation in bytes, and in bits: models compress away most of the length</div></div>
+    <div class="tile"><div class="n">ρ <span data-v="ngram.rho"></span></div><div class="l">agreement with a character 5-gram's ranking: much of the order is visible to a simple compressor</div></div>
+    <div class="tile"><div class="n">ρ <span data-v="G1a"></span></div><div class="l">lowest agreement between seeds: the ranking is stable, but see translation below</div></div>
+  </section>
+
+  <section id="ranking">
+    <h2>How many bits each language needs per verse</h2>
+    <div class="controls">
+      <div><span class="small muted" id="tok-label">Model</span><br><span class="seg" role="group" aria-labelledby="tok-label" id="tok-seg"><button type="button" data-tok="bpe" aria-pressed="true">BPE</button><button type="button" data-tok="byte" aria-pressed="false">Bytes</button><button type="button" data-tok="char5" aria-pressed="false">Char 5-gram</button></span></div>
+      <label>Marker shows <select id="group-by"><option value="word_order">word order</option><option value="morphology">morphology</option><option value="script_type">writing system</option><option value="translation_style">translation style</option></select></label>
+    </div>
+    <figure class="chart">
+      <div class="legend" id="lang-legend"></div>
+      <div class="chart-box" id="lang-chart"></div>
+      <figcaption><strong>Groups overlap: no word order, morphology or script sits at one end.</strong> Geometric mean bits per held-out verse, final checkpoint, mean of 3 seeds; bars are 95% intervals over seeds (mostly smaller than the marker). The character 5-gram has no seeds. Hover a language for its family, typology and translation.</figcaption>
+    </figure>
+  </section>
+
+  <section id="table">
+    <h2>All languages</h2>
+    <div class="controls"><label>Filter <input type="search" id="lang-search" placeholder="language, family, SOV, abugida…"></label><span class="small muted" id="lang-count" aria-live="polite"></span></div>
+    <div class="table-wrap" id="lang-table"></div>
+    <p class="small muted">⚑ high-risk edition: published before 1950, or translated from another translation rather than the source texts. Rank intervals come from a verse bootstrap. Download: <a href="data/seed_summary.csv">seed_summary.csv</a>, <a href="data/rankings.csv">rankings.csv</a>, <a href="data/languages_used.csv">languages_used.csv</a>.</p>
+  </section>
+
+  <section id="curves">
+    <h2>Learning curves</h2>
+    <div class="controls"><label>Language 1 <select id="cv1"></select></label><label>Language 2 <select id="cv2"></select></label><label>Language 3 <select id="cv3"></select></label></div>
+    <figure class="chart"><div class="chart-box" id="curve-chart"></div>
+      <figcaption><strong>The order between languages is set early and barely changes.</strong> Bits per held-out verse as training proceeds (BPE, seed mean); grey lines are the other languages. The untrained checkpoint is off the scale and not drawn.</figcaption></figure>
+  </section>
+
+  <section id="content">
+    <h2>Content matters far more than language</h2>
+    <p>Split the cost of each verse in each language into three parts: how hard the verse is everywhere, how hard the language is overall, and what is left for this verse in this language.
+      The verse explains <span data-v="cs.verse"></span>, the language <span data-v="cs.lang"></span>. Most of the remaining <span data-v="cs.int"></span> follows the translator rather than the language: two translations of the same language share little of that pattern.
+      This analysis was not registered.</p>
+    <div id="cs-bars"></div>
+    <p>A registered check said the same. Gate G3 compared two translations of eight languages and found that translation accounts for <span data-v="G3"></span> of the variance, above the <span data-v="G3.thr"></span> limit (<a href="checks.html#gates">details</a>).
+      So a language's place in this ranking says as much about its Bible translation as about its grammar.</p>
+  </section>
+
+  <section id="tests">
+    <h2>Registered tests across languages (H1–H3)</h2>
+    <p>All three came out inconclusive. With 49 languages in 17 families, the registration predicted as much: the leftover spread between languages (standard deviation <span data-v="h1.sd"></span> log₂ bits) is above the 0.07 that the power analysis needed.</p>
+    <figure class="chart"><div class="chart-box" id="h12-chart"></div>
+      <figcaption><strong>Both intervals cross the margin, so neither claim can be decided.</strong> H1 adjusts for the writing system; its sign flips when morphology is also adjusted for. H2 is not identified apart from family: 12 of the 13 fusional languages are Indo-European.</figcaption></figure>
+    <h3>H3: does the writing system explain more than grammar?</h3>
+    <div id="h3-table"></div>
+    <p class="small muted">H3 needed every lower bound in the last column above zero; none is. Morphology, not writing, added the most explained variance.</p>
+  </section>
+</main>
+<footer></footer>
+<script src="assets/config.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

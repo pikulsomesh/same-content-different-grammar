@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does the ranking hold as data grows? · Same Content, Different Grammar</title>
+<meta name="description" content="Language rankings on the UN corpus at 5, 50 and 500 MB, and on subtitles in ten languages.">
+<meta name="referrer" content="no-referrer">
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="scale">
+<header class="top">
+  <a href="index.html" class="brand">Same Content, Different Grammar</a>
+  <nav aria-label="Site"><a href="index.html">Overview</a> <a href="grammar.html">Grammar edits</a> <a href="languages.html">50 languages</a> <a href="scale.html">Data size</a> <a href="checks.html">Checks &amp; negative results</a> <a href="methods.html">Methods</a></nav>
+</header>
+<noscript><p class="status">The results are drawn from <a href="data/results.json">data/results.json</a> by JavaScript. With scripts off, the numbers are in the repository's <code>docs/generated/VERDICTS.md</code>.</p></noscript>
+
+<main>
+  <!-- AUTHOR-REWRITE: section intros are a draft. -->
+  <h1>Does the ranking hold as data grows?</h1>
+  <p class="lede">Gate G2 asked whether the order of languages at 5 MB survives at 500 MB. The UN corpus gives six-way aligned documents in Arabic, Chinese, English, French, Russian and Spanish; we trained about 10M-parameter models at three sizes.
+    A separate subtitle set covers ten languages at 5 and 15 MB. The two corpora are never ranked together.</p>
+  <p class="loading muted">Loading results…</p>
+  <section class="tiles" aria-label="Headline numbers">
+    <div class="tile"><div class="n">ρ <span data-v="G2"></span></div><div class="l">UN ranking at 5 MB against 500 MB, under the <span data-v="G2.thr"></span> threshold: G2 failed, provisionally (one seed at 500 MB)</div></div>
+    <div class="tile"><div class="n">ρ <span data-v="G2.swap"></span></div><div class="l">what one adjacent swap would give: the failure is French and Mandarin trading places in a near tie</div></div>
+    <div class="tile"><div class="n">ρ <span data-v="G2.os"></span></div><div class="l">subtitles, 5 MB against 15 MB: the order holds</div></div>
+  </section>
+  <section id="un">
+    <h2>UN corpus: 5, 50 and 500 MB</h2>
+    <figure class="chart"><div class="chart-box" id="un-bump"></div>
+      <figcaption><strong>Mandarin and French trade places: Mandarin is first at 5 MB and third from 50 MB on, French the reverse.</strong> Rank by mean bits per held-out UN sentence (1 = fewest). 5 and 50 MB have three seeds, 500 MB one. The 50 and 500 MB orders are identical.</figcaption>
+      <div id="un-table"></div></figure>
+  </section>
+  <section id="os">
+    <h2>Subtitles: ten languages at 5 and 15 MB</h2>
+    <figure class="chart"><div class="chart-box" id="os-bump"></div>
+      <figcaption><strong>The order holds; Finnish and Spanish swap at 15 MB, within their intervals.</strong> Rank by mean bits per held-out subtitle line, three seeds each. 15 MB is the largest size every language reaches.</figcaption>
+      <div id="os-table"></div></figure>
+  </section>
+  <section>
+    <h2>Does the Bible ranking carry over?</h2>
+    <p>Only weakly, and this comparison was not registered. On the ten subtitle languages the Bible order and the subtitle order agree at ρ = 0.25; on the six UN languages at 0.60 (5 MB) and 0.37 (50 MB). English ranks first on subtitles and sixth of ten on the Bible.
+      Rankings of languages depend on the corpus, which is one more reason the grammar questions are tested by editing one text (<a data-repo="docs/exploratory-scale-rankings-final.md">full note</a>).</p>
+  </section>
+</main>
+<footer></footer>
+<script src="assets/config.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>
