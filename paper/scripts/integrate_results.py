@@ -766,7 +766,9 @@ class Writer:
         if ab is not None:
             self.files[f"abs_{test.lower()}.tex"] = (
                 f"% {test}: abstract sentence for verdict '{verdict}' (paper/scenarios/{md_file})\n"
-                + ("" if self.st.complete(groups) else r"\provnote{interim} ") + md_to_tex(ab, values or {}, cis or {})
+                # H1b: the only missing runs are the unscheduled 500 MB seeds 1-2, and the abstract says so itself.
+                + ("" if self.st.complete(groups) or test == "H1b" else r"\provnote{interim} ")
+                + md_to_tex(ab, values or {}, cis or {})
                 + abs_note + "\n")
         holes = body.count(r"\result{")
         self.status.append(f"- {test}: **{verdict}**{'' if self.st.complete(groups) else ' (provisional)'}; "
