@@ -5,7 +5,7 @@ uploaded to Hugging Face or arXiv.
 
 | # | Item | Status | Evidence / next step |
 | --- | --- | --- | --- |
-| 1 | eBible: per-translation licenses checked before redistributing derived data | 🟡 | `release/bible_licenses.csv` (58 texts incl. controls and second translations): 44 weights+metrics, 13 metrics only, 1 pending (`zul`). Of the 50 sample languages: 36 / 13 / 1. Next: identify the Zulu edition; confirm `fin` and `kor` (overrides file) |
+| 1 | eBible: per-translation licenses checked before redistributing derived data | 🟡 | `release/bible_licenses.csv` (58 texts incl. controls and second translations): 45 weights+metrics, 13 metrics only. Of the 50 sample languages: 37 / 13. `fin`, `kor` and `zul` settled by the owner on 2027-01-01 (overrides file); Zulu edition still unidentified, shared with credit |
 | 2 | UN Parallel Corpus: acknowledge the UN; cite Ziemski et al. (2016) | ✅ | Acknowledgement text in `scdg.release.licenses.ARM_SOURCES` and model cards; citation in `paper/` |
 | 3 | OpenSubtitles: link opensubtitles.org, cite Lison & Tiedemann (2016), no redistribution | 🟡 | Metrics-only policy enforced by `run_license` and `weights_allowed.py`; check the link is in the paper before posting |
 | 4 | Generator license (Apache 2.0) confirmed on the model card | 🟡 | Only if the synthetic arm runs. Re-check the chosen model's card and pin its revision at generation time |

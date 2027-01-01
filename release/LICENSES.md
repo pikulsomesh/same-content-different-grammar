@@ -12,7 +12,7 @@ and `release/license_overrides.csv` (findings that replace a selection-file lice
 | Metrics: learning curves, per-verse / per-item bits, run records | Hugging Face dataset `scdg-results` | CC BY 4.0 (numbers and standard verse references only, no source text) |
 | N-gram baselines | counts only, no model file | metrics only |
 | Model weights + tokenizer | Hugging Face model repo `scdg-<arm>-<lang>`, one per arm × language | Follows the training text, see the rule below |
-| Training text | **Not redistributed.** Scripts rebuild it from each source at a pinned version | The source's own license |
+| Training text | **Not redistributed**, except the UN slices (release `data-un-v1`). Scripts rebuild every text from its source at a pinned version | The source's own license |
 | Synthetic corpus (Phase 2, only if the gate calls for it) | Hugging Face dataset | Compatible with the generator's license (Apache 2.0 expected) |
 
 **Weights rule.** A BPE (byte-pair encoding) tokenizer's vocabulary and a model's weights are learned from
@@ -39,7 +39,7 @@ source"). 7 come from the Christodoulopoulos & Steedman (2015) multilingual Bibl
 | --- | --- |
 | **weights + metrics** (36) | `eng`, `deu`, `spa`, `por`, `fra`, `rus`, `pol`, `ell`, `hin`, `ben`, `ory`, `pes`, `tam`, `tel`, `mal`, `uig`, `fin`, `hun`, `jpn`, `kor`, `cmn`, `mya`, `vie`, `ind`, `tgl`, `plt`, `mri`, `arb`, `heb`, `hau`, `swh`, `yor`, `ibo`, `hat`, `luo`, `epo` |
 | **metrics only** (13) | `urd`, `tur` (CC BY-ND), `azj`, `tha`, `jav`, `amh`, `aii`, `som`, `quy`, `gug`, `tpi`, `quc`, `ipk` (all CC BY-NC-ND or NonCommercial terms) |
-| **weights pending** (1) | `zul`: edition not identified yet, license unknown |
+| **weights pending** (0) | none (`zul`: owner cleared it for sharing with credit on 2027-01-01; edition still unidentified) |
 
 Every eBible selection was cross-checked against `licences.tsv`: all 42 that appear there agree with the
 selection file (`cmn-cu89s`, Chinese Union Version 1919, is not listed and is public domain by age).
@@ -59,7 +59,8 @@ eBible.org and BibleNLP. Most CC BY-SA texts are © Biblica, Inc.
 
 United Nations Parallel Corpus v1.0. Terms: free to use; acknowledge the United Nations as the source and
 cite Ziemski, Junczys-Dowmunt & Pouliquen (LREC 2016). No registration. Weights: CC BY 4.0 with that
-acknowledgement in the card. Text is not redistributed.
+acknowledgement in the card. Text: the slices the models were trained on are published as GitHub release
+`data-un-v1` with the same acknowledgement (owner's decision, 1 Jan 2027).
 
 ## OpenSubtitles via OPUS (extra scale-arm languages)
 
@@ -68,6 +69,9 @@ says "We do not own any of the text from which the data has been extracted", ask
 http://www.opensubtitles.org/ to your website and to your reports and publications produced with the data",
 and to cite Lison & Tiedemann (LREC 2016). The Hugging Face mirror lists the license as "unknown".
 **Metrics only; no weights; no text.** The paper and the results card must link http://www.opensubtitles.org/.
+The project owner reads the corpus as ODC-BY (attribution) and cleared weights for release (1 Jan 2027), but no
+OpenSubtitles weights were kept when the runs trained, and the owner chose not to retrain them, so this arm stays
+metrics only in practice. The text is still not redistributed.
 
 ## Evaluation sets (evaluation only, never training)
 

@@ -180,13 +180,13 @@ Details, including the generated tables and figures: [`paper/README.md`](paper/R
 | --- | --- | --- |
 | Code | This repository | MIT |
 | Metrics: learning curves, per-verse bits, run records | Hugging Face dataset (link added at release) | CC BY 4.0 (numbers and standard verse references only, no source text) |
-| Model weights and tokenizers | Hugging Face, one model repo per arm and language (link added at release) | Follows the training text, see below |
-| Training text | **Not redistributed.** Scripts rebuild it from each source at a pinned version | The source's own license |
+| Model weights and tokenizers | GitHub release [`weights-v1`](https://github.com/pikulsomesh/same-content-different-grammar/releases/tag/weights-v1), one zip per arm and language | Follows the training text, see below |
+| Training text | **Not redistributed**, except the UN slices (GitHub release [`data-un-v1`](https://github.com/pikulsomesh/same-content-different-grammar/releases/tag/data-un-v1), UN terms allow it with acknowledgement). Scripts rebuild every text from its source at a pinned version | The source's own license |
 
 **Weights follow the license of the text they were trained on.** Public-domain, CC BY or attribution-only text
 gives CC BY 4.0 weights; CC BY-SA text gives CC BY-SA 4.0 weights; NoDerivatives, NonCommercial or unlicensed text
 gives metrics only (the runs stay fully reproducible from the scripts). For the Bible arm that means weights for
-36 of 50 languages, metrics only for 13, and one language whose edition is still being confirmed.
+37 of 50 languages and metrics only for 13.
 
 | Source | Terms | Weights |
 | --- | --- | --- |

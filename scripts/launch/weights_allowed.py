@@ -16,7 +16,7 @@ from pathlib import Path
 
 TABLE = Path("release/bible_licenses.csv")
 EXTRAS = Path("data/bible/extras.csv")
-METRICS_ONLY = set("urd tur azj tha jav amh aii som quy gug tpi quc ipk zul".split())  # zul pending
+METRICS_ONLY = set("urd tur azj tha jav amh aii som quy gug tpi quc ipk".split())  # zul cleared with credit (owner, 2027-01-01)
 
 
 NO_LICENSE_ARM_PREFIXES = ("os-",)
