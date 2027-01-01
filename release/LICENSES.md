@@ -69,6 +69,9 @@ says "We do not own any of the text from which the data has been extracted", ask
 http://www.opensubtitles.org/ to your website and to your reports and publications produced with the data",
 and to cite Lison & Tiedemann (LREC 2016). The Hugging Face mirror lists the license as "unknown".
 **Metrics only; no weights; no text.** The paper and the results card must link http://www.opensubtitles.org/.
+The project owner reads the corpus as ODC-BY (attribution) and cleared weights for release (1 Jan 2027), but no
+OpenSubtitles weights were kept when the runs trained, and the owner chose not to retrain them, so this arm stays
+metrics only in practice. The text is still not redistributed.
 
 ## Evaluation sets (evaluation only, never training)
 
