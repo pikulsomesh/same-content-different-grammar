@@ -183,3 +183,4 @@ main li, main p { overflow-wrap: break-word; }
   #lang-chart svg { min-width: 520px; }
   figure.chart { padding: 8px; }
 }
+.eyebrow { margin: 24px 0 -14px; font-size: 0.9em; color: var(--muted); letter-spacing: 0.01em; }
