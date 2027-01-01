@@ -23,9 +23,21 @@ DEFAULT = ("train-matrix.yml,mac-queue.yml,un-counterfactual.yml,un-data.yml,ope
            "un-cf-handcheck.yml,eval-data.yml,mac-bench.yml")
 
 
+_ESC = None
+
+
+def _escape_flag() -> list[str]:
+    """Newer gh (2.10x) refuses to print responses with terminal escape codes (coloured job logs) unless told."""
+    global _ESC
+    if _ESC is None:
+        h = subprocess.run(["gh", "api", "--help"], capture_output=True, text=True).stdout
+        _ESC = ["--allow-escape-sequences"] if "--allow-escape-sequences" in h else []
+    return _ESC
+
+
 def api(path: str, raw: bool = False):
     for attempt in range(5):
-        p = subprocess.run(["gh", "api", path], capture_output=True)
+        p = subprocess.run(["gh", "api", *(_escape_flag() if raw else []), path], capture_output=True)
         if p.returncode == 0:
             return p.stdout if raw else json.loads(p.stdout)
         err = p.stderr.decode(errors="replace")
