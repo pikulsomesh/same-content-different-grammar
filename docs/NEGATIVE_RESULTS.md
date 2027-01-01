@@ -4,7 +4,7 @@ This is the register of everything in the study that came out against a hypothes
 decided, broke, or was abandoned. It exists so that nobody has to reconstruct these from pull requests, reviews
 and chat logs. Positive results are in the paper; this page is the other half.
 
-**As of:** final build of 2027-01-01 16:03 UTC from main `f1bd055973` (842 runs), unless a line names another
+**As of:** final build of 2027-01-01 17:03 UTC from main `310c4eb86c` (842 runs), unless a line names another
 source. Every registered arm that was run is complete; the UN 500 MB tier has seed 0 only (seeds 1–2 and the
 synthetic arms were not run). The Analysis build on the
 [`progress` branch](https://github.com/pikulsomesh/same-content-different-grammar/blob/progress/interim/INTERIM.md)
