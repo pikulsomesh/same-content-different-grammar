@@ -1,9 +1,9 @@
 {
-  "generated": "2027-01-01 11:26 UTC",
-  "main_sha": "99af462a019eb0b31947935bce65bd702792e8bd",
+  "generated": "2027-01-01 16:03 UTC",
+  "main_sha": "f1bd055973b1aa6d384762891508fac36cc57193",
   "tag": "3c66f094a48e1c2f7e6e74531434c9200c8cd528",
-  "n_runs": 840,
-  "n_included": 840,
+  "n_runs": 842,
+  "n_included": 842,
   "error": false,
   "gate": "G1a_or_G3_fails"
 }

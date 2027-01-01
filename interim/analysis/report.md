@@ -1,6 +1,6 @@
 # Analysis report
 
-Results `build/interim/results_included` · language table `built from typology/data/features_coded.csv + data/bible/selection.csv` · 828 runs · arms: bible (50 languages), bible-cf (29 counterfactual variants), bible-llama (12 languages), bible-ngram (52 languages, 28 counterfactual variants, 8 extra translations), bible-ngram-char (52 languages, 28 counterfactual variants, 8 extra translations), bible-xt (8 extra translations), os-5mb (10 languages), os-smax (10 languages), un-500mb (4 languages, 6 counterfactual variants), un-50mb (6 languages, 8 counterfactual variants), un-50mb-40m (2 counterfactual variants), un-5mb (6 languages, 8 counterfactual variants)
+Results `build/interim/results_included` · language table `built from typology/data/features_coded.csv + data/bible/selection.csv` · 830 runs · arms: bible (50 languages), bible-cf (29 counterfactual variants), bible-llama (12 languages), bible-ngram (52 languages, 28 counterfactual variants, 8 extra translations), bible-ngram-char (52 languages, 28 counterfactual variants, 8 extra translations), bible-xt (8 extra translations), os-5mb (10 languages), os-smax (10 languages), un-500mb (6 languages, 6 counterfactual variants), un-50mb (6 languages, 8 counterfactual variants), un-50mb-40m (2 counterfactual variants), un-5mb (6 languages, 8 counterfactual variants)
 
 Primary outcome: log2 of the total bits needed to encode each held-out verse at the final checkpoint (prereg section 4). A ranking orders languages by mean log2 bits per verse. Learning speed is the area under the mean-surprisal curve over the 20 checkpoints divided by the final surprisal.
 
@@ -10,13 +10,13 @@ Primary outcome: log2 of the total bits needed to encode each held-out verse at 
 |---|---|---|---|---|---|
 | G1a | Bible rankings stable across seeds | 0.990 | 0.900 | yes | ok |
 | G1b | Rankings agree across tokenizers (reported, not a gate) | 0.933 | — | n/a | ok |
-| G2 | UN rankings at 5 MB match rankings at 500 MB | 0.800 | 0.800 | n/a | incomplete: 4 of 6 UN languages at both sizes |
+| G2 | UN rankings at 5 MB match rankings at 500 MB | 0.771 | 0.800 | no | provisional (seed 0 only at one size) |
 | G3 | Translation noise is small relative to language differences | 0.405 | 0.200 | no | ok |
 
 
 G1a seed pairs: bpe: seed 0 vs 1 0.999; bpe: seed 0 vs 2 1.000; bpe: seed 1 vs 2 0.999; byte: seed 0 vs 1 0.995; byte: seed 0 vs 2 0.991; byte: seed 1 vs 2 0.990
 
-G2 primary, un-5mb vs un-500mb: rho 0.800 over 4 languages, **provisional**: seed 0 only at one size: seed-0 rankings compared, no seed interval; one adjacent swap gives 0.80.
+G2 primary, un-5mb vs un-500mb: rho 0.771 over 6 languages, **provisional**: seed 0 only at one size: seed-0 rankings compared, no seed interval; one adjacent swap gives 0.94.
 
 G2 OpenSubtitles (reported, not the gate), os-5mb vs os-smax: rho 0.988 over 10 languages; seed bootstrap median 0.988, 95% interval [0.988, 1.000], share of draws passing 1.000; one adjacent swap gives 0.99.
 
@@ -26,7 +26,7 @@ G3 (brief's version, reported): translation-style eta squared 0.100.
 
 **Outcome:** `G1a_or_G3_fails`. Generate the full 50-language synthetic corpus.
 
-Writing-residualized gate values (reported, not gating; rankings replaced by residuals of the writing-system model): G1a 0.974 (log byte premium + script type + space separation); G2 -0.200 (log byte premium (space separation left out: a level with fewer than two languages)).
+Writing-residualized gate values (reported, not gating; rankings replaced by residuals of the writing-system model): G1a 0.974 (log byte premium + script type + space separation); G2 0.771 (log byte premium (space separation left out: a level with fewer than two languages)).
 
 Neural vs n-gram compression baseline rankings (Spearman rho): bpe vs bible-ngram-char 0.719 (50 languages); byte vs bible-ngram-char 0.738 (50 languages); bpe vs bible-ngram 0.684 (50 languages); byte vs bible-ngram 0.779 (50 languages).
 
@@ -240,7 +240,7 @@ Outcome = log2 neural bits − log2 n-gram bits per verse. The character 5-gram 
 | morphology: alternative coding (ben, ory, pes, hau, luo) | ben, ory, pes, hau, luo | inconclusive | inconclusive | inconclusive | none |
 
 
-_R models took 3113 s._
+_R models took 3132 s._
 
 
 ## Coding notes
@@ -458,7 +458,7 @@ Verse-level OLS (HC3 SEs; continuous predictors per 1 SD; content type vs `argum
 ![figures/fig7_verse_difficulty.png](figures/fig7_verse_difficulty.png)
 
 
-_Built in 3656.0 s._
+_Built in 3680.8 s._
 
 
 ## Other cost normalizations — exploratory (not registered)
