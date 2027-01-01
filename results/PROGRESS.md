@@ -1,10 +1,10 @@
 # Run progress
 
-Generated 2027-01-01 08:32 UTC by `scripts/progress.py` from `configs/expected_runs.yaml` and `results/` on main. Running and failed states come from Train matrix jobs of the last 14 days.
+Generated 2027-01-01 17:35 UTC by `scripts/progress.py` from `configs/expected_runs.yaml` and `results/` on main. Running and failed states come from Train matrix jobs of the last 14 days.
 
 Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not committed yet · 🔄 running or queued · ❌ last job failed · ⚠️ partial results committed (job died) · `·` not started
 
-**Required runs: 759 of 761 done (100%)**, 0 finished awaiting commit, 2 running, 0 failed, 0 not started.
+**Required runs: 761 of 761 done (100%)**, 0 finished awaiting commit, 0 running, 0 failed, 0 not started.
 
 | Group | Arm | Tokenizers | Seeds | Expected | Done | Awaiting commit | Running | Failed | Missing | Done % |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -23,7 +23,7 @@ Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not c
 | [Llama-style robustness (12 languages)](#llama-style-robustness-12-languages) | bible-llama | bpe | 0 | 12 | 12 | 0 | 0 | 0 | 0 | 100% |
 | [UN 5 MB (G2)](#un-5-mb-g2) | un-5mb | bpe | 0,1,2 | 18 | 18 | 0 | 0 | 0 | 0 | 100% |
 | [UN 50 MB](#un-50-mb) | un-50mb | bpe | 0,1,2 | 18 | 18 | 0 | 0 | 0 | 0 | 100% |
-| [UN 500 MB (G2), seed 0](#un-500-mb-g2-seed-0) | un-500mb | bpe | 0 | 6 | 4 | 0 | 2 | 0 | 0 | 67% |
+| [UN 500 MB (G2), seed 0](#un-500-mb-g2-seed-0) | un-500mb | bpe | 0 | 6 | 6 | 0 | 0 | 0 | 0 | 100% |
 | [UN H1b + positive control, 5/50 MB](#un-h1b--positive-control-550-mb) | un-5mb, un-50mb | bpe | 0,1,2 | 48 | 48 | 0 | 0 | 0 | 0 | 100% |
 | [UN H1b + positive control, 500 MB seed 0](#un-h1b--positive-control-500-mb-seed-0) | un-500mb | bpe | 0 | 6 | 6 | 0 | 0 | 0 | 0 | 100% |
 | [OpenSubtitles 5 MB / S_max (G2 secondary)](#opensubtitles-5-mb--s_max-g2-secondary) | os-5mb, os-smax | bpe | 0,1,2 | 60 | 60 | 0 | 0 | 0 | 0 | 100% |
@@ -402,8 +402,8 @@ Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not c
 | arb | ✅ | 1/1 |
 | cmn | ✅ | 1/1 |
 | eng | ✅ | 1/1 |
-| fra | 🔄 | 0/1 |
-| rus | 🔄 | 0/1 |
+| fra | ✅ | 1/1 |
+| rus | ✅ | 1/1 |
 | spa | ✅ | 1/1 |
 
 ## UN H1b + positive control, 5/50 MB
@@ -553,4 +553,10 @@ Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not c
 | bible-ngram-char | tur-cf-identity | byte | 0 | ✅ |
 | bible-ngram-char | uig-latn | byte | 0 | ✅ |
 | bible-ngram-char | vie__vie1934 | byte | 0 | ✅ |
+| bible-pilot-zulw | zul | bpe | 0 | 📦 |
+| bible-pilot-zulw | zul | bpe | 1 | 📦 |
+| bible-pilot-zulw | zul | bpe | 2 | 📦 |
+| bible-pilot-zulw | zul | byte | 0 | 📦 |
+| bible-pilot-zulw | zul | byte | 1 | 🔄 |
+| bible-pilot-zulw | zul | byte | 2 | 🔄 |
 
