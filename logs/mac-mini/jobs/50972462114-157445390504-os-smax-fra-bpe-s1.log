@@ -1,0 +1,240 @@
+﻿2026-12-24T01:22:34.1925180Z Current runner version: '2.338.2'
+2026-12-24T01:22:34.1929250Z Runner name: 'mac-mini-scdg'
+2026-12-24T01:22:34.1929670Z Runner group name: 'Default'
+2026-12-24T01:22:34.1974460Z Machine name: 'Someshs-Mac-mini'
+2026-12-24T01:22:34.1976750Z ##[group]GITHUB_TOKEN Permissions
+2026-12-24T01:22:34.1978340Z Actions: write
+2026-12-24T01:22:34.1978810Z Contents: read
+2026-12-24T01:22:34.1979120Z Metadata: read
+2026-12-24T01:22:34.1979470Z ##[endgroup]
+2026-12-24T01:22:34.1980750Z Secret source: Actions
+2026-12-24T01:22:34.1981300Z Cache mode: write
+2026-12-24T01:22:34.1981710Z Prepare workflow directory
+2026-12-24T01:22:34.3005630Z Prepare all required actions
+2026-12-24T01:22:34.3055780Z Getting action download info
+2026-12-24T01:22:34.7985830Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-24T01:22:35.9450400Z Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+2026-12-24T01:22:36.6082480Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-24T01:22:37.1727350Z Download action repository 'actions/download-artifact@v4' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-12-24T01:22:37.7686750Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-24T01:22:38.4829660Z Complete job name: os-smax fra bpe s1
+2026-12-24T01:22:38.5290970Z ##[group]Run actions/checkout@v4
+2026-12-24T01:22:38.5291300Z with:
+2026-12-24T01:22:38.5291490Z   repository: pikulsomesh/same-content-different-grammar
+2026-12-24T01:22:38.5293340Z   token: ***
+2026-12-24T01:22:38.5293480Z   ssh-strict: true
+2026-12-24T01:22:38.5293620Z   ssh-user: git
+2026-12-24T01:22:38.5293770Z   persist-credentials: true
+2026-12-24T01:22:38.5293940Z   clean: true
+2026-12-24T01:22:38.5294090Z   sparse-checkout-cone-mode: true
+2026-12-24T01:22:38.5294290Z   fetch-depth: 1
+2026-12-24T01:22:38.5294420Z   fetch-tags: false
+2026-12-24T01:22:38.5294560Z   show-progress: true
+2026-12-24T01:22:38.5294710Z   lfs: false
+2026-12-24T01:22:38.5294840Z   submodules: false
+2026-12-24T01:22:38.5294990Z   set-safe-directory: true
+2026-12-24T01:22:38.5295150Z   allow-unsafe-pr-checkout: false
+2026-12-24T01:22:38.5295400Z env:
+2026-12-24T01:22:38.5295530Z   ART: os-smax-fra-bpe-seed1
+2026-12-24T01:22:38.5295690Z ##[endgroup]
+2026-12-24T01:22:38.6169030Z Syncing repository: pikulsomesh/same-content-different-grammar
+2026-12-24T01:22:38.6170370Z ##[group]Getting Git version info
+2026-12-24T01:22:38.6170910Z Working directory is '/Users/someshmohapatra/actions-runner-scdg/_work/same-content-different-grammar/same-content-different-grammar'
+2026-12-24T01:22:38.6171610Z [command]/opt/homebrew/bin/git version
+2026-12-24T01:22:38.6235380Z git version 2.52.0
+2026-12-24T01:22:38.6246980Z ##[endgroup]
+2026-12-24T01:22:38.6253460Z Copying '/Users/someshmohapatra/.gitconfig' to '/Users/someshmohapatra/actions-runner-scdg/_work/_temp/8cb70f4f-0f12-478a-b805-a5632bfbc128/.gitconfig'
+2026-12-24T01:22:38.6258990Z Temporarily overriding HOME='/Users/someshmohapatra/actions-runner-scdg/_work/_temp/8cb70f4f-0f12-478a-b805-a5632bfbc128' before making global git config changes
+2026-12-24T01:22:38.6259680Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-24T01:22:38.6261500Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/someshmohapatra/actions-runner-scdg/_work/same-content-different-grammar/same-content-different-grammar
+2026-12-24T01:22:38.6360780Z [command]/opt/homebrew/bin/git config --local --get remote.origin.url
+2026-12-24T01:22:38.6444610Z https://github.com/pikulsomesh/same-content-different-grammar
+2026-12-24T01:22:38.6455420Z ##[group]Removing previously created refs, to avoid conflicts
+2026-12-24T01:22:38.6458090Z [command]/opt/homebrew/bin/git rev-parse --symbolic-full-name --verify --quiet HEAD
+2026-12-24T01:22:38.6556380Z refs/heads/main
+2026-12-24T01:22:38.6565050Z [command]/opt/homebrew/bin/git checkout --detach
+2026-12-24T01:22:38.6801460Z HEAD is now at 77220fa Per-verse counterfactual cost: changed/unchanged decomposition and dependency length (#170)
+2026-12-24T01:22:38.6937710Z [command]/opt/homebrew/bin/git branch --delete --force main
+2026-12-24T01:22:38.7048220Z Deleted branch main (was 77220fa).
+2026-12-24T01:22:38.7150460Z ##[endgroup]
+2026-12-24T01:22:38.7152170Z [command]/opt/homebrew/bin/git submodule status
+2026-12-24T01:22:38.8210140Z ##[group]Cleaning the repository
+2026-12-24T01:22:38.8211290Z [command]/opt/homebrew/bin/git clean -ffdx
+2026-12-24T01:22:38.9431660Z Removing results/os-smax/
+2026-12-24T01:22:38.9431980Z Removing src/scdg/__pycache__/
+2026-12-24T01:22:38.9441630Z [command]/opt/homebrew/bin/git reset --hard HEAD
+2026-12-24T01:22:39.0314290Z HEAD is now at 77220fa Per-verse counterfactual cost: changed/unchanged decomposition and dependency length (#170)
+2026-12-24T01:22:39.0324140Z ##[endgroup]
+2026-12-24T01:22:39.0327320Z ##[group]Disabling automatic garbage collection
+2026-12-24T01:22:39.0331290Z [command]/opt/homebrew/bin/git config --local gc.auto 0
+2026-12-24T01:22:39.0425590Z ##[endgroup]
+2026-12-24T01:22:39.0425900Z ##[group]Setting up auth
+2026-12-24T01:22:39.0430560Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-24T01:22:39.0519770Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-24T01:22:39.1623650Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-24T01:22:39.1722600Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-24T01:22:39.2799330Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-24T01:22:39.2900620Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-24T01:22:39.3953440Z [command]/opt/homebrew/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-24T01:22:39.4050680Z ##[endgroup]
+2026-12-24T01:22:39.4051020Z ##[group]Fetching the repository
+2026-12-24T01:22:39.4056560Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +77220fa4499c9141273ee17831efbcc828aa69bf:refs/remotes/origin/main
+2026-12-24T01:22:39.8088380Z ##[endgroup]
+2026-12-24T01:22:39.8088870Z ##[group]Determining the checkout info
+2026-12-24T01:22:39.8090150Z ##[endgroup]
+2026-12-24T01:22:39.8094190Z [command]/opt/homebrew/bin/git sparse-checkout disable
+2026-12-24T01:22:39.8248800Z [command]/opt/homebrew/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-24T01:22:39.8348100Z ##[group]Checking out the ref
+2026-12-24T01:22:39.8350980Z [command]/opt/homebrew/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-24T01:22:39.8549700Z Switched to a new branch 'main'
+2026-12-24T01:22:39.8554030Z branch 'main' set up to track 'origin/main'.
+2026-12-24T01:22:39.8561490Z ##[endgroup]
+2026-12-24T01:22:39.8676550Z [command]/opt/homebrew/bin/git log -1 --format=%H
+2026-12-24T01:22:39.8773680Z 77220fa4499c9141273ee17831efbcc828aa69bf
+2026-12-24T01:22:39.8950260Z ##[group]Run # the Mac's shared environment (scripts/mac/README.md) already has torch and mlx; the system
+2026-12-24T01:22:39.8950970Z # the Mac's shared environment (scripts/mac/README.md) already has torch and mlx; the system
+2026-12-24T01:22:39.8951510Z # python3 is Apple's 3.9. Use the checkout's source directly so two runners never race on an install.
+2026-12-24T01:22:39.8951910Z V="$HOME/scdg/venv/bin"
+2026-12-24T01:22:39.8952250Z [ -x "$V/python" ] || { echo "::error::$V/python missing; set up the Mac venv first"; exit 1; }
+2026-12-24T01:22:39.8953140Z "$V/python" -c "import torch, mlx.core, tokenizers, yaml, numpy; print('torch', torch.__version__)"
+2026-12-24T01:22:39.8953520Z echo "$V" >> "$GITHUB_PATH"
+2026-12-24T01:22:39.8953780Z echo "PYTHONPATH=$GITHUB_WORKSPACE/src" >> "$GITHUB_ENV"
+2026-12-24T01:22:39.8975260Z shell: /bin/bash -e {0}
+2026-12-24T01:22:39.8975410Z env:
+2026-12-24T01:22:39.8975570Z   ART: os-smax-fra-bpe-seed1
+2026-12-24T01:22:39.8975730Z ##[endgroup]
+2026-12-24T01:22:41.0945970Z torch 2.16.0
+2026-12-24T01:22:41.3151450Z ##[group]Run if [ -n "$EXTRA" ] && [[ "os-smax" != *pilot* ]]; then
+2026-12-24T01:22:41.3151830Z if [ -n "$EXTRA" ] && [[ "os-smax" != *pilot* ]]; then
+2026-12-24T01:22:41.3152240Z   echo "::error::extra_args is for pilot arms only (reported runs use the frozen recipe)"; exit 1
+2026-12-24T01:22:41.3152640Z fi
+2026-12-24T01:22:41.3153050Z # pilots never score the held-out test books (prereg §2); the last --eval-split wins in argparse
+2026-12-24T01:22:41.3153570Z if [[ "os-smax" == *pilot* ]]; then EXTRA="$EXTRA --eval-split dev"; fi
+2026-12-24T01:22:41.3154000Z # GNU time logs peak memory ("Maximum resident set size") for sizing runner concurrency
+2026-12-24T01:22:41.3154450Z timer=(); [ -x /usr/bin/time ] && [ "$RUNNER_OS" = Linux ] && timer=(/usr/bin/time -v)
+2026-12-24T01:22:41.3154990Z root="~/scdg/data/processed/opensubs/os-smax"; root="${root/#\~/$HOME}"   # allow ~/scdg/data/... on the Mac
+2026-12-24T01:22:41.3155430Z backend=(); [ -n "torch" ] && backend=(--backend "torch")
+2026-12-24T01:22:41.3155830Z "${timer[@]}" python -m scdg.train --config "configs/scale.yaml" "${backend[@]}" \
+2026-12-24T01:22:41.3156210Z   --data "$root/fra" --lang "fra" \
+2026-12-24T01:22:41.3156460Z   --tokenizer "bpe" --seed "1" \
+2026-12-24T01:22:41.3156820Z   --out "results/os-smax/fra/bpe/seed1" --workdir "$RUNNER_TEMP/work" --keep-checkpoint $EXTRA
+2026-12-24T01:22:41.3176070Z shell: /bin/bash -e {0}
+2026-12-24T01:22:41.3176270Z env:
+2026-12-24T01:22:41.3176430Z   ART: os-smax-fra-bpe-seed1
+2026-12-24T01:22:41.3176900Z   PYTHONPATH: /Users/someshmohapatra/actions-runner-scdg/_work/same-content-different-grammar/same-content-different-grammar/src
+2026-12-24T01:22:41.3177360Z   EXTRA: 
+2026-12-24T01:22:41.3177510Z ##[endgroup]
+2026-12-24T01:23:06.6465210Z {"step": 0, "epoch": 0.0, "verses_seen": 0, "train_loss": null, "test_bits_total": 4314503.554643109, "test_bits_per_verse": 132.42391438700807, "test_bits_per_byte": 4.2126336477726705, "dev_bits_total": 2149800.2504501157, "dev_bits_per_verse": 136.68618072546514, "elapsed_s": 19.11498785018921, "verse_bits": "[32581 values: results/os-smax/fra/bpe/seed1/curve.jsonl, step 0]"}
+2026-12-24T01:35:11.1098080Z {"step": 6420, "epoch": 0.5000389438429784, "verses_seen": 205440, "train_loss": 4.687533273645372, "test_bits_total": 2018746.7463686415, "test_bits_per_verse": 61.96085897819715, "test_bits_per_byte": 1.9710820404660905, "dev_bits_total": 1018118.1558608041, "dev_bits_per_verse": 64.73284307355063, "elapsed_s": 743.6034138202667, "verse_bits": "[32581 values: results/os-smax/fra/bpe/seed1/curve.jsonl, step 6420]"}
+2026-12-24T01:48:08.9658920Z {"step": 12840, "epoch": 1.0000778876859568, "verses_seen": 410880, "train_loss": 4.3367508595420565, "test_bits_total": 1972243.0764131495, "test_bits_per_verse": 60.53353415834841, "test_bits_per_byte": 1.9256763704235669, "dev_bits_total": 997342.1178258181, "dev_bits_per_verse": 63.41188439889485, "elapsed_s": 1521.432037115097, "verse_bits": "[32581 values: results/os-smax/fra/bpe/seed1/curve.jsonl, step 12840]"}
+2026-12-24T02:01:07.4790310Z {"step": 19260, "epoch": 1.5001168315289353, "verses_seen": 616320, "train_loss": 4.239043252636618, "test_bits_total": 1928997.760100088, "test_bits_per_verse": 59.206217123479576, "test_bits_per_byte": 1.8834521209121895, "dev_bits_total": 976486.7526156356, "dev_bits_per_verse": 62.085882033038885, "elapsed_s": 2299.95245885849, "verse_bits": "[32581 values: results/os-smax/fra/bpe/seed1/curve.jsonl, step 19260]"}
+2026-12-24T02:14:06.0560680Z {"step": 25680, "epoch": 2.0001557753719137, "verses_seen": 821760, "train_loss": 4.184389781935657, "test_bits_total": 1905729.847730793, "test_bits_per_verse": 58.49206125443642, "test_bits_per_byte": 1.8607335881032796, "dev_bits_total": 965071.5661626428, "dev_bits_per_verse": 61.36009449152103, "elapsed_s": 3078.5511989593506, "verse_bits": "[32581 values: results/os-smax/fra/bpe/seed1/curve.jsonl, step 25680]"}
+2026-12-24T02:27:06.6030700Z {"step": 32100, "epoch": 2.500194719214892, "verses_seen": 1027200, "train_loss": 4.143140484296319, "test_bits_total": 1892456.8793893477, "test_bits_per_verse": 58.084677554075924, "test_bits_per_byte": 1.84777400832015, "dev_bits_total": 959293.9161727361, "dev_bits_per_verse": 60.992746450453716, "elapsed_s": 3859.0727229118347, "verse_bits": "[32581 values: results/os-smax/fra/bpe/seed1/curve.jsonl, step 32100]"}
+2026-12-24T02:40:02.0381590Z {"step": 38520, "epoch": 3.0002336630578705, "verses_seen": 1232640, "train_loss": 4.1182772605253435, "test_bits_total": 1882390.082028105, "test_bits_per_verse": 57.77570001007044, "test_bits_per_byte": 1.837944898492753, "dev_bits_total": 955150.2488005613, "dev_bits_per_verse": 60.72928845374881, "elapsed_s": 4634.533971786499, "verse_bits": "[32581 values: results/os-smax/fra/bpe/seed1/curve.jsonl, step 38520]"}
+2026-12-24T02:53:02.1989520Z {"step": 44940, "epoch": 3.500272606900849, "verses_seen": 1438080, "train_loss": 4.094216276259623, "test_bits_total": 1884654.0709710259, "test_bits_per_verse": 57.845188022805495, "test_bits_per_byte": 1.8401554323069784, "dev_bits_total": 955262.0369044846, "dev_bits_per_verse": 60.736396039196634, "elapsed_s": 5414.654031991959, "verse_bits": "[32581 values: results/os-smax/fra/bpe/seed1/curve.jsonl, step 44940]"}
+﻿2026-12-24T03:05:57.5837710Z {"step": 51360, "epoch": 4.000311550743827, "verses_seen": 1643520, "train_loss": 4.088023474575761, "test_bits_total": 1872170.8980164244, "test_bits_per_verse": 57.46204530298101, "test_bits_per_byte": 1.8279670000218948, "dev_bits_total": 947259.8510449233, "dev_bits_per_verse": 60.22761006135067, "elapsed_s": 6190.080024957657, "verse_bits": "[32581 values: results/os-smax/fra/bpe/seed1/curve.jsonl, step 51360]"}
+2026-12-24T03:19:00.4148740Z {"step": 57780, "epoch": 4.500350494586806, "verses_seen": 1848960, "train_loss": 4.050011504432216, "test_bits_total": 1860037.7062575137, "test_bits_per_verse": 57.089644463261216, "test_bits_per_byte": 1.8161202855132328, "dev_bits_total": 942746.9838560994, "dev_bits_per_verse": 59.94067801730032, "elapsed_s": 6972.884871006012, "verse_bits": "[32581 values: results/os-smax/fra/bpe/seed1/curve.jsonl, step 57780]"}
+2026-12-24T03:31:56.9069330Z {"step": 64200, "epoch": 5.000389438429784, "verses_seen": 2054400, "train_loss": 4.042733687908618, "test_bits_total": 1850253.739745232, "test_bits_per_verse": 56.7893477715611, "test_bits_per_byte": 1.8065673286049082, "dev_bits_total": 935783.0725868907, "dev_bits_per_verse": 59.49790644626721, "elapsed_s": 7749.393805027008, "verse_bits": "[32581 values: results/os-smax/fra/bpe/seed1/curve.jsonl, step 64200]"}
+2026-12-24T03:44:46.7555970Z {"step": 70620, "epoch": 5.500428382272763, "verses_seen": 2259840, "train_loss": 4.009168371352776, "test_bits_total": 1838017.5485866016, "test_bits_per_verse": 56.41378559855749, "test_bits_per_byte": 1.7946200466192548, "dev_bits_total": 931831.5047890707, "dev_bits_per_verse": 59.24666230856248, "elapsed_s": 8519.247605800629, "verse_bits": "[32581 values: results/os-smax/fra/bpe/seed1/curve.jsonl, step 70620]"}
+2026-12-24T03:58:08.9430970Z {"step": 77040, "epoch": 6.000467326115741, "verses_seen": 2465280, "train_loss": 3.9912985325799646, "test_bits_total": 1827753.8425166481, "test_bits_per_verse": 56.09876438773052, "test_bits_per_byte": 1.784598677302128, "dev_bits_total": 925912.4852225063, "dev_bits_per_verse": 58.87032586613087, "elapsed_s": 9321.39797282219, "verse_bits": "[32581 values: results/os-smax/fra/bpe/seed1/curve.jsonl, step 77040]"}
+2026-12-24T04:11:24.9337100Z {"step": 83460, "epoch": 6.50050626995872, "verses_seen": 2670720, "train_loss": 3.947828067282093, "test_bits_total": 1813741.6331546213, "test_bits_per_verse": 55.668691358602295, "test_bits_per_byte": 1.7709173107461578, "dev_bits_total": 919580.2886743406, "dev_bits_per_verse": 58.467719269731724, "elapsed_s": 10117.399020910263, "verse_bits": "[32581 values: results/os-smax/fra/bpe/seed1/curve.jsonl, step 83460]"}
+2026-12-24T04:24:31.9436250Z {"step": 89880, "epoch": 7.000545213801698, "verses_seen": 2876160, "train_loss": 3.9325655974447726, "test_bits_total": 1806736.375565212, "test_bits_per_verse": 55.45368084359633, "test_bits_per_byte": 1.7640774545590647, "dev_bits_total": 915498.0859354786, "dev_bits_per_verse": 58.20816924818658, "elapsed_s": 10904.415891885757, "verse_bits": "[32581 values: results/os-smax/fra/bpe/seed1/curve.jsonl, step 89880]"}
+2026-12-24T04:37:37.7794950Z {"step": 96300, "epoch": 7.500584157644677, "verses_seen": 3081600, "train_loss": 3.8983656600825602, "test_bits_total": 1793328.932728768, "test_bits_per_verse": 55.0421697531926, "test_bits_per_byte": 1.750986575363332, "dev_bits_total": 909872.0890693655, "dev_bits_per_verse": 57.85046344540727, "elapsed_s": 11690.251346111298, "verse_bits": "[32581 values: results/os-smax/fra/bpe/seed1/curve.jsonl, step 96300]"}
+2026-12-24T04:50:47.1939990Z {"step": 102720, "epoch": 8.000623101487655, "verses_seen": 3287040, "train_loss": 3.893666008139186, "test_bits_total": 1782388.1770206974, "test_bits_per_verse": 54.706368037221, "test_bits_per_byte": 1.7403041422527417, "dev_bits_total": 903867.5407157664, "dev_bits_per_verse": 57.46868900786917, "elapsed_s": 12479.666016817093, "verse_bits": "[32581 values: results/os-smax/fra/bpe/seed1/curve.jsonl, step 102720]"}
+﻿2026-12-24T05:03:50.0773110Z {"step": 109140, "epoch": 8.500662045330634, "verses_seen": 3492480, "train_loss": 3.84106758095765, "test_bits_total": 1770087.9620870096, "test_bits_per_verse": 54.328840799453964, "test_bits_per_byte": 1.728294348159809, "dev_bits_total": 897203.6028107089, "dev_bits_per_verse": 57.04499000576735, "elapsed_s": 13262.551209926605, "verse_bits": "[32581 values: results/os-smax/fra/bpe/seed1/curve.jsonl, step 109140]"}
+2026-12-24T05:16:57.6704230Z {"step": 115560, "epoch": 9.000700989173612, "verses_seen": 3697920, "train_loss": 3.8451061012426453, "test_bits_total": 1766309.0471316776, "test_bits_per_verse": 54.2128555640305, "test_bits_per_byte": 1.72460465730864, "dev_bits_total": 895734.1014476641, "dev_bits_per_verse": 56.95155782347813, "elapsed_s": 14050.140163898468, "verse_bits": "[32581 values: results/os-smax/fra/bpe/seed1/curve.jsonl, step 115560]"}
+2026-12-24T05:30:15.3038340Z {"step": 121980, "epoch": 9.50073993301659, "verses_seen": 3903360, "train_loss": 3.794747934905911, "test_bits_total": 1760697.0552641065, "test_bits_per_verse": 54.040608184650765, "test_bits_per_byte": 1.7191251703936472, "dev_bits_total": 893326.4342687526, "dev_bits_per_verse": 56.79847623784032, "elapsed_s": 14847.774290084839, "verse_bits": "[32581 values: results/os-smax/fra/bpe/seed1/curve.jsonl, step 121980]"}
+2026-12-24T05:43:29.9311550Z {"step": 128390, "epoch": 10.0, "verses_seen": 4108480, "train_loss": 3.7908090844541182, "test_bits_total": 1749111.1743130577, "test_bits_per_verse": 53.685005810535515, "test_bits_per_byte": 1.7078128441166294, "dev_bits_total": 887702.0061747222, "dev_bits_per_verse": 56.4408701789625, "elapsed_s": 15642.403131961823, "verse_bits": "[32581 values: results/os-smax/fra/bpe/seed1/curve.jsonl, step 128390]"}
+2026-12-24T05:43:30.9393400Z ##[group]Run base="${LANG_DIR%%-cf-*}"   # counterfactual variants inherit their base text's licence
+2026-12-24T05:43:30.9393920Z base="${LANG_DIR%%-cf-*}"   # counterfactual variants inherit their base text's licence
+2026-12-24T05:43:30.9394360Z ok=$(python scripts/launch/weights_allowed.py "$base" "os-smax")
+2026-12-24T05:43:30.9394670Z echo "allowed=$ok" >> "$GITHUB_OUTPUT"
+2026-12-24T05:43:30.9395030Z if [ "$ok" = true ] && python -c "import scdg.release.export" 2>/dev/null; then
+2026-12-24T05:43:30.9395510Z   python -m scdg.release.export --workdir "$RUNNER_TEMP/work" --out "$RUNNER_TEMP/weights"
+2026-12-24T05:43:30.9395950Z   echo "exported=true" >> "$GITHUB_OUTPUT"
+2026-12-24T05:43:30.9396170Z fi
+2026-12-24T05:43:30.9711190Z shell: /bin/bash -e {0}
+2026-12-24T05:43:30.9711540Z env:
+2026-12-24T05:43:30.9711710Z   ART: os-smax-fra-bpe-seed1
+2026-12-24T05:43:30.9712270Z   PYTHONPATH: /Users/someshmohapatra/actions-runner-scdg/_work/same-content-different-grammar/same-content-different-grammar/src
+2026-12-24T05:43:30.9712750Z   LANG_DIR: fra
+2026-12-24T05:43:30.9712920Z ##[endgroup]
+2026-12-24T05:43:31.0569580Z ##[group]Run mkdir -p "$RUNNER_TEMP/art"
+2026-12-24T05:43:31.0569910Z mkdir -p "$RUNNER_TEMP/art"
+2026-12-24T05:43:31.0570240Z for f in meta.json curve.jsonl verse_bits.tsv; do
+2026-12-24T05:43:31.0570700Z   [ -f "results/os-smax/fra/bpe/seed1/$f" ] && cp "results/os-smax/fra/bpe/seed1/$f" "$RUNNER_TEMP/art/" || true
+2026-12-24T05:43:31.0571310Z done
+2026-12-24T05:43:31.0571540Z echo "results/os-smax/fra/bpe/seed1" > "$RUNNER_TEMP/art/out.txt"
+2026-12-24T05:43:31.0589720Z shell: /bin/bash -e {0}
+2026-12-24T05:43:31.0589910Z env:
+2026-12-24T05:43:31.0590110Z   ART: os-smax-fra-bpe-seed1
+2026-12-24T05:43:31.0590560Z   PYTHONPATH: /Users/someshmohapatra/actions-runner-scdg/_work/same-content-different-grammar/same-content-different-grammar/src
+2026-12-24T05:43:31.0591040Z ##[endgroup]
+2026-12-24T05:43:31.0989750Z ##[group]Run if [ ! -f "results/os-smax/fra/bpe/seed1/verse_bits.tsv" ] && [ -f "$RUNNER_TEMP/work/checkpoint/meta.json" ]; then
+2026-12-24T05:43:31.0990410Z if [ ! -f "results/os-smax/fra/bpe/seed1/verse_bits.tsv" ] && [ -f "$RUNNER_TEMP/work/checkpoint/meta.json" ]; then
+2026-12-24T05:43:31.0991000Z   cp "results/os-smax/fra/bpe/seed1/curve.jsonl" "$RUNNER_TEMP/work/" 2>/dev/null || true
+2026-12-24T05:43:31.0991450Z   echo "keep=true" >> "$GITHUB_OUTPUT"
+2026-12-24T05:43:31.0991680Z fi
+2026-12-24T05:43:31.1010320Z shell: /bin/bash -e {0}
+2026-12-24T05:43:31.1010520Z env:
+2026-12-24T05:43:31.1010700Z   ART: os-smax-fra-bpe-seed1
+2026-12-24T05:43:31.1011150Z   PYTHONPATH: /Users/someshmohapatra/actions-runner-scdg/_work/same-content-different-grammar/same-content-different-grammar/src
+2026-12-24T05:43:31.1011660Z ##[endgroup]
+2026-12-24T05:43:31.1302770Z ##[group]Run actions/upload-artifact@v4
+2026-12-24T05:43:31.1303000Z with:
+2026-12-24T05:43:31.1303150Z   name: os-smax-fra-bpe-seed1
+2026-12-24T05:43:31.1303390Z   path: /Users/someshmohapatra/actions-runner-scdg/_work/_temp/art
+2026-12-24T05:43:31.1303660Z   retention-days: 30
+2026-12-24T05:43:31.1303820Z   if-no-files-found: warn
+2026-12-24T05:43:31.1304010Z   compression-level: 6
+2026-12-24T05:43:31.1304170Z   overwrite: false
+2026-12-24T05:43:31.1304340Z   include-hidden-files: false
+2026-12-24T05:43:31.1304520Z env:
+2026-12-24T05:43:31.1304700Z   ART: os-smax-fra-bpe-seed1
+2026-12-24T05:43:31.1305130Z   PYTHONPATH: /Users/someshmohapatra/actions-runner-scdg/_work/same-content-different-grammar/same-content-different-grammar/src
+2026-12-24T05:43:31.1305580Z ##[endgroup]
+2026-12-24T05:43:31.3927030Z (node:72388) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-24T05:43:31.3928510Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-24T05:43:31.3970350Z With the provided path, there will be 4 files uploaded
+2026-12-24T05:43:31.3972230Z Artifact name is valid!
+2026-12-24T05:43:31.3972610Z Root directory input is valid!
+2026-12-24T05:43:31.7574730Z Beginning upload of artifact content to blob storage
+2026-12-24T05:43:32.0742700Z (node:72388) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-24T05:43:32.6475990Z Uploaded bytes 2329213
+2026-12-24T05:43:32.7080500Z Finished uploading artifact content to blob storage!
+2026-12-24T05:43:32.7083610Z SHA256 digest of uploaded artifact zip is 1caad62ac446f5eb77776cf0594a8b1eea29680d8e0d755e8dec06702c7a36f0
+2026-12-24T05:43:32.7088490Z Finalizing artifact upload
+2026-12-24T05:43:33.0778810Z Artifact os-smax-fra-bpe-seed1.zip successfully finalized. Artifact ID 17740714193
+2026-12-24T05:43:33.0781160Z Artifact os-smax-fra-bpe-seed1 has been successfully uploaded! Final size is 2329213 bytes. Artifact ID is 17740714193
+2026-12-24T05:43:33.0791760Z Artifact download URL: https://github.com/pikulsomesh/same-content-different-grammar/actions/runs/50972462114/artifacts/17740714193
+2026-12-24T05:43:33.1099210Z ##[group]Run # dispatch collect-results at most every ~45 min; its concurrency group drops extra pending runs
+2026-12-24T05:43:33.1100960Z # dispatch collect-results at most every ~45 min; its concurrency group drops extra pending runs
+2026-12-24T05:43:33.1102870Z last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/collect-results.yml/runs?per_page=1" \
+2026-12-24T05:43:33.1103840Z          --jq '.workflow_runs[0].created_at // "1970-01-01T00:00:00Z"')
+2026-12-24T05:43:33.1104520Z age=$(python3 -c "import sys,datetime as d;t=d.datetime.fromisoformat(sys.argv[1].replace('Z','+00:00'));print(int((d.datetime.now(d.timezone.utc)-t).total_seconds()))" "$last")
+2026-12-24T05:43:33.1105440Z if [ "$age" -gt 2700 ]; then gh workflow run collect-results.yml --ref main && echo "dispatched collect-results"; fi
+2026-12-24T05:43:33.1133510Z shell: /bin/bash -e {0}
+2026-12-24T05:43:33.1133740Z env:
+2026-12-24T05:43:33.1134170Z   ART: os-smax-fra-bpe-seed1
+2026-12-24T05:43:33.1135160Z   PYTHONPATH: /Users/someshmohapatra/actions-runner-scdg/_work/same-content-different-grammar/same-content-different-grammar/src
+2026-12-24T05:43:33.1157310Z   GH_TOKEN: ***
+2026-12-24T05:43:33.1157750Z ##[endgroup]
+2026-12-24T05:43:35.0316600Z https://github.com/pikulsomesh/same-content-different-grammar/actions/runs/51520157104
+2026-12-24T05:43:35.0366550Z dispatched collect-results
+2026-12-24T05:43:35.0597310Z Post job cleanup.
+2026-12-24T05:43:35.1414830Z [command]/opt/homebrew/bin/git version
+2026-12-24T05:43:35.1519040Z git version 2.52.0
+2026-12-24T05:43:35.1537120Z Copying '/Users/someshmohapatra/.gitconfig' to '/Users/someshmohapatra/actions-runner-scdg/_work/_temp/914fd0cf-da7f-4a00-b5cb-3ff588b34b07/.gitconfig'
+2026-12-24T05:43:35.1543440Z Temporarily overriding HOME='/Users/someshmohapatra/actions-runner-scdg/_work/_temp/914fd0cf-da7f-4a00-b5cb-3ff588b34b07' before making global git config changes
+2026-12-24T05:43:35.1544160Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-24T05:43:35.1546510Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/someshmohapatra/actions-runner-scdg/_work/same-content-different-grammar/same-content-different-grammar
+2026-12-24T05:43:35.1651470Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-24T05:43:35.1738700Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-24T05:43:35.2836980Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-24T05:43:35.2921740Z http.https://github.com/.extraheader
+2026-12-24T05:43:35.2931190Z [command]/opt/homebrew/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-24T05:43:35.3026530Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-24T05:43:35.4070270Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-24T05:43:35.4161880Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-24T05:43:35.5250520Z Cleaning up orphan processes
+2026-12-24T05:43:37.5133540Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -111,6 +111,7 @@ themselves, and a stale bot PR **#287** (opened 25 Dec, not merged; check whethe
 | `counterfactual/` | Transform specifications, parser checks, RQ4 rule |
 | `typology/` | Feature tables, sources and coding decisions |
 | `results/<arm>/<lang>/<tokenizer>/seed<k>/` | Every finished run: `meta.json`, `curve.jsonl`, `verse_bits.tsv` |
+| `logs/mac-mini/` | Job index and logs from the Mac Mini runners |
 | `scripts/` | `analyze.py`, `interim.py`, `reproduce.py`, launch helpers, exploratory probes (`*_probe.py`), `run_qc.py`, `independent_check.py` |
 | `docs/` | Project page, method notes, every exploratory analysis, synthetic plan, this study's negative results and decisions |
 | `paper/` | LaTeX, generated results, figures, `scenarios/`, internal reviews (`REVIEW*.md`), claims audit (`AUDIT.md`), positioning and scoop check |
