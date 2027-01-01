@@ -38,7 +38,7 @@ aii,ebible,aii,New Testament in Assyrian,2014,CC BY-NC-ND 4.0,cc-by-nc-nd,"Arama
 som,ebible,som,Kitaabka Quduuska Ah,2008,CC BY-NC-ND 4.0,cc-by-nc-nd,Society for International Ministries -- Kenya,agrees,metrics-only
 hau,ebible,hausa,Biblica Open Hausa Contemporary,2020,CC BY-SA 4.0,cc-by-sa,"Biblica, Inc.",agrees,weights+metrics
 swh,ebible,swhonen,Biblica Toleo Wazi Neno,2018,CC BY-SA 4.0,cc-by-sa,"Biblica, Inc.",agrees,weights+metrics
-zul,bible-corpus,Zulu-NT,Zulu NT,,Unknown (verify),unknown,,n/a,weights-pending
+zul,bible-corpus,Zulu-NT,Zulu NT,,Attribution required (owner decision; edition not identified),attribution-terms,,override: release/license_overrides.csv,weights+metrics
 yor,ebible,yor,Biblica Yoruba Contemporary,2017,CC BY-SA 4.0,cc-by-sa,"Biblica, Inc.",agrees,weights+metrics
 ibo,ebible,ibo,Biblica Igbo Contemporary,2020,CC BY-SA 4.0,cc-by-sa,"Biblica, Inc.",agrees,weights+metrics
 quy,ebible,quhNT,Dios Parlapawanchej,2011,CC BY-NC-ND 4.0,cc-by-nc-nd,"Wycliffe Bible Translators, Inc.",agrees,metrics-only

@@ -39,7 +39,7 @@ source"). 7 come from the Christodoulopoulos & Steedman (2015) multilingual Bibl
 | --- | --- |
 | **weights + metrics** (36) | `eng`, `deu`, `spa`, `por`, `fra`, `rus`, `pol`, `ell`, `hin`, `ben`, `ory`, `pes`, `tam`, `tel`, `mal`, `uig`, `fin`, `hun`, `jpn`, `kor`, `cmn`, `mya`, `vie`, `ind`, `tgl`, `plt`, `mri`, `arb`, `heb`, `hau`, `swh`, `yor`, `ibo`, `hat`, `luo`, `epo` |
 | **metrics only** (13) | `urd`, `tur` (CC BY-ND), `azj`, `tha`, `jav`, `amh`, `aii`, `som`, `quy`, `gug`, `tpi`, `quc`, `ipk` (all CC BY-NC-ND or NonCommercial terms) |
-| **weights pending** (1) | `zul`: edition not identified yet, license unknown |
+| **weights pending** (0) | none (`zul`: owner cleared it for sharing with credit on 2027-01-01; edition still unidentified) |
 
 Every eBible selection was cross-checked against `licences.tsv`: all 42 that appear there agree with the
 selection file (`cmn-cu89s`, Chinese Union Version 1919, is not listed and is public domain by age).
