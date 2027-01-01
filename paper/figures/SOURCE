@@ -8,11 +8,11 @@ fig_scale: REAL: paper/figures.py (Atlas style, paper/style.py) from interim bui
 fig_cf_per_verse: REAL: paper/figures.py (Atlas style, paper/style.py) from interim build 2027-01-01 16:03 UTC from main f1bd055973, 842 runs; results/counterfactual/per_verse_cost; paper/figdata/*.json
 fig_content_share: REAL, exploratory: scripts/content_share_probe.py on main e65ccfd (BPE 50 langs x 3 seeds, byte 12 langs, n-grams)
 fig_translation_fingerprint: REAL, exploratory: scripts/translation_fingerprint_probe.py on main 3a2a3da (BPE 50 langs x 3 seeds + script controls + G3 second translations; char 5-gram)
-fig0_h1b_scale: REAL, provisional: interim build 2027-01-01 16:03 UTC from main f1bd055973, 842 runs
-fig1_learning_curves: REAL: interim build 2027-01-01 16:03 UTC from main f1bd055973, 842 runs
-fig2_rankings: REAL: interim build 2027-01-01 16:03 UTC from main f1bd055973, 842 runs
-fig3_tokenizer_agreement: REAL: interim build 2027-01-01 16:03 UTC from main f1bd055973, 842 runs
-fig4a_scale_un: REAL, provisional: interim build 2027-01-01 16:03 UTC from main f1bd055973, 842 runs
-fig4b_scale_opensubtitles: REAL: interim build 2027-01-01 16:03 UTC from main f1bd055973, 842 runs
-fig5_counterfactual: REAL: interim build 2027-01-01 16:03 UTC from main f1bd055973, 842 runs
-fig6_ngram_baseline: REAL: interim build 2027-01-01 16:03 UTC from main f1bd055973, 842 runs
+fig0_h1b_scale: REAL, provisional: interim build 2027-01-01 17:03 UTC from main 310c4eb86c, 842 runs
+fig1_learning_curves: REAL: interim build 2027-01-01 17:03 UTC from main 310c4eb86c, 842 runs
+fig2_rankings: REAL: interim build 2027-01-01 17:03 UTC from main 310c4eb86c, 842 runs
+fig3_tokenizer_agreement: REAL: interim build 2027-01-01 17:03 UTC from main 310c4eb86c, 842 runs
+fig4a_scale_un: REAL, provisional: interim build 2027-01-01 17:03 UTC from main 310c4eb86c, 842 runs
+fig4b_scale_opensubtitles: REAL: interim build 2027-01-01 17:03 UTC from main 310c4eb86c, 842 runs
+fig5_counterfactual: REAL: interim build 2027-01-01 17:03 UTC from main 310c4eb86c, 842 runs
+fig6_ngram_baseline: REAL: interim build 2027-01-01 17:03 UTC from main 310c4eb86c, 842 runs
