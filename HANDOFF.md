@@ -5,10 +5,12 @@ this repository and the handoff bundle (a zip of the papers, outside documents a
 [What is outside the repository](#what-is-outside-the-repository)), you should be able to see everything that was
 decided, everything that worked and did not, what is still running, and how to carry on.
 
-**State as of 31 December 2026.** Every arm is complete except the UN 500 MB tier, which is still training. The
-pre-registration is frozen, the translation-noise gate (G3) failed, the synthetic corpus it calls for was stopped
-unfinished and never trained on, and the paper is final for every finished result (`\draftfalse`, PR 325). The hard
-deadline for all runs and the paper is **3 January 2027**.
+**State as of 1 January 2027.** Every arm that was run is complete (UN 500 MB with one seed). The pre-registration
+is frozen, the translation-noise gate (G3) failed, the synthetic corpus it calls for was stopped unfinished and never
+trained on, and the paper is final: the ACL ARR submission [`paper/pdf/scdg-acl-arr.pdf`](paper/pdf/scdg-acl-arr.pdf)
+and the arXiv version [`paper/pdf/scdg-arxiv.pdf`](paper/pdf/scdg-arxiv.pdf). Weights, UN text and job logs are the
+releases [`weights-v1`](https://github.com/pikulsomesh/same-content-different-grammar/releases/tag/weights-v1), [`data-un-v1`](https://github.com/pikulsomesh/same-content-different-grammar/releases/tag/data-un-v1) and
+[`run-logs-v1`](https://github.com/pikulsomesh/same-content-different-grammar/releases/tag/run-logs-v1); the handoff and collaborator zips are in [`handoff/`](handoff/).
 
 ## Read in this order
 
@@ -21,8 +23,8 @@ deadline for all runs and the paper is **3 January 2027**.
 5. The live interim analysis: `interim/INTERIM.md` on the
    [`progress` branch](https://github.com/pikulsomesh/same-content-different-grammar/blob/progress/interim/INTERIM.md),
    rebuilt from `results/` after each results merge, and the run board `results/PROGRESS.md` on the same branch.
-6. The paper: `paper/` (LaTeX; `make` builds `main.pdf`, the arXiv version; `make neurips` the 9-page NeurIPS
-   layout). Built PDFs are in the handoff bundle.
+6. The paper: `paper/` (LaTeX; `make acl` builds the ACL ARR submission, `make` the arXiv version `main.pdf`,
+   `make neurips` the NeurIPS layout). Built PDFs are in [`paper/pdf/`](paper/pdf/).
 
 ## Where the study stands
 
@@ -131,7 +133,7 @@ build, builds the papers and writes the zip.
 
 ## What is outside the repository
 
-The handoff bundle (`scdg-handoff-<date>.zip`, shared separately) holds what is not in git:
+The handoff bundle ([`handoff/scdg-handoff-2027-01-01.zip`](handoff/scdg-handoff-2027-01-01.zip), also committed here) holds what is not otherwise in git:
 
 - `papers/`: built PDFs of the arXiv and NeurIPS-layout drafts from the commit named in its README.
 - `artifacts/`: exports of documents kept outside git: the original pre-registration draft, the arXiv submission
