@@ -152,7 +152,7 @@ def fig_h1b(summ, runs, cap):
            va="bottom", fontsize=S.TICK - 1, color=S.GRAY_DARK)
     az = np.array(sorted(ARZT))
     A.plot(az, 100 * (np.array([ARZT[k] for k in az]) - 1), ls=(0, (4, 2)), color=S.GRAY, marker="s", ms=4,
-           mfc="white", mec=S.GRAY, lw=1.1, zorder=2, label="Natural SOV vs SVO (Arzt et al.)")
+           mfc="white", mec=S.GRAY, lw=1.1, zorder=2, label="Natural SOV/SVO ratio, other text (Arzt et al.)")
 
     def conf(per_size):
         return pd.DataFrame([(p["size_mb"], p["est"], *p["ci90"]) for p in per_size],
@@ -212,7 +212,7 @@ def fig_h1b(summ, runs, cap):
     for gi, (lab, a, b, c40) in enumerate(groups):
         bars = [(gi - w, a, S.RED, "", "Verb-final, 10M"), (gi, b, S.BLUE_LIGHT, "////", "Parse noise, 10M")]
         if c40 is not None:
-            bars.append((gi + w, c40, S.RED_LIGHT, "....", "Verb-final, 40M (1 seed)"))
+            bars.append((gi + w, c40, S.RED_LIGHT, "....", "Verb-final, 45M (1 seed)"))
         for x, e, col, hatch, name in bars:
             if isinstance(e, dict):
                 d, lo, hi = e["d"], np.nan, np.nan
@@ -220,7 +220,7 @@ def fig_h1b(summ, runs, cap):
                 d, lo, hi = float(e["d"].iloc[0]), float(e["lo"].iloc[0]), float(e["hi"].iloc[0])
             y = float(S.pct(d))
             C.bar(x, y, w * 0.92, color=col, hatch=hatch, edgecolor=S.INK if hatch else col, lw=0.6,
-                  label=name if gi == (1 if c40 is not None and "40M" in name else 0) or (gi == 0 and "40M" not in name) else None)
+                  label=name if gi == (1 if c40 is not None and "45M" in name else 0) or (gi == 0 and "45M" not in name) else None)
             if not np.isnan(lo):
                 C.errorbar(x, y, yerr=[[y - S.pct(lo)], [S.pct(hi) - y]], fmt="none", ecolor=S.INK, elinewidth=0.9,
                            capsize=2)
@@ -235,7 +235,7 @@ def fig_h1b(summ, runs, cap):
     hs = [plt.Line2D([], [], color=col, ls=ls, marker=mk, mfc=col if filled else "white", mec=col, ms=5, label=lab)
           for _, lab, col, mk, ls, filled, _ in series]
     hs.append(plt.Line2D([], [], color=S.GRAY, ls=(0, (4, 2)), marker="s", mfc="white", mec=S.GRAY, ms=4,
-                         label="Natural SOV vs SVO (Arzt et al.)"))
+                         label="Natural SOV/SVO ratio, other text (Arzt et al.)"))
     fig.legend(handles=hs, loc="outside lower center", ncol=5, handlelength=2.2, columnspacing=0.9,
                handletextpad=0.4, fontsize=S.LEGEND - 0.5)
     _save(fig, "fig_h1b")
@@ -440,7 +440,7 @@ def fig_languages(seed, langs, cs, fp):
     B.plot(gx, my * (gx / mx) ** el, color=S.RED, lw=1.2, zorder=2)
     B.plot(gx, my * (gx / mx) ** 1.0, color=S.GRAY, lw=0.9, ls=(0, (4, 2)), zorder=1)
     B.set_ylim(by.min() * 0.75, by.max() * 1.35)
-    B.text(gx[-1], my * (gx[-1] / mx) ** el * 1.03, f"fitted slope {el:.2f}", ha="right", va="bottom",
+    B.text(0.97, 0.05, f"fitted slope {el:.2f} (red)", transform=B.transAxes, ha="right", va="bottom",
            fontsize=S.TICK - 1.5, color=S.RED)
     B.text(mx * 1.25, my * 1.25 * 1.12, "slope 1", ha="left", va="bottom", fontsize=S.TICK - 1.5, color=S.GRAY_DARK,
            rotation=0)

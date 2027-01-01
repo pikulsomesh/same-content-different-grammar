@@ -13,44 +13,26 @@ the 5-gram needs fewer bits. \textbf{B}: total test-set size against total code 
 fitted slope (red) against proportional cost (dashed). \textbf{C}: share of variance in per-verse cost
 (50 languages $\times$ 673 verses) due to the verse, the language and their interaction, for raw bytes
 and four models. \textbf{D}: correlation of the verse-level residual pattern (the interaction term)
-between the same text in another script, a second translation of the same language, and different
+between the same text in another script (two languages), a second translation of the same language, and different
 languages (median and 5--95\% range over 1,225 pairs). A, B: marker shape and color give the dominant
 word order. B--D are \lev{exploratory}.}
 \label{fig:languages}
 \label{fig:curves}
 \end{figure*}
 
-\paragraph{The registered cross-language tests are inconclusive, as registered.} Languages differ
-reliably: mean $\lb$ bits per verse range from \AV{bible.worst} (\AV{bible.worst.v}) to
-\AV{bible.best} (\AV{bible.best.v}), a spread of \AV{bible.spread}\%, against a median seed SD of
-\AV{bible.seedsd}. After adjusting for the writing system, the SOV$-$SVO difference (H1) is
-\AV{h1.est}\% \AV{h1.ci} and the agglutinative$-$fusional difference under bytes (H2) is
-\AV{h2.est}\% \AV{h2.ci}; both intervals extend past the 5\% margin and neither 95\% interval excludes zero, so
-both are inconclusive. The residual between-language SD is \AV{lowpower.sd}, above the
-registered 0.07, so both are labelled low-powered, the outcome the registration predicted for 49
-languages in 17 families. Against the registered character 5-gram refit the H1 difference falls to
-\AV{h1.vsngram}\% \AV{h1.vsngram.ci}: most of the natural SOV$-$SVO gap at this scale is visible to a
-model without long context. H3 (writing system against grammar) is also inconclusive
-(Appendix~\ref{app:results-h2h3}).
-
-\paragraph{A 5-gram finds much of the ranking.} The neural ranking agrees with the character 5-gram's
-at Spearman $\rho=\AV{ngram.rho}$ (Figure~\ref{fig:languages}A). The neural model needs more bits than
-the 5-gram only in \AV{ngram.worse.langs}, where a character 5-gram already spans several words and a
-4,096-token BPE spends its merges on assembling characters (Appendix~\ref{app:ngram}). The ranking is
-coarse but stable: a bootstrap over test verses and seeds gives a median 90\% rank interval of
-\AV{rs.width} ranks, the ranking after 2 of 40 epochs already agrees with the final one
-($\rho=\AV{rs.epoch2}$), and BPE and byte models agree at $\rho=\AV{g1b}$ (Appendix~\ref{app:results}).
-
-\paragraph{Content, not language, sets most of the cost.} The test verses take
-\AV{cs.bytesratio} times as many bytes in the longest translation as in the shortest, but code length
-varies only \AV{cs.bitsratio}-fold: the log--log elasticity of bits on bytes is \AV{cs.elast}
-(90\% CI \AV{cs.elast.ci}), where a cost proportional to length would give 1
-(Figure~\ref{fig:languages}B). In a two-way decomposition of per-verse $\lb$ bits, the verse accounts
-for \AV{cs.verse}\% of the variance, the language for \AV{cs.language}\% and their interaction for
-\AV{cs.interaction}\% (Figure~\ref{fig:languages}C). The same split of raw bytes gives the language
-\AV{cs.bytes.language}\%: most of the cross-language variation in length is compressed away. Much of
-the verse term is how much a verse says (English word count explains \AV{cs.words.r2}\% of it). This is
-a written-text analogue of the similar information rates found across spoken languages
+\paragraph{Content, not language, sets most of the cost.} Languages differ reliably: mean $\lb$ bits per
+verse range from \AV{bible.best} (\AV{bible.best.v}) to \AV{bible.worst} (\AV{bible.worst.v}), a spread of
+\AV{bible.spread}\%, far more than any edit of one text costs, against a median seed SD of
+\AV{bible.seedsd}. Yet the test verses take \AV{cs.bytesratio} times as many bytes in the longest translation
+as in the shortest while code length varies only \AV{cs.bitsratio}-fold: the log--log elasticity of bits on
+bytes is \AV{cs.elast} (90\% CI \AV{cs.elast.ci}), where a cost proportional to length would give 1
+(Figure~\ref{fig:languages}B). In a two-way decomposition of per-verse $\lb$ bits, the verse accounts for
+\AV{cs.verse}\% of the variance, the language for \AV{cs.language}\% and their interaction for
+\AV{cs.interaction}\% (Figure~\ref{fig:languages}C). Much of the verse term is how much a verse says
+(English word count explains \AV{cs.words.r2}\% of it), so the split says that what is said sets the cost
+far more than the language it is said in; the same split of raw bytes gives the language
+\AV{cs.bytes.language}\%, so most cross-language variation in length is compressed away. This is a
+written-text analogue of the similar information rates found across spoken languages
 \citep{coupe2019different}.
 
 \paragraph{The rest follows the translator.} Each text has its own pattern of verses that are harder or
@@ -59,8 +41,22 @@ same text in another script keeps it ($r=\AV{fp.uig}$ for Uyghur and \AV{fp.arb}
 lossless Latin transliterations), but a second translation of the same language does not:
 $r=\AV{fp.tr.min}$ to \AV{fp.tr.max} over the \AV{fp.tr.n} languages with two translations, against
 \AV{fp.other} for different languages (Figure~\ref{fig:languages}D). The registered translation-noise
-check agrees: between-translation variance is \AV{g3} of the total, above the registered 0.20, so G3
-fails. Its registered remedy, a synthetic corpus with identical content in every language, was started
-but not finished, so the Bible-arm verdicts remain provisional (Appendix~\ref{app:negative}). Among
-languages this close, a ranking on parallel text describes the translations about as much as the
-languages, which is why we measure grammar by editing one text.
+check agrees: between-translation variance is \AV{g3} of the total, above the registered 0.20, so G3 fails
+and the Bible-arm verdicts are provisional (Limitations). For benchmarks built on parallel text, this means
+a ranking of close languages describes their translations about as much as the languages, and translation
+variance should be reported with it.
+
+\paragraph{A 5-gram finds much of the ranking.} The neural ranking agrees with a character 5-gram's at
+Spearman $\rho=\AV{ngram.rho}$ (Figure~\ref{fig:languages}A). The neural model needs more bits than the
+5-gram only in \AV{ngram.worse.langs}, where a character 5-gram already spans several words and a
+4,096-token BPE spends its merges on assembling characters (Appendix~\ref{app:ngram}). Against the
+registered character 5-gram refit, the SOV$-$SVO difference falls to \AV{h1.vsngram}\%
+\AV{h1.vsngram.ci}: most of the natural gap at this scale is visible to a model without long context. The
+ranking is stable across seeds, test verses, training time and tokenizers (Appendix~\ref{app:results}).
+
+\paragraph{Registered typology tests lack power.} After adjusting for the writing system, the SOV$-$SVO
+difference (H1) is \AV{h1.est}\% \AV{h1.ci} and the agglutinative$-$fusional difference under bytes (H2) is
+\AV{h2.est}\% \AV{h2.ci}; both are inconclusive, and with a residual between-language SD of
+\AV{lowpower.sd} (registered threshold 0.07) both are labelled low-powered, as the registration predicted
+for 49 languages in 17 families. H3 (writing system against grammar) is also inconclusive
+(Appendix~\ref{app:results-h2h3}).

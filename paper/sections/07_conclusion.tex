@@ -1,14 +1,36 @@
-\section{Conclusion}
+\section{Discussion: the Cost of Rewriting}
 \label{sec:discussion}
 
-With content held fixed, no grammatical change we made cost a small model 5\% or more. Rigidly verb-final
-English costs \AV{h1b.xov.5}\% to \AV{h1b.xov.50}\% from 5 to 500\,MB and grows by about a point over that
-range, single-feature edits of the New Testament cost \AV{h4.conf.min}\% to \AV{h4.conf.max}\%, and fusing
-Turkish suffixes costs \AV{h2b.bpe}\%. None of these costs is zero, but on both corpora a parse-noise
-control that changes no grammar costs as much, so the simplest reading is that rewriting a parsed text has
-a price of its own and the order a rule produces adds little to it. Across 50 languages, the verse and the
-translation explain far more of the cost than the language does. At fixed content and model size,
-verb-final order does not reproduce the growing SOV gap seen across natural languages, which supports a
-data account of that gap at this model size. Whether the gap instead appears with model size is the
-question this design leaves open. Comparisons of languages on different or merely parallel text should
-report how much of a difference content and translation alone produce.
+Every word-order edit in this study costs a few percent and none costs nothing, but on both corpora a
+parse-noise control that keeps the original order costs about as much (\AV{h1b.pn.50}\% on UN text,
+\AV{h4.eng.parsenoise}\% on the Bible). The two corpora point to different parts of that cost. On UN text
+the control touches \AV{h1b.changed.pn}\% of sentences and \AV{h1b.gold.disagree}\% of the sentences the
+verb-final rule changes come out differently from gold parses, so parser errors can account for a cost of
+this size. On the Bible, S-O-V verses with stable parses still cost most of what parse-sensitive ones cost
+(\AV{pv.sov.stable} against \AV{pv.sov.sensitive} $\lb$ bits), and dependency length explains little, so a cost of
+relinearizing a text remains after parse errors are set aside. \citet{mayermartins2026vocabulary} find that
+less regular orders raise surprisal; a rule applied to noisy parses is one way to make an order less regular
+without intending to. Studies of edited and impossible languages
+\citep{kallini2024mission,xu2026typologically,yang2025anything} compare an edit against natural text or
+against other edits; our results suggest that such comparisons need a parse-and-relinearize identity
+control and a noise control of their own before a difference is read as a property of the grammar.
+
+What remains after these controls is small and points in one direction: the edits that rebuild more of a
+head-final or irregular grammar cost more (consistently head-final English \AV{h1b.chf.500}\% at 500\,MB,
+stem-dependent Turkish endings \AV{h2b.flex.byte}\% under bytes), while single features and
+information-preserving reorderings stay within the margin. Over the 100-fold range of RQ1, that cost grows
+by \AV{h1b.slope.range} points, a fraction of the natural SOV gap's growth, so at this model size we find no sign
+that verb-final order itself produces the growing gap across natural languages; differences between the
+languages' corpora, or larger models, remain as explanations.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+With content held fixed, grammar costs a small model little compared with what the content and the
+translation cost. Rigidly verb-final English costs \AV{h1b.xov.5}\% to \AV{h1b.xov.50}\% from 5 to
+500\,MB, and the seven confirmatory single-feature edits \AV{h4.conf.min}\% to \AV{h4.conf.max}\%, about
+as much as rewriting the text with its own order. Only edits that rebuild more of a grammar pass 5\%
+(up to \AV{h4.hin.vso}\%). Across 50 languages the verse explains \AV{cs.verse}\% of per-verse cost and
+the language \AV{cs.language}\%, and the rest follows the translator. Comparisons of languages on
+different or merely parallel text should report how much of a difference content and translation alone
+produce, and edited-language studies should report what rewriting alone costs.

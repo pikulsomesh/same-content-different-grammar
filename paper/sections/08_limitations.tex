@@ -6,10 +6,17 @@ sentences the confirmatory word-order edits change come out differently from gol
 narrow: verb-final English keeps its prepositions, English gender is artificial, and no edit turns English
 into an SOV language. Effects are effects of these interventions on these corpora, and because a
 parse-noise control costs as much as the word-order edits, part of any edit's cost may be a cost of editing.
+The control is not matched to the edits: it swaps constituents in a quarter of sentences, while the
+verb-final rule rewrites most of them. The registered 100-sentence hand check of the UN variants was not
+carried out, and the verb-final transform passes the 70\% parser threshold only narrowly.
 
 \paragraph{Model size and data.} RQ1 uses one language, one corpus and a fixed 10M-parameter model (one
 45M check), so it says nothing about models of billions of parameters. Along its size axis data and
-repetition change together, and the 500\,MB tier has one seed. The Bible arm uses about 1.5M parameters
+repetition change together (10 epochs at 5 and 50\,MB, 2 at 500\,MB), the 500\,MB tier has one seed, and the
+larger model was trained only at 50\,MB. An account in which the natural SOV gap appears with larger models,
+as the timing in \citet{arzt2026left} allows, remains open. The mixed-model intervals reflect seeds and
+held-out units of one rewrite of one corpus, not variation across corpora, parsers or transform
+implementations. The Bible arm uses about 1.5M parameters
 and a few megabytes per language, where a character 5-gram is a strong baseline, and its byte-level
 models were still improving at the end of training.
 
@@ -19,6 +26,6 @@ failed, and the synthetic corpus it calls for was not finished, so every Bible-a
 provisional.
 
 \paragraph{Power and measurement.} With 49 natural languages in 17 families and features entangled with
-script and family, the cross-language tests have low power, as registered. Checkpoints every 2 of 40
-epochs resolve learning speed only coarsely. Categorical typological codes hide gradient variation.
+script and family, the cross-language tests have low power, as registered. Most learning happens before the first checkpoint (2 of 40 epochs), so the registered speed test can
+detect only large differences, and its null (H4) says little about learning speed. Categorical typological codes hide gradient variation.
 Appendix~\ref{app:limitations} discusses each point in full.
