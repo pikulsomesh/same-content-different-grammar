@@ -1,6 +1,6 @@
 # Paper results status (generated)
 
-Source: interim build 2026-12-31 23:02 UTC from main 9ec363d0c4, 832 runs.
+Source: interim build 2027-01-01 16:03 UTC from main f1bd055973, 842 runs.
 
 ## Arm completeness
 
@@ -19,23 +19,23 @@ Source: interim build 2026-12-31 23:02 UTC from main 9ec363d0c4, 832 runs.
 - Llama-style robustness (12 languages): 12/12 (complete)
 - UN 5 MB (G2): 18/18 (complete)
 - UN 50 MB: 18/18 (complete)
-- UN 500 MB (G2), seed 0: 1/6 (partial, provisional)
-- UN H1b + positive control, 5/50 MB: 47/48 (partial, provisional)
-- UN H1b + positive control, 500 MB seed 0: 2/6 (partial, provisional)
+- UN 500 MB (G2), seed 0: 6/6 (complete)
+- UN H1b + positive control, 5/50 MB: 48/48 (complete)
+- UN H1b + positive control, 500 MB seed 0: 6/6 (complete)
 - OpenSubtitles 5 MB / S_max (G2 secondary): 60/60 (complete)
 - UN 500 MB seeds 1-2 (later): 0/22 (not started)
 - Capacity arm, ~40M at UN 50 MB (secondary, Mac Mini): 2/2 (complete)
 
 ## Tests
 
-- H1b: **inconclusive** (interim state text, no scenario)
+- H1b: **supported** (provisional); scenario `h1b.md` ## Scenario 1; 0 placeholder(s) left for a person
 - H1: **inconclusive**; scenario `h1.md` ## Inconclusive; 0 placeholder(s) left for a person
 - H2: **inconclusive**; scenario `h2.md` ## Inconclusive; 0 placeholder(s) left for a person
 - H2b: **supported**; scenario `h2b.md` ## Supported; 0 placeholder(s) left for a person
 - H3: **inconclusive**; scenario `h3.md` ## Inconclusive; 0 placeholder(s) left for a person
 - H4: **refuted**; scenario `h4.md` ## Refuted; 0 placeholder(s) left for a person
 - G1a: **pass**; scenario `gates.md` ## G1a / ### Pass; 0 placeholder(s) left for a person
-- G2: not evaluable yet (state text)
+- G2: **fail** (provisional); scenario `gates.md` ## G2 / ### Fail; 0 placeholder(s) left for a person
 - G3: **fail**; scenario `gates.md` ## G3 / ### Fail; 0 placeholder(s) left for a person
 
 ## Figures

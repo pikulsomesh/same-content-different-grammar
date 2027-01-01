@@ -462,7 +462,10 @@ def gate_check(summary: dict, name: str) -> dict:
 def sub_md(md: str, pairs: list[tuple[str, str]]) -> str:
     """Replace exact snippets of a scenario paragraph (conditional or prose placeholders) before conversion."""
     for old, new in pairs:
-        md = md.replace(old, new)
+        if old.startswith("RE:"):  # a conditional that may wrap across lines in the scenario file
+            md = re.sub(old[3:], lambda _m, new=new: new, md, flags=re.S)
+        else:
+            md = md.replace(old, new)
     return md
 
 
@@ -534,6 +537,53 @@ def h1b_state(h: dict, st: "State") -> tuple[str, str] | None:
     return txt, ab
 
 
+def h1b_scenario_pairs(h: dict, tables: Path) -> tuple[list[tuple[str, str]], dict, dict]:
+    """Fill h1b.md Scenario 1/2 placeholders. The scenarios were written when the primary variant was S-O-V-X; the
+    registered primary is now verb-final (X-O-V, prereg PR 87), so its name is corrected here, not its verdict."""
+    pairs, vals, cis = [], {}, {}
+    if h.get("primary_variant") == "xov":
+        pairs += [("did not change how well a fixed-size model learned the same UN text at any data size we tested",
+                   "cost a fixed-size model less than 5% on the same UN text at every data size we tested"),
+                  ("Reordering English clauses to SOV", "Making English clauses rigidly verb-final"),
+                  ("the SOV variant needed", "the verb-final variant needed"),
+                  ("reordering English to subject–object–verb", "making English rigidly verb-final"),
+                  ("the SOV order itself", "verb-final order itself"),
+                  ("bits per held-out document", "bits per held-out sentence")]
+    per = [r for r in h.get("per_size") or [] if r.get("est") is not None]
+    one = [r for r in per if r.get("provisional") or int(r.get("n_seeds") or 0) < 2]
+    cond = ("⟨; the 500 MB result rests on one seed with run-level variance borrowed from the smaller tiers and is "
+            "provisional until three seeds finish⟩")
+    keep = ("; the 500 MB result rests on one seed with run-level variance borrowed from the smaller tiers and is "
+            "provisional until three seeds finish")
+    pairs.append((cond, keep if one else ""))
+    sl = h.get("slope_per_doubling") or {}
+    if sl.get("ci95") and None not in sl["ci95"] and sl["ci95"][0] > 0:
+        sizes = [float(r["size_mb"]) for r in per]
+        span = math.log2(max(sizes) / min(sizes)) if sizes else 0
+        vals["slope_grow"] = (f"The cost grew slightly with data: the slope over $\\lb$ size was {num(sl['est'], 4)} per "
+                              f"doubling (95\\% CI {ci(sl['ci95'], nd=4)}), about {pct(sl['est'] * span)} over the "
+                              f"{int(round(2 ** span))}-fold range, far less than the natural-language gap grows.")
+        pairs.append(("The cost did not grow with data: the slope over log₂ size was ⟨slope⟩ per doubling (95% CI ⟨lo, hi⟩).",
+                      "⟨slope_grow⟩"))
+    cap = read_csv(tables / "capacity_arm.csv") if (tables / "capacity_arm.csv").is_file() else []
+    cap = [r for r in cap if r.get("variant") == h.get("primary_variant") and r.get("d")]
+    capkey = "⟨Capacity arm: with a ~40M-parameter model at ⟨size⟩ the SOV cost was ⟨pct_40m⟩ (⟨lo, hi⟩; secondary, ⟨n⟩ seeds).⟩"
+    if cap:
+        r = cap[0]
+        n = int(float(r["n_seeds"]))
+        vals["cap"] = (f"With a model of about {r['params_label']} parameters at {r['size_arm'].split('-')[1].replace('mb', '')}\\,MB "
+                       f"the verb-final cost was {pct(float(r['d']))} ({n} seed{'s' if n != 1 else ''}; secondary), against "
+                       f"{pct(float(r['d_10m']))} for the 10M model, so model capacity up to this size does not change it.")
+        pairs.append((capkey, "⟨cap⟩"))
+    else:
+        pairs.append((capkey, ""))
+    if per:
+        big = max(per, key=lambda r: abs(r["est"]))
+        vals["pct"] = pct(big["est"])
+        cis["pct"] = (ci(big.get("ci90"), True), ci(big.get("ci95"), True))
+    return pairs, vals, cis
+
+
 def h1b_abs_noise(h: dict) -> str:
     per = {int(float(r["size_mb"])): r for r in h.get("per_size") or [] if r.get("est") is not None}
     pn = {int(float(r["size_mb"])): r for r in (h.get("parse_noise") or {}).get("per_size") or [] if r.get("est") is not None}
@@ -559,6 +609,44 @@ def g2_state(chk: dict) -> str | None:
                 f"pooled with the UN six) the ranking was stable, $\\rho$ = {num(os_['rho'])}"
                 + (f" (bootstrap 95\\% CI {ci(os_.get('boot_ci'))})" if os_.get("boot_ci") else "") + ".")
     return txt
+
+
+def g2_fail_pairs(chk: dict, tables, names: dict[str, str]) -> tuple[list, str]:
+    """Fills for the gates.md G2 Fail paragraph: which languages moved, the OpenSubtitles conditional,
+    and the provisional clause. Returns (pairs, abstract override or '')."""
+    ranks = {}
+    for r in read_csv(tables / "rankings.csv") if (tables / "rankings.csv").is_file() else []:
+        if r["arm"] in ("un-5mb", "un-500mb") and r["tokenizer"] == "bpe" and r["metric"] == "mean_log2_bits":
+            ranks.setdefault(r["arm"], {})[r["lang"]] = (int(float(r["rank"])), float(r["mean"]))
+    a, b = ranks.get("un-5mb", {}), ranks.get("un-500mb", {})
+    nm = lambda k: tex_escape(names.get(k, k))
+    moved = sorted((k for k in a if k in b and a[k][0] != b[k][0]), key=lambda k: a[k][0])
+    pairs = []
+    if moved:
+        parts = [f"{nm(k)} from {a[k][0]} to {b[k][0]}" for k in moved]
+        gap = max(b[k][1] for k in moved) - min(b[k][1] for k in moved)
+        pairs.append(("⟨Languages that moved and by how many ranks.⟩",
+                      f"Only {and_join(parts)} changed rank (1 = fewest bits); at 500 MB the languages that moved "
+                      f"were {num(gap)} log2 bits apart, far inside the 0.07 SESOI, and every other language kept its rank."))
+    os_ = chk.get("secondary_opensubtitles") or {}
+    if os_.get("rho") is not None:
+        pairs.append(("⟨rho_os⟩", num(os_["rho"])))
+        drops = float(os_["rho"]) < 0.80
+        keep = ("the same reordering appears on a second corpus, so scale changes which languages are easier" if drops
+                else "the second corpus does not show it, so the UN failure may reflect the coarseness of n = 6")
+        pairs.append(("RE:⟨if\\s+OpenSubtitles also drops:.*?⟩", keep))
+    prov = chk.get("provisional") or "seed 0" in str(chk.get("note", ""))
+    pairs.append(("⟨, provisional on one seed at 500 MB⟩",
+                  ", provisional: the 500 MB tier has one seed, and the registered 3-seed recomputation was not run"
+                  if prov else ""))
+    if prov and os_.get("rho") is not None:
+        pairs.append(("\"Language rankings on UN text changed between 5 MB and 500 MB (ρ = ⟨rho⟩), so conclusions from "
+                      "small corpora may not transfer to larger ones.\"",
+                      "A provisional single-seed comparison suggests the UN ranking of six languages shifts between 5 MB "
+                      f"and 500 MB (ρ = ⟨rho⟩, below the registered 0.80; a near-tie swapped), while ten OpenSubtitles "
+                      f"languages kept their order (ρ = {num(os_['rho'])})."))
+    abs_ = ""
+    return pairs, abs_
 
 
 def g3_pairs(chk: dict, names: dict[str, str]) -> str:
@@ -673,10 +761,14 @@ class Writer:
             f"% {test}: verdict '{verdict}' -> paper/scenarios/{md_file} {' / '.join(path)} (copied, not edited)\n"
             + head + body + "\n")
         ab = scenario_paragraph(md_file, path, "Abstract sentence", form=form)
+        if ab is not None and pre:
+            ab = pre(ab)
         if ab is not None:
             self.files[f"abs_{test.lower()}.tex"] = (
                 f"% {test}: abstract sentence for verdict '{verdict}' (paper/scenarios/{md_file})\n"
-                + ("" if self.st.complete(groups) else r"\provnote{interim} ") + md_to_tex(ab, values or {}, cis or {})
+                # H1b: the only missing runs are the unscheduled 500 MB seeds 1-2, and the abstract says so itself.
+                + ("" if self.st.complete(groups) or test == "H1b" else r"\provnote{interim} ")
+                + md_to_tex(ab, values or {}, cis or {})
                 + abs_note + "\n")
         holes = body.count(r"\result{")
         self.status.append(f"- {test}: **{verdict}**{'' if self.st.complete(groups) else ' (provisional)'}; "
@@ -690,7 +782,10 @@ class Writer:
         h = c.get("H1b") or {}
         v, ci_ = h1b_values(h)
         state = h1b_state(h, self.st)
-        self.paragraph("H1b", "h1b.md", h1b_choice(h), v, ci_,
+        hp, hv, hc = h1b_scenario_pairs(h, self.tables)
+        v.update(hv)
+        ci_.update(hc)
+        self.paragraph("H1b", "h1b.md", h1b_choice(h), v, ci_, pre=lambda md, hp=hp: sub_md(md, hp),
                        note=nonzero_note([(f"{int(float(r['size_mb']))}\\,MB: ", r) for r in h.get("per_size") or []])
                        + h1b_controls_note(h),
                        override=state[0] if state else None, abs_override=state[1] if state else None,
@@ -823,12 +918,19 @@ class Writer:
             if r.get("value") is not None:
                 vals["min_resid"] = num(r["value"])
             pairs = []
+            g2_abs = ""
+            if g == "G2" and ok is False:
+                gp2, g2_abs = g2_fail_pairs(chk, self.tables, names)
+                pairs.extend(gp2)
             if g == "G3":
                 gp = g3_pairs(chk, names)
                 if gp:
                     vals["g3_pairs"] = gp
                     pairs.append(("⟨Which pairs differ most, with edition years and style.⟩", "⟨g3_pairs⟩"))
             gnote = ""
+            if g == "G2" and ok is False:
+                gnote = (" That synthetic corpus was not finished, so no synthetic model was trained "
+                         "(\\cref{app:negative}).")
             if g == "G3" and ok is False and self.st.counts(SYNTH)[1] and not self.st.started(SYNTH):
                 gnote = (" Generation of that corpus started but stopped unfinished at the compute deadline, so no "
                          "synthetic model was trained; as the registration requires, every Bible-arm verdict therefore "

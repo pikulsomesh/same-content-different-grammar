@@ -27,8 +27,14 @@ arm, is listed under what was not run. The repository keeps the same register, w
   \item \emph{H2b is supported but not zero}: fusionalizing Turkish costs 0.015 $\lb$ bits with BPE and
   0.042 with bytes, both inside the margin and both above zero. Its registered secondary variant with
   stem-dependent endings costs 0.085 with bytes, outside the margin (refuted under bytes, supported under BPE).
-  \item \emph{H1b and G2 could not be decided} in this version, because the UN 500\,MB verb-final run and five of
-  the six UN languages at 500\,MB had not finished.
+  \item \emph{H1b is supported but not zero}: verb-final English costs 3--4\% at 5, 50 and 500\,MB, every interval
+  excludes zero, the cost grows slightly with data (slope interval above zero), and it is no larger than the
+  parse-noise control; the 500\,MB point has one seed. The consistently head-final secondary costs more than 5\%
+  at every size (exploratory, below the parser threshold).
+  \item \emph{G2 failed, provisionally}: the UN ranking at 5 and 500\,MB agrees at $\rho = 0.771$, below 0.80,
+  because French and Mandarin swap across ranks 1 and 3 while 0.017 $\lb$ bits apart at 500\,MB. The 500\,MB tier
+  has one seed and the registered 3-seed recomputation was not run; 50 and 500\,MB agree exactly and the
+  OpenSubtitles set keeps its order ($\rho = 0.988$).
 \end{itemize}
 
 \paragraph{Registered or planned work that was not run.}

@@ -26,9 +26,11 @@ keep their order, none reverses, 6 are unresolved in a document-cluster bootstra
 easiest and hardest language narrows from 0.173 to 0.137 $\lb$ bits, and each language's distance from
 English moves by less than one SESOI (Arabic $+0.132 \to +0.134$, Spanish $+0.021 \to +0.034$, French $+0.009
 \to -0.003$, Russian $+0.093 \to +0.068$, Mandarin $-0.041 \to +0.017$). The UN six contain no SOV language, so this arm cannot show the
-SOV gap of \citet{arzt2026left}; that is the job of H1b. Of the 500\,MB tier, only English (one seed) had
-finished at the time of writing: it needs 0.046 $\lb$ bits per sentence fewer than at 50\,MB. The other five
-500\,MB languages were not finished at the time of writing, so G2 has no value in this version.
+SOV gap of \citet{arzt2026left}; that is the job of H1b. At 500\,MB (one seed) the order is exactly the 50\,MB
+order (French, English, Mandarin, Spanish, Russian, Arabic; $\rho = 1.00$), every language needs about 0.05 $\lb$
+bits per sentence fewer than at 50\,MB, and the spread stays at 0.134. Against 5\,MB the registered G2 therefore
+gives $\rho = 0.77$, below 0.80, because French and Mandarin swap across ranks 1 and 3; at 500\,MB they are
+0.017 $\lb$ bits apart (\cref{sec:results-gate}).
 
 \paragraph{OpenSubtitles.} The ten-language ranking barely moves from 5\,MB to $S_{\max} = 15$\,MB
 ($\rho = 0.99$; 41 of 45 pairs keep their order, none reverses), and the spread is unchanged (0.337 and
@@ -446,9 +448,9 @@ and exploratory; the registered tests are in \cref{tab:hypotheses}.
   \begin{minipage}[t]{0.48\linewidth}\centering
     \simfig{fig4b_scale_opensubtitles}
   \end{minipage}
-  \caption{Rankings change little as data grows: UN 5 versus 50\,MB $\rho = 0.77$ (six languages), OpenSubtitles 5 versus 15\,MB $\rho = 0.99$ (exploratory; the registered G2, 5 versus 500\,MB, awaits the 500\,MB runs). Rank of each language by mean $\lb$
+  \caption{Rankings change little as data grows: UN 5 versus 50\,MB $\rho = 0.77$ (six languages), OpenSubtitles 5 versus 15\,MB $\rho = 0.99$ and 50 versus 500\,MB $\rho = 1.00$ (exploratory; the registered G2, 5 versus 500\,MB, is $\rho = 0.77$ on one seed). Rank of each language by mean $\lb$
   bits per held-out item at each training size. Left: the UN six at 5, 50 and 500\,MB (G2 compares
-  5 with 500\,MB; at 500\,MB only English, one seed, had finished at the time of writing). Right: the ten OpenSubtitles languages at
+  5 with 500\,MB; 500\,MB has one seed). Right: the ten OpenSubtitles languages at
   5\,MB and $S_{\max} = 15$\,MB (secondary, never pooled with the UN). BPE tokenizer.}
   \label{fig:scale}
 \end{figure}
