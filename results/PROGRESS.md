@@ -1,10 +1,10 @@
 # Run progress
 
-Generated 2026-12-28 00:00 UTC by `scripts/progress.py` from `configs/expected_runs.yaml` and `results/` on main. Running and failed states come from Train matrix jobs of the last 14 days.
+Generated 2027-01-01 00:48 UTC by `scripts/progress.py` from `configs/expected_runs.yaml` and `results/` on main. Running and failed states come from Train matrix jobs of the last 14 days.
 
 Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not committed yet · 🔄 running or queued · ❌ last job failed · ⚠️ partial results committed (job died) · `·` not started
 
-**Required runs: 751 of 761 done (99%)**, 0 finished awaiting commit, 0 running, 2 failed, 8 not started.
+**Required runs: 752 of 761 done (99%)**, 4 finished awaiting commit, 5 running, 0 failed, 0 not started.
 
 | Group | Arm | Tokenizers | Seeds | Expected | Done | Awaiting commit | Running | Failed | Missing | Done % |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -23,19 +23,12 @@ Legend: ✅ done (verse_bits.tsv committed) · 📦 job succeeded, results not c
 | [Llama-style robustness (12 languages)](#llama-style-robustness-12-languages) | bible-llama | bpe | 0 | 12 | 12 | 0 | 0 | 0 | 0 | 100% |
 | [UN 5 MB (G2)](#un-5-mb-g2) | un-5mb | bpe | 0,1,2 | 18 | 18 | 0 | 0 | 0 | 0 | 100% |
 | [UN 50 MB](#un-50-mb) | un-50mb | bpe | 0,1,2 | 18 | 18 | 0 | 0 | 0 | 0 | 100% |
-| [UN 500 MB (G2), seed 0](#un-500-mb-g2-seed-0) | un-500mb | bpe | 0 | 6 | 1 | 0 | 0 | 0 | 5 | 17% |
-| [UN H1b + positive control, 5/50 MB](#un-h1b--positive-control-550-mb) | un-5mb, un-50mb | bpe | 0,1,2 | 48 | 47 | 0 | 0 | 1 | 0 | 98% |
-| [UN H1b + positive control, 500 MB seed 0](#un-h1b--positive-control-500-mb-seed-0) | un-500mb | bpe | 0 | 6 | 2 | 0 | 0 | 1 | 3 | 33% |
+| [UN 500 MB (G2), seed 0](#un-500-mb-g2-seed-0) | un-500mb | bpe | 0 | 6 | 1 | 1 | 4 | 0 | 0 | 17% |
+| [UN H1b + positive control, 5/50 MB](#un-h1b--positive-control-550-mb) | un-5mb, un-50mb | bpe | 0,1,2 | 48 | 47 | 0 | 1 | 0 | 0 | 98% |
+| [UN H1b + positive control, 500 MB seed 0](#un-h1b--positive-control-500-mb-seed-0) | un-500mb | bpe | 0 | 6 | 3 | 3 | 0 | 0 | 0 | 50% |
 | [OpenSubtitles 5 MB / S_max (G2 secondary)](#opensubtitles-5-mb--s_max-g2-secondary) | os-5mb, os-smax | bpe | 0,1,2 | 60 | 60 | 0 | 0 | 0 | 0 | 100% |
 | [UN 500 MB seeds 1-2 (later)](#un-500-mb-seeds-1-2-later) *(later)* | un-500mb | bpe | 1,2 | 22 | 0 | 0 | 0 | 0 | 22 | 0% |
 | [Capacity arm, ~40M at UN 50 MB (secondary, Mac Mini)](#capacity-arm-40m-at-un-50-mb-secondary-mac-mini) | un-50mb-40m | bpe | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 100% |
-
-## Failed runs
-
-Re-dispatch the Train matrix workflow for these (it skips finished runs).
-
-- `un-500mb/eng-cf-localshuffle/bpe/seed0`
-- `un-50mb/eng-cf-localshuffle_p10/bpe/seed1`
 
 ## Bible, 50 languages
 
@@ -406,12 +399,12 @@ Re-dispatch the Train matrix workflow for these (it skips finished runs).
 
 | Language | bpe s0 | Done |
 | --- | :-: | ---: |
-| arb | · | 0/1 |
-| cmn | · | 0/1 |
+| arb | 📦 | 0/1 |
+| cmn | 🔄 | 0/1 |
 | eng | ✅ | 1/1 |
-| fra | · | 0/1 |
-| rus | · | 0/1 |
-| spa | · | 0/1 |
+| fra | 🔄 | 0/1 |
+| rus | 🔄 | 0/1 |
+| spa | 🔄 | 0/1 |
 
 ## UN H1b + positive control, 5/50 MB
 
@@ -423,7 +416,7 @@ Re-dispatch the Train matrix workflow for these (it skips finished runs).
 | eng-cf-consistent_head_final | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
 | eng-cf-localshuffle | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
 | eng-cf-localshuffle_p25 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
-| eng-cf-localshuffle_p10 | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ | 5/6 |
+| eng-cf-localshuffle_p10 | ✅ | ✅ | ✅ | ✅ | 🔄 | ✅ | 5/6 |
 | eng-cf-parsenoise | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 6/6 |
 
 ## UN H1b + positive control, 500 MB seed 0
@@ -431,10 +424,10 @@ Re-dispatch the Train matrix workflow for these (it skips finished runs).
 | Language | bpe s0 | Done |
 | --- | :-: | ---: |
 | eng-cf-identity | ✅ | 1/1 |
-| eng-cf-xov | · | 0/1 |
-| eng-cf-sov | · | 0/1 |
-| eng-cf-consistent_head_final | · | 0/1 |
-| eng-cf-localshuffle | ❌ | 0/1 |
+| eng-cf-xov | ✅ | 1/1 |
+| eng-cf-sov | 📦 | 0/1 |
+| eng-cf-consistent_head_final | 📦 | 0/1 |
+| eng-cf-localshuffle | 📦 | 0/1 |
 | eng-cf-localshuffle_p25 | ✅ | 1/1 |
 
 ## OpenSubtitles 5 MB / S_max (G2 secondary)
