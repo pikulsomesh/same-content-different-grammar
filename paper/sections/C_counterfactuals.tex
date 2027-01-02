@@ -56,7 +56,7 @@ the same questions; the labels were narrowed so that the paper never claims more
     Verb-final (UN; also built on the Bible) & X-O-V order (objects, obliques, adverbials and clausal dependents preverbal; complement clauses keep their initial complementizer) on UN English at 5, 50, 500\,MB & eng (UN) & H1b primary \\
     SOV (UN) & Core S-O-V-X order on UN English & eng (UN) & H1b secondary \\
     Consistently head-final (UN) & The same stack as on the Bible & eng (UN) & H1b secondary \\
-    Parse noise (UN) & Two sibling constituents swapped in about 21\% of sentences; bounds systematic parser error & eng (UN) & H1b control \\
+    Parse noise (UN) & Two sibling constituents swapped in a hash-chosen share of sentences, set to the verb-final rule's parser disagreement on English EWT (21\%); on UN text this touches 26\% of sentences & eng (UN) & H1b control \\
     Local shuffle (UN) & Words permuted within fixed 3-word windows in a share $p$ of sentences ($p = 0.1, 0.25, 1$) & eng (UN) & H1b pos.\ control \\
     \bottomrule
   \end{tabularx}
@@ -213,8 +213,8 @@ hand-checked for every variant. On gold tokens, Stanza reaches UPOS 96.8\%, UAS 
 on English EWT development data and 97.9\%, 95.7\% and 92.9\% on Hindi HDTB development data.
 Agreement on changed sentences is 73.9\% for SOV, 70.2\% for verb-final (binomial 95\% CI about
 67.8--72.6\% over 1,389 changed sentences, so its confirmatory status under the 70\% rule is marginal;
-EWT sentences average 12.6 words against about 29.5 in UN text, so for UN text this agreement and the
-21.5\% parse-noise share are upper bounds), 83.0\% for VSO, 77.0\% for
+EWT sentences average 12.6 words against about 29.5 in UN text, so for UN text this agreement is an upper bound; the 21.5\% disagreement over all EWT sentences set the
+parse-noise rate, which touches 26\% of the longer UN sentences), 83.0\% for VSO, 77.0\% for
 adposition + relative clause order, 64.8\% for consistently head-final English, 63.6\% and 67.6\% for
 Hindi SVO and VSO (hence exploratory), 80.1\% for Hindi adposition + relative clause order, and 82--97\%
 for case, gender and pro-drop (\path{results/counterfactual/ud_parser_check.md}).

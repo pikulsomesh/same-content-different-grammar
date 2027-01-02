@@ -12,7 +12,7 @@ S-O-V-X from the registered mixed model (90\% CI), the head-final variant and th
 descriptive (95\% CI over seeds). Gray dashes: the median SOV/SVO bits ratio across 68 natural languages on
 different text and models \citep[Table~1]{arzt2026left}, a reference for scale only. Gray band: the $\pm5\%$ margin. \textbf{B}: the positive
 control, words shuffled within windows of three in a share of sentences (95\% CI). \textbf{C}: verb-final
-against parse noise at the sizes where both were trained, and a 45M-parameter model at 50\,MB (one seed).
+against parse noise at the sizes where both were trained, and a 40M-parameter model at 50\,MB (one seed; non-embedding parameters, as for the 10M model).
 500\,MB: one seed.}
 \label{fig:h1b}
 \end{figure*}
@@ -35,7 +35,7 @@ content the verb-final cost rises by \AV{h1b.slope} $\lb$ bits per doubling of t
 the natural gap's rise over the same sizes. At 5\,MB it is already larger than the natural gap there, which
 fits a cost of rewriting more than a cost of verb-finality (below). Because the registered margin is close to
 the natural gap at 100\,MB, the equivalence verdict alone cannot say whether verb-finality explains that gap;
-the slope does. A 45M-parameter model at 50\,MB shows about the same cost as the 10M model
+the slope does. A 40M-parameter model (non-embedding; 45M with embeddings) at 50\,MB shows about the same cost as the 10M model
 (\AV{cap.40m}\% against \AV{cap.10m}\%, one seed; Figure~\ref{fig:h1b}C).
 
 \paragraph{The comparison could detect a larger cost.} Shuffling words in 10\% of sentences costs

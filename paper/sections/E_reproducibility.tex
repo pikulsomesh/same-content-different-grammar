@@ -29,7 +29,7 @@ at 50\,MB (1 epoch; learning rate $5\times10^{-4}$, $10^{-3}$ or $2\times10^{-3}
     \midrule
     Architecture & GPT-2 decoder, LayerNorm, GELU, learned positions, tied embeddings & same \\
     Layers / heads / width & 4 / 4 / 128 & 8 / 5 / 320 \\
-    Parameters & 1.45M (BPE), 1.61M (bytes; larger position table), incl.\ embeddings; 0.79M non-embedding & about 9.9M non-embedding, 12.5M with BPE \\
+    Parameters & 1.45M (BPE), 1.61M (bytes; larger position table), incl.\ embeddings; 0.79M non-embedding & about 9.9M non-embedding, 12.6M with BPE \\
     Context length & 1,024 (BPE), 6,144 (bytes); one verse per sequence & 512; longer items by sliding window \\
     Dropout & 0.2 & 0.1 \\
     Tokenizer & byte-level BPE 4,096; bytes (256) & BPE 8,192 \\
@@ -77,7 +77,8 @@ inherits the frozen Bible recipe and changes only the decoder: RMSNorm, SwiGLU w
 (matched to GPT-2's non-embedding parameter count), RoPE with base 10,000, no biases. It runs on 12
 languages (\path{data/bible/robustness12.csv}), BPE, seed 0. A capacity arm trains verb-final and identity
 UN English with an approximately 40M-parameter model at 500\,MB (50\,MB if Mac Mini time runs short;
-secondary, compute permitting).
+secondary, compute permitting); it ran at 50\,MB with one seed, with 39M non-embedding parameters (45M with
+embeddings).
 
 \paragraph{Compute.} The Bible, counterfactual, UN and H1b runs use GitHub-hosted Linux runners
 (4 CPU cores, PyTorch on CPU, at most 15 concurrent jobs); the OpenSubtitles arm and the capacity arm
