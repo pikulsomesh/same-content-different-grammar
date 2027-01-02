@@ -119,7 +119,7 @@ pre-1950 editions moves H1 to $+0.113$ (refuted in the same weak sense) and H2 t
 Every verdict in this paragraph is a registered robustness check, and none changes a primary verdict.
 
 \paragraph{Not run.} Two registered robustness checks were not run in this version. The 30M-parameter
-scale check on the Bible arm was dropped for compute; the only model-size check is the exploratory 45M
+scale check on the Bible arm was dropped for compute; the only model-size check is the exploratory 40M
 capacity arm on UN 50\,MB (\cref{sec:results-capacity}). The secondary evaluation on FLORES-200 and
 Crossmodal-3600 (and the other human-written sets in \cref{sec:data-eval}) was not run: the evaluation
 code and cleaned data exist, but it needs the trained weights, which are kept only as workflow artifacts,
@@ -161,14 +161,15 @@ effect of interest (0.07). This comparison uses one Llama seed, BPE and one mode
   \label{tab:llama}
 \end{wtable}
 
-\subsection{Capacity arm: a 3.6$\times$ larger model at UN 50\,MB (secondary)}
+\subsection{Capacity arm: a 4$\times$ larger model at UN 50\,MB (secondary)}
 \label{sec:results-capacity}
 
-Compute allowed the capacity arm only at 50\,MB, not 500\,MB, and with one seed. A 45M-parameter GPT-2
-(\path{results/un-50mb-40m}) trained on the identity and verb-final English UN text needs 0.039 $\lb$ bits per
-sentence fewer than the 12.6M model on the identity text, so the larger model is not saturated. Its verb-final
-cost is $+0.060$ $\lb$ bits, against $+0.057$ (95\% CI over seeds [0.049, 0.065]) for the 12.6M model at the
-same size: the cost of verb-final order does not shrink with a 3.6-fold larger model, within the precision
+Compute allowed the capacity arm only at 50\,MB, not 500\,MB, and with one seed. A GPT-2 with 39M non-embedding
+parameters (45M with embeddings; \path{configs/scale-40m.yaml}, \path{results/un-50mb-40m}), called 40M throughout
+against the 10M model (9.9M non-embedding, 12.6M with embeddings), trained on the identity and verb-final English
+UN text needs 0.039 $\lb$ bits per sentence fewer than the 10M model on the identity text, so the larger model is not saturated. Its verb-final
+cost is $+0.060$ $\lb$ bits, against $+0.057$ (95\% CI over seeds [0.049, 0.065]) for the 10M model at the
+same size: the cost of verb-final order does not shrink with a 4-fold larger model (3.6-fold counting embeddings), within the precision
 of one seed. A model-size account of the natural-language SOV gap would predict a change here; with one size
 pair and one seed this is weak evidence against it, not a test.
 

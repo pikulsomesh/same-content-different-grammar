@@ -212,7 +212,7 @@ def fig_h1b(summ, runs, cap):
     for gi, (lab, a, b, c40) in enumerate(groups):
         bars = [(gi - w, a, S.RED, "", "Verb-final, 10M"), (gi, b, S.BLUE_LIGHT, "////", "Parse noise, 10M")]
         if c40 is not None:
-            bars.append((gi + w, c40, S.RED_LIGHT, "....", "Verb-final, 45M (1 seed)"))
+            bars.append((gi + w, c40, S.RED_LIGHT, "....", "Verb-final, 40M (1 seed)"))
         for x, e, col, hatch, name in bars:
             if isinstance(e, dict):
                 d, lo, hi = e["d"], np.nan, np.nan
@@ -220,7 +220,7 @@ def fig_h1b(summ, runs, cap):
                 d, lo, hi = float(e["d"].iloc[0]), float(e["lo"].iloc[0]), float(e["hi"].iloc[0])
             y = float(S.pct(d))
             C.bar(x, y, w * 0.92, color=col, hatch=hatch, edgecolor=S.INK if hatch else col, lw=0.6,
-                  label=name if gi == (1 if c40 is not None and "45M" in name else 0) or (gi == 0 and "45M" not in name) else None)
+                  label=name if gi == (1 if c40 is not None and "40M" in name else 0) or (gi == 0 and "40M" not in name) else None)
             if not np.isnan(lo):
                 C.errorbar(x, y, yerr=[[y - S.pct(lo)], [S.pct(hi) - y]], fmt="none", ecolor=S.INK, elinewidth=0.9,
                            capsize=2)
